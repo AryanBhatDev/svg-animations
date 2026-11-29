@@ -1,7 +1,7 @@
 // Engine seam: presets and timing. Every test drives a *generated* component
 // (compiled from the source a developer would copy) and observes what Motion
 // does to the rendered SVG.
-import { act, render } from "@testing-library/react";
+import { act, render, waitFor } from "@testing-library/react";
 import { createRef, type ComponentType, type Ref } from "react";
 import { describe, expect, it } from "vitest";
 import { getIcon } from "@/lib/catalog";
@@ -144,6 +144,134 @@ describe("Engine: presets", () => {
       }
       expect(readings.at(-1)!.values[0]).toBeCloseTo(rest, 3);
     });
+  });
+});
+
+describe("Engine: drawing on", () => {
+  // Every element type, plus a dot (`M12 17h.01`): a stroke so short that its
+  // round caps are all there is to see.
+  const DRAW_ICONS = [...REPRESENTATIVE_ICONS, "circle-question-mark"];
+  const TIMINGS: Record<string, LayerTransition> = {
+    tween: QUICK,
+    spring: { type: "spring", bounce: 0.4, visualDuration: 0.3 },
+  };
+
+  /** Where the dash pattern's second dash begins, as a share of the stroke (1 = its far end). */
+  function nextDash(el: Element): number {
+    const [dash, gap] = (el.getAttribute("stroke-dasharray") ?? "1 Infinity").split(/[\s,]+/).map(parseFloat);
+    return dash + gap;
+  }
+
+  describe.each(Object.keys(TIMINGS))("on a %s", (timing) => {
+    it.each(DRAW_ICONS)("hides all of %s's strokes until the draw starts", async (name) => {
+      const { shapes, start } = await renderIcon(name, {
+        preset: "draw",
+        target: "parts",
+        stagger: 0.05,
+        delay: 0.5,
+        transition: TIMINGS[timing],
+      });
+
+      start();
+      // From Motion's first frame on, through the delay and the stagger.
+      await waitFor(() => expect(drawn(shapes[0])).toBe(0));
+      const waiting = await sample(() => shapes.map((s) => ({ drawn: drawn(s), opacity: opacity(s) })), 120);
+
+      for (const reading of waiting) {
+        for (const shape of reading) expect(shape).toEqual({ drawn: 0, opacity: 0 });
+      }
+    });
+
+    it.each(DRAW_ICONS)("never shows %s's far end before the stroke gets there", async (name) => {
+      const { shapes, start } = await renderIcon(name, {
+        preset: "draw",
+        target: "parts",
+        stagger: 0.05,
+        transition: TIMINGS[timing],
+      });
+
+      start();
+      const readings = await sample(() => shapes.map((s) => ({ drawn: drawn(s), next: nextDash(s) })), 1000);
+
+      for (const reading of readings) {
+        for (const { drawn, next } of reading) {
+          // A dash that starts at (or before) the end would put a round cap there.
+          if (drawn < 1) expect(next).toBeGreaterThan(1);
+        }
+      }
+      readings.at(-1)!.forEach((r) => expect(r.drawn).toBeCloseTo(1, 2));
+    });
+
+    it("draws at full strength, not faded, for most of the way", async () => {
+      const { shapes, start } = await renderIcon("bell", { preset: "draw", target: "whole", transition: TIMINGS[timing] });
+
+      start();
+      const readings = await sample(() => ({ drawn: drawn(shapes[0]), opacity: opacity(shapes[0]) }), 600);
+
+      const halfway = readings.filter((r) => r.drawn >= 0.5);
+      expect(halfway.length).toBeGreaterThan(0);
+      for (const r of halfway) expect(r.opacity).toBe(1);
+    });
+  });
+});
+
+describe("Engine: swinging presets move like real things", () => {
+  // The editor's default curve, a strong ease-out, slowed down so a few
+  // milliseconds of sampling jitter don't matter.
+  const EASE_OUT: LayerTransition = { type: "tween", duration: 3, ease: [0.22, 1, 0.36, 1] };
+
+  type Reading = { t: number; v: number };
+
+  /** The readings from the moment the value leaves the first stretch where `at` holds. */
+  function leaving(readings: Reading[], at: (v: number) => boolean): Reading[] {
+    const arrive = readings.findIndex((r) => at(r.v));
+    const leave = readings.findIndex((r, i) => i > arrive && !at(r.v));
+    expect(arrive).toBeGreaterThanOrEqual(0);
+    expect(leave).toBeGreaterThan(arrive);
+    return readings.slice(leave - 1);
+  }
+
+  /** Milliseconds from the first reading past `from` to the first one past `to` after it. */
+  function timeBetween(readings: Reading[], from: (v: number) => boolean, to: (v: number) => boolean) {
+    const start = readings.findIndex((r) => from(r.v));
+    const end = readings.findIndex((r, i) => i > start && to(r.v));
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    return readings[end].t - readings[start].t;
+  }
+
+  it("bounce: speeds up as it falls back to the floor", async () => {
+    const { shapes, start } = await renderIcon("bell", { preset: "bounce", target: "whole", transition: EASE_OUT });
+
+    start();
+    const readings = await sample(() => ({ t: performance.now(), v: pose(shapes[0]).y }), 2400);
+
+    const fromTop = leaving(readings, (v) => v <= -3.99);
+    // Up to the floor: where it stops falling (a slow frame can skip the floor itself).
+    const landed = fromTop.findIndex((r, i) => i > 0 && (r.v > -0.05 || r.v < fromTop[i - 1].v));
+    const fall = fromTop.slice(0, landed + 1);
+    const floor = fall.at(-1)!.t;
+    // The first 1.5 units of the fall take longer than the last 1.5.
+    expect(timeBetween(fall, () => true, (v) => v > -2.5)).toBeGreaterThan(
+      floor - fall.find((r) => r.v > -1.5)!.t,
+    );
+  });
+
+  it.each([
+    ["wiggle", (el: Element) => pose(el).rotate, 12],
+    ["shake", (el: Element) => pose(el).x, 1.5],
+  ] as const)("%s: swings fastest through rest and slows at each extreme", async (preset, read, extreme) => {
+    const { shapes, start } = await renderIcon("bell", { preset, target: "whole", transition: EASE_OUT });
+
+    start();
+    const readings = await sample(() => ({ t: performance.now(), v: read(shapes[0]) }), 1500);
+
+    const swing = leaving(readings, (v) => v <= -extreme * 0.99);
+    const span = extreme * 0.5;
+    // Getting going from the first extreme is slower than crossing rest on the way back.
+    expect(timeBetween(swing, () => true, (v) => v > -extreme + span)).toBeGreaterThan(
+      timeBetween(swing, (v) => v > -span / 2, (v) => v > span / 2),
+    );
   });
 });
 
