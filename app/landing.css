@@ -1,22 +1,24 @@
 /*
  * The landing page's layout (tasteskill: one section per screen, equal
  * edges). Every rule is scoped to .l-sec, the landing's sections, so nothing
- * leaks into other pages after a client-side navigation. Colours come from
- * the site tokens in globals.css.
+ * leaks into other pages after a client-side navigation. Colours, the
+ * buttons, cards, chips, fields and code frames come from globals.css; the
+ * side gutter (--gut) and the 1280 column are the site's own (page-wrap),
+ * so the header, every section and the footer share their edges.
  *
- * Screens: the site header is sticky and var(--header-h) tall (globals.css),
- * so the hero is one screen minus the header and every later section exactly
- * one screen; each section therefore starts on a screen line. Scrolled to
- * that line, the header lies over a section's top band, so --padt starts
- * the h2 below it.
+ * Screens: the site header is sticky and var(--header-h) tall, so the hero
+ * is one screen less the header and every later section exactly one screen;
+ * each section therefore starts on a screen line. Scrolled to that line, the
+ * header lies over a section's top band, so --padt starts the h2 below it.
+ * The close and the site footer share the last screen.
  */
 .l-sec {
-  --gut: 16px;
   --padt: calc(var(--header-h) + 40px); /* the h2's top, clear of the header */
   --padb: 48px;
   --hgap: 40px;
   --hpadb: 24px;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --head-gap: 32px;
+  --col-gap: 12px;
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   display: flex;
@@ -27,24 +29,24 @@
 
 @media (min-width: 640px) {
   .l-sec {
-    --gut: 24px;
     --padt: calc(var(--header-h) + 64px);
     --padb: 72px;
-    --hgap: 64px;
+    --hgap: 48px;
     --hpadb: 64px;
+    --head-gap: 48px;
+    --col-gap: 24px;
     height: calc(var(--h, 1) * 100svh);
     min-height: 0;
   }
 }
 
-/* The same lines as the site header: max-w-7xl less its px-6. */
 .l-sec > .wrap {
   position: relative;
   z-index: 1;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  width: min(100% - 2 * var(--gut), 1232px);
+  width: min(100% - 2 * var(--gut), 1280px);
   min-height: 0;
   margin-inline: auto;
 }
@@ -65,13 +67,18 @@
   background: var(--surface);
 }
 
+/* Cards on the surface band stand on the page ground, so they still read as cards. */
+.l-sec--surface .card {
+  background: var(--bg);
+}
+
 /* ------------------------------------------------------------------ type */
 
 .l-h1 {
   font-size: clamp(40px, 3.24vw + 25.4px, 72px);
   font-weight: 500;
   line-height: 1.02;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
@@ -80,23 +87,29 @@
   font-size: clamp(30px, 1.72vw + 23.3px, 48px);
   font-weight: 500;
   line-height: 1.08;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
 .l-h3 {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.35;
   letter-spacing: -0.01em;
+}
+
+@media (min-width: 1024px) {
+  .l-h3 {
+    font-size: 20px;
+  }
 }
 
 .l-lead,
 .l-sub {
   max-width: 42ch;
-  color: var(--muted);
+  color: var(--ink-2);
   font-size: 17px;
-  line-height: 1.5;
+  line-height: 1.55;
   text-wrap: pretty;
 }
 
@@ -115,73 +128,40 @@
   }
 }
 
-/* The head row: an h2 and its line, 48px over the content (32 on a phone). */
+/* The small step numbers before a card or step title. */
+.step-n {
+  margin-right: 4px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The head row: an h2 and its line over the content. */
 .l-head,
-.l-sec > .wrap > .l-sub {
-  margin-bottom: 32px;
+.l-sec > .wrap > .l-h2 {
+  margin-bottom: var(--head-gap);
 }
 
-@media (min-width: 640px) {
-  .l-head,
-  .l-sec > .wrap > .l-sub {
-    margin-bottom: 48px;
-  }
+.l-head--row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
 }
 
-.l-sec > .wrap > .l-h2 + .fill {
-  margin-top: 32px;
-}
-
-@media (min-width: 640px) {
-  .l-sec > .wrap > .l-h2 + .fill {
-    margin-top: 48px;
-  }
+.l-head__link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 15px;
 }
 
 /* --------------------------------------------------------------- buttons */
-/* One pair: the accent fill for the main action, a tonal secondary. Hover
-   steps the fill toward the ink and lifts 1px; press sinks and scales. */
 
 .l-btn {
-  display: inline-flex;
-  height: 44px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: 10px;
-  padding: 0 24px;
-  font-size: 16px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition:
-    transform 120ms var(--ease, ease-out),
-    background-color 120ms var(--ease, ease-out);
-}
-
-.l-btn--primary {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.l-btn--secondary {
-  background: var(--surface-2);
-  color: var(--ink);
-}
-
-.l-btn--sm {
-  height: 44px;
-  padding: 0 16px;
-  font-size: 14px;
-}
-
-.l-btn--xl {
-  width: 100%;
-  height: 72px;
-  justify-content: space-between;
-  padding: 0 32px;
-  font-size: clamp(24px, 2vw + 12px, 40px);
-  letter-spacing: -0.02em;
+  height: 48px;
+  padding-inline: 20px;
+  font-size: 15px;
 }
 
 .l-btn-row {
@@ -192,108 +172,13 @@
 }
 
 .l-arrow {
-  transition: transform 120ms var(--ease, ease-out);
+  transition: transform 150ms var(--ease-out-quint);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .l-btn:hover {
-    transform: translateY(-1px);
-    transition-duration: 150ms;
-  }
-
-  .l-btn--xl:hover {
-    transform: translateY(-2px);
-  }
-
-  .l-btn--primary:hover {
-    background: color-mix(in oklch, var(--accent) 86%, var(--ink));
-  }
-
-  .l-btn--secondary:hover {
-    background: color-mix(in oklch, var(--surface-2) 86%, var(--ink));
-  }
-
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .l-btn:hover .l-arrow,
   .l-btn:focus-visible .l-arrow {
     transform: translateX(3px);
-    transition-duration: 150ms;
-  }
-}
-
-.l-btn:active {
-  transform: translateY(1px) scale(0.985);
-  transition-duration: 90ms;
-}
-
-/* A round icon control: replay, pause. */
-.l-disc {
-  display: inline-flex;
-  width: 44px;
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--ink);
-  transition:
-    transform 120ms var(--ease, ease-out),
-    background-color 120ms var(--ease, ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .l-disc:hover {
-    background: color-mix(in oklch, var(--surface-2) 86%, var(--ink));
-    transform: translateY(-1px);
-  }
-}
-
-.l-disc:active {
-  transform: translateY(1px) scale(0.985);
-}
-
-/* ----------------------------------------------------------------- links */
-/* One link look: a faint hairline, and an ink line that draws on hover. */
-
-.l-link {
-  position: relative;
-  color: var(--ink);
-  text-decoration: none;
-  background:
-    linear-gradient(var(--ink), var(--ink)) left calc(100% - 2px) / 0 1px no-repeat,
-    linear-gradient(var(--line-strong), var(--line-strong)) left calc(100% - 2px) / 100% 1px no-repeat;
-  transition: background-size 150ms var(--ease, ease-out);
-}
-
-.l-sub .l-link {
-  background-position-y: 100%;
-}
-
-.l-link:hover,
-.l-link:focus-visible {
-  background-size:
-    100% 1px,
-    100% 1px;
-}
-
-/* Hit area for the links that stand alone (44px tall); in running text the
-   underline sits under the words. */
-.l-link.inline-flex {
-  background-position-y: calc(50% + 0.75em);
-}
-
-/* ----------------------------------------------------------------- cards */
-
-.l-card {
-  transition:
-    transform 180ms var(--ease, ease-out),
-    border-color 180ms var(--ease, ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .l-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--line-strong);
-    transition-duration: 180ms;
   }
 }
 
@@ -321,10 +206,6 @@
   row-gap: 32px;
 }
 
-.hero__media {
-  min-height: 320px;
-}
-
 @media (min-width: 1024px) {
   .hero-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -342,23 +223,87 @@
   }
 }
 
-.hero-text .l-lead {
+.hero__text .l-lead {
   margin-top: 24px;
 }
 
-.hero-icon {
-  width: clamp(88px, 22vh, 176px);
-  height: auto;
+.hero-window {
+  box-shadow: var(--elev-pop);
 }
 
-.hero-dials {
-  min-height: 150px;
+.hero-stage {
+  min-height: 160px;
+  container-type: size;
+}
+
+/* The icon takes 60% of its stage's height, 208px at most. */
+.hero-icon {
+  width: auto;
+  height: min(60cqh, 208px);
+}
+
+/* Three facts docked at the foot of the hero's words (from 1024, where the
+   column has room below the buttons). */
+.hero__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-facts {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .hero-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 64px;
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+
+  .hero-facts dt {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  .hero-facts dd {
+    margin-top: 4px;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
 }
 
 /* The mini-editor keeps DialKit's dials; its versions and copy toolbar
    belong to the full editor. */
 .hero-dials .dialkit-panel-toolbar {
   display: none;
+}
+
+/* A phone: the window gets what the words leave, at least 400px. */
+@media (max-width: 639px) {
+  .hero__text .l-lead {
+    margin-top: 16px;
+  }
+
+  .hero .l-btn-row {
+    margin-top: 24px;
+  }
+
+  .hero .l-btn-row > .btn {
+    flex: 1 1 140px;
+  }
+
+  .hero__media {
+    min-height: 400px;
+  }
+
+  .hero-stage {
+    min-height: 140px;
+  }
 }
 
 /* The hero's entrance: the h1's words rise out of their masks, then the
@@ -381,17 +326,22 @@
     animation: l-rise 700ms var(--ease-enter) both;
   }
 
+  html.m-enter .hero[data-enter] .l-word:nth-child(n + 3) > span {
+    animation-delay: 60ms;
+  }
+
   html.m-enter .hero[data-enter] .hero-rise {
     animation: l-fade-up 520ms var(--ease-enter) both;
     animation-delay: 350ms;
   }
 
   html.m-enter .hero[data-enter] .hero-rise + .hero-rise {
-    animation-delay: 410ms;
+    animation-delay: 420ms;
   }
 
   html.m-enter .hero[data-enter] .hero-window {
     animation: l-settle 900ms var(--ease-enter) both;
+    animation-delay: 120ms;
   }
 }
 
@@ -410,26 +360,142 @@
 
 @keyframes l-settle {
   from {
-    transform: scale(0.98);
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+/* ------------------------------------------------------------- statement */
+/* The dealt moment (letters-assemble) reads these tokens. */
+.l-statement {
+  /* Scattered letters never reach into the sections around it. */
+  overflow: clip;
+  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --display-weight: 600;
+  --t-lead: 20px;
+  --s-6: 32px;
+}
+
+.l-statement .mo-la__sub {
+  color: var(--ink-2);
+}
+
+/* The statement on the left, its icon drawing on beside it. */
+.l-statement > .statement-grid {
+  display: grid;
+  align-content: start;
+  gap: 32px;
+}
+
+.statement-art {
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+.statement-icon {
+  width: clamp(160px, 52vw, 280px);
+  height: auto;
+}
+
+@media (min-width: 1024px) {
+  .l-statement > .statement-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+
+  .statement-grid > :first-child {
+    grid-column: 1 / span 8;
+  }
+
+  .statement-art {
+    grid-column: 9 / span 4;
+    justify-content: flex-end;
+  }
+
+  .statement-icon {
+    width: min(100%, 22vw, 340px);
   }
 }
 
 /* ------------------------------------------------------------- icon wall */
 
+.wall-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.wall-chips {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wall-select {
+  flex: 0 1 200px;
+}
+
+@media (min-width: 640px) {
+  .wall-chips {
+    display: flex;
+  }
+
+  .wall-select {
+    display: none;
+  }
+}
+
 .icon-wall {
-  grid-auto-rows: minmax(64px, 1fr);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 72px;
+  gap: 8px;
+}
+
+/* A phone shows five rows of four, a tablet four rows of six. */
+.icon-wall > li:nth-child(n + 21) {
+  display: none;
 }
 
 @media (min-width: 640px) {
   .icon-wall {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .icon-wall > li:nth-child(n + 21) {
+    display: block;
+  }
+
+  .icon-wall > li:nth-child(n + 25) {
+    display: none;
   }
 }
 
 @media (min-width: 1024px) {
   .icon-wall {
-    grid-template-rows: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
+
+  .icon-wall > li:nth-child(n + 25) {
+    display: block;
+  }
+}
+
+.wall-tile {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}
+
+.wall-icon {
+  width: clamp(28px, 4.2vh, 40px);
+  height: auto;
 }
 
 /* ----------------------------------------------------------- walkthrough */
@@ -457,7 +523,7 @@
     grid-column: 1 / span 5;
   }
 
-  .split > .code-window {
+  .split > .walk-panel {
     grid-column: 7 / span 6;
   }
 }
@@ -469,7 +535,7 @@
 
 .steps > li {
   border-top: 1px solid var(--line);
-  padding: 24px 0;
+  padding: 20px 0;
 }
 
 .steps > li:last-child {
@@ -477,135 +543,333 @@
 }
 
 .steps p {
-  max-width: 42ch;
-  margin-top: 8px;
-  color: var(--muted);
+  max-width: 44ch;
+  margin-top: 6px;
+  color: var(--ink-2);
   font-size: 16px;
   line-height: 1.6;
+}
+
+.step-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pick[aria-pressed="true"] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+/* At 640-1023 the steps sit side by side over the panel. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+
+  .steps > li,
+  .steps > li:last-child {
+    border-bottom: 0;
+    padding: 16px 0 0;
+  }
+
+  .steps p {
+    font-size: 15px;
+  }
+
+  .steps .segmented > button {
+    padding-inline: 8px;
+  }
+}
+
+.steps .segmented {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.walk-panel {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+}
+
+.walk-preview {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  height: clamp(120px, 22vh, 200px);
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.walk-icon {
+  width: clamp(56px, 10vh, 88px);
+  height: auto;
+}
+
+.walk-open {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 4px;
+}
+
+.walk-bar {
+  flex-wrap: wrap;
+  padding: 6px 0 6px 8px;
+}
+
+.walk-bar .segmented > button {
+  height: 32px;
+  padding-inline: 10px;
+  font-size: 13px;
+}
+
+.walk-file {
+  font-size: 13px;
+}
+
+.walk-code {
+  flex: 1 1 0;
+  min-height: 120px;
+  overflow: auto;
+  margin: 0;
+  padding: 16px 18px;
+  color: var(--ink-2);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre;
+}
+
+.walk-cli {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.walk-code--use {
+  border-top: 1px solid var(--line);
+  white-space: pre-wrap;
+}
+
+.walk-code--cli {
+  flex: 0 0 auto;
+  min-height: 0;
+  color: var(--ink);
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+  /* Steps over the panel: two screens on a phone. */
+  #how-it-works {
+    --hm: 2;
+  }
+
+  .split {
+    grid-template-rows: auto minmax(560px, 1fr);
+  }
+
+  .steps > li {
+    padding: 16px 0;
+  }
 }
 
 /* --------------------------------------------------------------- stacking */
 
-.stack-icon {
-  width: clamp(72px, 14vh, 128px);
-  height: auto;
-}
-
-@media (max-width: 639px) {
-  .stack-card {
-    padding: 12px;
-  }
-
-  .stack-card h3 {
-    font-size: 16px;
-  }
-
-  .stack-card p {
-    font-size: 14px;
-  }
-}
-
-/* ------------------------------------------------------------------ close */
-
-.close-actions {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 24px;
-  margin-top: 48px;
-}
-
-.close-actions {
-  justify-content: space-between;
-}
-
-.close-facts {
+.stack-grid {
+  position: relative;
   display: grid;
-  gap: 0 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.close-facts > li {
-  border-top: 1px solid var(--line);
-  padding-top: 24px;
-}
-
-.close-facts p {
-  max-width: 36ch;
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.6;
-}
-
-.close-facts .l-link {
-  margin-top: 8px;
-}
-
-@media (max-width: 1023px) {
-  .close-facts > li {
-    padding-bottom: 16px;
+@media (min-width: 640px) {
+  .stack-grid {
+    gap: 24px;
   }
 }
 
 @media (min-width: 1024px) {
-  .close-facts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .stack-grid {
+    grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(0, 1fr);
+    gap: 0 12px;
+    align-items: center;
   }
 }
 
-@media (max-width: 639px) {
-
-  .l-btn--xl {
-    height: 64px;
-    padding: 0 24px;
-  }
-}
-
-/* The site footer's credits (the Lucide credit) are the close's own rows
-   on this page, so the close and the footer are one screen. After a
-   client-side navigation Next keeps this page mounted but hidden (React
-   Activity sets display: none !important on its sections), so match only a
-   shown close, or the footer would vanish from every later page. */
-body:has(.l-close:not([style*="display: none"])) > footer {
+.stack-then {
   display: none;
+  width: 24px;
+  height: 24px;
+  color: var(--muted);
 }
 
-/* A phone: each section stays one screen. */
+@media (min-width: 1024px) {
+  .stack-then {
+    display: block;
+  }
+}
+
+.stack-card {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+}
+
+.stack-card__head {
+  padding: 20px 24px 16px;
+}
+
+.stack-card__head p {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.stack-stage {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 120px;
+  align-items: center;
+  justify-content: center;
+  border-block: 1px solid var(--line);
+}
+
+.stack-icon {
+  width: clamp(72px, 16vh, 144px);
+  height: auto;
+}
+
+.stack-layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 14px 24px 18px;
+}
+
+.stack-layers > li {
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 2px 10px;
+  color: var(--ink-2);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
+}
+
+.stack-layers > li[data-new] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
 @media (max-width: 639px) {
-  .hero .l-btn {
-    padding: 0 14px;
+  .stack-card__head {
+    padding: 12px 10px 8px;
   }
 
-  .hero__text .l-lead {
-    margin-top: 16px;
+  .stack-card__head .l-h3 {
+    font-size: 15px;
   }
 
-  .hero .l-btn-row {
-    margin-top: 24px;
+  .stack-card__head p {
+    display: none;
   }
 
-  .code-window {
-    height: 220px;
+  .stack-layers {
+    padding: 10px;
   }
 
-  .steps > li {
-    padding: 14px 0;
+  .stack-layers > li {
+    padding: 1px 6px;
+  }
+}
+
+/* ------------------------------------------------------------------ close */
+/* The close and the site footer share the last screen: the close is one
+   screen less the footer's height (the footer as measured at each width). */
+.l-close {
+  --footer-h: 304px;
+  min-height: calc(100lvh - var(--footer-h));
+}
+
+@media (min-width: 640px) {
+  .l-close {
+    --footer-h: 236px;
+    height: calc(100svh - var(--footer-h));
+    min-height: 520px;
+  }
+}
+
+.close-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.close-body {
+  display: grid;
+  gap: 24px;
+  margin-top: var(--head-gap);
+}
+
+@media (min-width: 1024px) {
+  .close-body {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 
-  .close-actions {
-    margin-top: 24px;
+  .close-install {
+    grid-column: 1 / span 6;
   }
 
-  .close-facts > li {
-    padding: 12px 0 0;
+  .close-credit {
+    grid-column: 8 / span 5;
+    align-self: center;
   }
+}
 
-  .close-facts p {
-    margin-top: 4px;
-    line-height: 1.5;
-  }
+.close-install pre {
+  color: var(--ink);
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
-  .close-facts .l-link {
-    margin-top: 0;
-  }
+.close-credit {
+  max-width: 44ch;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* The name set across the column, its foot on the footer's top line. */
+.close-word {
+  margin-top: auto;
+  padding-top: 32px;
+  color: var(--surface-2);
+  font-size: clamp(72px, min(16vw, 24svh), 232px);
+  font-weight: 600;
+  line-height: 0.92;
+  padding-bottom: 0.04em;
+  letter-spacing: -0.065em;
+  white-space: nowrap;
+  user-select: none;
 }

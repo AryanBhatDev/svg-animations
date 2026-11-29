@@ -1,9 +1,10 @@
 "use client";
-import { useCallback, useEffect, useRef } from "react";
+import { ArrowRight } from "lucide-react";
+import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatedIcon, type AnimatedIconHandle, type AnimationLayer, type IconNode } from "@/lib/engine";
 import { defaultConfig } from "@/lib/config";
 import { STACK_LAYERS, STACK_STEPS } from "@/lib/landing";
-import { PauseButton, usePaused } from "./pause-button";
+import { PauseButton } from "./pause-button";
 
 /** One pass of the full stack (draw, pop, wiggle) fits well inside this. */
 const CYCLE_MS = 3600;
@@ -17,10 +18,16 @@ const STAGES = STACK_STEPS.map((step, i) => ({
 /**
  * One icon building its layers: three cards started together on one clock,
  * each with one more layer than the last. Real Engine, real sequencing.
+ * It runs only while on screen; paused or off screen the icons rest whole.
+ * Under reduced motion they rest too (the Engine's default).
  */
-export function StackShowcase({ nodes, name }: { nodes: IconNode; name: string }) {
+export function StackShowcase({ nodes, name, children }: { nodes: IconNode; name: string; children: ReactNode }) {
   const refs = useRef<(AnimatedIconHandle | null)[]>([]);
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
+  const grid = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [onscreen, setOnscreen] = useState(false);
+  const running = onscreen && !paused;
 
   const play = useCallback(() => {
     const all = () => refs.current.forEach((icon) => icon?.start());
@@ -28,48 +35,74 @@ export function StackShowcase({ nodes, name }: { nodes: IconNode; name: string }
     all();
     timer.current = setInterval(all, CYCLE_MS);
   }, []);
-  const halt = useCallback(() => {
-    clearInterval(timer.current);
-    refs.current.forEach((icon) => icon?.stop());
-  }, []);
 
   useEffect(() => {
-    play();
-    return halt;
-  }, [play, halt]);
+    const el = grid.current;
+    if (!el || typeof IntersectionObserver === "undefined") return setOnscreen(true);
+    const observer = new IntersectionObserver(([entry]) => setOnscreen(entry.isIntersecting));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
-  const [paused, toggle] = usePaused(halt, play);
+  // Stopping remounts the icons (their key), so they rest whole, never mid-move.
+  useEffect(() => {
+    if (!running) return;
+    // Next frame: the remounted icons' own effects have settled (dev Strict
+    // Mode re-runs them, and their cleanup stops whatever started earlier).
+    const frame = requestAnimationFrame(play);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(timer.current);
+    };
+  }, [running, play]);
 
   return (
-    <div data-ui className="fill relative grid min-h-0 grid-cols-3 gap-2 sm:gap-6">
-      {STAGES.map((stage, i) => (
-        <div
-          key={stage.title}
-          className="stack-card flex min-h-0 min-w-0 flex-col rounded-2xl border border-line bg-surface p-6"
-          onPointerEnter={() => {
-            if (!paused) play();
-          }}
-        >
-          <h3 className="text-xl font-medium tracking-tight">
-            <span className="text-muted tabular-nums">{i + 1}</span> {stage.title}
-          </h3>
-          <p className="mt-1 text-base text-muted">{stage.detail}</p>
-          <div className="flex min-h-0 flex-1 items-center justify-center py-6">
-            <AnimatedIcon
-              ref={(handle) => {
-                refs.current[i] = handle;
+    <>
+      <div className="l-head l-head--row">
+        {children}
+        <PauseButton paused={paused} onToggle={() => setPaused(!paused)} label="layer demo" className="shrink-0" />
+      </div>
+      <div ref={grid} data-ui className="fill stack-grid">
+        {STAGES.map((stage, i) => (
+          <Fragment key={stage.title}>
+            {i > 0 && <ArrowRight aria-hidden="true" className="stack-then" />}
+            <div
+              className="stack-card card"
+              onPointerEnter={() => {
+                if (running) play();
               }}
-              nodes={nodes}
-              defaults={stage.config}
-              size={112}
-              className="stack-icon"
-              role="img"
-              aria-label={`${name} icon, layers 1 to ${i + 1}`}
-            />
-          </div>
-        </div>
-      ))}
-      <PauseButton paused={paused} onToggle={toggle} label="layer demo" className="absolute right-3 bottom-3" />
-    </div>
+            >
+              <div className="stack-card__head">
+                <h3 className="l-h3">
+                  <span className="step-n">{i + 1}</span> {stage.title}
+                </h3>
+                <p>{stage.detail}</p>
+              </div>
+              <div className="stack-stage stage" data-bg="checker">
+                <AnimatedIcon
+                  key={String(running)}
+                  ref={(handle) => {
+                    refs.current[i] = handle;
+                  }}
+                  nodes={nodes}
+                  defaults={stage.config}
+                  size={112}
+                  className="stack-icon"
+                  role="img"
+                  aria-label={`${name} icon, layers 1 to ${i + 1}`}
+                />
+              </div>
+              <ul className="stack-layers" aria-label="Layers">
+                {STACK_LAYERS.slice(0, i + 1).map((layer, j) => (
+                  <li key={j} data-new={j === i ? "" : undefined}>
+                    {layer.preset}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Fragment>
+        ))}
+      </div>
+    </>
   );
 }

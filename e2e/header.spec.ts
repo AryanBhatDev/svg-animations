@@ -14,10 +14,11 @@ async function expectBelowHeader(page: Page, target: Locator) {
 
 test("after leaving the landing page, the header no longer covers the next page", async ({ page }) => {
   await page.goto("/");
+  // The landing shows the same site footer as every other page.
+  await expect(page.getByRole("contentinfo")).toBeAttached();
   await page.getByRole("main").getByRole("link", { name: "Browse icons" }).first().click();
   await expect(page).toHaveURL(/\/icons$/);
   await expectBelowHeader(page, page.getByRole("heading", { level: 1 }));
-  // The landing page hides the footer for itself only (its close carries the credits).
   await expect(page.getByRole("contentinfo")).toBeVisible();
 
   await page.getByRole("main").getByRole("link", { name: "bell-ring" }).first().click();

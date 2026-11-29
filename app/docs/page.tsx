@@ -34,7 +34,7 @@ export default async function DocsPage() {
   const nodes = getIcon(DOCS_ICON)!.nodes;
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 pt-12 pb-20 sm:px-6 sm:pt-16 lg:grid-cols-[12rem_minmax(0,1fr)] xl:grid-cols-[12rem_minmax(0,1fr)_15rem]">
+    <div className="page-wrap grid gap-10 pt-12 pb-20 sm:pt-16 lg:grid-cols-[12rem_minmax(0,1fr)] xl:grid-cols-[12rem_minmax(0,1fr)_15rem]">
       <aside className="hidden lg:block">
         <DocsNav sections={SECTIONS} />
       </aside>

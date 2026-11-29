@@ -15,7 +15,7 @@ export function SiteHeader() {
       >
         Skip to content
       </a>
-      <div className="mx-auto flex h-full w-full max-w-7xl items-center gap-2 px-4 sm:px-6">
+      <div className="page-wrap flex h-full items-center gap-2">
         <Link
           href="/"
           className="mr-auto inline-flex h-11 items-center gap-2.5 rounded-md text-[17px] font-semibold tracking-tight text-ink"

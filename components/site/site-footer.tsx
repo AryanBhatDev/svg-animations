@@ -5,7 +5,7 @@ import { LogoMark } from "./logo-mark";
 export function SiteFooter() {
   return (
     <footer className="border-t border-line bg-surface/40">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+      <div className="page-wrap wrap">
         <div className="flex flex-col gap-6 py-10 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-sm">
             <Link
@@ -18,12 +18,12 @@ export function SiteFooter() {
             <p className="mt-1 text-sm leading-relaxed text-pretty text-ink-2">{site.description}</p>
           </div>
           <nav aria-label="Footer">
-            <ul className="-mx-3 flex flex-wrap">
+            <ul className="flex flex-wrap gap-x-6">
               {navLinks.map(({ href, label }) => (
                 <li key={href}>
                   <Link
                     href={href}
-                    className="inline-flex h-11 items-center rounded-md px-3 text-sm font-medium text-ink-2 transition-colors hover:text-ink"
+                    className="inline-flex h-11 items-center rounded-md text-sm font-medium text-ink-2 transition-colors hover:text-ink"
                   >
                     {label}
                   </Link>
