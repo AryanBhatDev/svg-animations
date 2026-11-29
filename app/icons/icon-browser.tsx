@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
-import { Search, X } from "lucide-react";
+import { ChevronDown, Search, SearchX, X } from "lucide-react";
 import type { IconCategory, IconEntry } from "@/lib/catalog";
 import { defaultConfig } from "@/lib/config";
 import { AnimatedIcon, type AnimatedIconConfigOverride, type AnimatedIconHandle } from "@/lib/engine";
@@ -14,8 +14,8 @@ import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 // icon's own trigger is switched off.
 const previewOverride: AnimatedIconConfigOverride = { trigger: "manual" };
 
-const TILE_HEIGHT = 104;
-const TILE_MIN_WIDTH = 96;
+const TILE_HEIGHT = 112;
+const TILE_MIN_WIDTH = 104;
 const TILE_GAP = 8;
 /** Tiles rendered before the grid has measured itself (server render, first paint). */
 const FALLBACK_COUNT = 60;
@@ -72,67 +72,95 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
   const summary = describeResults(results.length, deferredQuery.trim(), categoryTitle);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pt-10 pb-16 sm:px-6">
-      <header className="max-w-2xl">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          Every Lucide icon, ready to animate
-        </h1>
-        <p className="mt-3 text-muted text-pretty">
-          {numberFormat.format(icons.length)} icons. Hover or focus one to preview the default
-          draw-on, then open it to tune the motion and copy the component.
-        </p>
+    <div className="mx-auto w-full max-w-7xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16">
+      <header className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-2xl">
+          <h1 className="text-h1 text-balance">Every Lucide icon, ready to animate</h1>
+          <p className="mt-4 text-lead text-pretty text-ink-2">
+            Hover or focus an icon to preview the default draw-on, then open it to tune the motion
+            and copy the component.
+          </p>
+        </div>
+        <dl className="flex gap-10 lg:pb-1">
+          <Stat label="Icons" value={numberFormat.format(icons.length)} />
+          <Stat label="Categories" value={numberFormat.format(categories.length)} />
+        </dl>
       </header>
 
-      <section aria-labelledby="featured-heading" className="mt-10">
-        <h2 id="featured-heading" className="text-sm font-medium text-muted">
-          Featured
-        </h2>
+      <section aria-labelledby="featured-heading" className="card mt-10 overflow-hidden sm:mt-12">
+        <div className="flex h-12 items-center justify-between gap-4 border-b border-line px-4 sm:px-5">
+          <h2 id="featured-heading" className="text-h3">
+            Featured
+          </h2>
+          <p className="hidden truncate text-label text-muted sm:block">Multi-part icons that draw on well</p>
+        </div>
         {/* One row: it scrolls sideways on narrow screens, 6 or 12 across on wider ones. */}
         <ul
-          className="-mx-4 mt-3 flex snap-x gap-2 overflow-x-auto scroll-px-4 px-4 pt-1 pb-2 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-6 md:overflow-visible md:px-0 xl:grid-cols-12"
+          className="grid snap-x auto-cols-[6.75rem] grid-flow-col gap-px overflow-x-auto bg-line [scrollbar-width:none] md:auto-cols-auto md:grid-flow-row md:grid-cols-6 md:overflow-visible xl:grid-cols-12"
           aria-label="Featured icons"
         >
           {featured.map((icon) => (
-            <li key={icon.name} className="w-24 shrink-0 snap-start md:w-auto">
+            <li key={icon.name} className="snap-start bg-surface">
               <IconTile icon={icon} size={32} reduceMotion={reduceMotion} featured />
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="all-heading" className="mt-12">
+      <section aria-labelledby="all-heading" className="mt-12 sm:mt-16">
         <h2 id="all-heading" className="sr-only">
           All icons
         </h2>
-        <div className="sticky top-14 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-bg px-4 py-3 sm:-mx-6 sm:flex-nowrap sm:px-6">
+        <div className="sticky top-14 z-10 -mx-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-bg px-4 py-3 sm:-mx-6 sm:flex-nowrap sm:px-6">
           <SearchField value={query} onChange={changeQuery} />
-          <label className="sr-only" htmlFor="category-select">
-            Category
-          </label>
-          <select
-            id="category-select"
-            value={category}
-            onChange={(event) => changeCategory(event.target.value)}
-            className="h-11 min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-3 text-sm sm:flex-none lg:hidden"
-          >
-            <option value="">All categories</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.title} ({counts.get(c.id) ?? 0})
-              </option>
-            ))}
-          </select>
+          <div className="relative min-w-0 flex-1 sm:w-60 sm:flex-none lg:hidden">
+            <label className="sr-only" htmlFor="category-select">
+              Category
+            </label>
+            <select
+              id="category-select"
+              value={category}
+              onChange={(event) => changeCategory(event.target.value)}
+              className="field text-sm"
+            >
+              <option value="">All categories</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title} ({counts.get(c.id) ?? 0})
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted"
+            />
+          </div>
+          {categoryTitle && (
+            <button
+              type="button"
+              onClick={() => changeCategory("")}
+              className="chip hidden lg:inline-flex"
+              data-selected
+            >
+              {categoryTitle}
+              <X aria-hidden className="-mr-1 size-3.5" />
+              <span className="sr-only">, show all categories</span>
+            </button>
+          )}
           <p aria-live="polite" className="shrink-0 text-sm text-muted tabular-nums sm:ml-auto">
             {summary}
           </p>
         </div>
 
-        <div className="mt-6 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
+        <div className="mt-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8">
           <nav
-            aria-label="Categories"
-            className="sticky top-[8.5rem] hidden max-h-[calc(100dvh-10rem)] self-start overflow-y-auto pr-2 lg:block"
+            aria-labelledby="categories-heading"
+            className="sticky top-[8.5rem] hidden max-h-[calc(100dvh-10rem)] self-start overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] lg:block"
           >
-            <ul className="flex flex-col gap-px">
+            <h3 id="categories-heading" className="mb-2 px-3 text-label font-medium text-muted">
+              Categories
+            </h3>
+            <ul className="flex flex-col gap-0.5">
               <CategoryButton
                 title="All icons"
                 count={icons.length}
@@ -155,15 +183,20 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
             {results.length > 0 ? (
               <IconGrid icons={results} reduceMotion={reduceMotion} />
             ) : (
-              <div className="flex flex-col items-start gap-4 rounded-lg border border-line px-6 py-10">
-                <p className="text-ink">{summary}.</p>
+              <div className="card flex flex-col items-center gap-4 px-6 py-16 text-center">
+                <span className="flex size-12 items-center justify-center rounded-full bg-surface-2 text-muted">
+                  <SearchX aria-hidden className="size-5" />
+                </span>
+                <p className="max-w-sm text-pretty text-ink-2">
+                  {summary}. Try a shorter word or another category.
+                </p>
                 <button
                   type="button"
                   onClick={() => {
                     changeQuery("");
                     changeCategory("");
                   }}
-                  className="h-11 rounded-md border border-line-strong bg-surface px-4 text-sm transition-colors hover:bg-surface-2 active:scale-[0.98]"
+                  className="btn btn-secondary"
                 >
                   Clear filters
                 </button>
@@ -172,6 +205,15 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
           </div>
         </div>
       </section>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col-reverse gap-0.5">
+      <dt className="text-label text-muted">{label}</dt>
+      <dd className="text-2xl font-semibold tracking-tight tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -185,16 +227,32 @@ function describeResults(count: number, query: string, categoryTitle?: string) {
 }
 
 function SearchField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+
+  // "/" jumps to the search from anywhere on the page, unless typing elsewhere.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+      event.preventDefault();
+      input.current?.focus();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
-    <div className="relative basis-full sm:max-w-sm sm:flex-1 sm:basis-auto">
+    <div className="relative basis-full sm:max-w-md sm:flex-1 sm:basis-auto">
       <label htmlFor="icon-search" className="sr-only">
         Search icons
       </label>
       <Search
         aria-hidden
-        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
+        className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
       />
       <input
+        ref={input}
         id="icon-search"
         type="search"
         value={value}
@@ -202,17 +260,28 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
         placeholder="Search by name, tag or alias"
         autoComplete="off"
         spellCheck={false}
-        className="h-11 w-full rounded-md border border-line-strong bg-surface pr-11 pl-9 text-sm placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+        aria-keyshortcuts="/"
+        className="field pr-11 pl-10"
       />
-      {value && (
+      {value ? (
         <button
           type="button"
-          onClick={() => onChange("")}
+          onClick={() => {
+            onChange("");
+            input.current?.focus();
+          }}
           aria-label="Clear search"
-          className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-md text-muted hover:text-ink"
+          className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-md text-muted transition-colors hover:text-ink"
         >
           <X aria-hidden className="size-4" />
         </button>
+      ) : (
+        <kbd
+          aria-hidden
+          className="kbd pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 sm:inline-flex [@media(pointer:coarse)]:hidden"
+        >
+          /
+        </kbd>
       )}
     </div>
   );
@@ -235,10 +304,10 @@ function CategoryButton({
         type="button"
         aria-pressed={selected}
         onClick={onSelect}
-        className="flex h-9 w-full items-center justify-between gap-3 rounded-md px-3 text-left text-sm text-muted transition-colors hover:bg-surface hover:text-ink aria-pressed:bg-surface-2 aria-pressed:text-ink"
+        className="group/cat flex h-9 w-full items-center justify-between gap-3 rounded-md px-3 text-left text-sm text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink aria-pressed:bg-accent-soft aria-pressed:font-medium aria-pressed:text-ink"
       >
         <span className="truncate">{title}</span>
-        <span className="text-xs tabular-nums">{count}</span>
+        <span className="text-label font-normal text-muted tabular-nums group-aria-pressed/cat:text-ink-2">{count}</span>
       </button>
     </li>
   );
@@ -306,7 +375,11 @@ function IconTile({
       prefetch={false}
       onPointerEnter={preview}
       onFocus={preview}
-      className={`group flex flex-col items-center justify-center gap-3 rounded-lg border border-line bg-surface px-2 text-ink transition-[background-color,border-color,translate,scale] duration-150 ease-out hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface-2 focus-visible:border-line-strong focus-visible:bg-surface-2 active:translate-y-0 active:scale-[0.97] motion-reduce:transition-colors motion-reduce:hover:translate-y-0 ${featured ? "h-28" : "h-full"}`}
+      className={
+        featured
+          ? "group flex h-32 flex-col items-center justify-center gap-3.5 px-2 text-ink transition-colors duration-150 hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:-outline-offset-2"
+          : "card card-link group flex h-full flex-col items-center justify-center gap-3 px-2 text-ink"
+      }
     >
       <AnimatedIcon
         ref={ref}
@@ -317,7 +390,7 @@ function IconTile({
         aria-hidden
         focusable="false"
       />
-      <span className="w-full truncate text-center text-xs text-muted group-hover:text-ink group-focus-visible:text-ink">
+      <span className="w-full truncate text-center text-label text-muted transition-colors group-hover:text-ink group-focus-visible:text-ink">
         {icon.name}
       </span>
     </Link>

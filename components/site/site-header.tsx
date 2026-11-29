@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { LogoMark } from "./logo-mark";
 import { NavLinks } from "./nav-links";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -15,12 +16,13 @@ export function SiteHeader() {
       <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-4 sm:px-6">
         <Link
           href="/"
-          className="mr-auto inline-flex h-11 items-center rounded-lg text-lg font-semibold tracking-tight text-ink"
+          className="mr-auto inline-flex h-11 items-center gap-2.5 rounded-md text-[17px] font-semibold tracking-tight text-ink"
         >
+          <LogoMark />
           {site.name}
         </Link>
         <nav aria-label="Main">
-          <ul className="flex items-center">
+          <ul className="flex items-center gap-0.5">
             <NavLinks />
           </ul>
         </nav>
