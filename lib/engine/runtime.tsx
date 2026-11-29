@@ -10,6 +10,7 @@
 // - write it as code people will read in their own repo: it ships to them
 // - after editing, run `npm run engine:runtime` (also runs before dev/build/test)
 import {
+  Children,
   type ForwardedRef,
   type ReactNode,
   useCallback,
@@ -162,14 +163,28 @@ function kickVelocity(distance: number, { bounce, visualDuration }: { bounce: nu
   return (distance * frequency) / reach;
 }
 
+/** Whether a layer moves its own group(s) rather than the shapes themselves. */
+function isTransform(layer: AnimationLayer) {
+  return !(PRESETS[layer.preset] ?? PRESETS.draw).shape;
+}
+
 /**
  * Wraps the icon's shapes in one group per layer, so each layer's transforms
- * live on their own element and stacked layers compose.
+ * live on their own element and stacked layers compose. A transform layer
+ * targeting parts also wraps every shape in a group of its own; the shapes
+ * themselves only ever draw or fade.
  */
 export function LayerGroups({ layers, children }: { layers: AnimationLayer[]; children: ReactNode }) {
+  const parts = Children.map(children, (shape) =>
+    layers.reduceRight<ReactNode>(
+      (inner, layer, index) =>
+        layer.target === "parts" && isTransform(layer) ? <g data-part={index}>{inner}</g> : inner,
+      shape,
+    ),
+  );
   return layers.reduceRight<ReactNode>(
     (inner, _, index) => <g data-layer={index}>{inner}</g>,
-    children,
+    parts,
   );
 }
 
@@ -241,8 +256,13 @@ export function useAnimatedIcon(
 
     config.layers.forEach((layer, index) => {
       const preset = PRESETS[layer.preset] ?? PRESETS.draw;
-      const group = scope.current?.querySelector<SVGGElement>(`[data-layer="${index}"]`);
-      const targets = preset.shape || layer.target === "parts" || !group ? Array.from(parts) : [group];
+      const targets: Element[] = preset.shape
+        ? Array.from(parts)
+        : Array.from(
+            scope.current?.querySelectorAll(
+              layer.target === "parts" ? `[data-part="${index}"]` : `[data-layer="${index}"]`,
+            ) ?? [],
+          );
       const gap = layer.target === "parts" ? layer.stagger : 0;
       targets.forEach((target, i) => {
         const [keyframes, transition] = motionFor(preset.keyframes, layer.transition, {
