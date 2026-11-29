@@ -4,11 +4,22 @@
 import {
   type AnimationLayer,
   defaultLayer,
+  type Ease,
   type IconStyle,
   type LayerTransition,
   type Preset,
+  RANGES,
+  type Range,
   type Trigger,
 } from "@/lib/config";
+
+type Slider = [number, number, number, number];
+
+/**
+ * A DialKit slider over one of the config's shared RANGES. The URL state fits
+ * parsed values into the same ranges, so a link opens exactly as it was shared.
+ */
+const slider = (value: number, { min, max, step }: Required<Range>): Slider => [value, min, max, step];
 
 /** The swatch shown when the colour is `currentColor`, until one is picked. */
 const FALLBACK_SWATCH = "#10b981";
@@ -21,8 +32,8 @@ export function panelConfig(style: IconStyle) {
   const custom = style.color !== "currentColor";
   return {
     Style: {
-      size: [style.size, 8, 256, 1] as [number, number, number, number],
-      strokeWidth: [style.strokeWidth, 0.25, 4, 0.25] as [number, number, number, number],
+      size: slider(style.size, RANGES.size),
+      strokeWidth: slider(style.strokeWidth, RANGES.strokeWidth),
       absoluteStrokeWidth: style.absoluteStrokeWidth,
       useCurrentColor: !custom,
       color: custom ? style.color : FALLBACK_SWATCH,
@@ -144,11 +155,9 @@ const TARGETS: { value: AnimationLayer["target"]; label: string }[] = [
   { value: "parts", label: "All parts" },
 ];
 
-type Slider = [number, number, number, number];
-
 /** DialKit's transition values: easing, a time-based spring, or a physics spring. */
 type DialTransition =
-  | { type: "easing"; duration: number; ease: [number, number, number, number] }
+  | { type: "easing"; duration: number; ease: Ease }
   | {
       type: "spring";
       visualDuration?: number;
@@ -172,12 +181,12 @@ function layerFolder(layer: AnimationLayer, index: number, count: number) {
     ...(index > 0 && { start: { type: "select" as const, options: STARTS, default: layer.start } }),
     preset: { type: "select" as const, options: PRESETS, default: layer.preset },
     target: { type: "select" as const, options: TARGETS, default: layer.target },
-    ...(layer.target === "parts" && { stagger: [layer.stagger, 0, 1, 0.01] as Slider }),
+    ...(layer.target === "parts" && { stagger: slider(layer.stagger, RANGES.stagger) }),
     timing: dialTransition(layer.transition),
-    delay: [layer.delay, 0, 5, 0.05] as Slider,
+    delay: slider(layer.delay, RANGES.delay),
     repeatForever: forever,
-    ...(!forever && { repeat: [layer.repeat, 0, 10, 1] as Slider }),
-    ...(layer.repeat > 0 && { repeatDelay: [layer.repeatDelay, 0, 5, 0.05] as Slider }),
+    ...(!forever && { repeat: slider(layer.repeat, RANGES.repeat) }),
+    ...(layer.repeat > 0 && { repeatDelay: slider(layer.repeatDelay, RANGES.repeatDelay) }),
     ...(count > 1 && { remove: { type: "action" as const, label: `Remove layer ${index + 1}` } }),
   };
 }
