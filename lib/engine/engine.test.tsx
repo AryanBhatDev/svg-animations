@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import type { ComponentType } from "react";
 import { describe, expect, it } from "vitest";
 import { getIcon } from "@/lib/catalog";
-import { defaultConfig } from "@/lib/config";
+import { type AnimatedIconConfig, defaultConfig } from "@/lib/config";
 import { generateComponent } from "@/lib/engine";
 import { compileComponent } from "@/test/compile-component";
 import { typecheck } from "@/test/typecheck";
@@ -74,6 +74,52 @@ describe("Engine: generated component", () => {
     expect(drawn(first)).toBeGreaterThan(drawn(second));
     expect(drawn(second)).toBeGreaterThanOrEqual(drawn(third));
     await waitFor(() => expect(drawn(third)).toBe(1), { timeout: 2000 });
+  });
+
+  describe("applies the configured style", () => {
+    function renderStyled(style: Partial<AnimatedIconConfig["style"]>) {
+      const icon = getIcon("bell")!;
+      const config = { ...defaultConfig, style: { ...defaultConfig.style, ...style } };
+      const { exports } = compileComponent(generateComponent({ name: "bell", nodes: icon.nodes, config }));
+      const Bell = exports.Bell as ComponentType;
+      return render(<Bell />).container.querySelector("svg")!;
+    }
+
+    it("renders at the configured size", () => {
+      const svg = renderStyled({ size: 48 });
+      expect(svg).toHaveAttribute("width", "48");
+      expect(svg).toHaveAttribute("height", "48");
+    });
+
+    it("uses the configured stroke width", () => {
+      expect(renderStyled({ strokeWidth: 1.5 })).toHaveAttribute("stroke-width", "1.5");
+    });
+
+    it("keeps the stroke visually constant with absolute stroke width", () => {
+      // Lucide's rule: a 2px stroke on a 48px icon is drawn at 1 viewBox unit.
+      expect(renderStyled({ size: 48, strokeWidth: 2, absoluteStrokeWidth: true })).toHaveAttribute(
+        "stroke-width",
+        "1",
+      );
+      expect(renderStyled({ size: 48, strokeWidth: 2, absoluteStrokeWidth: false })).toHaveAttribute(
+        "stroke-width",
+        "2",
+      );
+    });
+
+    it("strokes with the configured colour, or currentColor", () => {
+      expect(renderStyled({ color: "#ff3366" })).toHaveAttribute("stroke", "#ff3366");
+      expect(renderStyled({ color: "currentColor" })).toHaveAttribute("stroke", "currentColor");
+    });
+
+    it("exports the configured style as the component's defaults", () => {
+      const icon = getIcon("bell")!;
+      const style = { size: 32, strokeWidth: 1, absoluteStrokeWidth: true, color: "#123456" };
+      const { exports } = compileComponent(
+        generateComponent({ name: "bell", nodes: icon.nodes, config: { ...defaultConfig, style } }),
+      );
+      expect(exports.BellConfig).toHaveProperty("style", style);
+    });
   });
 
   it("inlines real SVG markup and imports only motion (and React)", () => {
