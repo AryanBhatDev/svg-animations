@@ -10,15 +10,15 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
   const code = useMemo(() => generateComponent({ name, nodes, config }), [name, nodes, config]);
 
   return (
-    <main className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       <section
         aria-label="Playground"
-        className="flex h-[80vh] items-center justify-center border-b border-foreground/10"
+        className="flex h-[80vh] items-center justify-center border-b border-line"
       >
         <AnimatedIcon nodes={nodes} defaults={config} size={192} aria-label={name} role="img" />
       </section>
       <CodePanel code={code} />
-    </main>
+    </div>
   );
 }
 
@@ -32,18 +32,18 @@ function CodePanel({ code }: { code: string }) {
   }
 
   return (
-    <section aria-label="Code" className="mx-auto w-full max-w-4xl px-4 py-10">
+    <section aria-label="Code" className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-medium">Component (TypeScript)</h2>
         <button
           type="button"
           onClick={copy}
-          className="rounded-md border border-foreground/15 px-3 py-1.5 text-sm hover:bg-foreground/5"
+          className="h-11 rounded-md border border-line-strong bg-surface px-4 text-sm hover:bg-surface-2"
         >
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <pre className="overflow-x-auto rounded-lg border border-foreground/10 p-4 font-mono text-xs leading-relaxed">
+      <pre className="overflow-x-auto rounded-lg border border-line bg-surface p-4 font-mono text-xs leading-relaxed">
         <code>{code}</code>
       </pre>
     </section>
