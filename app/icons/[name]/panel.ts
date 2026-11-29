@@ -1,6 +1,6 @@
 // The editor's DialKit panel: maps the animation config to DialKit controls
-// and DialKit's returned values back to the config. Only the Style folder so
-// far; layer folders, add-layer and replay arrive in later tickets.
+// and DialKit's returned values back to the config. The trigger select and
+// the Style folder so far; layer folders and add-layer arrive in later tickets.
 import type { IconStyle, Trigger } from "@/lib/config";
 
 /** The swatch shown when the colour is `currentColor`, until one is picked. */
@@ -59,4 +59,19 @@ export function triggerControl(trigger: Trigger) {
 
 export function triggerFromPanel(value: string): Trigger {
   return TRIGGERS.find((option) => option.value === value)?.value ?? "hover";
+}
+
+/** The inverse of the panel read-back: values to hand DialKit's `setValues`. */
+export function panelValues({ trigger, style }: { trigger: Trigger; style: IconStyle }) {
+  const custom = style.color !== "currentColor";
+  return {
+    trigger,
+    Style: {
+      size: style.size,
+      strokeWidth: style.strokeWidth,
+      absoluteStrokeWidth: style.absoluteStrokeWidth,
+      useCurrentColor: !custom,
+      ...(custom && { color: style.color }),
+    },
+  };
 }

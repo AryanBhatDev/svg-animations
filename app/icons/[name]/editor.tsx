@@ -1,6 +1,6 @@
 "use client";
 import "dialkit/styles.css";
-import { DialRoot, useDialKit } from "dialkit";
+import { DialRoot, useDialKitController } from "dialkit";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { RotateCcw } from "lucide-react";
 import { type AnimatedIconConfig, defaultConfig } from "@/lib/config";
@@ -15,26 +15,33 @@ import {
   usageSnippet,
 } from "@/lib/engine";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
-import { panelConfig, styleFromPanel, triggerControl, triggerFromPanel } from "./panel";
+import { configFromSearchParams, configToSearchParams } from "@/lib/url-state";
+import { panelConfig, panelValues, styleFromPanel, triggerControl, triggerFromPanel } from "./panel";
 
 // Built once: DialKit reconciles by path, and a stable id keeps the tuned
 // values when you switch to another icon.
 const PANEL = { trigger: triggerControl(defaultConfig.trigger), ...panelConfig(defaultConfig.style) };
 
 // The playground and the DialKit panel side by side, with the generated code
-// below. The icon list and URL state arrive in later tickets.
+// below. The icon list arrives in a later ticket.
 export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
-  const values = useDialKit("Icon", PANEL, { id: "editor" });
+  const dial = useDialKitController("Icon", PANEL, { id: "editor" });
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
   const icon = useRef<AnimatedIconHandle>(null);
+  // Config parts the panel has no controls for yet; they still come from and
+  // go back to the URL so shared links keep them.
+  const [unpaneled, setUnpaneled] = useState(() => ({ layers: defaultConfig.layers }));
 
-  const trigger = triggerFromPanel(values.trigger);
-
-  const { size, strokeWidth, absoluteStrokeWidth, color } = styleFromPanel(values);
+  const trigger = triggerFromPanel(dial.values.trigger);
+  const { size, strokeWidth, absoluteStrokeWidth, color } = styleFromPanel(dial.values);
   const config = useMemo<AnimatedIconConfig>(
-    () => ({ ...defaultConfig, trigger, style: { size, strokeWidth, absoluteStrokeWidth, color } }),
-    [trigger, size, strokeWidth, absoluteStrokeWidth, color],
+    () => ({ ...unpaneled, trigger, style: { size, strokeWidth, absoluteStrokeWidth, color } }),
+    [unpaneled, trigger, size, strokeWidth, absoluteStrokeWidth, color],
   );
+  useUrlState(config, (parsed) => {
+    dial.setValues(panelValues(parsed));
+    setUnpaneled({ layers: parsed.layers });
+  });
 
   return (
     <div className="flex flex-1 flex-col">
@@ -77,6 +84,35 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
       <CodePanel name={name} nodes={nodes} config={config} />
     </div>
   );
+}
+
+/**
+ * Hydrates from the URL once on mount (only when it carries params, so an
+ * icon switch without params keeps the current settings), then mirrors every
+ * config change into the URL with `replaceState`: no navigation, no history
+ * entry per change.
+ */
+function useUrlState(config: AnimatedIconConfig, hydrate: (config: AnimatedIconConfig) => void) {
+  const hydrated = useRef(false);
+  const hydrateRef = useRef(hydrate);
+  useEffect(() => {
+    hydrateRef.current = hydrate;
+  });
+
+  useEffect(() => {
+    const { pathname, search, hash } = window.location;
+    if (!hydrated.current) {
+      hydrated.current = true;
+      const params = new URLSearchParams(search);
+      // The re-render with the hydrated config writes it back (normalised).
+      if (params.size > 0) return hydrateRef.current(configFromSearchParams(params));
+    }
+    const query = configToSearchParams(config);
+    const url = `${pathname}${query && `?${query}`}${hash}`;
+    if (url !== `${pathname}${search}${hash}`) {
+      window.history.replaceState(window.history.state, "", url);
+    }
+  }, [config]);
 }
 
 const LANGUAGES: { value: CodeLanguage; label: string }[] = [
