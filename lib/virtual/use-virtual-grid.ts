@@ -33,7 +33,8 @@ export type VirtualGrid = {
   totalHeight: number;
 };
 
-type Range = { columns: number; startRow: number; endRow: number };
+/** A measurement, with the layout it was taken for. */
+type Range = { columns: number; startRow: number; endRow: number; layout: string };
 
 export function useVirtualGrid({
   count,
@@ -44,10 +45,12 @@ export function useVirtualGrid({
   scrollRef,
 }: VirtualGridOptions): VirtualGrid {
   const [element, setElement] = useState<HTMLElement | null>(null);
-  const [range, setRange] = useState<Range>({ columns: 0, startRow: 0, endRow: 0 });
+  const [range, setRange] = useState<Range>({ columns: 0, startRow: 0, endRow: 0, layout: "" });
   const frame = useRef(0);
 
   const stride = rowHeight + gap;
+  // A range measured for another item size is stale until the next measurement.
+  const layout = `${minItemWidth}/${stride}`;
 
   useEffect(() => {
     if (!element) return;
@@ -64,9 +67,9 @@ export function useVirtualGrid({
       const startRow = Math.max(0, Math.floor(top / stride) - overscan);
       const endRow = Math.min(rows, Math.ceil((top + viewportHeight) / stride) + overscan);
       setRange((prev) =>
-        prev.columns === columns && prev.startRow === startRow && prev.endRow === endRow
+        prev.columns === columns && prev.startRow === startRow && prev.endRow === endRow && prev.layout === layout
           ? prev
-          : { columns, startRow, endRow },
+          : { columns, startRow, endRow, layout },
       );
     };
     const schedule = () => {
@@ -89,11 +92,13 @@ export function useVirtualGrid({
       cancelAnimationFrame(frame.current);
       frame.current = 0;
     };
-  }, [element, scrollRef, count, gap, minItemWidth, overscan, stride]);
+  }, [element, scrollRef, count, gap, minItemWidth, overscan, stride, layout]);
 
   const containerRef = useCallback((node: HTMLElement | null) => setElement(node), []);
 
-  const { columns, startRow, endRow } = range;
+  const current = range.layout === layout;
+  const columns = current ? range.columns : 0;
+  const { startRow, endRow } = range;
   const rows = columns ? Math.ceil(count / columns) : 0;
   return {
     containerRef,
