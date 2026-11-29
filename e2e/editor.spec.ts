@@ -101,3 +101,97 @@ test("the panel's Replay action replays the playground", async ({ page }) => {
   await controls.getByRole("button", { name: "Replay" }).click();
   await expect(shape).toHaveAttribute("stroke-dasharray", /.+/);
 });
+
+test("switching icon opens it with the default settings; Back restores the tuned one", async ({ page }) => {
+  await page.goto("/icons/bell?trigger=loop&size=48");
+  const size = page.getByRole("slider", { name: "Size" });
+  const code = page.getByRole("region", { name: "Code" }).locator('pre[aria-busy="false"] code');
+  await expect(size).toHaveAttribute("aria-valuenow", "48");
+
+  const icons = page.getByRole("navigation", { name: "Icons" });
+  await icons.getByRole("searchbox", { name: "Search icons" }).fill("bell-ring");
+  await icons.getByRole("link", { name: "bell-ring", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/icons\/bell-ring$/);
+  await expect(page.getByRole("img", { name: "bell-ring" })).toBeVisible();
+  await expect(size).toHaveAttribute("aria-valuenow", "24");
+  await expect(code).toContainText("export const BellRingConfig");
+  await expect(code).toContainText('trigger: "hover"');
+  await expect(code).toContainText("size: 24");
+  // Still default once the panel has settled: nothing is written to the URL.
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/\/icons\/bell-ring$/);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/icons\/bell\?trigger=loop&size=48$/);
+  await expect(size).toHaveAttribute("aria-valuenow", "48");
+  await expect(code).toContainText('trigger: "loop"');
+});
+
+test("switching icon from the phone-width list opens it with the default settings", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/icons/bell?size=48");
+  const size = page.getByRole("slider", { name: "Size" });
+  await expect(size).toHaveAttribute("aria-valuenow", "48");
+
+  await page.getByRole("button", { name: "Icons", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Icons" });
+  await dialog.getByRole("searchbox", { name: "Search icons" }).fill("bell-ring");
+  await dialog.getByRole("link", { name: "bell-ring", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/icons\/bell-ring$/);
+  await expect(size).toHaveAttribute("aria-valuenow", "24");
+});
+
+test("Reset to default restores every setting and clears the URL", async ({ page }) => {
+  const draw = "draw_parts_0.2_after_0.5_2_1_t_0.8_0.22_1_0.36_1";
+  const rotate = "rotate_whole_0_together_0_0_0_s_0.3_0.5";
+  const errors: Error[] = [];
+  page.on("pageerror", (error) => errors.push(error));
+  await page.goto(`/icons/bell?trigger=loop&size=48&color=ff0000&layer=${draw}&layer=${rotate}`);
+  const controls = page.getByRole("complementary", { name: "Controls" });
+  const code = page.getByRole("region", { name: "Code" }).locator('pre[aria-busy="false"] code');
+  await expect(controls.getByText("Layer 2", { exact: true })).toBeVisible();
+
+  await controls.getByRole("button", { name: "Reset to default" }).click();
+
+  await expect(page).toHaveURL(/\/icons\/bell$/);
+  await expect(controls.getByRole("slider", { name: "Size" })).toHaveAttribute("aria-valuenow", "24");
+  await expect(controls.getByText("Layer 2", { exact: true })).toHaveCount(0);
+  await expect(code).toContainText('trigger: "hover"');
+  await expect(code).toContainText('color: "currentColor"');
+  await expect(code).toContainText("stagger: 0.08");
+  await expect(code).not.toContainText('preset: "rotate"');
+
+  // The playground's own button does the same.
+  await page.goto("/icons/bell?size=48");
+  const playground = page.getByRole("region", { name: "Playground" });
+  await playground.getByRole("button", { name: "Reset to default" }).click();
+  await expect(page).toHaveURL(/\/icons\/bell$/);
+  await expect(playground.getByRole("button", { name: "Reset to default" })).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test("Reset layer restores only that layer", async ({ page }) => {
+  const draw = "draw_parts_0.2_after_0.5_2_1_t_0.8_0.22_1_0.36_1";
+  const rotate = "rotate_whole_0_together_0.3_0_0_s_0.3_0.5";
+  const errors: Error[] = [];
+  page.on("pageerror", (error) => errors.push(error));
+  await page.goto(`/icons/bell?size=48&layer=${draw}&layer=${rotate}`);
+  const controls = page.getByRole("complementary", { name: "Controls" });
+  await expect(controls.getByText("Layer 2", { exact: true })).toBeVisible();
+
+  // A later layer resets to what Add layer appends.
+  await controls.getByRole("button", { name: "Reset layer 2" }).click();
+  await expect(page).toHaveURL(
+    new RegExp(`\\?size=48&layer=${draw}&layer=pop_whole_0_after_0_0_0_t_0\\.5_0\\.22_1_0\\.36_1$`),
+  );
+
+  // The first layer resets to the default layer; the size stays.
+  await controls.getByRole("button", { name: "Reset layer 1" }).click();
+  await expect(page).toHaveURL(
+    /\?size=48&layer=draw_parts_0\.08_after_0_0_0_t_0\.5_0\.22_1_0\.36_1&layer=pop_whole_/,
+  );
+  await expect(controls.getByRole("slider", { name: "Size" })).toHaveAttribute("aria-valuenow", "48");
+  expect(errors).toEqual([]);
+});

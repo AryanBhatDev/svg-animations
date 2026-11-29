@@ -547,7 +547,7 @@
     color: var(--ink-2);
   }
 
-  /* Highlighted code (lib/code/highlight.ts, sugar-high): its tokens read --sh-*. */
+  /* Highlighted code (lib/code, sugar-high): its tokens read --sh-*. */
   .code-block pre {
     --sh-keyword: var(--code-keyword);
     --sh-string: var(--code-string);
