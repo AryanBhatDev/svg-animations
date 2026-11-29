@@ -11,6 +11,7 @@
 // - after editing, run `npm run engine:runtime` (also runs before dev/build/test)
 import {
   type ForwardedRef,
+  type ReactNode,
   useCallback,
   useImperativeHandle,
   useMemo,
@@ -20,7 +21,6 @@ import {
   type AnimationPlaybackControls,
   type SVGMotionProps,
   type Transition,
-  stagger,
   useAnimate,
 } from "motion/react";
 
@@ -89,10 +89,80 @@ export type AnimatedIconProps = Omit<SVGMotionProps<SVGSVGElement>, "ref" | "col
 
 const SHAPES = "path, circle, ellipse, line, polygon, polyline, rect";
 
-function toMotionTransition(transition: LayerTransition): Transition {
-  return transition.type === "spring"
-    ? { type: "spring", bounce: transition.bounce, visualDuration: transition.visualDuration }
-    : { type: "tween", duration: transition.duration, ease: transition.ease };
+type Keyframes = Record<string, number[]>;
+
+/**
+ * What each preset animates. "Shape" presets always act on the individual
+ * shapes; transform presets move the layer's group (whole icon) or each
+ * shape (parts). Every preset ends where it starts: the icon at rest.
+ */
+const PRESETS: Record<Preset, { shape?: true; keyframes: Keyframes }> = {
+  draw: { shape: true, keyframes: { pathLength: [0, 1], opacity: [0, 1] } },
+  fade: { shape: true, keyframes: { opacity: [0, 1] } },
+  rotate: { keyframes: { rotate: [0, 360] } },
+  pop: { keyframes: { scale: [0, 1] } },
+  pulse: { keyframes: { scale: [1, 1.15, 1] } },
+  bounce: { keyframes: { y: [0, -4, 0, -1.5, 0] } },
+  float: { keyframes: { y: [0, -2, 0] } },
+  shake: { keyframes: { x: [0, -1.5, 1.5, -1.5, 1.5, 0] } },
+  wiggle: { keyframes: { rotate: [0, -12, 10, -6, 4, 0] } },
+};
+
+/**
+ * The keyframes and transition Motion should play for a preset. A spring can
+ * only travel between two values, so a preset that goes out and back (pulse,
+ * shake, wiggle...) plays on a spring as a kick: it starts at rest with just
+ * the velocity that carries it to the preset's first peak, and the spring's
+ * bounce decides how much it swings back and forth before settling.
+ */
+function motionFor(
+  keyframes: Keyframes,
+  transition: LayerTransition,
+  timing: Transition,
+): [Keyframes, Transition] {
+  if (transition.type === "tween") {
+    return [keyframes, { type: "tween", duration: transition.duration, ease: transition.ease, ...timing }];
+  }
+  const spring: Transition = {
+    type: "spring",
+    bounce: transition.bounce,
+    visualDuration: transition.visualDuration,
+    ...timing,
+  };
+  const out: Keyframes = {};
+  const perValue: Record<string, Transition> = {};
+  for (const [key, values] of Object.entries(keyframes)) {
+    if (values.length <= 2) {
+      out[key] = values;
+      continue;
+    }
+    const rest = values[0];
+    out[key] = [rest, rest];
+    perValue[key] = { ...spring, velocity: kickVelocity(values[1] - rest, transition) };
+  }
+  return [out, { ...spring, ...perValue }];
+}
+
+/** The starting velocity that makes this spring peak `distance` away from rest. */
+function kickVelocity(distance: number, { bounce, visualDuration }: { bounce: number; visualDuration: number }) {
+  // Motion's spring: angular frequency from visualDuration, damping ratio from bounce.
+  const frequency = (2 * Math.PI) / (visualDuration * 1.2);
+  const damping = Math.min(1, Math.max(1 - bounce, 0.05));
+  const ringing = Math.sqrt(1 - damping * damping);
+  // How far a unit kick travels before turning back (1 / e when critically damped).
+  const reach = ringing === 0 ? 1 / Math.E : Math.exp((-damping / ringing) * Math.atan(ringing / damping));
+  return (distance * frequency) / reach;
+}
+
+/**
+ * Wraps the icon's shapes in one group per layer, so each layer's transforms
+ * live on their own element and stacked layers compose.
+ */
+export function LayerGroups({ layers, children }: { layers: AnimationLayer[]; children: ReactNode }) {
+  return layers.reduceRight<ReactNode>(
+    (inner, _, index) => <g data-layer={index}>{inner}</g>,
+    children,
+  );
 }
 
 export function useAnimatedIcon(
@@ -133,22 +203,20 @@ export function useAnimatedIcon(
     const parts = scope.current?.querySelectorAll<SVGElement>(SHAPES);
     if (!parts?.length) return;
 
-    for (const layer of config.layers) {
-      if (layer.preset !== "draw") continue;
+    config.layers.forEach((layer, index) => {
+      const preset = PRESETS[layer.preset] ?? PRESETS.draw;
+      const group = scope.current?.querySelector<SVGGElement>(`[data-layer="${index}"]`);
+      const targets = preset.shape || layer.target === "parts" || !group ? Array.from(parts) : [group];
       const gap = layer.target === "parts" ? layer.stagger : 0;
-      running.current.push(
-        animate(
-          parts,
-          { pathLength: [0, 1], opacity: [0, 1] },
-          {
-            ...toMotionTransition(layer.transition),
-            delay: stagger(gap, { startDelay: layer.delay }),
-            repeat: layer.repeat,
-            repeatDelay: layer.repeatDelay,
-          },
-        ),
-      );
-    }
+      targets.forEach((target, i) => {
+        const [keyframes, transition] = motionFor(preset.keyframes, layer.transition, {
+          delay: layer.delay + i * gap,
+          repeat: layer.repeat,
+          repeatDelay: layer.repeatDelay,
+        });
+        running.current.push(animate(target, keyframes, transition));
+      });
+    });
   }, [animate, config.layers, scope, stop]);
 
   useImperativeHandle(ref, () => ({ start, stop }), [start, stop]);
@@ -175,6 +243,6 @@ export function useAnimatedIcon(
     },
   };
 
-  return { svgProps, start, stop };
+  return { svgProps, layers: config.layers, start, stop };
 }
 // #endregion

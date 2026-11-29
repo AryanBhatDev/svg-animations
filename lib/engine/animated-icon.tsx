@@ -6,6 +6,7 @@ import {
   type AnimatedIconConfig,
   type AnimatedIconHandle,
   type AnimatedIconProps,
+  LayerGroups,
   useAnimatedIcon,
 } from "./runtime";
 
@@ -22,10 +23,12 @@ export type LiveAnimatedIconProps = AnimatedIconProps & {
  */
 export const AnimatedIcon = forwardRef<AnimatedIconHandle, LiveAnimatedIconProps>(
   function AnimatedIcon({ nodes, defaults, ...props }, ref) {
-    const { svgProps } = useAnimatedIcon(defaults, props, ref);
+    const { svgProps, layers } = useAnimatedIcon(defaults, props, ref);
     return (
       <motion.svg {...svgProps}>
-        {nodes.map(([tag, attrs], i) => createElement(tag, { key: i, ...attrs }))}
+        <LayerGroups layers={layers}>
+          {nodes.map(([tag, attrs], i) => createElement(tag, { key: i, ...attrs }))}
+        </LayerGroups>
       </motion.svg>
     );
   },
