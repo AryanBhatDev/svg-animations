@@ -45,10 +45,10 @@ function pose(shape: Element): Pose {
   return total;
 }
 
-function renderIcon(name: string, layer: Partial<AnimationLayer>) {
+async function renderIcon(name: string, layer: Partial<AnimationLayer>) {
   const icon = getIcon(name)!;
   const config = { ...defaultConfig, layers: [{ ...defaultLayer, transition: QUICK, ...layer }] };
-  const source = generateComponent({ name, nodes: icon.nodes, config });
+  const source = await generateComponent({ name, nodes: icon.nodes, config });
   const { exports } = compileComponent(source);
   const Component = Object.values(exports).find(
     (value) => typeof value === "object" && value !== null && "$$typeof" in value,
@@ -119,7 +119,7 @@ describe("Engine: presets", () => {
     const { read, during, rest } = PRESET_BEHAVIOUR[preset];
 
     it.each(REPRESENTATIVE_ICONS)("animates every part of %s and returns it to rest", async (name) => {
-      const { shapes, start } = renderIcon(name, { preset, target: "parts", stagger: 0 });
+      const { shapes, start } = await renderIcon(name, { preset, target: "parts", stagger: 0 });
 
       start();
       const readings = await sample(() => shapes.map(read), 260);
@@ -131,7 +131,7 @@ describe("Engine: presets", () => {
     });
 
     it("moves the whole icon as one piece, ignoring stagger", async () => {
-      const { shapes, start } = renderIcon("database", { preset, target: "whole", stagger: 0.1 });
+      const { shapes, start } = await renderIcon("database", { preset, target: "whole", stagger: 0.1 });
 
       start();
       const readings = await sample(() => ({ values: shapes.map(read), own: shapes.map(ownPose) }), 260);
@@ -160,7 +160,7 @@ describe("Engine: timing", () => {
         : preset === "wiggle"
           ? (r: number[]) => r.some((v) => v < -8)
           : PRESET_BEHAVIOUR[preset].during;
-    const { shapes, start } = renderIcon("bell", { preset, target: "whole", transition: SPRING });
+    const { shapes, start } = await renderIcon("bell", { preset, target: "whole", transition: SPRING });
 
     start();
     const readings = await sample(() => read(shapes[0]), 700);
@@ -170,8 +170,8 @@ describe("Engine: timing", () => {
   });
 
   /** A quick linear full turn of the whole icon, so the angle tells the time. */
-  function renderTurn(layer: Partial<AnimationLayer>) {
-    const icon = renderIcon("bell", {
+  async function renderTurn(layer: Partial<AnimationLayer>) {
+    const icon = await renderIcon("bell", {
       preset: "rotate",
       target: "whole",
       transition: { ...QUICK, duration: 0.1 },
@@ -186,7 +186,7 @@ describe("Engine: timing", () => {
   }
 
   it("waits for the delay before moving", async () => {
-    const { start, angle } = renderTurn({ delay: 0.2 });
+    const { start, angle } = await renderTurn({ delay: 0.2 });
 
     start();
     const early = await sample(angle, 150);
@@ -197,7 +197,7 @@ describe("Engine: timing", () => {
   });
 
   it("plays once more for each repeat, then stops", async () => {
-    const { start, angle } = renderTurn({ repeat: 2 });
+    const { start, angle } = await renderTurn({ repeat: 2 });
 
     start();
     const angles = await sample(angle, 600);
@@ -207,7 +207,7 @@ describe("Engine: timing", () => {
   });
 
   it("holds between repeats for the repeat delay", async () => {
-    const { start, angle } = renderTurn({ repeat: 1, repeatDelay: 0.2 });
+    const { start, angle } = await renderTurn({ repeat: 1, repeatDelay: 0.2 });
 
     start();
     const readings = await sample(() => ({ t: performance.now(), a: angle() }), 600);
@@ -219,7 +219,7 @@ describe("Engine: timing", () => {
   });
 
   it("repeats forever until stopped", async () => {
-    const { start, stop, angle } = renderTurn({ repeat: Infinity });
+    const { start, stop, angle } = await renderTurn({ repeat: Infinity });
 
     start();
     const angles = await sample(angle, 700);
@@ -234,7 +234,7 @@ describe("Engine: timing", () => {
 
 describe("Engine: targeting parts", () => {
   it("cascades a transform across the parts, one after another", async () => {
-    const { shapes, start } = renderIcon("database", {
+    const { shapes, start } = await renderIcon("database", {
       preset: "pulse",
       target: "parts",
       stagger: 0.1,
@@ -258,10 +258,10 @@ describe("Engine: preview matches export", () => {
     { preset: "float", target: "parts", stagger: 0.2, repeat: Infinity, repeatDelay: 1 },
   ];
 
-  it.each(CASES)("renders the same markup in the playground as the exported component (%o)", (layer) => {
+  it.each(CASES)("renders the same markup in the playground as the exported component (%o)", async (layer) => {
     const icon = getIcon("inbox")!;
     const config = { ...defaultConfig, layers: [{ ...defaultLayer, ...layer }] };
-    const { exports } = compileComponent(generateComponent({ name: "inbox", nodes: icon.nodes, config }));
+    const { exports } = compileComponent(await generateComponent({ name: "inbox", nodes: icon.nodes, config }));
     const Inbox = exports.Inbox as ComponentType;
 
     const exported = render(<Inbox />).container.innerHTML;
@@ -270,13 +270,13 @@ describe("Engine: preview matches export", () => {
     expect(preview).toBe(exported);
   });
 
-  it("exports spring timing and endless repeats as valid, strictly typed TypeScript", () => {
+  it("exports spring timing and endless repeats as valid, strictly typed TypeScript", async () => {
     const icon = getIcon("navigation")!;
     const config = {
       ...defaultConfig,
       layers: [{ ...defaultLayer, ...CASES[0], repeat: Infinity }],
     };
-    const source = generateComponent({ name: "navigation", nodes: icon.nodes, config });
+    const source = await generateComponent({ name: "navigation", nodes: icon.nodes, config });
 
     expect(typecheck(source)).toEqual([]);
     expect(compileComponent(source).exports.NavigationConfig).toEqual(config);

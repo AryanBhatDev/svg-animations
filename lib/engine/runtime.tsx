@@ -13,14 +13,17 @@ import {
   type ForwardedRef,
   type ReactNode,
   useCallback,
+  useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
+  useSyncExternalStore,
 } from "react";
 import {
   type AnimationPlaybackControls,
   type SVGMotionProps,
   type Transition,
+  inView,
   useAnimate,
 } from "motion/react";
 
@@ -85,6 +88,11 @@ export type AnimatedIconProps = Omit<SVGMotionProps<SVGSVGElement>, "ref" | "col
   color?: string;
   strokeWidth?: number | string;
   absoluteStrokeWidth?: boolean;
+  /**
+   * Animate even when the user prefers reduced motion. By default the icon
+   * then renders its final state and never animates.
+   */
+  ignoreReducedMotion?: boolean;
 };
 
 const SHAPES = "path, circle, ellipse, line, polygon, polyline, rect";
@@ -165,6 +173,19 @@ export function LayerGroups({ layers, children }: { layers: AnimationLayer[]; ch
   );
 }
 
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(onChange: () => void) {
+  if (typeof matchMedia === "undefined") return () => {};
+  const query = matchMedia(REDUCED_MOTION);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function prefersReducedMotion() {
+  return typeof matchMedia !== "undefined" && matchMedia(REDUCED_MOTION).matches;
+}
+
 export function useAnimatedIcon(
   defaults: AnimatedIconConfig,
   props: AnimatedIconProps,
@@ -177,8 +198,13 @@ export function useAnimatedIcon(
     strokeWidth,
     absoluteStrokeWidth,
     onHoverStart,
+    onTap,
+    ignoreReducedMotion = false,
     ...rest
   } = props;
+
+  const reducedMotion =
+    useSyncExternalStore(subscribeToReducedMotion, prefersReducedMotion, () => false) && !ignoreReducedMotion;
 
   const config = useMemo<AnimatedIconConfig>(
     () => ({
@@ -192,14 +218,24 @@ export function useAnimatedIcon(
 
   const [scope, animate] = useAnimate<SVGSVGElement>();
   const running = useRef<AnimationPlaybackControls[]>([]);
+  // Bumped on every start and stop, so a finished pass only loops if it is
+  // still the current one.
+  const run = useRef(0);
+  // The latest `start`, for callbacks and effects that must not re-run when
+  // the config changes (a mount animation plays once per mount, not per edit).
+  const latestStart = useRef(() => {});
 
   const stop = useCallback(() => {
+    run.current += 1;
     running.current.forEach((controls) => controls.stop());
     running.current = [];
   }, []);
 
   const start = useCallback(() => {
     stop();
+    // The icon's resting state is its final state, so there is nothing to show.
+    if (reducedMotion) return;
+    const thisRun = run.current;
     const parts = scope.current?.querySelectorAll<SVGElement>(SHAPES);
     if (!parts?.length) return;
 
@@ -217,9 +253,42 @@ export function useAnimatedIcon(
         running.current.push(animate(target, keyframes, transition));
       });
     });
-  }, [animate, config.layers, scope, stop]);
+
+    if (config.trigger === "loop" && running.current.length) {
+      Promise.all(running.current.map((controls) => controls.finished)).then(() => {
+        if (run.current === thisRun) latestStart.current();
+      });
+    }
+  }, [animate, config.layers, config.trigger, reducedMotion, scope, stop]);
 
   useImperativeHandle(ref, () => ({ start, stop }), [start, stop]);
+
+  useEffect(() => {
+    latestStart.current = start;
+  }, [start]);
+
+  // Switching to reduced motion mid-animation jumps straight to the end.
+  useEffect(() => {
+    if (!reducedMotion) return;
+    running.current.forEach((controls) => controls.complete());
+    running.current = [];
+  }, [reducedMotion]);
+
+  useEffect(() => stop, [stop]);
+
+  const { trigger } = config;
+  useEffect(() => {
+    if (trigger === "mount" || trigger === "loop") {
+      latestStart.current();
+      return;
+    }
+    if (trigger !== "in-view" || !scope.current) return;
+    if (typeof IntersectionObserver === "undefined") return latestStart.current();
+    // Plays the first time the icon enters the viewport, then stops watching.
+    return inView(scope.current, () => {
+      latestStart.current();
+    });
+  }, [trigger, scope]);
 
   const iconSize = size ?? config.style.size;
   const stroke = strokeWidth ?? config.style.strokeWidth;
@@ -240,6 +309,10 @@ export function useAnimatedIcon(
     onHoverStart: (event, info) => {
       if (config.trigger === "hover") start();
       onHoverStart?.(event, info);
+    },
+    onTap: (event, info) => {
+      if (config.trigger === "click") start();
+      onTap?.(event, info);
     },
   };
 

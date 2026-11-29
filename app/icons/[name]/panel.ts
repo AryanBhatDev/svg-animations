@@ -1,7 +1,7 @@
 // The editor's DialKit panel: maps the animation config to DialKit controls
-// and DialKit's returned values back to the config. Only the Style folder so
-// far; layer folders, add-layer and replay arrive in later tickets.
-import type { IconStyle } from "@/lib/config";
+// and DialKit's returned values back to the config. The trigger select and
+// the Style folder so far; layer folders and add-layer arrive in later tickets.
+import type { IconStyle, Trigger } from "@/lib/config";
 
 /** The swatch shown when the colour is `currentColor`, until one is picked. */
 const FALLBACK_SWATCH = "#10b981";
@@ -39,5 +39,39 @@ export function styleFromPanel({ Style }: PanelValues): IconStyle {
     strokeWidth: Style.strokeWidth,
     absoluteStrokeWidth: Style.absoluteStrokeWidth,
     color: Style.useCurrentColor ? "currentColor" : Style.color,
+  };
+}
+
+/** Every trigger, in the order the panel lists them. */
+export const TRIGGERS: { value: Trigger; label: string }[] = [
+  { value: "hover", label: "Hover" },
+  { value: "click", label: "Click" },
+  { value: "loop", label: "Loop" },
+  { value: "in-view", label: "In view" },
+  { value: "mount", label: "Mount" },
+  { value: "manual", label: "Manual" },
+];
+
+/** The component-level trigger: a select at the top of the panel, above the folders. */
+export function triggerControl(trigger: Trigger) {
+  return { type: "select" as const, options: TRIGGERS, default: trigger };
+}
+
+export function triggerFromPanel(value: string): Trigger {
+  return TRIGGERS.find((option) => option.value === value)?.value ?? "hover";
+}
+
+/** The inverse of the panel read-back: values to hand DialKit's `setValues`. */
+export function panelValues({ trigger, style }: { trigger: Trigger; style: IconStyle }) {
+  const custom = style.color !== "currentColor";
+  return {
+    trigger,
+    Style: {
+      size: style.size,
+      strokeWidth: style.strokeWidth,
+      absoluteStrokeWidth: style.absoluteStrokeWidth,
+      useCurrentColor: !custom,
+      ...(custom && { color: style.color }),
+    },
   };
 }
