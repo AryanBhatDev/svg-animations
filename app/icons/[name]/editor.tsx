@@ -124,7 +124,7 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
         </div>
         <aside
           aria-label="Controls"
-          className="w-full shrink-0 border-t border-line lg:w-80 lg:overflow-y-auto lg:border-t-0 lg:border-l"
+          className="editor-controls w-full shrink-0 border-t border-line lg:w-80 lg:overflow-y-auto lg:border-t-0 lg:border-l"
         >
           <DialRoot mode="inline" theme={theme} productionEnabled />
         </aside>

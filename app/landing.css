@@ -4,13 +4,15 @@
  * leaks into other pages after a client-side navigation. Colours come from
  * the site tokens in globals.css.
  *
- * Screens: the site header is sticky and 3.5rem tall, so the hero is one
- * screen minus the header and every later section exactly one screen; each
- * section therefore starts on a screen line.
+ * Screens: the site header is sticky and var(--header-h) tall (globals.css),
+ * so the hero is one screen minus the header and every later section exactly
+ * one screen; each section therefore starts on a screen line. Scrolled to
+ * that line, the header lies over a section's top band, so --padt starts
+ * the h2 below it.
  */
 .l-sec {
   --gut: 16px;
-  --padt: 96px; /* the h2's top, from the section's top (the header covers 56) */
+  --padt: calc(var(--header-h) + 40px); /* the h2's top, clear of the header */
   --padb: 48px;
   --hgap: 40px;
   --hpadb: 24px;
@@ -26,7 +28,7 @@
 @media (min-width: 640px) {
   .l-sec {
     --gut: 24px;
-    --padt: 120px;
+    --padt: calc(var(--header-h) + 64px);
     --padb: 72px;
     --hgap: 64px;
     --hpadb: 64px;
@@ -297,23 +299,16 @@
 
 /* ------------------------------------------------------------------ hero */
 
-/* On this page the header is fixed over the sections (opaque, z-40), so
-   the hero is exactly the first screen and every section starts on a
-   screen line. */
-body:has(.l-close) > header {
-  position: fixed;
-  inset-inline: 0;
-}
-
+/* The hero fills the first screen below the sticky header. */
 .l-sec.hero {
   height: auto;
-  min-height: 100svh;
-  padding: calc(3.5rem + var(--hgap)) 0 var(--hpadb);
+  min-height: calc(100svh - var(--header-h));
+  padding: var(--hgap) 0 var(--hpadb);
 }
 
 @media (min-width: 640px) {
   .l-sec.hero {
-    height: 100svh;
+    height: calc(100svh - var(--header-h));
     min-height: 0;
   }
 }

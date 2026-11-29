@@ -50,12 +50,15 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
   const categoryTitle = categories.find((c) => c.id === category)?.title;
 
   // A new filter shows its first results: if the grid was scrolled past, go
-  // back to its top (just under the sticky toolbar; scroll-margin-top says
-  // how tall the header and toolbar are).
+  // back to its top, just under the sticky toolbar. The page's
+  // scroll-padding-top clears the site header, the results' own
+  // scroll-margin-top the toolbar; scrollIntoView honours both.
   function showResultsTop() {
     const results = resultsRef.current;
     if (!results) return;
-    const underToolbar = parseFloat(getComputedStyle(results).scrollMarginTop) || 0;
+    const underToolbar =
+      (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) +
+      (parseFloat(getComputedStyle(results).scrollMarginTop) || 0);
     if (results.getBoundingClientRect().top < underToolbar) {
       results.scrollIntoView({ block: "start" });
     }
@@ -104,7 +107,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
         <h2 id="all-heading" className="sr-only">
           All icons
         </h2>
-        <div className="sticky top-14 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-bg px-4 py-3 sm:-mx-6 sm:flex-nowrap sm:px-6">
+        <div className="sticky top-(--header-h) z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-bg px-4 py-3 sm:-mx-6 sm:flex-nowrap sm:px-6">
           <SearchField value={query} onChange={changeQuery} />
           <label className="sr-only" htmlFor="category-select">
             Category
@@ -130,7 +133,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
         <div className="mt-6 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
           <nav
             aria-label="Categories"
-            className="sticky top-[8.5rem] hidden max-h-[calc(100dvh-10rem)] self-start overflow-y-auto pr-2 lg:block"
+            className="sticky top-[calc(var(--header-h)+5rem)] hidden max-h-[calc(100dvh-var(--header-h)-6.5rem)] self-start overflow-y-auto pr-2 lg:block"
           >
             <ul className="flex flex-col gap-px">
               <CategoryButton
@@ -151,7 +154,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
             </ul>
           </nav>
 
-          <div ref={resultsRef} className="scroll-mt-[11.5rem] sm:scroll-mt-[8.5rem]">
+          <div ref={resultsRef} className="scroll-mt-32 sm:scroll-mt-20">
             {results.length > 0 ? (
               <IconGrid icons={results} reduceMotion={reduceMotion} />
             ) : (
