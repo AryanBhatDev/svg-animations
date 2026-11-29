@@ -5,7 +5,7 @@ import { act, render } from "@testing-library/react";
 import { createRef, type ComponentType, type Ref } from "react";
 import { describe, expect, it } from "vitest";
 import { getIcon } from "@/lib/catalog";
-import { type AnimationLayer, defaultConfig, defaultLayer } from "@/lib/config";
+import { type AnimationLayer, defaultConfig, defaultLayer, type LayerTransition } from "@/lib/config";
 import { AnimatedIcon, type AnimatedIconHandle, generateComponent } from "@/lib/engine";
 import { compileComponent } from "@/test/compile-component";
 import { typecheck } from "@/test/typecheck";
@@ -13,7 +13,7 @@ import { typecheck } from "@/test/typecheck";
 const SHAPES = "path, circle, rect, line, ellipse, polyline, polygon";
 
 /** A quick, linear tween, so tests can sample a whole run in a few frames. */
-const QUICK = { type: "tween", duration: 0.15, ease: [0, 0, 1, 1] } as const;
+const QUICK: LayerTransition & { type: "tween" } = { type: "tween", duration: 0.15, ease: [0, 0, 1, 1] };
 
 type Pose = { rotate: number; scale: number; x: number; y: number };
 
@@ -148,7 +148,7 @@ describe("Engine: presets", () => {
 });
 
 describe("Engine: timing", () => {
-  const SPRING = { type: "spring", bounce: 0.4, visualDuration: 0.15 } as const;
+  const SPRING: LayerTransition = { type: "spring", bounce: 0.4, visualDuration: 0.15 };
 
   it.each(PRESETS)("plays %s on a spring and settles at rest", async (preset) => {
     const { read, rest } = PRESET_BEHAVIOUR[preset];
