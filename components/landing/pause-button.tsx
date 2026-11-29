@@ -37,7 +37,7 @@ export function PauseButton({
       type="button"
       onClick={onToggle}
       aria-label={paused ? `Play the ${label}` : `Pause the ${label}`}
-      className={`l-disc ${className}`}
+      className={`btn btn-secondary btn-icon rounded-full ${className}`}
     >
       {paused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
     </button>

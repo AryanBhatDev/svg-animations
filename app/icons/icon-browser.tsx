@@ -76,7 +76,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
   const summary = describeResults(results.length, deferredQuery.trim(), categoryTitle);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16">
+    <div className="page-wrap pt-12 pb-20 sm:pt-16">
       <header className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <h1 className="text-h1 text-balance">Every Lucide icon, ready to animate</h1>

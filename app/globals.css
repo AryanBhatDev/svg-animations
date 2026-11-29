@@ -156,6 +156,29 @@
  */
 :root {
   --header-h: 3.5rem;
+  /* The page's side gutter: 24px on a phone, 48 on a tablet, 80 from 1024. */
+  --gut: 1.5rem;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --gut: 3rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --gut: 5rem;
+  }
+}
+
+/*
+ * The one content column for the header, every page and the footer: 1280px
+ * at most, --gut from each side below that, so every page shares its edges.
+ */
+@utility page-wrap {
+  width: min(100% - 2 * var(--gut), 80rem);
+  margin-inline: auto;
 }
 
 @layer base {
