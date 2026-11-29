@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { getIcon } from "@/lib/catalog";
 import { configFields, DOCS_ICON, docsExamples, layerFields, propRows, triggerDetails } from "@/lib/docs";
 import { componentName, type Trigger } from "@/lib/engine";
+import { editorHref } from "@/lib/url-state";
 import { TriggerDemo } from "./trigger-demos";
 
 export const metadata: Metadata = {
@@ -54,7 +55,7 @@ export default async function DocsPage() {
           <p className="mt-4 text-lg leading-relaxed text-pretty text-muted">
             Every icon you copy from the editor is one self-contained file. The examples below use{" "}
             <Code>{Name}</Code>, copied from the{" "}
-            <TextLink href={`/icons/${DOCS_ICON}`}>{DOCS_ICON} editor</TextLink> with its default settings.
+            <TextLink href={editorHref(DOCS_ICON)}>{DOCS_ICON} editor</TextLink> with its default settings.
             Your file has the same shape, with your icon&apos;s name and the values you tuned.
           </p>
         </header>

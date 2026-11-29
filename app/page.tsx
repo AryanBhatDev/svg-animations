@@ -9,7 +9,8 @@ import { StackShowcase } from "@/components/landing/stack-showcase";
 import { CopyCode } from "@/components/landing/copy-code";
 import { getIcon } from "@/lib/catalog";
 import { componentName, generateComponent } from "@/lib/engine";
-import { editorHref, HERO_DIALS, HERO_ICON, heroConfig, STACK_CONFIG, STACK_ICON, WALL } from "@/lib/landing";
+import { HERO_DIALS, HERO_ICON, heroConfig, STACK_CONFIG, STACK_ICON, WALL } from "@/lib/landing";
+import { editorHref } from "@/lib/url-state";
 import { site } from "@/lib/site";
 import "./landing.css";
 

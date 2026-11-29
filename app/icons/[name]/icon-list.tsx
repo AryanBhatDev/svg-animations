@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import { createIconSearch, type SearchableIcon } from "@/lib/icon-search";
+import { editorHref } from "@/lib/url-state";
 import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 
 // The editor's compact, virtualized, searchable list of every icon. Every
@@ -124,7 +125,7 @@ export function IconList({
   /** Opens an icon's editor, carrying the current settings in the query string. */
   function open(name: string) {
     savedScrollTop = viewportRef.current?.scrollTop ?? null;
-    router.push(`/icons/${name}${window.location.search}`, { scroll: false });
+    router.push(editorHref(name, window.location.search), { scroll: false });
   }
 
   function onInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -216,16 +217,16 @@ export function IconList({
                   style={{ height: rowHeight, transform: `translateY(${i * rowHeight}px)` }}
                 >
                   <Link
-                    href={`/icons/${name}`}
+                    href={editorHref(name)}
                     data-index={i}
                     tabIndex={i === tabRow ? 0 : -1}
                     aria-current={name === current ? "page" : undefined}
                     // Prefetched on intent, not as rows scroll by.
                     prefetch={false}
-                    onPointerEnter={() => router.prefetch(`/icons/${name}`)}
+                    onPointerEnter={() => router.prefetch(editorHref(name))}
                     onFocus={() => {
                       setActive(i);
-                      router.prefetch(`/icons/${name}`);
+                      router.prefetch(editorHref(name));
                     }}
                     onNavigate={(event) => {
                       event.preventDefault();

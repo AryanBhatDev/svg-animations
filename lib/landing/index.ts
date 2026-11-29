@@ -1,24 +1,26 @@
 // The landing page's demo configs. Every one is a real AnimatedIconConfig:
 // the page renders it through the Engine and links it into the editor, so a
-// visitor who opens a tile gets exactly what they saw.
-import { type AnimatedIconConfig, type AnimationLayer, defaultConfig, defaultLayer } from "@/lib/config";
-import { configToSearchParams } from "@/lib/url-state";
+// visitor who opens a tile gets exactly what they saw (links: `editorHref`
+// from lib/url-state).
+import {
+  type AnimatedIconConfig,
+  type AnimationLayer,
+  defaultConfig,
+  defaultLayer,
+  type Ease,
+} from "@/lib/config";
 
-const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
-const EASE_IN_OUT: [number, number, number, number] = [0.65, 0, 0.35, 1];
+const EASE_OUT: Ease = [0.22, 1, 0.36, 1];
+const EASE_IN_OUT: Ease = [0.65, 0, 0.35, 1];
 
-function layer(partial: Partial<AnimationLayer>): AnimationLayer {
+/** A demo layer: the default layer with some fields changed. */
+function demoLayer(partial: Partial<AnimationLayer>): AnimationLayer {
   return { ...defaultLayer, ...partial };
 }
 
-function config(layers: AnimationLayer[], trigger: AnimatedIconConfig["trigger"] = "loop"): AnimatedIconConfig {
+/** A demo config: the default style with these layers (looping unless told otherwise). */
+function demoConfig(layers: AnimationLayer[], trigger: AnimatedIconConfig["trigger"] = "loop"): AnimatedIconConfig {
   return { ...defaultConfig, trigger, layers };
-}
-
-/** The editor URL that reproduces a config for an icon. */
-export function editorHref(name: string, value: AnimatedIconConfig) {
-  const query = configToSearchParams(value);
-  return `/icons/${name}${query && `?${query}`}`;
 }
 
 // ---------------------------------------------------------------- hero
@@ -34,8 +36,8 @@ export function heroConfig({ bounce, duration, strokeWidth }: typeof HERO_DIALS)
     trigger: "hover",
     style: { ...defaultConfig.style, strokeWidth },
     layers: [
-      layer({ preset: "draw", target: "parts", stagger: 0.08 }),
-      layer({
+      demoLayer({ preset: "draw", target: "parts", stagger: 0.08 }),
+      demoLayer({
         preset: "wiggle",
         target: "whole",
         stagger: 0,
@@ -80,10 +82,10 @@ export const WALL: { name: string; config: AnimatedIconConfig }[] = [
 ].map(([name, partial], i) => ({
   name: name as string,
   // A small offset per tile, so neighbours with similar timing don't sync.
-  config: config([layer({ stagger: 0, ...(partial as Partial<AnimationLayer>), delay: (i % 5) * 0.15, repeat: Infinity })]),
+  config: demoConfig([demoLayer({ stagger: 0, ...(partial as Partial<AnimationLayer>), delay: (i % 5) * 0.15, repeat: Infinity })]),
 }));
 
-function tween(duration: number, ease: [number, number, number, number] = EASE_OUT) {
+function tween(duration: number, ease: Ease = EASE_OUT) {
   return { type: "tween" as const, duration, ease };
 }
 
@@ -93,9 +95,9 @@ export const STACK_ICON = "rocket";
 
 /** The stacking showcase: draw on, then pop, then wiggle, each after the last. */
 export const STACK_LAYERS: AnimationLayer[] = [
-  layer({ preset: "draw", target: "parts", stagger: 0.12, transition: tween(0.6) }),
-  layer({ preset: "pop", target: "whole", stagger: 0, start: "after", transition: { type: "spring", bounce: 0.5, visualDuration: 0.4 } }),
-  layer({ preset: "wiggle", target: "whole", stagger: 0, start: "after", transition: { type: "spring", bounce: 0.6, visualDuration: 0.5 } }),
+  demoLayer({ preset: "draw", target: "parts", stagger: 0.12, transition: tween(0.6) }),
+  demoLayer({ preset: "pop", target: "whole", stagger: 0, start: "after", transition: { type: "spring", bounce: 0.5, visualDuration: 0.4 } }),
+  demoLayer({ preset: "wiggle", target: "whole", stagger: 0, start: "after", transition: { type: "spring", bounce: 0.6, visualDuration: 0.5 } }),
 ];
 
 export const STACK_STEPS = [
@@ -105,4 +107,4 @@ export const STACK_STEPS = [
 ] as const;
 
 /** The full stack as the editor opens it (hover, the default trigger). */
-export const STACK_CONFIG = config(STACK_LAYERS, "hover");
+export const STACK_CONFIG = demoConfig(STACK_LAYERS, "hover");
