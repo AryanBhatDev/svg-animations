@@ -277,8 +277,8 @@
   }
 }
 
-/* The mini-editor keeps DialKit's dials; its versions and copy toolbar
-   belong to the full editor. */
+/* The mini-editor keeps DialKit's dials; its copy toolbar belongs to the
+   full editor. (Versions are hidden everywhere: see globals.css.) */
 .hero-dials .dialkit-panel-toolbar {
   display: none;
 }
@@ -754,6 +754,8 @@
 
 .stack-icon {
   width: clamp(72px, 16vh, 144px);
+  /* Room for the pop's overshoot and the wiggle inside narrow (phone) cards. */
+  max-width: 72%;
   height: auto;
 }
 

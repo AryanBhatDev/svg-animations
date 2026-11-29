@@ -59,6 +59,43 @@ describe("Engine: generated component", () => {
     });
   });
 
+  it.each(["ts", "js"] as const)(
+    "lets overshooting presets draw outside the SVG box (%s output)",
+    async (language) => {
+      const { exports } = await compileIcon("bell", language);
+      const Bell = exports.Bell as ComponentType<Record<string, unknown>>;
+
+      // pulse, pop, wiggle and friends overshoot the 24×24 viewBox; the svg must not crop them.
+      expect(render(<Bell />).container.querySelector("svg")).toHaveAttribute("overflow", "visible");
+      // ...but it stays a plain default the developer can override.
+      expect(render(<Bell overflow="hidden" />).container.querySelector("svg")).toHaveAttribute(
+        "overflow",
+        "hidden",
+      );
+    },
+  );
+
+  it.each(["whole", "parts"] as const)(
+    "scales and turns the %s about its own centre, not a corner",
+    async (target) => {
+      const icon = getIcon("bell")!;
+      const layers = [{ ...defaultConfig.layers[0], preset: "pulse" as const, target, stagger: 0 }];
+      const config = { ...defaultConfig, trigger: "manual" as const, layers };
+      const { exports } = compileComponent(await generateComponent({ name: "bell", nodes: icon.nodes, config }));
+      const Bell = exports.Bell as ComponentType;
+
+      // A corner pivot would push a pulse out past the right and bottom edges.
+      const pivots = render(<Bell />).container.querySelectorAll<SVGGElement>(
+        target === "whole" ? "[data-layer]" : "[data-part]",
+      );
+      expect(pivots.length).toBeGreaterThan(0);
+      pivots.forEach((g) => {
+        expect(g.style.transformBox).toBe("fill-box");
+        expect(g.style.transformOrigin).toBe("center");
+      });
+    },
+  );
+
   it("draws its parts on, one after another, when hovered", async () => {
     const { exports } = await compileIcon("database");
     const Database = exports.Database as ComponentType;

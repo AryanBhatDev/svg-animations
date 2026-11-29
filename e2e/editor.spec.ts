@@ -233,3 +233,46 @@ test("Reset layer restores only that layer", async ({ page }) => {
   await expect(controls.getByRole("slider", { name: "Size" })).toHaveAttribute("aria-valuenow", "48");
   expect(errors).toEqual([]);
 });
+
+test("a shared link with several layers opens in one go, with no console error", async ({ page }) => {
+  const draw = "draw_parts_0.08_after_0_0_0_t_0.5_0.22_1_0.36_1";
+  const rotate = "rotate_whole_0_together_0_0_0_s_0.3_0.5";
+  const pop = "pop_whole_0_after_0.2_inf_1_s_0.4_0.3";
+  // Any console error counts: React's dev warnings (flushSync from inside a
+  // lifecycle) as well as DialKit tripping over a control with no value.
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto(`/icons/bell?trigger=loop&size=48&layer=${draw}&layer=${rotate}&layer=${pop}`);
+  const controls = page.getByRole("complementary", { name: "Controls" });
+  const code = page.getByRole("region", { name: "Code" }).locator('pre[aria-busy="false"] code');
+  await expect(controls.getByText("Layer 3", { exact: true })).toBeVisible();
+  await expect(controls.getByRole("slider", { name: "Size" })).toHaveAttribute("aria-valuenow", "48");
+  await expect(code).toContainText('preset: "pop"');
+  await expect(code).toContainText("repeat: Infinity");
+  await expect(page).toHaveURL(new RegExp(`\\?trigger=loop&size=48&layer=${draw}&layer=${rotate}&layer=${pop}$`));
+
+  // Panel actions still rebuild the folders cleanly.
+  await controls.getByRole("button", { name: "Remove layer 2" }).click();
+  await expect(controls.getByText("Layer 3", { exact: true })).toHaveCount(0);
+  await controls.getByRole("button", { name: "Add layer" }).click();
+  await expect(controls.getByText("Layer 3", { exact: true })).toBeVisible();
+  await controls.getByRole("button", { name: "Reset to default" }).click();
+  await expect(page).toHaveURL(/\/icons\/bell$/);
+  await expect(controls.getByText("Layer 2", { exact: true })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("the panel has no versions UI", async ({ page }) => {
+  await page.goto("/icons/bell");
+  const controls = page.getByRole("complementary", { name: "Controls" });
+  await expect(controls.getByRole("slider", { name: "Size" })).toBeVisible();
+  await expect(controls.getByRole("button", { name: "Copy parameters" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save version" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^All versions/ })).toHaveCount(0);
+  await expect(page.getByRole("listbox", { name: "Versions" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Versions" })).toHaveCount(0);
+});
