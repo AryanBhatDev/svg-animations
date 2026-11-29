@@ -5,7 +5,6 @@
 import { getAllIcons, getIcon } from "@/lib/catalog";
 import { componentName, generateComponent } from "@/lib/engine";
 import { site } from "@/lib/site";
-import { SITE_URL } from "@/lib/site-url";
 import { configFromSearchParams } from "@/lib/url-state";
 
 type RegistryFile = {
@@ -32,6 +31,18 @@ export type Registry = {
   homepage: string;
   items: RegistryItem[];
 };
+
+/**
+ * Response headers for every registry document: public JSON that any client
+ * (the shadcn CLI, a browser) may read. Contents change only with a deploy (a
+ * Lucide or Engine upgrade), so a CDN keeps them a day and serves a stale copy
+ * for up to a week while it refetches. The CLI never caches, so browsers get
+ * a short max-age.
+ */
+export const REGISTRY_HEADERS = {
+  "Cache-Control": "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800",
+  "Access-Control-Allow-Origin": "*",
+} as const;
 
 function entry(name: string): RegistryItem {
   const title = componentName(name);
@@ -63,7 +74,7 @@ export function registryIndex(): Registry {
   return {
     $schema: "https://ui.shadcn.com/schema/registry.json",
     name: site.name.toLowerCase(),
-    homepage: SITE_URL,
+    homepage: site.url,
     items: getAllIcons().map((icon) => entry(icon.name)),
   };
 }

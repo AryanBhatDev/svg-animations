@@ -2,7 +2,6 @@
 import {
   type ReactNode,
   type Ref,
-  useId,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -11,6 +10,7 @@ import {
 } from "react";
 import type { AnimatedIconConfig } from "@/lib/config";
 import { RotateCcw, Undo2 } from "lucide-react";
+import { Segmented } from "@/components/site/segmented";
 import { AnimatedIcon, type AnimatedIconHandle, type IconNode } from "@/lib/engine";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 
@@ -105,22 +105,24 @@ export function Playground({
         <h1 className="mr-auto truncate font-mono text-sm text-ink">{name}</h1>
         {tools}
         <Segmented
-          legend="Background"
+          label="Background"
           options={BACKGROUNDS}
           value={background ?? theme}
           onChange={(value) => {
             savedBackground = value;
             setBackground(value);
           }}
+          className="[&>button]:h-11 [&>button]:px-2.5 lg:[&>button]:h-8"
         />
         <Segmented
-          legend="Preview zoom"
+          label="Preview zoom"
           options={ZOOMS}
           value={zoom}
           onChange={(value) => {
             savedZoom = value;
             setZoom(value);
           }}
+          className="[&>button]:h-11 [&>button]:px-2.5 lg:[&>button]:h-8"
         />
       </div>
 
@@ -201,44 +203,5 @@ export function Playground({
         </ul>
       </div>
     </section>
-  );
-}
-
-/** A segmented control built on native radios, so arrow keys and forms work as usual. */
-function Segmented<T extends string>({
-  legend,
-  options,
-  value,
-  onChange,
-}: {
-  legend: string;
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (value: T) => void;
-}) {
-  // Unique per instance: Next keeps the previous page mounted (hidden), and
-  // radios sharing a name across pages would form one group.
-  const name = useId();
-  return (
-    <fieldset>
-      <legend className="sr-only">{legend}</legend>
-      <div className="flex rounded-md border border-line bg-surface p-0.5">
-        {options.map((option) => (
-          <label key={option.value} className="relative">
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-              className="peer sr-only"
-            />
-            <span className="inline-flex h-11 cursor-pointer items-center rounded px-2.5 text-sm text-muted transition-colors select-none peer-checked:bg-surface-2 peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-accent hover:text-ink lg:h-8">
-              {option.label}
-            </span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }

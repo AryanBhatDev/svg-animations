@@ -12,6 +12,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { StaticIcon } from "@/components/site/static-icon";
 import type { IconNode } from "@/lib/engine";
 import { createIconSearch, type SearchableIcon } from "@/lib/icon-search";
 import { editorHref } from "@/lib/url-state";
@@ -108,25 +109,7 @@ const SIZES = {
 
 /** An icon's still shape. Memoized: rows re-render as the window scrolls. */
 const Glyph = memo(function Glyph({ nodes, size }: { nodes: IconNode | undefined; size: number }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      {nodes?.map(([tag, attrs], i) => {
-        const Tag = tag as "path";
-        return <Tag key={i} {...attrs} />;
-      })}
-    </svg>
-  );
+  return <StaticIcon nodes={nodes} size={size} className="shrink-0" />;
 });
 
 type Tip = { name: string; rect: DOMRect };

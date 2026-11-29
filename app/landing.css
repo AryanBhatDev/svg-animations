@@ -158,28 +158,11 @@
 
 /* --------------------------------------------------------------- buttons */
 
-.l-btn {
-  height: 48px;
-  padding-inline: 20px;
-  font-size: 15px;
-}
-
 .l-btn-row {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 32px;
-}
-
-.l-arrow {
-  transition: transform 150ms var(--ease-out-quint);
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .l-btn:hover .l-arrow,
-  .l-btn:focus-visible .l-arrow {
-    transform: translateX(3px);
-  }
 }
 
 /* ------------------------------------------------------------------ hero */
@@ -658,6 +641,11 @@
   flex-direction: column;
 }
 
+/* The one-time namespace setup sits right above the install command. */
+.walk-code--setup {
+  padding-bottom: 0;
+}
+
 .walk-code--use {
   border-top: 1px solid var(--line);
   white-space: pre-wrap;
@@ -805,26 +793,16 @@
 
 /* ------------------------------------------------------------------ close */
 /* The close and the site footer share the last screen: the close is one
-   screen less the footer's height (the footer as measured at each width). */
+   screen less the footer's live height (--footer-h, set by the footer). */
 .l-close {
-  --footer-h: 304px;
-  min-height: calc(100lvh - var(--footer-h));
+  min-height: calc(100lvh - var(--footer-h, 0px));
 }
 
 @media (min-width: 640px) {
   .l-close {
-    --footer-h: 236px;
-    height: calc(100svh - var(--footer-h));
+    height: calc(100svh - var(--footer-h, 0px));
     min-height: 520px;
   }
-}
-
-.close-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
 }
 
 .close-body {

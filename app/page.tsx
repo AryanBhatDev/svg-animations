@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
-import { ArrowRight } from "lucide-react";
 import { HeroEditor } from "@/components/landing/hero-editor";
 import { IconWall } from "@/components/landing/icon-wall";
 import { Moments } from "@/components/landing/moments";
 import { StackShowcase } from "@/components/landing/stack-showcase";
 import { StatementIcon } from "@/components/landing/statement-icon";
 import { Walkthrough } from "@/components/landing/walkthrough";
-import { CopyButton } from "@/components/site/copy-button";
+import { CloseInstall } from "@/components/landing/close-install";
+import { ArrowLink } from "@/components/site/arrow-link";
 import { getIcon } from "@/lib/catalog";
 import type { IconNode } from "@/lib/engine";
 import {
@@ -17,10 +17,8 @@ import {
   STACK_ICON,
   STATEMENT_ICON,
   WALKTHROUGH,
-  walkthroughConfig,
   WALL,
 } from "@/lib/landing";
-import { installCommand } from "@/lib/registry";
 import { editorHref } from "@/lib/url-state";
 import { site } from "@/lib/site";
 import "./landing.css";
@@ -62,10 +60,6 @@ export default function Home() {
   // lib/landing on the client side.
   const wallNodes = nodesOf(WALL.map((tile) => tile.name));
   const [firstIcon] = WALKTHROUGH.icons;
-  const closeCommand = installCommand({
-    name: firstIcon,
-    config: walkthroughConfig(WALKTHROUGH.presets[0], WALKTHROUGH.triggers[0]),
-  });
 
   return (
     <>
@@ -81,11 +75,10 @@ export default function Home() {
                 command.
               </p>
               <div className="l-btn-row hero-rise">
-                <Link href="/icons" className="btn btn-primary l-btn">
+                <ArrowLink href="/icons" className="btn btn-primary">
                   Browse icons
-                  <ArrowRight aria-hidden="true" className="l-arrow size-4" />
-                </Link>
-                <Link href="/docs" className="btn btn-secondary l-btn">
+                </ArrowLink>
+                <Link href="/docs" className="btn btn-secondary">
                   Read the docs
                 </Link>
               </div>
@@ -171,30 +164,16 @@ export default function Home() {
 
       <section className="l-sec l-close" id="get-started" aria-labelledby="close-h">
         <div className="wrap">
-          <div className="close-head">
-            <div>
-              <h2 id="close-h" className="l-h2">
-                Add an animated icon to your app
-              </h2>
-              <p className="l-sub">
-                No account and nothing to sign. Install from the shadcn registry, or copy the file from the editor.
-              </p>
-            </div>
-            <Link href="/icons" className="btn btn-primary l-btn">
-              Browse icons
-              <ArrowRight aria-hidden="true" className="l-arrow size-4" />
-            </Link>
+          <div>
+            <h2 id="close-h" className="l-h2">
+              Add an animated icon to your app
+            </h2>
+            <p className="l-sub">
+              No account and nothing to sign. Install from the shadcn registry, or copy the file from the editor.
+            </p>
           </div>
           <div className="close-body">
-            <div data-ui className="code-block close-install">
-              <div className="code-block__bar">
-                <span>Install the bell ring with npm</span>
-                <CopyButton text={closeCommand} label="install command" />
-              </div>
-              <pre tabIndex={0} aria-label="Install command">
-                <code>{closeCommand}</code>
-              </pre>
-            </div>
+            <CloseInstall name={firstIcon} label="Install the bell ring with npm" />
             <p className="close-credit">
               Every file takes size, colour, stroke width and a config override, and keeps Lucide&apos;s credit
               comment.{" "}

@@ -9,18 +9,23 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import { CopyButton } from "@/components/site/copy-button";
+import { Segmented } from "@/components/site/segmented";
 import { type CodeLang, highlight } from "@/lib/code";
 import type { AnimatedIconConfig } from "@/lib/config";
 import { type CodeLanguage, generateComponent, type IconNode, usageSnippet } from "@/lib/engine";
 import {
+  componentsJsonRegistries,
   dependencyInstallCommands,
   installCommands,
+  installsByName,
+  namespaceCommands,
   PACKAGE_MANAGERS,
-  type PackageManager,
+  REGISTRY_NAMESPACE,
 } from "@/lib/registry";
+import { setPackageManager, usePackageManager } from "@/lib/registry/use-package-manager";
+import { useSiteUrl } from "@/lib/registry/use-site-url";
 
 type Method = "cli" | "manual";
 
@@ -29,10 +34,12 @@ const METHODS: { value: Method; label: string }[] = [
   { value: "manual", label: "Manual" },
 ];
 
-const LANGUAGES: { value: CodeLanguage; label: string }[] = [
-  { value: "ts", label: "TS" },
-  { value: "js", label: "JS" },
+const LANGUAGES: { value: CodeLanguage; label: string; name: string }[] = [
+  { value: "ts", label: "TS", name: "TypeScript" },
+  { value: "js", label: "JS", name: "JavaScript" },
 ];
+
+const PACKAGE_MANAGER_OPTIONS = PACKAGE_MANAGERS.map((pm) => ({ value: pm, label: pm }));
 
 /** Lines shown before a long file folds behind "Show all". */
 const FOLDED_LINES = 22;
@@ -43,41 +50,6 @@ let savedLanguage: CodeLanguage = "ts";
 const rememberMethod = (method: Method) => {
   savedMethod = method;
 };
-
-// The package manager is a visitor preference shared by every command on the
-// page (and remembered across visits). Storage can be missing or throw (a
-// private window, blocked site data), so it falls back to memory.
-const PM_KEY = "quiver:package-manager";
-let packageManager: PackageManager | null = null;
-const pmListeners = new Set<() => void>();
-
-function getPackageManager(): PackageManager {
-  if (packageManager) return packageManager;
-  try {
-    const stored = localStorage.getItem(PM_KEY);
-    packageManager = PACKAGE_MANAGERS.find((pm) => pm === stored) ?? "npm";
-  } catch {
-    packageManager = "npm";
-  }
-  return packageManager;
-}
-
-function setPackageManager(next: PackageManager) {
-  packageManager = next;
-  try {
-    localStorage.setItem(PM_KEY, next);
-  } catch {}
-  pmListeners.forEach((listener) => listener());
-}
-
-function subscribePackageManager(listener: () => void) {
-  pmListeners.add(listener);
-  return () => pmListeners.delete(listener);
-}
-
-function usePackageManager() {
-  return useSyncExternalStore(subscribePackageManager, getPackageManager, () => "npm" as const);
-}
 
 /**
  * Installation (CLI or manual, per package manager) and usage for the icon as
@@ -171,22 +143,74 @@ export function CodeSection({ name, nodes, config }: { name: string; nodes: Icon
 
 function CliInstall({ name, config, filePath }: { name: string; config: AnimatedIconConfig; filePath: string }) {
   const pm = usePackageManager();
-  const command = useMemo(() => installCommands({ name, config }), [name, config])[pm];
-  return (
+  const siteUrl = useSiteUrl();
+  const command = useMemo(() => installCommands({ name, config, siteUrl }), [name, config, siteUrl])[pm];
+  const adds = (
     <>
-      <p className="max-w-prose leading-7 text-ink-2">
-        Run this in a project set up for shadcn (one with a <code className="code-inline">components.json</code>). It
-        adds <code className="code-inline">{filePath}.tsx</code> with your settings and installs{" "}
-        <code className="code-inline">motion</code>.
-      </p>
-      <CodeFrame
-        className="mt-5"
-        bar={<PackageManagerSwitch />}
-        code={command}
-        lang="shell"
-        copyLabel="install command"
-      />
+      It adds <code className="code-inline">{filePath}.tsx</code> with your settings and installs{" "}
+      <code className="code-inline">motion</code>.
     </>
+  );
+
+  // A namespace name can't carry a config: tuned settings install from their URL.
+  if (!installsByName(config)) {
+    return (
+      <>
+        <p className="max-w-prose leading-7 text-ink-2">
+          Run this in a project set up for shadcn (one with a <code className="code-inline">components.json</code>).
+          Tuned settings install from their own URL, so no registry setup is needed. {adds}
+        </p>
+        <CodeFrame
+          className="mt-5"
+          bar={<PackageManagerSwitch />}
+          code={command}
+          lang="shell"
+          label="Install command"
+          copyLabel="install command"
+        />
+      </>
+    );
+  }
+
+  return (
+    <ol className="flex flex-col">
+      <Step number={1} title="Add the Quiver registry (once per project)">
+        <p className="max-w-prose leading-7 text-ink-2">
+          Run this in a project set up for shadcn (one with a <code className="code-inline">components.json</code>).
+          It registers the <code className="code-inline">{REGISTRY_NAMESPACE}</code> namespace.
+        </p>
+        <CodeFrame
+          className="mt-4"
+          bar={<PackageManagerSwitch />}
+          code={namespaceCommands(siteUrl)[pm]}
+          lang="shell"
+          label="Registry setup command"
+          copyLabel="registry setup command"
+        />
+        <p className="mt-4 max-w-prose leading-7 text-ink-2">
+          Or add it to <code className="code-inline">components.json</code> by hand:
+        </p>
+        <CodeFrame
+          className="mt-4"
+          bar={<FileTab>components.json</FileTab>}
+          code={componentsJsonRegistries(siteUrl)}
+          lang="tsx"
+          label="components.json registries entry"
+          copyLabel="registries entry"
+        />
+      </Step>
+      <Step number={2} title="Add the icon" last>
+        <p className="max-w-prose leading-7 text-ink-2">{adds}</p>
+        <CodeFrame
+          className="mt-4"
+          bar={<PackageManagerSwitch />}
+          code={command}
+          lang="shell"
+          label="Install command"
+          copyLabel="install command"
+        />
+      </Step>
+    </ol>
   );
 }
 
@@ -241,22 +265,16 @@ function ManualInstall({
           bar={
             <>
               <FileTab>{fileName}</FileTab>
-              <div role="group" aria-label="Language" className="segmented shrink-0 border-0 bg-transparent [&>button]:px-2.5">
-                {LANGUAGES.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-pressed={language === option.value}
-                    onClick={() => {
-                      savedLanguage = option.value;
-                      setLanguage(option.value);
-                    }}
-                  >
-                    <span aria-hidden>{option.label}</span>
-                    <span className="sr-only">{option.value === "ts" ? "TypeScript" : "JavaScript"}</span>
-                  </button>
-                ))}
-              </div>
+              <Segmented
+                label="Language"
+                options={LANGUAGES}
+                value={language}
+                onChange={(next) => {
+                  savedLanguage = next;
+                  setLanguage(next);
+                }}
+                plain
+              />
             </>
           }
           code={code}
@@ -302,15 +320,14 @@ function Step({
 }
 
 function PackageManagerSwitch() {
-  const pm = usePackageManager();
   return (
-    <div role="group" aria-label="Package manager" className="segmented shrink-0 border-0 bg-transparent [&>button]:px-2.5">
-      {PACKAGE_MANAGERS.map((option) => (
-        <button key={option} type="button" aria-pressed={pm === option} onClick={() => setPackageManager(option)}>
-          {option}
-        </button>
-      ))}
-    </div>
+    <Segmented
+      label="Package manager"
+      options={PACKAGE_MANAGER_OPTIONS}
+      value={usePackageManager()}
+      onChange={setPackageManager}
+      plain
+    />
   );
 }
 
@@ -333,6 +350,7 @@ function CodeFrame({
   code,
   placeholder = "",
   lang,
+  label,
   copyLabel,
   foldable = false,
   className = "",
@@ -341,6 +359,8 @@ function CodeFrame({
   code: string | undefined;
   placeholder?: string;
   lang: CodeLang;
+  /** Accessible name for the code itself. */
+  label?: string;
   copyLabel: string;
   foldable?: boolean;
   className?: string;
@@ -371,10 +391,12 @@ function CodeFrame({
       <div className="relative">
         <pre
           id={preId}
+          aria-label={label}
           aria-busy={foldable ? code === undefined : undefined}
           tabIndex={0}
           className={folded ? "overflow-y-hidden" : undefined}
-          style={folded ? { maxHeight: `${FOLDED_LINES * 1.7 + 2}em` } : undefined}
+          // The lines at the pre's own line height (--code-line, globals.css), plus its padding.
+          style={folded ? { maxHeight: `calc(${FOLDED_LINES} * var(--code-line) * 1em + 2em)` } : undefined}
         >
           <code dangerouslySetInnerHTML={{ __html: html }} />
         </pre>

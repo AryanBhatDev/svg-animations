@@ -31,23 +31,38 @@ test("tuning a dial updates the URL and the code, and the code copies", async ({
   expect(copied).toContain("export const BellConfig");
 });
 
-test("the install command follows the config and the chosen package manager", async ({ page }) => {
+test("the default config installs by name through the @quiver-svg namespace", async ({ page, baseURL }) => {
+  await page.goto("/icons/bell");
+  const cli = page.getByRole("region", { name: "Code" }).getByRole("tabpanel", { name: "CLI" });
+  // Without NEXT_PUBLIC_SITE_URL the template points at the page's own origin.
+  await expect(cli.getByLabel("Registry setup command", { exact: true })).toHaveText(
+    `npx shadcn@latest registry add @quiver-svg=${baseURL}/r/{name}.json`,
+  );
+  await expect(cli.getByLabel("Install command", { exact: true })).toHaveText("npx shadcn@latest add @quiver-svg/bell");
+  await expect(cli.getByLabel("components.json registries entry", { exact: true })).toContainText(`"@quiver-svg": "${baseURL}/r/{name}.json"`);
+});
+
+test("a tuned config installs from its direct URL and follows the package manager", async ({ page, baseURL }) => {
   await page.goto("/icons/bell?trigger=loop");
   const codePanel = page.getByRole("region", { name: "Code" });
   const cli = codePanel.getByRole("tabpanel", { name: "CLI" });
-  await expect(cli.locator("pre code")).toHaveText(/^npx shadcn@latest add "http:\/\/[^"]+\/r\/bell\.json\?trigger=loop"$/);
+  const command = cli.getByLabel("Install command", { exact: true });
+  await expect(command).toHaveText(`npx shadcn@latest add "${baseURL}/r/bell.json?trigger=loop"`);
+  await expect(cli.getByLabel("Registry setup command", { exact: true })).toHaveCount(0);
 
   await cli.getByRole("button", { name: "pnpm" }).click();
-  await expect(cli.locator("pre code")).toHaveText(/^pnpm dlx shadcn@latest add "/);
+  await expect(command).toHaveText(/^pnpm dlx shadcn@latest add "/);
   await cli.getByRole("button", { name: "Copy install command" }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await cli.locator("pre code").innerText());
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await command.innerText());
 
   // One choice for the whole page: the manual install uses it too, and it is remembered.
   await codePanel.getByRole("tab", { name: "Manual" }).click();
   const manual = codePanel.getByRole("tabpanel", { name: "Manual" });
   await expect(manual.locator("pre code").first()).toHaveText("pnpm add motion");
   await page.reload();
-  await expect(codePanel.getByRole("tabpanel", { name: "CLI" }).locator("pre code")).toHaveText(/^pnpm dlx /);
+  await expect(codePanel.getByRole("tabpanel", { name: "CLI" }).getByLabel("Install command", { exact: true })).toHaveText(
+    /^pnpm dlx /,
+  );
 });
 
 test("the install tabs work from the keyboard, and the long file folds", async ({ page }) => {
