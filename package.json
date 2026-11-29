@@ -25,7 +25,8 @@
     "next": "16.4.6",
     "prettier": "^3.10.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "sugar-high": "^2.7.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
