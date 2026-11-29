@@ -145,6 +145,16 @@ describe("Engine: generated component", () => {
     expect(source).toMatch(/ISC/);
   });
 
+  it("makes no licence or source-code claim for Quiver itself", async () => {
+    const { source } = await compileIcon("alarm-clock-check");
+
+    expect(source).not.toMatch(/open[ -]source/i);
+    expect(source).not.toMatch(/github/i);
+    // The only MIT mention allowed is Feather's, inside Lucide's own copyright notice.
+    expect(source.match(/\bMIT\b/g)).toEqual(["MIT"]);
+    expect(source).toMatch(/Feather \(MIT\)/);
+  });
+
   it("is formatted (Prettier-clean) TypeScript", async () => {
     const { source } = await compileIcon("bell");
     expect(await prettier.check(source, { parser: "typescript" })).toBe(true);
