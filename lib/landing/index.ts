@@ -176,8 +176,8 @@ export const WALKTHROUGH = {
  */
 export function walkthroughConfig(preset: Preset, trigger: Trigger): AnimatedIconConfig {
   if (preset === "draw") return { ...defaultConfig, trigger };
-  const { repeatDelay: _, ...layer } = WALL_PRESETS[preset];
-  return demoConfig([demoLayer({ stagger: 0, ...layer, preset })], trigger);
+  // The wall's loop for this preset, played once (the trigger decides when).
+  return demoConfig([demoLayer({ stagger: 0, ...WALL_PRESETS[preset], repeatDelay: 0, preset })], trigger);
 }
 
 // ---------------------------------------------------------------- stack

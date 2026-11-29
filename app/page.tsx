@@ -10,7 +10,7 @@ import { StatementIcon } from "@/components/landing/statement-icon";
 import { Walkthrough } from "@/components/landing/walkthrough";
 import { CopyButton } from "@/components/site/copy-button";
 import { getIcon } from "@/lib/catalog";
-import { generateComponent, type IconNode } from "@/lib/engine";
+import type { IconNode } from "@/lib/engine";
 import {
   HERO_ICONS,
   STACK_CONFIG,
@@ -57,19 +57,21 @@ function nodesOf<T extends string>(names: readonly T[]) {
   close-word, buttons solid. The site's own header, footer, tokens (warm graphite, one lime
   accent) and Geist stay: the spec fixes them, so the nav, footer, mark and type deals do not apply.
 */
-export default async function Home() {
-  const wall = WALL.map((tile) => ({ ...tile, nodes: nodes(tile.name) }));
+export default function Home() {
+  // Client components get only the icons' shapes; their configs live in
+  // lib/landing on the client side.
+  const wallNodes = nodesOf(WALL.map((tile) => tile.name));
   const [firstIcon] = WALKTHROUGH.icons;
-  const firstConfig = walkthroughConfig(WALKTHROUGH.presets[0], WALKTHROUGH.triggers[0]);
-  // The real generated file for the walkthrough's first picks.
-  const code = await generateComponent({ name: firstIcon, nodes: nodes(firstIcon), config: firstConfig, language: "ts" });
-  const closeCommand = installCommand({ name: firstIcon, config: firstConfig });
+  const closeCommand = installCommand({
+    name: firstIcon,
+    config: walkthroughConfig(WALKTHROUGH.presets[0], WALKTHROUGH.triggers[0]),
+  });
 
   return (
     <>
       <section className="l-sec hero" data-enter aria-labelledby="hero-h">
         <div className="wrap">
-          <div className="hero-grid">
+          <div className="hero-text hero-grid">
             <div className="hero__text">
               <h1 id="hero-h" className="l-h1">
                 <Words text="Animated Lucide icons for React" />
@@ -128,7 +130,7 @@ export default async function Home() {
 
       <section className="l-sec" id="presets" aria-labelledby="presets-h">
         <div className="wrap">
-          <IconWall icons={wall}>
+          <IconWall nodes={wallNodes}>
             <h2 id="presets-h" className="l-h2">
               Nine motion presets for any icon
             </h2>
@@ -144,7 +146,7 @@ export default async function Home() {
           <h2 id="how-h" className="l-h2">
             Pick an icon, tune it, install it
           </h2>
-          <Walkthrough nodes={nodesOf(WALKTHROUGH.icons)} initialCode={code} />
+          <Walkthrough nodes={nodesOf(WALKTHROUGH.icons)} />
         </div>
       </section>
 
@@ -175,8 +177,7 @@ export default async function Home() {
                 Add an animated icon to your app
               </h2>
               <p className="l-sub">
-                No account and nothing to sign. Every file keeps the Lucide credit comment, so attribution travels
-                with it.
+                No account and nothing to sign. Install from the shadcn registry, or copy the file from the editor.
               </p>
             </div>
             <Link href="/icons" className="btn btn-primary l-btn">
@@ -194,28 +195,13 @@ export default async function Home() {
                 <code>{closeCommand}</code>
               </pre>
             </div>
-            <ul className="close-facts">
-              <li>
-                <h3 className="l-h3">Icons by Lucide, ISC</h3>
-                <p>
-                  The shapes are Lucide&apos;s, used under the{" "}
-                  <a href={site.lucideLicenseUrl} className="link">
-                    ISC License
-                  </a>
-                  .
-                </p>
-              </li>
-              <li>
-                <h3 className="l-h3">Props every file accepts</h3>
-                <p>
-                  Size, colour, stroke width and a config override.{" "}
-                  <Link href="/docs" className="link">
-                    Read the props
-                  </Link>
-                  .
-                </p>
-              </li>
-            </ul>
+            <p className="close-credit">
+              Every file takes size, colour, stroke width and a config override, and keeps Lucide&apos;s credit
+              comment.{" "}
+              <Link href="/docs" className="link">
+                Read the props
+              </Link>
+            </p>
           </div>
           <p className="close-word" aria-hidden="true">
             {site.name}

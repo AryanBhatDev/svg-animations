@@ -3,11 +3,9 @@ import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AnimatedIcon, type AnimatedIconHandle, type IconNode, type Preset } from "@/lib/engine";
-import { WALL_PRESETS, wallConfig, type WallTile } from "@/lib/landing";
+import { WALL, WALL_PRESETS, wallConfig } from "@/lib/landing";
 import { editorHref } from "@/lib/url-state";
 import { PauseButton } from "./pause-button";
-
-export type WallIcon = WallTile & { nodes: IconNode };
 
 type Choice = Preset | "mix";
 const CHOICES: Choice[] = ["mix", ...(Object.keys(WALL_PRESETS) as Preset[])];
@@ -38,7 +36,8 @@ function useColumns() {
  * reduced motion every icon rests (the Engine's default); the pause button
  * stops them all, and they stop by themselves while the wall is off screen.
  */
-export function IconWall({ icons, children }: { icons: WallIcon[]; children: ReactNode }) {
+export function IconWall({ nodes, children }: { nodes: Record<string, IconNode>; children: ReactNode }) {
+  const icons = WALL;
   const refs = useRef<(AnimatedIconHandle | null)[]>([]);
   const wall = useRef<HTMLUListElement>(null);
   const [choice, setChoice] = useState<Choice>("mix");
@@ -118,13 +117,16 @@ export function IconWall({ icons, children }: { icons: WallIcon[]; children: Rea
                 onPointerEnter={() => {
                   if (!resting) refs.current[i]?.start();
                 }}
+                onFocus={() => {
+                  if (!resting) refs.current[i]?.start();
+                }}
               >
                 <AnimatedIcon
                   key={`${choice}-${columns}-${resting}`}
                   ref={(handle) => {
                     refs.current[i] = handle;
                   }}
-                  nodes={icon.nodes}
+                  nodes={nodes[icon.name]}
                   defaults={resting ? { ...config, trigger: "manual" } : config}
                   size={32}
                   className="wall-icon"

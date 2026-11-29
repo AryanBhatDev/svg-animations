@@ -24,10 +24,10 @@ const cap = (word: string) => word[0].toUpperCase() + word.slice(1);
 /**
  * Pick, tune, copy: the editor's three steps in one panel. The preview runs
  * the real Engine, the install command comes from the registry helper, and
- * the file is the real generated component (the first one rendered on the
- * server, the rest generated here as you change the picks).
+ * the file is the real generated component, generated here (Prettier loads
+ * on first use) once the Manual tab is open.
  */
-export function Walkthrough({ nodes, initialCode }: { nodes: Record<IconName, IconNode>; initialCode: string }) {
+export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
   const [name, setName] = useState<IconName>(WALKTHROUGH.icons[0]);
   const [preset, setPreset] = useState<Preset>(WALKTHROUGH.presets[0]);
   const [trigger, setTrigger] = useState<Trigger>(WALKTHROUGH.triggers[0]);
@@ -37,13 +37,12 @@ export function Walkthrough({ nodes, initialCode }: { nodes: Record<IconName, Ic
   const command = installCommand({ name, config }, pm);
   const fileName = `${componentName(name)}.tsx`;
 
-  // The generated file for the current picks; the first is the server's.
-  const first = `${WALKTHROUGH.icons[0]}|${WALKTHROUGH.presets[0]}|${WALKTHROUGH.triggers[0]}`;
+  // The generated file for the current picks, kept per pick.
   const key = `${name}|${preset}|${trigger}`;
-  const [files, setFiles] = useState<Record<string, string>>({ [first]: initialCode });
+  const [files, setFiles] = useState<Record<string, string>>({});
   const code = files[key];
   useEffect(() => {
-    if (files[key] !== undefined) return;
+    if (way !== "manual" || files[key] !== undefined) return;
     let live = true;
     generateComponent({ name, nodes: nodes[name], config, language: "ts" }).then((source) => {
       if (live) setFiles((all) => ({ ...all, [key]: source }));
@@ -51,7 +50,7 @@ export function Walkthrough({ nodes, initialCode }: { nodes: Record<IconName, Ic
     return () => {
       live = false;
     };
-  }, [files, key, name, nodes, config]);
+  }, [way, files, key, name, nodes, config]);
 
   // Each change plays the preview once, whatever its trigger.
   const icon = useRef<AnimatedIconHandle>(null);
