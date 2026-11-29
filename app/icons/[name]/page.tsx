@@ -33,5 +33,6 @@ export default async function IconPage({ params }: PageProps<"/icons/[name]">) {
   const icon = getIcon(name);
   if (!icon) notFound();
 
-  return <Editor name={icon.name} nodes={icon.nodes} />;
+  // Keyed so an editor never carries one icon's state over to another.
+  return <Editor key={icon.name} name={icon.name} nodes={icon.nodes} />;
 }

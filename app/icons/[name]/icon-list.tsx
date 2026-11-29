@@ -122,10 +122,10 @@ export function IconList({
     setActive(i);
   }
 
-  /** Opens an icon's editor, carrying the current settings in the query string. */
+  /** Opens an icon's editor with its default settings (they never carry over). */
   function open(name: string) {
     savedScrollTop = viewportRef.current?.scrollTop ?? null;
-    router.push(editorHref(name, window.location.search), { scroll: false });
+    router.push(editorHref(name), { scroll: false });
   }
 
   function onInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
