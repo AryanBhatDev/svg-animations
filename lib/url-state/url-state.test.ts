@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type AnimatedIconConfig, defaultConfig, defaultLayer } from "@/lib/config";
-import { configFromSearchParams, configToSearchParams } from "@/lib/url-state";
+import { configFromSearchParams, configToSearchParams, editorHref } from "@/lib/url-state";
 
 const roundTrip = (config: AnimatedIconConfig) =>
   configFromSearchParams(new URLSearchParams(configToSearchParams(config)));
@@ -56,6 +56,15 @@ describe("URL state", () => {
     ]);
     expect(query).not.toMatch(/%/);
     expect(roundTrip(config)).toEqual(config);
+  });
+
+  it("links to an icon's editor with a config, a query string, or nothing", () => {
+    expect(editorHref("bell")).toBe("/icons/bell");
+    expect(editorHref("bell", defaultConfig)).toBe("/icons/bell");
+    expect(editorHref("bell", { ...defaultConfig, trigger: "loop" })).toBe("/icons/bell?trigger=loop");
+    expect(editorHref("bell", "?trigger=loop&size=48")).toBe("/icons/bell?trigger=loop&size=48");
+    expect(editorHref("bell", "trigger=loop")).toBe("/icons/bell?trigger=loop");
+    expect(editorHref("bell", "")).toBe("/icons/bell");
   });
 
   it("omits layers that equal the default", () => {

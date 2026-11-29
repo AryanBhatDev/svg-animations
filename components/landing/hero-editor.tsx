@@ -5,7 +5,8 @@ import { RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatedIcon, type AnimatedIconHandle, type IconNode } from "@/lib/engine";
-import { editorHref, HERO_DIALS, HERO_ICON, heroConfig } from "@/lib/landing";
+import { HERO_DIALS, HERO_ICON, heroConfig } from "@/lib/landing";
+import { editorHref } from "@/lib/url-state";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 
 // Slider ranges and steps stay inside the config's RANGES (stroke width on its

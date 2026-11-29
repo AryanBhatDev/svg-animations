@@ -40,6 +40,15 @@ function encodeLayer(layer: AnimationLayer): string {
   ].join(SEP);
 }
 
+/**
+ * The editor route for an icon: `/icons/<name>`, plus the query that
+ * reproduces a config, or a query string as is (with or without its `?`).
+ */
+export function editorHref(name: string, state?: AnimatedIconConfig | string): string {
+  const query = typeof state === "object" ? configToSearchParams(state) : (state ?? "").replace(/^\?/, "");
+  return `/icons/${name}${query && `?${query}`}`;
+}
+
 /** Serialises a config to a query string (no leading `?`; "" for the default config). */
 export function configToSearchParams(config: AnimatedIconConfig): string {
   const params = new URLSearchParams();

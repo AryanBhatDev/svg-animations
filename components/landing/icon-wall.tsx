@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { type ReactNode, useRef } from "react";
 import { AnimatedIcon, type AnimatedIconConfig, type AnimatedIconHandle, type IconNode } from "@/lib/engine";
-import { editorHref } from "@/lib/landing";
+import { editorHref } from "@/lib/url-state";
 import { PauseButton, usePaused } from "./pause-button";
 
 export type WallIcon = { name: string; nodes: IconNode; config: AnimatedIconConfig };
