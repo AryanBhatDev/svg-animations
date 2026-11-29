@@ -1,10 +1,10 @@
-import { render, waitFor } from "@testing-library/react";
+import { act, render, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ComponentType } from "react";
-import { describe, expect, it } from "vitest";
+import { type ComponentType, createRef } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getIcon } from "@/lib/catalog";
 import { type AnimatedIconConfig, defaultConfig } from "@/lib/config";
-import { generateComponent } from "@/lib/engine";
+import { type AnimatedIconHandle, generateComponent } from "@/lib/engine";
 import { compileComponent } from "@/test/compile-component";
 import { typecheck } from "@/test/typecheck";
 
@@ -142,5 +142,176 @@ describe("Engine: generated component", () => {
     expect(exports).toHaveProperty("AlarmClockCheckConfig", defaultConfig);
     expect(source).toMatch(/Lucide/);
     expect(source).toMatch(/ISC/);
+  });
+});
+
+describe("Engine: triggers", () => {
+  function renderWith(config: Partial<AnimatedIconConfig>, props: Record<string, unknown> = {}) {
+    const icon = getIcon("database")!;
+    const source = generateComponent({
+      name: "database",
+      nodes: icon.nodes,
+      config: { ...defaultConfig, ...config },
+    });
+    const Database = compileComponent(source).exports.Database as ComponentType<Record<string, unknown>>;
+    const ref = createRef<AnimatedIconHandle>();
+    const { container } = render(<Database ref={ref} {...props} />);
+    const svg = container.querySelector("svg")!;
+    const first = svg.querySelector("ellipse")!;
+    return { svg, first, ref };
+  }
+
+  /** Waits long enough for any animation that was going to start to have started. */
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
+
+  it("click: draws on when clicked, not when hovered", async () => {
+    const { svg, first } = renderWith({ trigger: "click" });
+
+    await userEvent.hover(svg);
+    await settle();
+    expect(first).not.toHaveAttribute("stroke-dasharray");
+
+    await userEvent.click(svg);
+    await waitFor(() => expect(drawn(first)).toBeGreaterThan(0));
+  });
+
+  it("mount: draws on as soon as it mounts", async () => {
+    const { first } = renderWith({ trigger: "mount" });
+    await waitFor(() => expect(drawn(first)).toBeGreaterThan(0));
+    await waitFor(() => expect(drawn(first)).toBe(1), { timeout: 2000 });
+  });
+
+  it("loop: starts on its own and plays again each time it finishes", async () => {
+    const quick: AnimatedIconConfig["layers"] = [
+      { ...defaultConfig.layers[0], stagger: 0, transition: { type: "tween", duration: 0.15, ease: [0, 0, 1, 1] } },
+    ];
+    const { first } = renderWith({ trigger: "loop", layers: quick });
+
+    await waitFor(() => expect(drawn(first)).toBeGreaterThan(0.5));
+    // Once a pass finishes, the next one starts over from undrawn.
+    await waitFor(() => expect(drawn(first)).toBeLessThan(0.5), { timeout: 1000 });
+    await waitFor(() => expect(drawn(first)).toBeGreaterThan(0.5), { timeout: 1000 });
+  });
+
+  it("manual: does nothing on its own; ref.start() plays and ref.stop() halts it", async () => {
+    const { svg, first, ref } = renderWith({ trigger: "manual" });
+
+    await userEvent.hover(svg);
+    await userEvent.click(svg);
+    await settle();
+    expect(first).not.toHaveAttribute("stroke-dasharray");
+
+    act(() => ref.current!.start());
+    await waitFor(() => expect(drawn(first)).toBeGreaterThan(0));
+
+    act(() => ref.current!.stop());
+    await settle(); // let the last frame render
+    const halted = drawn(first);
+    expect(halted).toBeLessThan(1);
+    await settle();
+    expect(drawn(first)).toBe(halted);
+  });
+
+  it("ref.start() replays a one-shot trigger from the beginning", async () => {
+    const { first, ref } = renderWith({ trigger: "mount" });
+    await waitFor(() => expect(drawn(first)).toBe(1), { timeout: 2000 });
+
+    act(() => ref.current!.start());
+    await waitFor(() => expect(drawn(first)).toBeLessThan(1));
+    await waitFor(() => expect(drawn(first)).toBe(1), { timeout: 2000 });
+  });
+
+  it("ref.stop() ends a loop", async () => {
+    const quick: AnimatedIconConfig["layers"] = [
+      { ...defaultConfig.layers[0], stagger: 0, transition: { type: "tween", duration: 0.15, ease: [0, 0, 1, 1] } },
+    ];
+    const { first, ref } = renderWith({ trigger: "loop", layers: quick });
+    await waitFor(() => expect(drawn(first)).toBeGreaterThan(0));
+
+    act(() => ref.current!.stop());
+    await settle();
+    const halted = drawn(first);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(drawn(first)).toBe(halted);
+  });
+
+  describe("under prefers-reduced-motion", () => {
+    beforeEach(() => {
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query.includes("prefers-reduced-motion: reduce"),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it.each(["mount", "loop"] as const)("%s: shows the final state without animating", async (trigger) => {
+      const { first } = renderWith({ trigger });
+      await settle();
+      expect(first).not.toHaveAttribute("stroke-dasharray");
+      expect(first).not.toHaveAttribute("opacity");
+    });
+
+    it("hover and ref.start() don't animate", async () => {
+      const { svg, first, ref } = renderWith({ trigger: "hover" });
+      await userEvent.hover(svg);
+      act(() => ref.current!.start());
+      await settle();
+      expect(first).not.toHaveAttribute("stroke-dasharray");
+    });
+
+    it("animates anyway with the ignoreReducedMotion prop", async () => {
+      const { first } = renderWith({ trigger: "mount" }, { ignoreReducedMotion: true });
+      await waitFor(() => expect(drawn(first)).toBeGreaterThan(0));
+    });
+  });
+
+  describe("in-view", () => {
+    // jsdom has no layout, so the viewport is simulated: `scrollIntoView`
+    // reports every observed element as intersecting.
+    let observers: { callback: IntersectionObserverCallback; targets: Element[] }[] = [];
+    beforeEach(() => {
+      observers = [];
+      vi.stubGlobal(
+        "IntersectionObserver",
+        class {
+          entry: { callback: IntersectionObserverCallback; targets: Element[] };
+          constructor(callback: IntersectionObserverCallback) {
+            this.entry = { callback, targets: [] };
+            observers.push(this.entry);
+          }
+          observe(target: Element) {
+            this.entry.targets.push(target);
+          }
+          unobserve(target: Element) {
+            this.entry.targets = this.entry.targets.filter((t) => t !== target);
+          }
+          disconnect() {
+            this.entry.targets = [];
+          }
+        },
+      );
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    function scrollIntoView() {
+      act(() => {
+        for (const { callback, targets } of observers) {
+          const entries = targets.map((target) => ({ target, isIntersecting: true }));
+          if (entries.length) callback(entries as unknown as IntersectionObserverEntry[], {} as IntersectionObserver);
+        }
+      });
+    }
+
+    it("draws on once it scrolls into view, not before", async () => {
+      const { first } = renderWith({ trigger: "in-view" });
+
+      await settle();
+      expect(first).not.toHaveAttribute("stroke-dasharray");
+
+      scrollIntoView();
+      await waitFor(() => expect(drawn(first)).toBeGreaterThan(0));
+    });
   });
 });
