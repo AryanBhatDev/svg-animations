@@ -77,6 +77,52 @@ describe("Engine: generated component", () => {
     await waitFor(() => expect(drawn(third)).toBe(1), { timeout: 2000 });
   });
 
+  describe("applies the configured style", () => {
+    async function renderStyled(style: Partial<AnimatedIconConfig["style"]>) {
+      const icon = getIcon("bell")!;
+      const config = { ...defaultConfig, style: { ...defaultConfig.style, ...style } };
+      const { exports } = compileComponent(await generateComponent({ name: "bell", nodes: icon.nodes, config }));
+      const Bell = exports.Bell as ComponentType;
+      return render(<Bell />).container.querySelector("svg")!;
+    }
+
+    it("renders at the configured size", async () => {
+      const svg = await renderStyled({ size: 48 });
+      expect(svg).toHaveAttribute("width", "48");
+      expect(svg).toHaveAttribute("height", "48");
+    });
+
+    it("uses the configured stroke width", async () => {
+      expect(await renderStyled({ strokeWidth: 1.5 })).toHaveAttribute("stroke-width", "1.5");
+    });
+
+    it("keeps the stroke visually constant with absolute stroke width", async () => {
+      // Lucide's rule: a 2px stroke on a 48px icon is drawn at 1 viewBox unit.
+      expect(await renderStyled({ size: 48, strokeWidth: 2, absoluteStrokeWidth: true })).toHaveAttribute(
+        "stroke-width",
+        "1",
+      );
+      expect(await renderStyled({ size: 48, strokeWidth: 2, absoluteStrokeWidth: false })).toHaveAttribute(
+        "stroke-width",
+        "2",
+      );
+    });
+
+    it("strokes with the configured colour, or currentColor", async () => {
+      expect(await renderStyled({ color: "#ff3366" })).toHaveAttribute("stroke", "#ff3366");
+      expect(await renderStyled({ color: "currentColor" })).toHaveAttribute("stroke", "currentColor");
+    });
+
+    it("exports the configured style as the component's defaults", async () => {
+      const icon = getIcon("bell")!;
+      const style = { size: 32, strokeWidth: 1, absoluteStrokeWidth: true, color: "#123456" };
+      const { exports } = compileComponent(
+        await generateComponent({ name: "bell", nodes: icon.nodes, config: { ...defaultConfig, style } }),
+      );
+      expect(exports.BellConfig).toHaveProperty("style", style);
+    });
+  });
+
   it("inlines real SVG markup and imports only motion (and React)", async () => {
     const { source } = await compileIcon("bell");
 
