@@ -562,8 +562,11 @@
 }
 
 /* The site footer's credits (the Lucide credit) are the close's own rows
-   on this page, so the close and the footer are one screen. */
-body:has(.l-close) > footer {
+   on this page, so the close and the footer are one screen. After a
+   client-side navigation Next keeps this page mounted but hidden (React
+   Activity sets display: none !important on its sections), so match only a
+   shown close, or the footer would vanish from every later page. */
+body:has(.l-close:not([style*="display: none"])) > footer {
   display: none;
 }
 
