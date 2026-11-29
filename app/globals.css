@@ -373,6 +373,17 @@
     color: var(--ink);
   }
 
+  /* No frame, for a switch inside a bar (a code frame's package managers). */
+  .segmented-plain {
+    flex-shrink: 0;
+    border-width: 0;
+    background: transparent;
+  }
+
+  .segmented-plain > button {
+    padding-inline: 0.625rem;
+  }
+
   /* ------------------------------------------------------------- fields */
   .field {
     height: 2.75rem;
@@ -574,7 +585,8 @@
     overflow-x: auto;
     padding: 1rem 1.125rem;
     font-size: 0.8125rem;
-    line-height: 1.7;
+    --code-line: 1.7;
+    line-height: var(--code-line);
     color: var(--ink-2);
   }
 

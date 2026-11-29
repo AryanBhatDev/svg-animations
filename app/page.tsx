@@ -75,10 +75,10 @@ export default function Home() {
                 command.
               </p>
               <div className="l-btn-row hero-rise">
-                <ArrowLink href="/icons" className="btn btn-primary l-btn">
+                <ArrowLink href="/icons" className="btn btn-primary">
                   Browse icons
                 </ArrowLink>
-                <Link href="/docs" className="btn btn-secondary l-btn">
+                <Link href="/docs" className="btn btn-secondary">
                   Read the docs
                 </Link>
               </div>
@@ -164,18 +164,13 @@ export default function Home() {
 
       <section className="l-sec l-close" id="get-started" aria-labelledby="close-h">
         <div className="wrap">
-          <div className="close-head">
-            <div>
-              <h2 id="close-h" className="l-h2">
-                Add an animated icon to your app
-              </h2>
-              <p className="l-sub">
-                No account and nothing to sign. Install from the shadcn registry, or copy the file from the editor.
-              </p>
-            </div>
-            <ArrowLink href="/icons" className="btn btn-primary l-btn">
-              Browse icons
-            </ArrowLink>
+          <div>
+            <h2 id="close-h" className="l-h2">
+              Add an animated icon to your app
+            </h2>
+            <p className="l-sub">
+              No account and nothing to sign. Install from the shadcn registry, or copy the file from the editor.
+            </p>
           </div>
           <div className="close-body">
             <CloseInstall name={firstIcon} label="Install the bell ring with npm" />

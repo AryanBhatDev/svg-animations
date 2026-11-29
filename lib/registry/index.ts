@@ -12,23 +12,24 @@ import { configToSearchParams } from "@/lib/url-state";
 /** The shadcn namespace consumers register Quiver under. */
 export const REGISTRY_NAMESPACE = "@quiver-svg";
 
-export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
+/** How each package manager runs a package without installing it, and adds a dependency. */
+const PACKAGE_MANAGER_COMMANDS = {
+  npm: { run: "npx", add: "npm i" },
+  pnpm: { run: "pnpm dlx", add: "pnpm add" },
+  yarn: { run: "yarn dlx", add: "yarn add" },
+  bun: { run: "bunx --bun", add: "bun add" },
+} as const satisfies Record<string, { run: string; add: string }>;
 
-export const PACKAGE_MANAGERS: readonly PackageManager[] = ["npm", "pnpm", "yarn", "bun"];
+export type PackageManager = keyof typeof PACKAGE_MANAGER_COMMANDS;
 
-/** How each package manager runs a package without installing it. */
-const RUNNERS: Record<PackageManager, string> = {
-  npm: "npx",
-  pnpm: "pnpm dlx",
-  yarn: "yarn dlx",
-  bun: "bunx --bun",
-};
+export const PACKAGE_MANAGERS = Object.keys(PACKAGE_MANAGER_COMMANDS) as readonly PackageManager[];
 
-const shadcn = (pm: PackageManager, args: string) => `${RUNNERS[pm]} shadcn@latest ${args}`;
-const origin = (siteUrl: string) => siteUrl.replace(/\/+$/, "");
-
-const perManager = (command: (pm: PackageManager) => string) =>
+/** A command for every package manager, keyed by package manager. */
+const perPackageManager = (command: (pm: PackageManager) => string) =>
   Object.fromEntries(PACKAGE_MANAGERS.map((pm) => [pm, command(pm)])) as Record<PackageManager, string>;
+
+const shadcn = (pm: PackageManager, args: string) => `${PACKAGE_MANAGER_COMMANDS[pm].run} shadcn@latest ${args}`;
+const origin = (siteUrl: string) => siteUrl.replace(/\/+$/, "");
 
 /** The namespace's URL template: `<site>/r/{name}.json` (shadcn fills in `{name}`). */
 export function registryTemplate(siteUrl: string = SITE_URL): string {
@@ -42,7 +43,7 @@ export function namespaceCommand(packageManager: PackageManager = "npm", siteUrl
 
 /** namespaceCommand for every package manager. */
 export function namespaceCommands(siteUrl: string = SITE_URL): Record<PackageManager, string> {
-  return perManager((pm) => namespaceCommand(pm, siteUrl));
+  return perPackageManager((pm) => namespaceCommand(pm, siteUrl));
 }
 
 /** The same setup by hand: the `registries` entry for components.json, as formatted JSON. */
@@ -87,18 +88,10 @@ export function installCommand(options: InstallOptions, packageManager: PackageM
 
 /** installCommand for every package manager. */
 export function installCommands(options: InstallOptions): Record<PackageManager, string> {
-  return perManager((pm) => installCommand(options, pm));
+  return perPackageManager((pm) => installCommand(options, pm));
 }
-
-/** How each package manager adds a dependency. */
-const ADDERS: Record<PackageManager, string> = {
-  npm: "npm i",
-  pnpm: "pnpm add",
-  yarn: "yarn add",
-  bun: "bun add",
-};
 
 /** `npm i <pkg>` and its equivalent per package manager (the manual install's first step). */
 export function dependencyInstallCommands(pkg: string): Record<PackageManager, string> {
-  return perManager((pm) => `${ADDERS[pm]} ${pkg}`);
+  return perPackageManager((pm) => `${PACKAGE_MANAGER_COMMANDS[pm].add} ${pkg}`);
 }

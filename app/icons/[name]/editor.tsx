@@ -34,7 +34,7 @@ const PANEL = {
 };
 
 // The editor. On desktop, three columns that run the page's full height: the
-// icon list, the main column (the playground at 80vh, then the code below it
+// icon list, the main column (the playground at 80svh, then the code below it
 // on scroll) and the DialKit panel. The two side columns keep their content
 // stuck under the header, each scrolling on its own, so the list and the
 // controls stay at hand while you read the code. Below the desktop breakpoint
@@ -118,7 +118,7 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
           <IconList current={name} />
         </div>
       </nav>
-      <div className="flex h-[70svh] min-w-0 border-b border-line lg:col-start-2 lg:h-[80vh]">
+      <div className="flex h-[70svh] min-w-0 border-b border-line lg:col-start-2 lg:h-[80svh]">
         <Playground
           ref={playground}
           name={name}

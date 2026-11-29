@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CopyButton } from "@/components/site/copy-button";
+import { Segmented } from "@/components/site/segmented";
+import { StaticIcon } from "@/components/site/static-icon";
 import {
   AnimatedIcon,
   type AnimatedIconHandle,
@@ -13,7 +15,8 @@ import {
   type Trigger,
 } from "@/lib/engine";
 import { WALKTHROUGH, walkthroughConfig } from "@/lib/landing";
-import { installCommand, installsByName, namespaceCommand, PACKAGE_MANAGERS, type PackageManager } from "@/lib/registry";
+import { installCommand, installsByName, namespaceCommand, PACKAGE_MANAGERS } from "@/lib/registry";
+import { setPackageManager, usePackageManager } from "@/lib/registry/use-package-manager";
 import { useSiteUrl } from "@/lib/registry/use-site-url";
 import { editorHref } from "@/lib/url-state";
 
@@ -21,6 +24,16 @@ type IconName = (typeof WALKTHROUGH.icons)[number];
 type Way = "cli" | "manual";
 
 const cap = (word: string) => word[0].toUpperCase() + word.slice(1);
+const options = <T extends string>(values: readonly T[], label: (value: T) => string = cap) =>
+  values.map((value) => ({ value, label: label(value) }));
+
+const PRESET_OPTIONS = options(WALKTHROUGH.presets);
+const TRIGGER_OPTIONS = options(WALKTHROUGH.triggers);
+const WAY_OPTIONS = [
+  { value: "cli", label: "CLI" },
+  { value: "manual", label: "Manual" },
+] as const;
+const PACKAGE_MANAGER_OPTIONS = options(PACKAGE_MANAGERS, (pm) => pm);
 
 /**
  * Pick, tune, copy: the editor's three steps in one panel. The preview runs
@@ -33,7 +46,8 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
   const [preset, setPreset] = useState<Preset>(WALKTHROUGH.presets[0]);
   const [trigger, setTrigger] = useState<Trigger>(WALKTHROUGH.triggers[0]);
   const [way, setWay] = useState<Way>("cli");
-  const [pm, setPm] = useState<PackageManager>("npm");
+  // The same choice as the editor's install tabs, remembered across visits.
+  const pm = usePackageManager();
   const config = useMemo(() => walkthroughConfig(preset, trigger), [preset, trigger]);
   const siteUrl = useSiteUrl();
   const command = installCommand({ name, config, siteUrl }, pm);
@@ -88,7 +102,7 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
                 onClick={() => change(setName)(item)}
                 className="btn btn-secondary btn-icon pick"
               >
-                <StaticIcon nodes={nodes[item]} />
+                <StaticIcon nodes={nodes[item]} size={20} />
               </button>
             ))}
           </div>
@@ -99,8 +113,8 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
           </h3>
           <p>A preset and what starts it. The editor adds springs, easing and two more layers.</p>
           <div className="step-row">
-            <Segmented label="Preset" options={WALKTHROUGH.presets} value={preset} onChange={change(setPreset)} />
-            <Segmented label="Trigger" options={WALKTHROUGH.triggers} value={trigger} onChange={change(setTrigger)} />
+            <Segmented label="Preset" options={PRESET_OPTIONS} value={preset} onChange={change(setPreset)} />
+            <Segmented label="Trigger" options={TRIGGER_OPTIONS} value={trigger} onChange={change(setTrigger)} />
           </div>
         </li>
         <li>
@@ -131,15 +145,9 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
           </Link>
         </div>
         <div className="code-block__bar walk-bar">
-          <Segmented
-            label="How to install"
-            options={["cli", "manual"] as const}
-            names={{ cli: "CLI", manual: "Manual" }}
-            value={way}
-            onChange={setWay}
-          />
+          <Segmented label="How to install" options={WAY_OPTIONS} value={way} onChange={setWay} />
           {way === "cli" ? (
-            <Segmented label="Package manager" options={PACKAGE_MANAGERS} value={pm} onChange={setPm} plain />
+            <Segmented label="Package manager" options={PACKAGE_MANAGER_OPTIONS} value={pm} onChange={setPackageManager} />
           ) : (
             <span className="walk-file font-mono">{fileName}</span>
           )}
@@ -188,53 +196,5 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
         )}
       </div>
     </div>
-  );
-}
-
-function Segmented<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-  names,
-  plain = false,
-}: {
-  label: string;
-  options: readonly T[];
-  value: T;
-  onChange: (value: T) => void;
-  names?: Record<T, string>;
-  plain?: boolean;
-}) {
-  return (
-    <div role="group" aria-label={label} className="segmented">
-      {options.map((option) => (
-        <button key={option} type="button" aria-pressed={option === value} onClick={() => onChange(option)}>
-          {names?.[option] ?? (plain ? option : cap(option))}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** An icon's still shape, for the pick buttons. */
-function StaticIcon({ nodes }: { nodes: IconNode }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={20}
-      height={20}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {nodes.map(([tag, attrs], i) => {
-        const Tag = tag as "path";
-        return <Tag key={i} {...attrs} />;
-      })}
-    </svg>
   );
 }
