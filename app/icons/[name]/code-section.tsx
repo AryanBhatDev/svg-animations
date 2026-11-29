@@ -40,6 +40,9 @@ const FOLDED_LINES = 22;
 // View choices that survive switching icons (each icon is its own route).
 let savedMethod: Method = "cli";
 let savedLanguage: CodeLanguage = "ts";
+const rememberMethod = (method: Method) => {
+  savedMethod = method;
+};
 
 // The package manager is a visitor preference shared by every command on the
 // page (and remembered across visits). Storage can be missing or throw (a
@@ -86,7 +89,7 @@ export function CodeSection({ name, nodes, config }: { name: string; nodes: Icon
   const filePath = `components/icons/${name}`;
 
   function choose(next: Method) {
-    savedMethod = next;
+    rememberMethod(next);
     setMethod(next);
   }
 
@@ -238,7 +241,7 @@ function ManualInstall({
           bar={
             <>
               <FileTab>{fileName}</FileTab>
-              <div role="group" aria-label="Language" className="segmented mr-auto border-0 bg-transparent">
+              <div role="group" aria-label="Language" className="segmented shrink-0 border-0 bg-transparent [&>button]:px-2.5">
                 {LANGUAGES.map((option) => (
                   <button
                     key={option.value}
@@ -301,7 +304,7 @@ function Step({
 function PackageManagerSwitch() {
   const pm = usePackageManager();
   return (
-    <div role="group" aria-label="Package manager" className="segmented -ml-2 border-0 bg-transparent">
+    <div role="group" aria-label="Package manager" className="segmented shrink-0 border-0 bg-transparent [&>button]:px-2.5">
       {PACKAGE_MANAGERS.map((option) => (
         <button key={option} type="button" aria-pressed={pm === option} onClick={() => setPackageManager(option)}>
           {option}
@@ -313,7 +316,7 @@ function PackageManagerSwitch() {
 
 function FileTab({ children }: { children: string }) {
   return (
-    <span className="mr-1 inline-flex items-center gap-2 font-mono text-ink">
+    <span className="mr-1 inline-flex shrink-0 items-center gap-2 font-mono text-ink">
       <FileCode2 aria-hidden className="size-3.5 text-muted" />
       {children}
     </span>
@@ -361,8 +364,8 @@ function CodeFrame({
 
   return (
     <div ref={frame} className={`code-block ${className}`}>
-      <div className="code-block__bar flex-wrap gap-y-0">
-        {bar}
+      <div className="code-block__bar">
+        <div className="-mx-1 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto p-1">{bar}</div>
         <CopyButton text={code} label={copyLabel} />
       </div>
       <div className="relative">

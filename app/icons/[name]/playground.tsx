@@ -141,7 +141,7 @@ export function Playground({
             onClick={onReset}
             aria-disabled={!onReset}
             title={onReset ? "Reset to default" : "Already at the default settings"}
-            className="inline-flex h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-3 text-sm sm:px-4 text-ink transition-[background-color,transform] hover:bg-surface-2 active:scale-[0.97] aria-disabled:cursor-default aria-disabled:text-muted aria-disabled:hover:bg-surface aria-disabled:active:scale-100"
+            className="btn btn-secondary max-sm:w-11 max-sm:px-0"
           >
             <Undo2 aria-hidden="true" className="size-4" />
             {/* Icon-only on phones, where the preview caption needs the room. */}
@@ -151,7 +151,7 @@ export function Playground({
           <button
             type="button"
             onClick={replay}
-            className="inline-flex h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-4 text-sm text-ink transition-[background-color,transform] hover:bg-surface-2 active:scale-[0.97]"
+            className="btn btn-secondary"
           >
             <RotateCcw aria-hidden="true" className="size-4" />
             Replay

@@ -560,10 +560,6 @@
     --sh-jsxliterals: var(--ink-2);
     --sh-space: inherit;
   }
-
-  .code-block pre .sh__token--comment {
-    font-style: italic;
-  }
 }
 
 /* DialKit's stylesheet removes its controls' outline; put the ring back. */

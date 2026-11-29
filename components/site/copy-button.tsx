@@ -24,14 +24,14 @@ export function CopyButton({ text, label }: { text: string | undefined; label: s
       type="button"
       onClick={copy}
       disabled={text === undefined}
-      className="btn btn-quiet gap-1.5 rounded-none px-4 text-label"
+      className="btn btn-quiet gap-1.5 rounded-none px-4 text-label max-[380px]:w-11 max-[380px]:px-0"
     >
       {copied ? (
         <Check aria-hidden className="size-3.5 text-accent" />
       ) : (
         <Copy aria-hidden className="size-3.5" />
       )}
-      <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+      <span aria-live="polite" className="max-[380px]:sr-only">{copied ? "Copied" : "Copy"}</span>
       <span className="sr-only"> {label}</span>
     </button>
   );
