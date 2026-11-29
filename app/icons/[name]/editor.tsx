@@ -137,7 +137,12 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
         className="border-b border-line lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:border-b-0 lg:border-l"
       >
         <div className={`editor-controls ${SIDE_COLUMN} lg:overflow-y-auto lg:overscroll-contain`}>
-          <DialRoot mode="inline" theme={theme} productionEnabled />
+          {/* versions="menu": DialKit's default thumbnail gallery screenshots
+              the whole page (every element's computed style, in one task)
+              shortly after each panel mounts, freezing the editor for seconds
+              on every icon opened. Versions are hidden for now anyway
+              (globals.css); the menu mounts nothing that captures. */}
+          <DialRoot mode="inline" theme={theme} versions="menu" productionEnabled />
         </div>
       </aside>
       <div className="min-w-0 lg:col-start-2 lg:row-start-2">

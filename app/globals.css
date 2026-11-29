@@ -608,7 +608,9 @@
 /* No versions, for now: DialKit's saved versions (the thumbnail gallery and
    the "menu" picker) are hidden on every panel, to be replaced later. DialKit
    has no option to turn them off, so this rule does it; delete it to bring
-   them back. */
+   them back. Panels pass versions="menu" regardless: hiding the gallery does
+   not stop it screenshotting the page after every mount, a multi-second
+   freeze on the editor. */
 .dialkit-versions-host,
 .dialkit-preset-manager {
   display: none;
