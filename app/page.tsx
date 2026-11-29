@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
-import { ArrowRight } from "lucide-react";
 import { HeroEditor } from "@/components/landing/hero-editor";
 import { IconWall } from "@/components/landing/icon-wall";
 import { Moments } from "@/components/landing/moments";
 import { StackShowcase } from "@/components/landing/stack-showcase";
 import { StatementIcon } from "@/components/landing/statement-icon";
 import { Walkthrough } from "@/components/landing/walkthrough";
+import { ArrowLink } from "@/components/site/arrow-link";
 import { CopyButton } from "@/components/site/copy-button";
 import { getIcon } from "@/lib/catalog";
 import type { IconNode } from "@/lib/engine";
@@ -81,10 +81,9 @@ export default function Home() {
                 command.
               </p>
               <div className="l-btn-row hero-rise">
-                <Link href="/icons" className="btn btn-primary l-btn">
+                <ArrowLink href="/icons" className="btn btn-primary l-btn">
                   Browse icons
-                  <ArrowRight aria-hidden="true" className="l-arrow size-4" />
-                </Link>
+                </ArrowLink>
                 <Link href="/docs" className="btn btn-secondary l-btn">
                   Read the docs
                 </Link>
@@ -180,10 +179,9 @@ export default function Home() {
                 No account and nothing to sign. Install from the shadcn registry, or copy the file from the editor.
               </p>
             </div>
-            <Link href="/icons" className="btn btn-primary l-btn">
+            <ArrowLink href="/icons" className="btn btn-primary l-btn">
               Browse icons
-              <ArrowRight aria-hidden="true" className="l-arrow size-4" />
-            </Link>
+            </ArrowLink>
           </div>
           <div className="close-body">
             <div data-ui className="code-block close-install">

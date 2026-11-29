@@ -1,46 +1,47 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
+import { AnimatedIcon, type AnimatedIconHandle } from "@/lib/engine";
+import { THEME_ICON_CONFIG, SITE_ICON_NODES } from "@/lib/site-icons";
 import { DEFAULT_THEME, getTheme, setTheme, subscribeTheme } from "@/lib/theme";
 
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
   const next = theme === "dark" ? "light" : "dark";
+  const sun = useRef<AnimatedIconHandle>(null);
+  const moon = useRef<AnimatedIconHandle>(null);
+
+  function toggle() {
+    setTheme(next);
+    // The icon you switched to draws on (the Engine skips it under reduced motion).
+    (next === "dark" ? sun : moon).current?.start();
+  }
 
   return (
     <button
       type="button"
-      onClick={() => setTheme(next)}
+      onClick={toggle}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
       className="btn btn-quiet btn-icon"
     >
       {/* Icons follow the DOM attribute via CSS, so the first paint is right. */}
-      <svg
+      <AnimatedIcon
+        ref={sun}
+        nodes={SITE_ICON_NODES.sun}
+        defaults={THEME_ICON_CONFIG.sun}
+        size={18}
         aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="hidden size-[18px] dark:block"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-      </svg>
-      <svg
+        className="hidden dark:block"
+      />
+      <AnimatedIcon
+        ref={moon}
+        nodes={SITE_ICON_NODES.moon}
+        defaults={THEME_ICON_CONFIG.moon}
+        size={18}
         aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="block size-[18px] dark:hidden"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
-      </svg>
+        className="block dark:hidden"
+      />
     </button>
   );
 }

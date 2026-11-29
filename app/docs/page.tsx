@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { ArrowLink } from "@/components/site/arrow-link";
 import type { ReactNode } from "react";
 import { getIcon } from "@/lib/catalog";
 import { configFields, DOCS_ICON, docsExamples, layerFields, propRows, triggerDetails } from "@/lib/docs";
@@ -182,10 +182,9 @@ export default async function DocsPage() {
           <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
             Hover the icon above, then tune the same component in the editor.
           </p>
-          <Link href={editorHref(DOCS_ICON)} className="btn btn-primary mt-5 w-full">
+          <ArrowLink href={editorHref(DOCS_ICON)} className="btn btn-primary mt-5 w-full">
             Open the {DOCS_ICON} editor
-            <ArrowRight aria-hidden className="size-4" />
-          </Link>
+          </ArrowLink>
           <Link href="/icons" className="btn btn-quiet mt-1 w-full">
             Browse all icons
           </Link>
