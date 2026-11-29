@@ -1,0 +1,128 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+// The site is its own user: its icons animate through the Engine, quietly,
+// only when the visitor does something, never cropped, and not at all when
+// the visitor asks for reduced motion.
+
+type Frame = { opacity: number; drawn: boolean; inside: boolean };
+
+const toggle = (page: Page) => page.getByRole("button", { name: /^Switch to (light|dark) theme$/ });
+
+/**
+ * Records, on every frame while `act` runs and for `ms` after, how far the
+ * visible icon inside `control` is drawn (its shapes' lowest opacity, and
+ * whether every stroke is fully drawn), and whether the icon stays inside
+ * the control (nothing cropped by it).
+ */
+async function sampleWhile(page: Page, control: Locator, act: () => Promise<void>, ms = 900): Promise<Frame[]> {
+  await control.evaluate((el) => {
+    const w = window as unknown as { __frames: Frame[]; __sampling: boolean };
+    w.__frames = [];
+    w.__sampling = true;
+    const tick = () => {
+      const svg = Array.from(el.querySelectorAll("svg")).find((s) => s.getBoundingClientRect().width > 0);
+      if (svg) {
+        const shapes = Array.from(svg.querySelectorAll<SVGGeometryElement>("path, circle, line, polyline"));
+        const opacity = Math.min(...shapes.map((s) => Number(getComputedStyle(s).opacity)));
+        // Motion draws a stroke with a dash pattern; at rest there is none, or it is full.
+        const drawn = shapes.every((s) => {
+          const dash = s.getAttribute("stroke-dasharray");
+          return !dash || Number(dash.split(/[ ,]+/)[0]) >= 0.999;
+        });
+        const box = el.getBoundingClientRect();
+        const icon = svg.getBoundingClientRect();
+        const inside =
+          icon.left >= box.left - 0.5 &&
+          icon.right <= box.right + 0.5 &&
+          icon.top >= box.top - 0.5 &&
+          icon.bottom <= box.bottom + 0.5;
+        w.__frames.push({ opacity, drawn, inside });
+      }
+      if (w.__sampling) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await act();
+  await page.waitForTimeout(ms);
+  return page.evaluate(() => {
+    const w = window as unknown as { __frames: Frame[]; __sampling: boolean };
+    w.__sampling = false;
+    return w.__frames;
+  });
+}
+
+const animated = (frames: Frame[]) => frames.some((f) => f.opacity < 0.99 || !f.drawn);
+
+test("the theme toggle draws the incoming icon on, both ways, and ends at rest", async ({ page }) => {
+  await page.goto("/docs");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", /dark|light/);
+  const start = await page.locator("html").getAttribute("data-theme");
+  const other = start === "light" ? "dark" : "light";
+
+  // Nothing moves on load: the icon is already at rest.
+  const idle = await sampleWhile(page, toggle(page), async () => {}, 300);
+  expect(animated(idle)).toBe(false);
+
+  for (const theme of [other, start]) {
+    const frames = await sampleWhile(page, toggle(page), () => toggle(page).click());
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme!);
+    expect(animated(frames)).toBe(true);
+    expect(frames.every((f) => f.inside)).toBe(true);
+    const last = frames.at(-1)!;
+    expect(last.opacity).toBeGreaterThan(0.99);
+    expect(last.drawn).toBe(true);
+  }
+});
+
+test("the landing's Browse icons arrow redraws when the button is hovered", async ({ page }) => {
+  await page.goto("/");
+  const cta = page.getByRole("main").getByRole("link", { name: "Browse icons" }).first();
+  await expect(cta.locator("svg")).toBeVisible();
+  const frames = await sampleWhile(page, cta, () => cta.hover());
+  expect(animated(frames)).toBe(true);
+  expect(frames.every((f) => f.inside)).toBe(true);
+  expect(frames.at(-1)!.drawn).toBe(true);
+});
+
+test("the copy button's check draws on when the copy lands", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  const copy = page.getByRole("button", { name: /^Cop(y|ied) install command$/ }).last();
+  await copy.scrollIntoViewIfNeeded();
+  const frames = await sampleWhile(page, copy, () => copy.click(), 600);
+  await expect(copy).toContainText("Copied");
+  expect(animated(frames)).toBe(true);
+  expect(frames.at(-1)!.drawn).toBe(true);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the theme toggle switches without animating its icon", async ({ page }) => {
+    await page.goto("/docs");
+    const before = await page.locator("html").getAttribute("data-theme");
+    const frames = await sampleWhile(page, toggle(page), () => toggle(page).click(), 500);
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme", before!);
+    expect(frames.length).toBeGreaterThan(0);
+    expect(animated(frames)).toBe(false);
+  });
+
+  test("the landing arrow stays still on hover", async ({ page }) => {
+    await page.goto("/");
+    const cta = page.getByRole("main").getByRole("link", { name: "Browse icons" }).first();
+    const frames = await sampleWhile(page, cta, () => cta.hover(), 500);
+    expect(frames.length).toBeGreaterThan(0);
+    expect(animated(frames)).toBe(false);
+  });
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test("tapping the theme toggle animates it inside the button", async ({ page }) => {
+    await page.goto("/icons");
+    const frames = await sampleWhile(page, toggle(page), () => toggle(page).tap());
+    expect(animated(frames)).toBe(true);
+    expect(frames.every((f) => f.inside)).toBe(true);
+  });
+});
