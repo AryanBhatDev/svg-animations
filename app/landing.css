@@ -754,6 +754,8 @@
 
 .stack-icon {
   width: clamp(72px, 16vh, 144px);
+  /* Room for the pop's overshoot and the wiggle inside narrow (phone) cards. */
+  max-width: 72%;
   height: auto;
 }
 
