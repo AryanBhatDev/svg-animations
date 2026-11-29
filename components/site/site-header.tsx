@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
-import { GitHubMark } from "./github-mark";
 import { NavLinks } from "./nav-links";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -23,15 +22,6 @@ export function SiteHeader() {
         <nav aria-label="Main">
           <ul className="flex items-center">
             <NavLinks />
-            <li>
-              <a
-                href={site.githubUrl}
-                className="inline-flex h-11 items-center gap-2 rounded-lg px-2.5 text-[15px] font-medium text-muted transition-colors hover:text-ink sm:px-3"
-              >
-                <GitHubMark className="size-[18px]" />
-                <span className="sr-only sm:not-sr-only">GitHub</span>
-              </a>
-            </li>
           </ul>
         </nav>
         <ThemeToggle />
