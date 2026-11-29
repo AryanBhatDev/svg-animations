@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "engine:runtime": "node scripts/generate-runtime-source.mjs",
-    "catalog:aliases": "node scripts/generate-icon-aliases.mjs"
+    "catalog:aliases": "node scripts/generate-icon-aliases.mjs",
+    "catalog:categories": "node scripts/generate-icon-categories.mjs"
   },
   "dependencies": {
     "dialkit": "^2.2.1",
