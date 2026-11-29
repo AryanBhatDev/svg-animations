@@ -26,6 +26,15 @@ test("the walkthrough's manual tab shows the generated component", async ({ page
   );
 });
 
+test("the hero mini-editor has no versions UI", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".hero-dials").getByRole("slider").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save version" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^All versions/ })).toHaveCount(0);
+  await expect(page.getByRole("listbox", { name: "Versions" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Versions" })).toHaveCount(0);
+});
+
 for (const width of [1440, 1024, 768, 390, 320]) {
   test(`no sideways scroll at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
