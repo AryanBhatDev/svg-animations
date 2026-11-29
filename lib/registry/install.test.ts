@@ -1,34 +1,87 @@
 import { describe, expect, it } from "vitest";
 import { type AnimatedIconConfig, defaultConfig } from "@/lib/config";
-import { dependencyInstallCommands, installCommand, installCommands, registryItemUrl } from "@/lib/registry";
+import {
+  addCommand,
+  componentsJsonRegistries,
+  dependencyInstallCommands,
+  installCommand,
+  installCommands,
+  installsByName,
+  namespaceCommand,
+  namespaceCommands,
+  registryItemUrl,
+  registryTemplate,
+} from "@/lib/registry";
 
 const looping: AnimatedIconConfig = { ...defaultConfig, trigger: "loop" };
+const site = "https://quiver-svg.com";
+
+describe("namespace setup", () => {
+  it("registers @quiver-svg with a {name} URL template on the site", () => {
+    expect(registryTemplate(site)).toBe("https://quiver-svg.com/r/{name}.json");
+    expect(registryTemplate("http://localhost:3125/")).toBe("http://localhost:3125/r/{name}.json");
+  });
+
+  it("is one `shadcn registry add` command, per package manager", () => {
+    expect(namespaceCommand("npm", site)).toBe(
+      "npx shadcn@latest registry add @quiver-svg=https://quiver-svg.com/r/{name}.json",
+    );
+    expect(namespaceCommands(site)).toEqual({
+      npm: "npx shadcn@latest registry add @quiver-svg=https://quiver-svg.com/r/{name}.json",
+      pnpm: "pnpm dlx shadcn@latest registry add @quiver-svg=https://quiver-svg.com/r/{name}.json",
+      yarn: "yarn dlx shadcn@latest registry add @quiver-svg=https://quiver-svg.com/r/{name}.json",
+      bun: "bunx --bun shadcn@latest registry add @quiver-svg=https://quiver-svg.com/r/{name}.json",
+    });
+  });
+
+  it("has an equivalent components.json registries entry", () => {
+    expect(JSON.parse(componentsJsonRegistries(site))).toEqual({
+      registries: { "@quiver-svg": "https://quiver-svg.com/r/{name}.json" },
+    });
+  });
+});
 
 describe("install command", () => {
-  it("points the shadcn CLI at the icon's registry item, with no query for the default config", () => {
-    expect(installCommand({ name: "bell", config: defaultConfig, siteUrl: "https://quiver.example" })).toBe(
-      "npx shadcn@latest add https://quiver.example/r/bell.json",
+  it("installs the default config by name through the namespace", () => {
+    expect(installsByName(defaultConfig)).toBe(true);
+    expect(installCommand({ name: "bell", config: defaultConfig, siteUrl: site })).toBe(
+      "npx shadcn@latest add @quiver-svg/bell",
     );
   });
 
-  it("carries the config as the share-link query and quotes the URL for the shell", () => {
-    expect(installCommand({ name: "bell", config: looping, siteUrl: "https://quiver.example" })).toBe(
-      `npx shadcn@latest add "https://quiver.example/r/bell.json?trigger=loop"`,
+  it("installs a tuned config from its direct URL, quoted for the shell", () => {
+    expect(installsByName(looping)).toBe(false);
+    expect(installCommand({ name: "bell", config: looping, siteUrl: site })).toBe(
+      `npx shadcn@latest add "https://quiver-svg.com/r/bell.json?trigger=loop"`,
     );
   });
 
   it("has an equivalent per package manager", () => {
-    expect(installCommands({ name: "bell", config: defaultConfig, siteUrl: "https://quiver.example" })).toEqual({
-      npm: "npx shadcn@latest add https://quiver.example/r/bell.json",
-      pnpm: "pnpm dlx shadcn@latest add https://quiver.example/r/bell.json",
-      yarn: "yarn dlx shadcn@latest add https://quiver.example/r/bell.json",
-      bun: "bunx --bun shadcn@latest add https://quiver.example/r/bell.json",
+    expect(installCommands({ name: "bell", config: defaultConfig, siteUrl: site })).toEqual({
+      npm: "npx shadcn@latest add @quiver-svg/bell",
+      pnpm: "pnpm dlx shadcn@latest add @quiver-svg/bell",
+      yarn: "yarn dlx shadcn@latest add @quiver-svg/bell",
+      bun: "bunx --bun shadcn@latest add @quiver-svg/bell",
     });
+    expect(installCommand({ name: "bell", config: looping, siteUrl: site }, "pnpm")).toBe(
+      `pnpm dlx shadcn@latest add "https://quiver-svg.com/r/bell.json?trigger=loop"`,
+    );
   });
 
-  it("ignores a trailing slash on the site URL and falls back to localhost", () => {
-    expect(registryItemUrl({ name: "bell", config: looping, siteUrl: "https://quiver.example/" })).toBe(
-      "https://quiver.example/r/bell.json?trigger=loop",
+  it("adds several icons in one command", () => {
+    expect(addCommand(["sparkles", "bell-ring"])).toBe(
+      "npx shadcn@latest add @quiver-svg/sparkles @quiver-svg/bell-ring",
+    );
+    expect(addCommand(["sparkles", "bell-ring"], "bun")).toBe(
+      "bunx --bun shadcn@latest add @quiver-svg/sparkles @quiver-svg/bell-ring",
+    );
+  });
+});
+
+describe("registry item URL", () => {
+  it("carries the share-link query, ignores a trailing slash and falls back to localhost", () => {
+    expect(registryItemUrl({ name: "bell", config: looping, siteUrl: "https://quiver-svg.com/" })).toBe(
+      "https://quiver-svg.com/r/bell.json?trigger=loop",
     );
     expect(registryItemUrl({ name: "bell", config: defaultConfig })).toBe("http://localhost:3000/r/bell.json");
   });

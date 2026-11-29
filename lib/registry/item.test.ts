@@ -56,7 +56,7 @@ describe("registry index", () => {
     expect(index).toMatchObject({
       $schema: "https://ui.shadcn.com/schema/registry.json",
       name: "quiver",
-      homepage: "http://localhost:3000",
+      homepage: "https://quiver-svg.com",
     });
     expect(index.items.length).toBeGreaterThan(2000);
     expect(index.items.find((item) => item.name === "bell")).toEqual({

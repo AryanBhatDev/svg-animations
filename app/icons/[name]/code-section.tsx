@@ -16,11 +16,16 @@ import { type CodeLang, highlight } from "@/lib/code";
 import type { AnimatedIconConfig } from "@/lib/config";
 import { type CodeLanguage, generateComponent, type IconNode, usageSnippet } from "@/lib/engine";
 import {
+  componentsJsonRegistries,
   dependencyInstallCommands,
   installCommands,
+  installsByName,
+  namespaceCommands,
   PACKAGE_MANAGERS,
   type PackageManager,
+  REGISTRY_NAMESPACE,
 } from "@/lib/registry";
+import { useSiteUrl } from "@/lib/registry/use-site-url";
 
 type Method = "cli" | "manual";
 
@@ -171,22 +176,74 @@ export function CodeSection({ name, nodes, config }: { name: string; nodes: Icon
 
 function CliInstall({ name, config, filePath }: { name: string; config: AnimatedIconConfig; filePath: string }) {
   const pm = usePackageManager();
-  const command = useMemo(() => installCommands({ name, config }), [name, config])[pm];
-  return (
+  const siteUrl = useSiteUrl();
+  const command = useMemo(() => installCommands({ name, config, siteUrl }), [name, config, siteUrl])[pm];
+  const adds = (
     <>
-      <p className="max-w-prose leading-7 text-ink-2">
-        Run this in a project set up for shadcn (one with a <code className="code-inline">components.json</code>). It
-        adds <code className="code-inline">{filePath}.tsx</code> with your settings and installs{" "}
-        <code className="code-inline">motion</code>.
-      </p>
-      <CodeFrame
-        className="mt-5"
-        bar={<PackageManagerSwitch />}
-        code={command}
-        lang="shell"
-        copyLabel="install command"
-      />
+      It adds <code className="code-inline">{filePath}.tsx</code> with your settings and installs{" "}
+      <code className="code-inline">motion</code>.
     </>
+  );
+
+  // A namespace name can't carry a config: tuned settings install from their URL.
+  if (!installsByName(config)) {
+    return (
+      <>
+        <p className="max-w-prose leading-7 text-ink-2">
+          Run this in a project set up for shadcn (one with a <code className="code-inline">components.json</code>).
+          Tuned settings install from their own URL, so no registry setup is needed. {adds}
+        </p>
+        <CodeFrame
+          className="mt-5"
+          bar={<PackageManagerSwitch />}
+          code={command}
+          lang="shell"
+          label="Install command"
+          copyLabel="install command"
+        />
+      </>
+    );
+  }
+
+  return (
+    <ol className="flex flex-col">
+      <Step number={1} title="Add the Quiver registry (once per project)">
+        <p className="max-w-prose leading-7 text-ink-2">
+          Run this in a project set up for shadcn (one with a <code className="code-inline">components.json</code>).
+          It registers the <code className="code-inline">{REGISTRY_NAMESPACE}</code> namespace.
+        </p>
+        <CodeFrame
+          className="mt-4"
+          bar={<PackageManagerSwitch />}
+          code={namespaceCommands(siteUrl)[pm]}
+          lang="shell"
+          label="Registry setup command"
+          copyLabel="registry setup command"
+        />
+        <p className="mt-4 max-w-prose leading-7 text-ink-2">
+          Or add it to <code className="code-inline">components.json</code> by hand:
+        </p>
+        <CodeFrame
+          className="mt-4"
+          bar={<FileTab>components.json</FileTab>}
+          code={componentsJsonRegistries(siteUrl)}
+          lang="tsx"
+          label="components.json registries entry"
+          copyLabel="registries entry"
+        />
+      </Step>
+      <Step number={2} title="Add the icon" last>
+        <p className="max-w-prose leading-7 text-ink-2">{adds}</p>
+        <CodeFrame
+          className="mt-4"
+          bar={<PackageManagerSwitch />}
+          code={command}
+          lang="shell"
+          label="Install command"
+          copyLabel="install command"
+        />
+      </Step>
+    </ol>
   );
 }
 
@@ -333,6 +390,7 @@ function CodeFrame({
   code,
   placeholder = "",
   lang,
+  label,
   copyLabel,
   foldable = false,
   className = "",
@@ -341,6 +399,8 @@ function CodeFrame({
   code: string | undefined;
   placeholder?: string;
   lang: CodeLang;
+  /** Accessible name for the code itself. */
+  label?: string;
   copyLabel: string;
   foldable?: boolean;
   className?: string;
@@ -371,6 +431,7 @@ function CodeFrame({
       <div className="relative">
         <pre
           id={preId}
+          aria-label={label}
           aria-busy={foldable ? code === undefined : undefined}
           tabIndex={0}
           className={folded ? "overflow-y-hidden" : undefined}

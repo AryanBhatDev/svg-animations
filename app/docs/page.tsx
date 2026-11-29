@@ -8,6 +8,7 @@ import { componentName, type Trigger } from "@/lib/engine";
 import { CopyButton } from "@/components/site/copy-button";
 import { DocsNav } from "./docs-nav";
 import { editorHref } from "@/lib/url-state";
+import { RegistryInstall } from "./registry-install";
 import { TriggerDemo } from "./trigger-demos";
 
 export const metadata: Metadata = {
@@ -19,7 +20,8 @@ export const metadata: Metadata = {
 const Name = componentName(DOCS_ICON);
 
 const SECTIONS = [
-  { id: "usage", label: "Install and use" },
+  { id: "install", label: "Install with shadcn" },
+  { id: "usage", label: "Copy and use" },
   { id: "props", label: "Props" },
   { id: "config", label: "The config object" },
   { id: "overrides", label: "Overrides" },
@@ -44,7 +46,7 @@ export default async function DocsPage() {
           <p className="text-label font-medium text-accent">Reference</p>
           <h1 className="mt-3 text-h1 text-balance">Using the generated component</h1>
           <p className="mt-5 text-lead text-pretty text-ink-2">
-            Every icon you copy from the editor is one self-contained file. The examples below use{" "}
+            Every icon you install or copy from the editor is one self-contained file. The examples below use{" "}
             <Code>{Name}</Code>, copied from the{" "}
             <TextLink href={editorHref(DOCS_ICON)}>{DOCS_ICON} editor</TextLink> with its default settings.
             Your file has the same shape, with your icon&apos;s name and the values you tuned.
@@ -63,8 +65,13 @@ export default async function DocsPage() {
           </ul>
         </nav>
 
-        <Section id="usage" title="Install and use">
+        <Section id="install" title="Install with shadcn">
+          <RegistryInstall />
+        </Section>
+
+        <Section id="usage" title="Copy and use">
           <P>
+            Or copy the file from the editor&apos;s Manual tab.{" "}
             The file depends only on <Code>motion</Code>. Save it next to the code that uses it, as{" "}
             <Code>{Name}.tsx</Code> (or <Code>.jsx</Code> if you copied JavaScript), and import it like any
             component. It is a client component, so it works in the Next.js App Router as is.

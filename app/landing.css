@@ -658,6 +658,11 @@
   flex-direction: column;
 }
 
+/* The one-time namespace setup sits right above the install command. */
+.walk-code--setup {
+  padding-bottom: 0;
+}
+
 .walk-code--use {
   border-top: 1px solid var(--line);
   white-space: pre-wrap;

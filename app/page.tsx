@@ -8,7 +8,7 @@ import { Moments } from "@/components/landing/moments";
 import { StackShowcase } from "@/components/landing/stack-showcase";
 import { StatementIcon } from "@/components/landing/statement-icon";
 import { Walkthrough } from "@/components/landing/walkthrough";
-import { CopyButton } from "@/components/site/copy-button";
+import { CloseInstall } from "@/components/landing/close-install";
 import { getIcon } from "@/lib/catalog";
 import type { IconNode } from "@/lib/engine";
 import {
@@ -17,10 +17,8 @@ import {
   STACK_ICON,
   STATEMENT_ICON,
   WALKTHROUGH,
-  walkthroughConfig,
   WALL,
 } from "@/lib/landing";
-import { installCommand } from "@/lib/registry";
 import { editorHref } from "@/lib/url-state";
 import { site } from "@/lib/site";
 import "./landing.css";
@@ -62,10 +60,6 @@ export default function Home() {
   // lib/landing on the client side.
   const wallNodes = nodesOf(WALL.map((tile) => tile.name));
   const [firstIcon] = WALKTHROUGH.icons;
-  const closeCommand = installCommand({
-    name: firstIcon,
-    config: walkthroughConfig(WALKTHROUGH.presets[0], WALKTHROUGH.triggers[0]),
-  });
 
   return (
     <>
@@ -186,15 +180,7 @@ export default function Home() {
             </Link>
           </div>
           <div className="close-body">
-            <div data-ui className="code-block close-install">
-              <div className="code-block__bar">
-                <span>Install the bell ring with npm</span>
-                <CopyButton text={closeCommand} label="install command" />
-              </div>
-              <pre tabIndex={0} aria-label="Install command">
-                <code>{closeCommand}</code>
-              </pre>
-            </div>
+            <CloseInstall name={firstIcon} label="Install the bell ring with npm" />
             <p className="close-credit">
               Every file takes size, colour, stroke width and a config override, and keeps Lucide&apos;s credit
               comment.{" "}
