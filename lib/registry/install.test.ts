@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type AnimatedIconConfig, defaultConfig } from "@/lib/config";
-import { installCommand, installCommands, registryItemUrl } from "@/lib/registry";
+import { dependencyInstallCommands, installCommand, installCommands, registryItemUrl } from "@/lib/registry";
 
 const looping: AnimatedIconConfig = { ...defaultConfig, trigger: "loop" };
 
@@ -31,5 +31,16 @@ describe("install command", () => {
       "https://quiver.example/r/bell.json?trigger=loop",
     );
     expect(registryItemUrl({ name: "bell", config: defaultConfig })).toBe("http://localhost:3000/r/bell.json");
+  });
+});
+
+describe("dependency install command", () => {
+  it("adds a package with each package manager's own verb", () => {
+    expect(dependencyInstallCommands("motion")).toEqual({
+      npm: "npm i motion",
+      pnpm: "pnpm add motion",
+      yarn: "yarn add motion",
+      bun: "bun add motion",
+    });
   });
 });

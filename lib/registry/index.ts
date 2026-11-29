@@ -41,6 +41,22 @@ export function installCommand(options: InstallOptions, packageManager: PackageM
   return `${RUNNERS[packageManager]} shadcn@latest add ${url.includes("?") ? `"${url}"` : url}`;
 }
 
+/** How each package manager adds a dependency. */
+const ADDERS: Record<PackageManager, string> = {
+  npm: "npm i",
+  pnpm: "pnpm add",
+  yarn: "yarn add",
+  bun: "bun add",
+};
+
+/** `npm i <pkg>` and its equivalent per package manager (the manual install's first step). */
+export function dependencyInstallCommands(pkg: string): Record<PackageManager, string> {
+  return Object.fromEntries(PACKAGE_MANAGERS.map((pm) => [pm, `${ADDERS[pm]} ${pkg}`])) as Record<
+    PackageManager,
+    string
+  >;
+}
+
 /** installCommand for every package manager. */
 export function installCommands(options: InstallOptions): Record<PackageManager, string> {
   return Object.fromEntries(PACKAGE_MANAGERS.map((pm) => [pm, installCommand(options, pm)])) as Record<

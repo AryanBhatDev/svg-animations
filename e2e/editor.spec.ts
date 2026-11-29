@@ -23,11 +23,49 @@ test("tuning a dial updates the URL and the code, and the code copies", async ({
   expect(await historyLength()).toBe(entries);
   await expect(code).toContainText("size: 25");
 
-  await codePanel.getByRole("button", { name: "Copy Bell.tsx" }).click();
-  await expect(codePanel.getByRole("button", { name: "Copied Bell.tsx" })).toBeVisible();
+  await codePanel.getByRole("tab", { name: "Manual" }).click();
+  await codePanel.getByRole("button", { name: "Copy bell.tsx" }).click();
+  await expect(codePanel.getByRole("button", { name: "Copied bell.tsx" })).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toBe(await code.innerText());
   expect(copied).toContain("export const BellConfig");
+});
+
+test("the install command follows the config and the chosen package manager", async ({ page }) => {
+  await page.goto("/icons/bell?trigger=loop");
+  const codePanel = page.getByRole("region", { name: "Code" });
+  const cli = codePanel.getByRole("tabpanel", { name: "CLI" });
+  await expect(cli.locator("pre code")).toHaveText(/^npx shadcn@latest add "http:\/\/[^"]+\/r\/bell\.json\?trigger=loop"$/);
+
+  await cli.getByRole("button", { name: "pnpm" }).click();
+  await expect(cli.locator("pre code")).toHaveText(/^pnpm dlx shadcn@latest add "/);
+  await cli.getByRole("button", { name: "Copy install command" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await cli.locator("pre code").innerText());
+
+  // One choice for the whole page: the manual install uses it too, and it is remembered.
+  await codePanel.getByRole("tab", { name: "Manual" }).click();
+  const manual = codePanel.getByRole("tabpanel", { name: "Manual" });
+  await expect(manual.locator("pre code").first()).toHaveText("pnpm add motion");
+  await page.reload();
+  await expect(codePanel.getByRole("tabpanel", { name: "CLI" }).locator("pre code")).toHaveText(/^pnpm dlx /);
+});
+
+test("the install tabs work from the keyboard, and the long file folds", async ({ page }) => {
+  await page.goto("/icons/bell");
+  const codePanel = page.getByRole("region", { name: "Code" });
+  await codePanel.getByRole("tab", { name: "CLI" }).focus();
+  await page.keyboard.press("ArrowRight");
+  const manualTab = codePanel.getByRole("tab", { name: "Manual" });
+  await expect(manualTab).toBeFocused();
+  await expect(manualTab).toHaveAttribute("aria-selected", "true");
+
+  const manual = codePanel.getByRole("tabpanel", { name: "Manual" });
+  const file = manual.locator('pre[aria-busy="false"]');
+  const unfold = manual.getByRole("button", { name: /^Show all \d+ lines$/ });
+  const folded = (await file.boundingBox())!.height;
+  await unfold.click();
+  await expect(manual.getByRole("button", { name: "Fold the file" })).toHaveAttribute("aria-expanded", "true");
+  expect((await file.boundingBox())!.height).toBeGreaterThan(folded * 3);
 });
 
 test("a shared link reproduces its config, and survives a refresh", async ({ page }) => {
