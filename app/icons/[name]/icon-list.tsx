@@ -1,122 +1,249 @@
 "use client";
-import { Search } from "lucide-react";
+import { LayoutGrid, List, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   type KeyboardEvent,
+  memo,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
+import type { IconNode } from "@/lib/engine";
 import { createIconSearch, type SearchableIcon } from "@/lib/icon-search";
 import { editorHref } from "@/lib/url-state";
 import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 
-// The editor's compact, virtualized, searchable list of every icon. Every
-// editor page is its own route, so the list remounts on each switch; the
-// query and scroll position live at module level to survive that.
+// The editor's virtualized, searchable sidebar of every icon, as a list (an
+// icon beside each name) or an icons-only grid (the name on hover or focus).
+// Every editor page is its own route, so the sidebar remounts on each switch;
+// the query and scroll positions live at module level to survive that.
+type View = "list" | "grid";
 let savedQuery = "";
-let savedScrollTop: number | null = null;
+const savedScrollTop: Record<View, number | null> = { list: null, grid: null };
 
-let indexPromise: Promise<SearchableIcon[]> | null = null;
-function loadIconIndex() {
-  indexPromise ??= import("./icon-index").then((module) => module.iconIndex);
-  return indexPromise;
+// The view is a visitor preference, remembered across visits. Storage can be
+// missing or throw (a private window, blocked site data): memory then.
+const VIEW_KEY = "quiver:icon-list-view";
+let view: View | null = null;
+const viewListeners = new Set<() => void>();
+
+function getView(): View {
+  if (view) return view;
+  try {
+    view = localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "list";
+  } catch {
+    view = "list";
+  }
+  return view;
 }
 
-function useIconIndex() {
-  const [icons, setIcons] = useState<SearchableIcon[] | null>(null);
-  useEffect(() => {
-    let live = true;
-    loadIconIndex().then((index) => {
-      if (live) setIcons(index);
-    });
-    return () => {
-      live = false;
-    };
-  }, []);
-  return icons;
+function setView(next: View) {
+  view = next;
+  try {
+    localStorage.setItem(VIEW_KEY, next);
+  } catch {}
+  viewListeners.forEach((listener) => listener());
 }
+
+function subscribeView(listener: () => void) {
+  viewListeners.add(listener);
+  return () => viewListeners.delete(listener);
+}
+
+function useView() {
+  return useSyncExternalStore(subscribeView, getView, () => "list" as const);
+}
+
+/** Loads a client chunk once per visit and hands its value to every mount. */
+function lazyChunk<T>(load: () => Promise<T>) {
+  let promise: Promise<T> | null = null;
+  let loaded: T | null = null;
+  return function useChunk() {
+    // Already loaded on an earlier editor page: no loading frame on remount.
+    const [value, setValue] = useState<T | null>(() => loaded);
+    useEffect(() => {
+      let live = true;
+      promise ??= load().then((result) => (loaded = result));
+      promise.then((result) => {
+        if (live) setValue(result);
+      });
+      return () => {
+        live = false;
+      };
+    }, []);
+    return value;
+  };
+}
+
+const useIconIndex = lazyChunk<SearchableIcon[]>(() => import("./icon-index").then((m) => m.iconIndex));
+// The shapes come separately, once the page is idle, so names, search and the
+// editor's first code generation are not held up by parsing every icon.
+const whenIdle = () =>
+  new Promise<void>((resolve) =>
+    "requestIdleCallback" in window ? requestIdleCallback(() => resolve(), { timeout: 1500 }) : setTimeout(resolve, 200),
+  );
+const useIconGlyphs = lazyChunk<Record<string, IconNode>>(() =>
+  whenIdle()
+    .then(() => import("./icon-glyphs"))
+    .then((m) => m.iconGlyphs),
+);
 
 /** Rows rendered above and below the visible window. */
 const OVERSCAN = 8;
 /** Wider than any container, so the virtual grid is a single-column list. */
 const ONE_COLUMN = 10_000;
+const GRID_GAP = 4;
+/** The scroller's top and bottom padding (`py-2`), clear of its faded edges. */
+const EDGE = 8;
+
+/** Item geometry per view and density, in px. */
+const SIZES = {
+  compact: { list: { rowHeight: 36, minWidth: ONE_COLUMN }, grid: { rowHeight: 48, minWidth: 44 } },
+  touch: { list: { rowHeight: 44, minWidth: ONE_COLUMN }, grid: { rowHeight: 56, minWidth: 52 } },
+};
+
+/** An icon's still shape. Memoized: rows re-render as the window scrolls. */
+const Glyph = memo(function Glyph({ nodes, size }: { nodes: IconNode | undefined; size: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      {nodes?.map(([tag, attrs], i) => {
+        const Tag = tag as "path";
+        return <Tag key={i} {...attrs} />;
+      })}
+    </svg>
+  );
+});
+
+type Tip = { name: string; rect: DOMRect };
+
+/**
+ * The grid's name label. Fixed to the viewport (the scroller would clip it),
+ * placed above the tile, or below it near the top, and kept on screen.
+ */
+function IconTip({ tip }: { tip: Tip | null }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element || !tip) return;
+    const { rect } = tip;
+    const width = element.offsetWidth;
+    const height = element.offsetHeight;
+    const left = Math.min(
+      Math.max(8, rect.left + rect.width / 2 - width / 2),
+      document.documentElement.clientWidth - width - 8,
+    );
+    const above = rect.top - height - 6;
+    element.style.left = `${left}px`;
+    element.style.top = `${above >= 8 ? above : rect.bottom + 6}px`;
+  }, [tip]);
+  if (!tip) return null;
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      data-testid="icon-tip"
+      className="pointer-events-none fixed top-0 left-0 z-50 rounded-sm bg-ink px-2 py-1 text-label whitespace-nowrap text-bg shadow-pop"
+    >
+      {tip.name}
+    </div>
+  );
+}
 
 export function IconList({
   current,
-  rowHeight = 36,
+  density = "compact",
   autoFocus = false,
 }: {
   /** The icon whose editor is open. */
   current: string;
-  /** Row height in px; every row is the same height so the list can be virtualized. */
-  rowHeight?: number;
+  /** `touch` gives larger rows and tiles (the phone dialog). */
+  density?: keyof typeof SIZES;
   autoFocus?: boolean;
 }) {
   const router = useRouter();
   const icons = useIconIndex();
+  const glyphs = useIconGlyphs();
+  const view = useView();
   const [query, setQuery] = useState(() => savedQuery);
   const search = useMemo(() => (icons ? createIconSearch(icons) : null), [icons]);
   const results = useMemo(() => (search ? search({ query }) : []), [search, query]);
+  const isGrid = view === "grid";
+  const { rowHeight, minWidth } = SIZES[density][view];
+  const gap = isGrid ? GRID_GAP : 0;
+  const stride = rowHeight + gap;
 
   const inputRef = useRef<HTMLInputElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
-  /** The row reached by Tab (roving tabindex); -1 means "the current icon". */
+  /** The item reached by Tab (roving tabindex); -1 means "the current icon". */
   const [active, setActive] = useState(-1);
   const pendingFocus = useRef<number | null>(null);
+  const [tip, setTip] = useState<Tip | null>(null);
 
   const currentIndex = results.findIndex((icon) => icon.name === current);
-  const tabRow = active >= 0 && active < results.length ? active : Math.max(currentIndex, 0);
+  const tabItem = active >= 0 && active < results.length ? active : Math.max(currentIndex, 0);
 
   useEffect(() => {
     if (autoFocus) inputRef.current?.focus();
   }, [autoFocus]);
 
-  const { containerRef, start, end } = useVirtualGrid({
+  const { containerRef, columns, start, end, totalHeight } = useVirtualGrid({
     count: results.length,
     rowHeight,
-    minItemWidth: ONE_COLUMN,
+    minItemWidth: minWidth,
+    gap,
     overscan: OVERSCAN,
     scrollRef: viewportRef,
   });
 
-  // Once the index arrives: restore the last scroll position if the current
-  // icon is still in view there, otherwise centre the current icon.
-  const restored = useRef(false);
+  // Once the index arrives, and on each view switch once measured: restore
+  // that view's last scroll position if the current icon is in view there,
+  // otherwise centre the current icon.
+  const restored = useRef<View | null>(null);
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
-    if (!viewport || !results.length || restored.current) return;
-    restored.current = true;
+    if (!viewport || !results.length || !columns || restored.current === view) return;
+    restored.current = view;
     const height = viewport.clientHeight;
-    const rowTop = currentIndex * rowHeight;
+    const saved = savedScrollTop[view];
+    const rowTop = EDGE + Math.floor(currentIndex / columns) * stride;
     const keep =
-      savedScrollTop !== null &&
-      (currentIndex < 0 || (rowTop >= savedScrollTop && rowTop + rowHeight <= savedScrollTop + height));
-    viewport.scrollTop = keep
-      ? (savedScrollTop ?? 0)
-      : Math.max(0, rowTop - height / 2 + rowHeight / 2);
-  }, [results.length, currentIndex, rowHeight]);
+      saved !== null && (currentIndex < 0 || (rowTop >= saved && rowTop + rowHeight <= saved + height));
+    viewport.scrollTop = keep ? (saved ?? 0) : Math.max(0, rowTop - height / 2 + rowHeight / 2);
+  }, [results.length, currentIndex, columns, view, stride, rowHeight]);
 
   useEffect(() => {
     const index = pendingFocus.current;
     if (index === null) return;
+    // Kept until the item is rendered (the grid may not be measured yet).
+    const item = viewportRef.current?.querySelector<HTMLAnchorElement>(`[data-index="${index}"]`);
+    if (!item) return;
     pendingFocus.current = null;
-    viewportRef.current
-      ?.querySelector<HTMLAnchorElement>(`[data-index="${index}"]`)
-      ?.focus({ preventScroll: true });
+    item.focus({ preventScroll: true });
   });
 
-  function focusRow(index: number) {
+  function focusItem(index: number) {
     const viewport = viewportRef.current;
     if (!viewport || !results.length) return;
     const i = Math.min(Math.max(index, 0), results.length - 1);
-    const top = i * rowHeight;
-    if (top < viewport.scrollTop) viewport.scrollTop = top;
-    else if (top + rowHeight > viewport.scrollTop + viewport.clientHeight) {
-      viewport.scrollTop = top + rowHeight - viewport.clientHeight;
+    const top = EDGE + Math.floor(i / Math.max(columns, 1)) * stride;
+    if (top - EDGE < viewport.scrollTop) viewport.scrollTop = top - EDGE;
+    else if (top + rowHeight + EDGE > viewport.scrollTop + viewport.clientHeight) {
+      viewport.scrollTop = top + rowHeight + EDGE - viewport.clientHeight;
     }
     pendingFocus.current = i;
     setActive(i);
@@ -124,14 +251,14 @@ export function IconList({
 
   /** Opens an icon's editor with its default settings (they never carry over). */
   function open(name: string) {
-    savedScrollTop = viewportRef.current?.scrollTop ?? null;
+    savedScrollTop[view] = viewportRef.current?.scrollTop ?? null;
     router.push(editorHref(name), { scroll: false });
   }
 
   function onInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      focusRow(query ? 0 : tabRow);
+      focusItem(query ? 0 : tabItem);
     } else if (event.key === "Enter" && results.length) {
       event.preventDefault();
       open(results[0].name);
@@ -141,36 +268,76 @@ export function IconList({
   function onListKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const index = Number((event.target as HTMLElement).dataset.index);
     if (Number.isNaN(index)) return;
+    const cols = Math.max(columns, 1);
     const viewportHeight = viewportRef.current?.clientHeight ?? 0;
-    const page = Math.max(1, Math.floor(viewportHeight / rowHeight) - 1);
+    const page = Math.max(1, Math.floor(viewportHeight / stride) - 1) * cols;
     const moves: Record<string, number> = {
-      ArrowDown: index + 1,
-      ArrowUp: index - 1,
+      ArrowDown: index + cols,
+      ArrowUp: index - cols,
       PageDown: index + page,
       PageUp: index - page,
       Home: 0,
       End: results.length - 1,
+      ...(isGrid && { ArrowRight: index + 1, ArrowLeft: index - 1 }),
     };
     if (!(event.key in moves)) return;
     event.preventDefault();
-    if (event.key === "ArrowUp" && index === 0) inputRef.current?.focus();
-    else focusRow(moves[event.key]);
+    if (event.key === "ArrowUp" && index < cols) inputRef.current?.focus();
+    else focusItem(moves[event.key]);
   }
 
-  // Before the first measurement, render the rows around the Tab stop.
-  const first = end > start ? start : Math.max(0, tabRow - OVERSCAN);
-  const last = end > start ? end : Math.min(results.length, tabRow + OVERSCAN);
-  const rows: number[] = [];
-  for (let i = first; i < last; i++) rows.push(i);
+  const items: number[] = [];
+  for (let i = start; i < end; i++) items.push(i);
   // The Tab stop is always rendered, so keyboard focus can always land.
-  if (results.length && (tabRow < first || tabRow >= last)) rows.push(tabRow);
+  if (columns && results.length && (tabItem < start || tabItem >= end)) items.push(tabItem);
+
+  const showTip = (name: string, element: HTMLElement) =>
+    setTip({ name, rect: element.getBoundingClientRect() });
+  const hideTip = () => setTip(null);
+
+  const glyphSize = isGrid ? 20 : 16;
+  const itemWidth = `calc((100% - ${(columns - 1) * gap}px) / ${columns})`;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="p-2">
+      <div className="flex flex-col gap-2 px-2 pt-2">
+        <div className="flex items-center justify-between gap-2 pl-1">
+          <p aria-hidden="true" className="text-label text-muted tabular-nums">
+            {!icons
+              ? ""
+              : query
+                ? `${results.length.toLocaleString("en")} found`
+                : `${icons.length.toLocaleString("en")} icons`}
+          </p>
+          <div role="group" aria-label="View" className="segmented">
+            {(
+              [
+                ["list", "List view", List],
+                ["grid", "Grid view", LayoutGrid],
+              ] as const
+            ).map(([value, label, Icon]) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={label}
+                aria-pressed={view === value}
+                onClick={() => {
+                  hideTip();
+                  setView(value);
+                }}
+                className="grid w-9 place-items-center px-0"
+              >
+                <Icon aria-hidden="true" className="size-4" />
+              </button>
+            ))}
+          </div>
+        </div>
         <label className="relative block">
           <span className="sr-only">Search icons</span>
-          <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted" />
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
+          />
           <input
             ref={inputRef}
             type="search"
@@ -179,13 +346,14 @@ export function IconList({
               savedQuery = event.target.value;
               setQuery(event.target.value);
               setActive(-1);
+              hideTip();
               if (viewportRef.current) viewportRef.current.scrollTop = 0;
             }}
             onKeyDown={onInputKeyDown}
             placeholder={icons ? `Search ${icons.length.toLocaleString("en")} icons` : "Search icons"}
             autoComplete="off"
             spellCheck={false}
-            className="h-11 w-full rounded-md border border-line bg-surface pr-2 pl-8 text-sm text-ink placeholder:text-muted hover:border-line-strong"
+            className="field pl-9"
           />
         </label>
         <p aria-live="polite" className="sr-only">
@@ -194,47 +362,67 @@ export function IconList({
       </div>
       <div
         ref={viewportRef}
+        data-icon-scroller=""
         onScroll={(event) => {
-          savedScrollTop = event.currentTarget.scrollTop;
+          savedScrollTop[view] = event.currentTarget.scrollTop;
+          if (tip) hideTip();
         }}
         onKeyDown={onListKeyDown}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2"
+        // No scrollbar: soft edges show there is more.
+        className="scrollbar-none min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2 [mask-image:linear-gradient(to_bottom,transparent,#000_10px,#000_calc(100%-10px),transparent)]"
       >
         {!icons ? (
           <p className="px-2.5 py-2 text-sm text-muted">Loading icons…</p>
         ) : !results.length ? (
           <p className="px-2.5 py-2 text-sm text-muted">No icons match “{query.trim()}”.</p>
         ) : (
-          <ul ref={containerRef} className="relative" style={{ height: results.length * rowHeight }}>
-            {rows.map((i) => {
+          <ul ref={containerRef} data-columns={columns || undefined} className="relative" style={{ height: totalHeight }}>
+            {items.map((i) => {
               const { name } = results[i];
+              const column = i % columns;
               return (
                 <li
                   key={name}
                   aria-setsize={results.length}
                   aria-posinset={i + 1}
-                  className="absolute inset-x-0 top-0"
-                  style={{ height: rowHeight, transform: `translateY(${i * rowHeight}px)` }}
+                  className="absolute top-0 left-0"
+                  style={{
+                    width: itemWidth,
+                    height: rowHeight,
+                    transform: `translate(calc(${column} * (100% + ${gap}px)), ${Math.floor(i / columns) * stride}px)`,
+                  }}
                 >
                   <Link
                     href={editorHref(name)}
                     data-index={i}
-                    tabIndex={i === tabRow ? 0 : -1}
+                    tabIndex={i === tabItem ? 0 : -1}
+                    aria-label={isGrid ? name : undefined}
                     aria-current={name === current ? "page" : undefined}
                     // Prefetched on intent, not as rows scroll by.
                     prefetch={false}
-                    onPointerEnter={() => router.prefetch(editorHref(name))}
-                    onFocus={() => {
+                    onPointerEnter={(event) => {
+                      router.prefetch(editorHref(name));
+                      if (isGrid) showTip(name, event.currentTarget);
+                    }}
+                    onPointerLeave={isGrid ? hideTip : undefined}
+                    onFocus={(event) => {
                       setActive(i);
                       router.prefetch(editorHref(name));
+                      if (isGrid) showTip(name, event.currentTarget);
                     }}
+                    onBlur={isGrid ? hideTip : undefined}
                     onNavigate={(event) => {
                       event.preventDefault();
                       open(name);
                     }}
-                    className="flex h-full items-center truncate rounded-md px-2.5 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-visible:-outline-offset-2 aria-[current=page]:bg-surface-2 aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_2px_0_0_var(--accent)]"
+                    className={`flex h-full items-center rounded-md text-ink-2 transition-colors duration-150 ease-out-quint hover:bg-surface-2 hover:text-ink focus-visible:-outline-offset-2 aria-[current=page]:text-ink ${
+                      isGrid
+                        ? "justify-center aria-[current=page]:bg-accent-soft aria-[current=page]:shadow-[inset_0_0_0_1px_var(--accent-line)]"
+                        : "gap-2.5 px-2.5 text-sm aria-[current=page]:bg-surface-2 aria-[current=page]:shadow-[inset_2px_0_0_var(--accent)]"
+                    }`}
                   >
-                    {name}
+                    <Glyph nodes={glyphs?.[name]} size={glyphSize} />
+                    {!isGrid && <span className="min-w-0 truncate">{name}</span>}
                   </Link>
                 </li>
               );
@@ -242,6 +430,7 @@ export function IconList({
           </ul>
         )}
       </div>
+      {isGrid && <IconTip tip={tip} />}
     </div>
   );
 }
@@ -288,7 +477,7 @@ export function IconListDialog({ current }: { current: string }) {
             Close
           </button>
         </div>
-        {open && <IconList current={current} rowHeight={44} autoFocus />}
+        {open && <IconList current={current} density="touch" autoFocus />}
       </dialog>
     </>
   );

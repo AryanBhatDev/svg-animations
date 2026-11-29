@@ -197,6 +197,14 @@
   margin-inline: auto;
 }
 
+/* Scrolls, without a visible scrollbar (the editor's icon sidebar). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
