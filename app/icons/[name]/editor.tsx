@@ -2,9 +2,11 @@
 import "dialkit/styles.css";
 import { DialRoot, useDialKitController } from "dialkit";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { RotateCcw } from "lucide-react";
 import { type AnimatedIconConfig, defaultConfig } from "@/lib/config";
 import {
   AnimatedIcon,
+  type AnimatedIconHandle,
   type CodeLanguage,
   componentName,
   generateComponent,
@@ -14,32 +16,31 @@ import {
 } from "@/lib/engine";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 import { configFromSearchParams, configToSearchParams } from "@/lib/url-state";
-import { panelConfig, panelValues, styleFromPanel } from "./panel";
+import { panelConfig, panelValues, styleFromPanel, triggerControl, triggerFromPanel } from "./panel";
 
 // Built once: DialKit reconciles by path, and a stable id keeps the tuned
 // values when you switch to another icon.
-const PANEL = panelConfig(defaultConfig.style);
+const PANEL = { trigger: triggerControl(defaultConfig.trigger), ...panelConfig(defaultConfig.style) };
 
 // The playground and the DialKit panel side by side, with the generated code
 // below. The icon list arrives in a later ticket.
 export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
   const dial = useDialKitController("Icon", PANEL, { id: "editor" });
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
+  const icon = useRef<AnimatedIconHandle>(null);
   // Config parts the panel has no controls for yet; they still come from and
   // go back to the URL so shared links keep them.
-  const [unpaneled, setUnpaneled] = useState(() => ({
-    trigger: defaultConfig.trigger,
-    layers: defaultConfig.layers,
-  }));
+  const [unpaneled, setUnpaneled] = useState(() => ({ layers: defaultConfig.layers }));
 
+  const trigger = triggerFromPanel(dial.values.trigger);
   const { size, strokeWidth, absoluteStrokeWidth, color } = styleFromPanel(dial.values);
   const config = useMemo<AnimatedIconConfig>(
-    () => ({ ...unpaneled, style: { size, strokeWidth, absoluteStrokeWidth, color } }),
-    [unpaneled, size, strokeWidth, absoluteStrokeWidth, color],
+    () => ({ ...unpaneled, trigger, style: { size, strokeWidth, absoluteStrokeWidth, color } }),
+    [unpaneled, trigger, size, strokeWidth, absoluteStrokeWidth, color],
   );
   useUrlState(config, (parsed) => {
-    dial.setValues(panelValues(parsed.style));
-    setUnpaneled({ trigger: parsed.trigger, layers: parsed.layers });
+    dial.setValues(panelValues(parsed));
+    setUnpaneled({ layers: parsed.layers });
   });
 
   return (
@@ -47,10 +48,31 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
       <div className="flex flex-col border-b border-line lg:flex-row">
         <section
           aria-label="Playground"
-          className="flex h-[80vh] min-w-0 flex-1 items-center justify-center overflow-hidden"
+          className="relative flex h-[80vh] min-w-0 flex-1 items-center justify-center overflow-hidden"
         >
-          {/* Rendered at the configured size, exactly as the export renders. */}
-          <AnimatedIcon nodes={nodes} defaults={config} aria-label={name} role="img" />
+          {/*
+            Rendered at the configured size, exactly as the export renders.
+            Keyed by trigger so switching to mount, loop or in-view plays it
+            as a fresh mount would. It animates under reduced motion too: here
+            the animation is the thing being tuned, and Replay is explicit.
+          */}
+          <AnimatedIcon
+            key={trigger}
+            ref={icon}
+            nodes={nodes}
+            defaults={config}
+            ignoreReducedMotion
+            aria-label={name}
+            role="img"
+          />
+          <button
+            type="button"
+            onClick={() => icon.current?.start()}
+            className="absolute right-4 bottom-4 inline-flex h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-4 text-sm hover:bg-surface-2"
+          >
+            <RotateCcw aria-hidden className="size-4" />
+            Replay
+          </button>
         </section>
         <aside
           aria-label="Controls"
