@@ -4,19 +4,24 @@ import * as JsxRuntime from "react/jsx-runtime";
 import { transform } from "sucrase";
 
 /**
- * Compiles generated component source (TS or JS + JSX) and evaluates it as a
+ * Compiles generated component source (TS or JS, with JSX) and evaluates it as a
  * CommonJS module, exactly as a developer's bundler would.
  *
  * Only `react` (plus its JSX runtime) and `motion/react` can be resolved;
  * importing anything else throws, so a successful compile also proves the
  * file has no other dependencies. `imports` lists every module specifier the code required.
  */
-export function compileComponent(source: string): {
+export function compileComponent(
+  source: string,
+  { language = "ts" }: { language?: "ts" | "js" } = {},
+): {
   exports: Record<string, unknown>;
   imports: string[];
 } {
   const { code } = transform(source, {
-    transforms: ["typescript", "jsx", "imports"],
+    // Plain JS is parsed without TypeScript support, so any leftover type
+    // syntax in JavaScript output is a syntax error.
+    transforms: language === "ts" ? ["typescript", "jsx", "imports"] : ["jsx", "imports"],
     jsxRuntime: "automatic",
     production: true,
   });

@@ -5,7 +5,8 @@ test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 test("tuning a dial updates the URL and the code, and the code copies", async ({ page }) => {
   await page.goto("/icons/bell");
   const codePanel = page.getByRole("region", { name: "Code" });
-  const code = codePanel.locator("code");
+  // The generated component (not the install/usage snippets), once current.
+  const code = codePanel.locator('pre[aria-busy="false"] code');
   await expect(code).toContainText("size: 24");
 
   const historyLength = () => page.evaluate(() => history.length);
@@ -22,8 +23,8 @@ test("tuning a dial updates the URL and the code, and the code copies", async ({
   expect(await historyLength()).toBe(entries);
   await expect(code).toContainText("size: 25");
 
-  await codePanel.getByRole("button", { name: "Copy" }).click();
-  await expect(codePanel.getByRole("button", { name: "Copied" })).toBeVisible();
+  await codePanel.getByRole("button", { name: "Copy Bell.tsx" }).click();
+  await expect(codePanel.getByRole("button", { name: "Copied Bell.tsx" })).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toBe(await code.innerText());
   expect(copied).toContain("export const BellConfig");
@@ -31,7 +32,7 @@ test("tuning a dial updates the URL and the code, and the code copies", async ({
 
 test("a shared link reproduces its config, and survives a refresh", async ({ page }) => {
   await page.goto("/icons/bell?trigger=loop&size=48&color=ff0000");
-  const code = page.getByRole("region", { name: "Code" }).locator("code");
+  const code = page.getByRole("region", { name: "Code" }).locator('pre[aria-busy="false"] code');
   const size = page.getByRole("slider", { name: "Size" });
 
   for (let i = 0; i < 2; i++) {
