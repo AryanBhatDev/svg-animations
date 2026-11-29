@@ -1,0 +1,8463 @@
+{
+  "version": "1.84.0",
+  "categories": [
+    {
+      "id": "accessibility",
+      "title": "Accessibility"
+    },
+    {
+      "id": "account",
+      "title": "Accounts & access"
+    },
+    {
+      "id": "ai",
+      "title": "AI"
+    },
+    {
+      "id": "animals",
+      "title": "Animals"
+    },
+    {
+      "id": "arrows",
+      "title": "Arrows"
+    },
+    {
+      "id": "buildings",
+      "title": "Buildings"
+    },
+    {
+      "id": "charts",
+      "title": "Charts"
+    },
+    {
+      "id": "development",
+      "title": "Coding & development"
+    },
+    {
+      "id": "communication",
+      "title": "Communication"
+    },
+    {
+      "id": "connectivity",
+      "title": "Connectivity"
+    },
+    {
+      "id": "cursors",
+      "title": "Cursors"
+    },
+    {
+      "id": "design",
+      "title": "Design"
+    },
+    {
+      "id": "devices",
+      "title": "Devices"
+    },
+    {
+      "id": "education",
+      "title": "Education"
+    },
+    {
+      "id": "emoji",
+      "title": "Emoji"
+    },
+    {
+      "id": "files",
+      "title": "File icons"
+    },
+    {
+      "id": "finance",
+      "title": "Finance"
+    },
+    {
+      "id": "food-beverage",
+      "title": "Food & beverage"
+    },
+    {
+      "id": "gaming",
+      "title": "Gaming"
+    },
+    {
+      "id": "home",
+      "title": "Home"
+    },
+    {
+      "id": "layout",
+      "title": "Layout"
+    },
+    {
+      "id": "letters-digits",
+      "title": "Letters & digits"
+    },
+    {
+      "id": "logistics",
+      "title": "Logistics"
+    },
+    {
+      "id": "mail",
+      "title": "Mail"
+    },
+    {
+      "id": "math",
+      "title": "Mathematics"
+    },
+    {
+      "id": "medical",
+      "title": "Medical"
+    },
+    {
+      "id": "multimedia",
+      "title": "Multimedia"
+    },
+    {
+      "id": "nature",
+      "title": "Nature"
+    },
+    {
+      "id": "navigation",
+      "title": "Navigation & places"
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications"
+    },
+    {
+      "id": "people",
+      "title": "People"
+    },
+    {
+      "id": "photography",
+      "title": "Photography"
+    },
+    {
+      "id": "science",
+      "title": "Science"
+    },
+    {
+      "id": "security",
+      "title": "Security"
+    },
+    {
+      "id": "shapes",
+      "title": "Shapes"
+    },
+    {
+      "id": "shopping",
+      "title": "Shopping"
+    },
+    {
+      "id": "social",
+      "title": "Social"
+    },
+    {
+      "id": "sports",
+      "title": "Sports"
+    },
+    {
+      "id": "sustainability",
+      "title": "Sustainability"
+    },
+    {
+      "id": "text",
+      "title": "Text formatting"
+    },
+    {
+      "id": "time",
+      "title": "Time & calendar"
+    },
+    {
+      "id": "tools",
+      "title": "Tools"
+    },
+    {
+      "id": "transportation",
+      "title": "Transportation"
+    },
+    {
+      "id": "travel",
+      "title": "Travel"
+    },
+    {
+      "id": "weather",
+      "title": "Weather"
+    }
+  ],
+  "icons": {
+    "a-arrow-down": [
+      "design",
+      "text"
+    ],
+    "a-arrow-up": [
+      "design",
+      "text"
+    ],
+    "a-large-small": [
+      "design",
+      "text"
+    ],
+    "accessibility": [
+      "accessibility",
+      "medical"
+    ],
+    "activity": [
+      "account",
+      "medical",
+      "social"
+    ],
+    "ad": [
+      "accessibility",
+      "multimedia"
+    ],
+    "air-vent": [
+      "home"
+    ],
+    "airplay": [
+      "connectivity",
+      "multimedia"
+    ],
+    "alarm-clock": [
+      "devices",
+      "notifications",
+      "time"
+    ],
+    "alarm-clock-check": [
+      "devices",
+      "notifications",
+      "time"
+    ],
+    "alarm-clock-minus": [
+      "devices",
+      "notifications",
+      "time"
+    ],
+    "alarm-clock-off": [
+      "devices",
+      "notifications",
+      "time"
+    ],
+    "alarm-clock-plus": [
+      "devices",
+      "notifications",
+      "time"
+    ],
+    "alarm-smoke": [
+      "devices",
+      "home",
+      "travel"
+    ],
+    "align-center-horizontal": [
+      "layout"
+    ],
+    "align-center-vertical": [
+      "layout"
+    ],
+    "align-end-horizontal": [
+      "layout"
+    ],
+    "align-end-vertical": [
+      "layout"
+    ],
+    "align-horizontal-distribute-center": [
+      "layout"
+    ],
+    "align-horizontal-distribute-end": [
+      "layout"
+    ],
+    "align-horizontal-distribute-start": [
+      "layout"
+    ],
+    "align-horizontal-justify-center": [
+      "layout"
+    ],
+    "align-horizontal-justify-end": [
+      "layout"
+    ],
+    "align-horizontal-justify-start": [
+      "layout"
+    ],
+    "align-horizontal-space-around": [
+      "layout"
+    ],
+    "align-horizontal-space-between": [
+      "layout"
+    ],
+    "align-start-horizontal": [
+      "layout"
+    ],
+    "align-start-vertical": [
+      "layout"
+    ],
+    "align-vertical-distribute-center": [
+      "layout"
+    ],
+    "align-vertical-distribute-end": [
+      "layout"
+    ],
+    "align-vertical-distribute-start": [
+      "layout"
+    ],
+    "align-vertical-justify-center": [
+      "layout"
+    ],
+    "align-vertical-justify-end": [
+      "layout"
+    ],
+    "align-vertical-justify-start": [
+      "layout"
+    ],
+    "align-vertical-space-around": [
+      "layout"
+    ],
+    "align-vertical-space-between": [
+      "layout"
+    ],
+    "ambulance": [
+      "medical",
+      "transportation"
+    ],
+    "ampersand": [
+      "development",
+      "text"
+    ],
+    "ampersands": [
+      "development",
+      "text"
+    ],
+    "amphora": [
+      "food-beverage"
+    ],
+    "anchor": [
+      "text",
+      "transportation"
+    ],
+    "angle": [
+      "design",
+      "math"
+    ],
+    "antenna": [
+      "communication",
+      "connectivity",
+      "devices",
+      "multimedia"
+    ],
+    "anvil": [
+      "gaming",
+      "tools"
+    ],
+    "aperture": [
+      "photography"
+    ],
+    "app-window": [
+      "development",
+      "layout"
+    ],
+    "app-window-mac": [
+      "development",
+      "layout"
+    ],
+    "app-window-mac-minus": [
+      "development",
+      "layout"
+    ],
+    "app-window-mac-plus": [
+      "development",
+      "layout"
+    ],
+    "app-window-minus": [
+      "design",
+      "development",
+      "files",
+      "layout"
+    ],
+    "app-window-plus": [
+      "design",
+      "development",
+      "files",
+      "layout"
+    ],
+    "apple": [
+      "food-beverage"
+    ],
+    "archive": [
+      "files",
+      "mail"
+    ],
+    "archive-arrow-down": [
+      "files",
+      "mail"
+    ],
+    "archive-arrow-up": [
+      "files",
+      "mail"
+    ],
+    "archive-x": [
+      "files",
+      "mail"
+    ],
+    "armchair": [
+      "home"
+    ],
+    "armenian-dram": [
+      "finance"
+    ],
+    "arrow-big-down": [
+      "arrows",
+      "gaming"
+    ],
+    "arrow-big-down-dash": [
+      "arrows",
+      "files",
+      "gaming"
+    ],
+    "arrow-big-left": [
+      "arrows",
+      "gaming"
+    ],
+    "arrow-big-left-dash": [
+      "arrows",
+      "gaming"
+    ],
+    "arrow-big-right": [
+      "arrows",
+      "gaming"
+    ],
+    "arrow-big-right-dash": [
+      "arrows",
+      "gaming"
+    ],
+    "arrow-big-up": [
+      "arrows",
+      "gaming",
+      "text"
+    ],
+    "arrow-big-up-dash": [
+      "arrows",
+      "gaming",
+      "text"
+    ],
+    "arrow-down": [
+      "arrows"
+    ],
+    "arrow-down-0-1": [
+      "arrows",
+      "layout",
+      "text"
+    ],
+    "arrow-down-1-0": [
+      "arrows",
+      "layout",
+      "text"
+    ],
+    "arrow-down-a-z": [
+      "arrows",
+      "layout",
+      "text"
+    ],
+    "arrow-down-from-line": [
+      "arrows",
+      "files"
+    ],
+    "arrow-down-left": [
+      "arrows"
+    ],
+    "arrow-down-narrow-wide": [
+      "arrows",
+      "layout",
+      "text"
+    ],
+    "arrow-down-right": [
+      "arrows"
+    ],
+    "arrow-down-to-dot": [
+      "arrows"
+    ],
+    "arrow-down-to-line": [
+      "arrows",
+      "development",
+      "files"
+    ],
+    "arrow-down-up": [
+      "arrows"
+    ],
+    "arrow-down-wide-narrow": [
+      "arrows",
+      "layout",
+      "text"
+    ],
+    "arrow-down-z-a": [
+      "arrows",
+      "layout",
+      "text"
+    ],
+    "arrow-left": [
+      "arrows"
+    ],
+    "arrow-left-from-line": [
+      "arrows"
+    ],
+    "arrow-left-right": [
+      "arrows"
+    ],
+    "arrow-left-to-line": [
+      "arrows"
+    ],
+    "arrow-right": [
+      "arrows"
+    ],
+    "arrow-right-from-line": [
+      "arrows"
+    ],
+    "arrow-right-left": [
+      "arrows"
+    ],
+    "arrow-right-to-line": [
+      "arrows",
+      "development"
+    ],
+    "arrow-up": [
+      "arrows"
+    ],
+    "arrow-up-0-1": [
+      "arrows",
+      "layout",
+      "text"
+    ],
+    "arrow-up-1-0": [
+      "arrows",
+      "layout",
+      "text"
+    ],
+    "arrow-up-a-z": [
+      "arrows",
+      "layout",
+      "text"
+    ],
+    "arrow-up-down": [
+      "arrows"
+    ],
+    "arrow-up-from-dot": [
+      "arrows"
+    ],
+    "arrow-up-from-line": [
+      "arrows",
+      "development",
+      "files"
+    ],
+    "arrow-up-left": [
+      "arrows"
+    ],
+    "arrow-up-narrow-wide": [
+      "arrows",
+      "layout",
+      "text"
+    ],
+    "arrow-up-right": [
+      "arrows"
+    ],
+    "arrow-up-to-line": [
+      "arrows",
+      "files"
+    ],
+    "arrow-up-wide-narrow": [
+      "arrows",
+      "layout",
+      "text"
+    ],
+    "arrow-up-z-a": [
+      "arrows",
+      "layout",
+      "text"
+    ],
+    "arrows-from-axis-dashed-horizontal": [
+      "arrows",
+      "layout"
+    ],
+    "arrows-from-axis-dashed-vertical": [
+      "arrows",
+      "layout"
+    ],
+    "arrows-from-axis-horizontal": [
+      "arrows",
+      "layout"
+    ],
+    "arrows-from-axis-vertical": [
+      "arrows",
+      "layout"
+    ],
+    "arrows-to-axis-dashed-horizontal": [
+      "arrows",
+      "layout"
+    ],
+    "arrows-to-axis-dashed-vertical": [
+      "arrows",
+      "layout"
+    ],
+    "arrows-to-axis-horizontal": [
+      "arrows",
+      "layout"
+    ],
+    "arrows-to-axis-vertical": [
+      "arrows",
+      "layout"
+    ],
+    "arrows-up-from-line": [
+      "arrows",
+      "transportation"
+    ],
+    "asterisk": [
+      "development",
+      "math",
+      "text"
+    ],
+    "asterism": [
+      "text"
+    ],
+    "astroid": [
+      "math",
+      "shapes"
+    ],
+    "at-sign": [
+      "account",
+      "mail",
+      "text"
+    ],
+    "atom": [
+      "science"
+    ],
+    "audio-lines": [
+      "communication",
+      "multimedia"
+    ],
+    "audio-lines-off": [
+      "communication",
+      "multimedia"
+    ],
+    "audio-lines-x": [
+      "communication",
+      "multimedia"
+    ],
+    "audio-waveform": [
+      "communication",
+      "multimedia"
+    ],
+    "avocado": [
+      "food-beverage"
+    ],
+    "award": [
+      "account",
+      "gaming",
+      "sports"
+    ],
+    "axe": [
+      "gaming",
+      "tools"
+    ],
+    "axis-3d": [
+      "design"
+    ],
+    "azerbaijani-manat": [
+      "finance"
+    ],
+    "baby": [
+      "accessibility",
+      "people"
+    ],
+    "backpack": [
+      "education",
+      "gaming",
+      "travel"
+    ],
+    "bacon": [
+      "food-beverage"
+    ],
+    "badge": [
+      "account",
+      "shapes",
+      "social"
+    ],
+    "badge-cent": [
+      "finance",
+      "shopping"
+    ],
+    "badge-check": [
+      "social"
+    ],
+    "badge-dollar-sign": [
+      "finance",
+      "shopping"
+    ],
+    "badge-euro": [
+      "finance",
+      "shopping"
+    ],
+    "badge-exclamation-point": [
+      "account",
+      "social"
+    ],
+    "badge-indian-rupee": [
+      "finance",
+      "shopping"
+    ],
+    "badge-info": [
+      "accessibility",
+      "account",
+      "letters-digits",
+      "social"
+    ],
+    "badge-japanese-yen": [
+      "finance",
+      "shopping"
+    ],
+    "badge-minus": [
+      "social"
+    ],
+    "badge-percent": [
+      "finance",
+      "math",
+      "shopping"
+    ],
+    "badge-plus": [
+      "social"
+    ],
+    "badge-pound-sterling": [
+      "finance",
+      "shopping"
+    ],
+    "badge-question-mark": [
+      "accessibility",
+      "social"
+    ],
+    "badge-russian-ruble": [
+      "finance",
+      "shopping"
+    ],
+    "badge-swiss-franc": [
+      "finance",
+      "shopping"
+    ],
+    "badge-turkish-lira": [
+      "finance",
+      "shopping"
+    ],
+    "badge-x": [
+      "social"
+    ],
+    "baggage-claim": [
+      "transportation",
+      "travel"
+    ],
+    "balcony": [
+      "buildings",
+      "home",
+      "travel"
+    ],
+    "ball-wave": [
+      "sports"
+    ],
+    "balloon": [
+      "emoji"
+    ],
+    "ban": [
+      "account"
+    ],
+    "banana": [
+      "food-beverage"
+    ],
+    "bandage": [
+      "medical"
+    ],
+    "bangladeshi-taka": [
+      "finance"
+    ],
+    "banknote": [
+      "finance"
+    ],
+    "banknote-arrow-down": [
+      "finance"
+    ],
+    "banknote-arrow-up": [
+      "finance"
+    ],
+    "banknote-check": [
+      "finance"
+    ],
+    "banknote-x": [
+      "finance"
+    ],
+    "barcode": [
+      "logistics",
+      "shopping"
+    ],
+    "barrel": [
+      "food-beverage"
+    ],
+    "baseball": [
+      "gaming",
+      "sports"
+    ],
+    "baseline": [
+      "text"
+    ],
+    "basketball": [
+      "gaming",
+      "sports"
+    ],
+    "bath": [
+      "home",
+      "travel"
+    ],
+    "battery": [
+      "devices"
+    ],
+    "battery-charging": [
+      "devices"
+    ],
+    "battery-exclamation-point": [
+      "devices"
+    ],
+    "battery-full": [
+      "devices"
+    ],
+    "battery-low": [
+      "devices"
+    ],
+    "battery-medium": [
+      "devices"
+    ],
+    "battery-plus": [
+      "devices"
+    ],
+    "beach-ball": [
+      "gaming",
+      "sports",
+      "travel"
+    ],
+    "beaker": [
+      "gaming",
+      "science"
+    ],
+    "bean": [
+      "food-beverage"
+    ],
+    "bean-off": [
+      "food-beverage"
+    ],
+    "bed": [
+      "home"
+    ],
+    "bed-double": [
+      "home"
+    ],
+    "bed-single": [
+      "home"
+    ],
+    "beef": [
+      "food-beverage"
+    ],
+    "beef-off": [
+      "food-beverage"
+    ],
+    "beer": [
+      "food-beverage"
+    ],
+    "beer-off": [
+      "food-beverage"
+    ],
+    "belarusian-ruble": [
+      "finance"
+    ],
+    "bell": [
+      "account",
+      "notifications"
+    ],
+    "bell-check": [
+      "account",
+      "notifications"
+    ],
+    "bell-dot": [
+      "account",
+      "notifications"
+    ],
+    "bell-electric": [
+      "devices",
+      "home",
+      "notifications"
+    ],
+    "bell-minus": [
+      "notifications"
+    ],
+    "bell-off": [
+      "notifications"
+    ],
+    "bell-plus": [
+      "notifications"
+    ],
+    "bell-ring": [
+      "notifications"
+    ],
+    "between-horizontal-end": [
+      "design",
+      "layout"
+    ],
+    "between-horizontal-start": [
+      "design",
+      "layout"
+    ],
+    "between-vertical-end": [
+      "design",
+      "layout"
+    ],
+    "between-vertical-start": [
+      "design",
+      "layout"
+    ],
+    "biceps-flexed": [
+      "emoji",
+      "sports"
+    ],
+    "bike": [
+      "transportation"
+    ],
+    "binary": [
+      "development",
+      "text"
+    ],
+    "binoculars": [
+      "nature",
+      "navigation",
+      "travel"
+    ],
+    "biohazard": [
+      "science"
+    ],
+    "bird": [
+      "animals"
+    ],
+    "birdhouse": [
+      "animals",
+      "home",
+      "nature"
+    ],
+    "bitcoin": [
+      "finance"
+    ],
+    "blend": [
+      "design",
+      "photography"
+    ],
+    "blender": [
+      "food-beverage",
+      "home"
+    ],
+    "blinds": [
+      "home"
+    ],
+    "blocks": [
+      "development",
+      "layout"
+    ],
+    "bluetooth": [
+      "connectivity",
+      "devices"
+    ],
+    "bluetooth-connected": [
+      "connectivity",
+      "devices"
+    ],
+    "bluetooth-off": [
+      "connectivity",
+      "devices"
+    ],
+    "bluetooth-searching": [
+      "connectivity",
+      "devices"
+    ],
+    "bolt": [
+      "home",
+      "tools"
+    ],
+    "bomb": [
+      "development",
+      "gaming"
+    ],
+    "bone": [
+      "animals",
+      "gaming",
+      "medical"
+    ],
+    "bone-fracture": [
+      "medical"
+    ],
+    "book": [
+      "development",
+      "education",
+      "gaming",
+      "text"
+    ],
+    "book-a": [
+      "gaming",
+      "text"
+    ],
+    "book-audio": [
+      "multimedia",
+      "text"
+    ],
+    "book-bookmark": [
+      "development",
+      "education",
+      "gaming",
+      "text"
+    ],
+    "book-check": [
+      "development",
+      "education",
+      "gaming",
+      "text"
+    ],
+    "book-copy": [
+      "development",
+      "education",
+      "gaming",
+      "text"
+    ],
+    "book-dashed": [
+      "development",
+      "text"
+    ],
+    "book-down": [
+      "development"
+    ],
+    "book-exclamation-point": [
+      "development",
+      "education",
+      "gaming",
+      "text"
+    ],
+    "book-headphones": [
+      "multimedia",
+      "text"
+    ],
+    "book-heart": [
+      "gaming",
+      "social",
+      "text"
+    ],
+    "book-image": [
+      "multimedia",
+      "photography",
+      "text"
+    ],
+    "book-key": [
+      "development",
+      "gaming",
+      "security"
+    ],
+    "book-lock": [
+      "development",
+      "gaming",
+      "security"
+    ],
+    "book-minus": [
+      "development",
+      "education",
+      "gaming",
+      "text"
+    ],
+    "book-open": [
+      "development",
+      "education",
+      "gaming",
+      "text"
+    ],
+    "book-open-check": [
+      "development",
+      "education",
+      "gaming",
+      "text"
+    ],
+    "book-open-text": [
+      "development",
+      "education",
+      "text"
+    ],
+    "book-plus": [
+      "development",
+      "education",
+      "gaming",
+      "text"
+    ],
+    "book-search": [
+      "development",
+      "education",
+      "gaming",
+      "text"
+    ],
+    "book-text": [
+      "gaming",
+      "text"
+    ],
+    "book-type": [
+      "design",
+      "gaming",
+      "text"
+    ],
+    "book-up": [
+      "development"
+    ],
+    "book-up-2": [
+      "development"
+    ],
+    "book-user": [
+      "account",
+      "communication",
+      "social"
+    ],
+    "book-x": [
+      "gaming",
+      "text"
+    ],
+    "bookmark": [
+      "account"
+    ],
+    "bookmark-check": [
+      "account"
+    ],
+    "bookmark-minus": [
+      "account"
+    ],
+    "bookmark-off": [
+      "account"
+    ],
+    "bookmark-plus": [
+      "account"
+    ],
+    "bookmark-x": [
+      "account"
+    ],
+    "boom-box": [
+      "devices",
+      "multimedia"
+    ],
+    "bot": [
+      "ai",
+      "development",
+      "social"
+    ],
+    "bot-check": [
+      "ai",
+      "development",
+      "social"
+    ],
+    "bot-message-square": [
+      "ai",
+      "development",
+      "social"
+    ],
+    "bot-minus": [
+      "ai",
+      "development",
+      "social"
+    ],
+    "bot-off": [
+      "ai",
+      "development",
+      "social"
+    ],
+    "bot-plus": [
+      "ai",
+      "development",
+      "social"
+    ],
+    "bot-x": [
+      "ai",
+      "development",
+      "social"
+    ],
+    "bottle-wine": [
+      "food-beverage"
+    ],
+    "bow-arrow": [
+      "gaming",
+      "sports"
+    ],
+    "bowl-chopsticks": [
+      "food-beverage"
+    ],
+    "bowling": [
+      "gaming",
+      "sports"
+    ],
+    "box": [
+      "development",
+      "gaming",
+      "math",
+      "shapes"
+    ],
+    "box-dashed": [
+      "design",
+      "development",
+      "gaming",
+      "math",
+      "shapes"
+    ],
+    "boxes": [
+      "development",
+      "gaming",
+      "logistics",
+      "shapes"
+    ],
+    "boxes-linked": [
+      "development",
+      "logistics"
+    ],
+    "boxing-glove": [
+      "gaming",
+      "sports"
+    ],
+    "braces": [
+      "development",
+      "files"
+    ],
+    "braces-sigma": [
+      "development",
+      "math",
+      "science",
+      "text"
+    ],
+    "brackets": [
+      "development",
+      "files"
+    ],
+    "brain": [
+      "ai",
+      "medical",
+      "science"
+    ],
+    "brain-circuit": [
+      "ai",
+      "development",
+      "science"
+    ],
+    "brain-cog": [
+      "ai",
+      "development",
+      "science"
+    ],
+    "brain-off": [
+      "ai",
+      "development",
+      "medical",
+      "science"
+    ],
+    "brick-wall": [
+      "buildings",
+      "home"
+    ],
+    "brick-wall-fire": [
+      "connectivity",
+      "security"
+    ],
+    "brick-wall-shield": [
+      "connectivity",
+      "security"
+    ],
+    "bridge": [
+      "buildings",
+      "transportation",
+      "travel"
+    ],
+    "briefcase": [
+      "travel"
+    ],
+    "briefcase-business": [
+      "travel"
+    ],
+    "briefcase-conveyor-belt": [
+      "logistics",
+      "travel"
+    ],
+    "briefcase-medical": [
+      "medical"
+    ],
+    "briefcase-plus": [
+      "account",
+      "files",
+      "travel"
+    ],
+    "bring-to-front": [
+      "design",
+      "layout"
+    ],
+    "broccoli": [
+      "food-beverage"
+    ],
+    "broom": [
+      "gaming",
+      "home",
+      "tools"
+    ],
+    "broom-sparkles": [
+      "gaming",
+      "home",
+      "tools"
+    ],
+    "brush": [
+      "design",
+      "text",
+      "tools"
+    ],
+    "brush-cleaning": [
+      "design",
+      "home",
+      "tools"
+    ],
+    "bubbles": [
+      "home"
+    ],
+    "bug": [
+      "animals",
+      "development"
+    ],
+    "bug-off": [
+      "animals",
+      "development"
+    ],
+    "bug-play": [
+      "animals",
+      "development"
+    ],
+    "building": [
+      "account",
+      "buildings"
+    ],
+    "building-complex": [
+      "account",
+      "buildings"
+    ],
+    "building-complex-plus": [
+      "account",
+      "buildings"
+    ],
+    "bus": [
+      "transportation"
+    ],
+    "bus-front": [
+      "transportation"
+    ],
+    "cable": [
+      "connectivity",
+      "devices",
+      "multimedia"
+    ],
+    "cable-car": [
+      "transportation",
+      "travel"
+    ],
+    "cake": [
+      "food-beverage",
+      "social"
+    ],
+    "cake-slice": [
+      "food-beverage",
+      "social"
+    ],
+    "calculator": [
+      "devices",
+      "education",
+      "math"
+    ],
+    "calendar": [
+      "time"
+    ],
+    "calendar-1": [
+      "time"
+    ],
+    "calendar-arrow-down": [
+      "time"
+    ],
+    "calendar-arrow-left": [
+      "time"
+    ],
+    "calendar-arrow-right": [
+      "time"
+    ],
+    "calendar-arrow-up": [
+      "time"
+    ],
+    "calendar-check": [
+      "time"
+    ],
+    "calendar-check-2": [
+      "time"
+    ],
+    "calendar-chevrons-left": [
+      "time"
+    ],
+    "calendar-chevrons-right": [
+      "time"
+    ],
+    "calendar-clock": [
+      "time"
+    ],
+    "calendar-cog": [
+      "time"
+    ],
+    "calendar-days": [
+      "time"
+    ],
+    "calendar-fold": [
+      "files",
+      "time"
+    ],
+    "calendar-heart": [
+      "time"
+    ],
+    "calendar-minus": [
+      "time"
+    ],
+    "calendar-minus-2": [
+      "time"
+    ],
+    "calendar-off": [
+      "time"
+    ],
+    "calendar-plus": [
+      "time"
+    ],
+    "calendar-plus-2": [
+      "time"
+    ],
+    "calendar-range": [
+      "time"
+    ],
+    "calendar-search": [
+      "time"
+    ],
+    "calendar-sync": [
+      "arrows",
+      "time"
+    ],
+    "calendar-x": [
+      "time"
+    ],
+    "calendar-x-2": [
+      "time"
+    ],
+    "calendars": [
+      "time"
+    ],
+    "camera": [
+      "communication",
+      "devices",
+      "photography"
+    ],
+    "camera-off": [
+      "communication",
+      "devices",
+      "photography"
+    ],
+    "can": [
+      "food-beverage"
+    ],
+    "can-soda": [
+      "food-beverage"
+    ],
+    "candy": [
+      "food-beverage"
+    ],
+    "candy-cane": [
+      "food-beverage"
+    ],
+    "candy-off": [
+      "food-beverage"
+    ],
+    "cannabis": [
+      "nature"
+    ],
+    "cannabis-off": [
+      "nature"
+    ],
+    "cap": [
+      "shopping",
+      "sports"
+    ],
+    "captions": [
+      "accessibility",
+      "multimedia"
+    ],
+    "captions-off": [
+      "accessibility",
+      "multimedia"
+    ],
+    "car": [
+      "transportation"
+    ],
+    "car-battery": [
+      "devices",
+      "transportation"
+    ],
+    "car-front": [
+      "transportation"
+    ],
+    "car-taxi-front": [
+      "transportation"
+    ],
+    "caravan": [
+      "nature",
+      "transportation",
+      "travel"
+    ],
+    "card-sim": [
+      "communication",
+      "connectivity",
+      "devices"
+    ],
+    "carets-from-axis-dashed-horizontal": [
+      "arrows",
+      "design",
+      "photography"
+    ],
+    "carets-from-axis-dashed-vertical": [
+      "arrows",
+      "design",
+      "photography"
+    ],
+    "carets-from-axis-horizontal": [
+      "arrows",
+      "design",
+      "photography"
+    ],
+    "carets-from-axis-vertical": [
+      "arrows",
+      "design",
+      "photography"
+    ],
+    "carets-to-axis-dashed-horizontal": [
+      "design",
+      "photography"
+    ],
+    "carets-to-axis-dashed-vertical": [
+      "design",
+      "photography"
+    ],
+    "carets-to-axis-horizontal": [
+      "arrows",
+      "design",
+      "photography"
+    ],
+    "carets-to-axis-vertical": [
+      "arrows",
+      "design",
+      "photography"
+    ],
+    "carrot": [
+      "food-beverage"
+    ],
+    "carton": [
+      "food-beverage"
+    ],
+    "carton-off": [
+      "food-beverage"
+    ],
+    "case-lower": [
+      "development",
+      "text"
+    ],
+    "case-sensitive": [
+      "text"
+    ],
+    "case-upper": [
+      "development",
+      "text"
+    ],
+    "cassette-tape": [
+      "devices",
+      "multimedia"
+    ],
+    "cast": [
+      "connectivity",
+      "devices"
+    ],
+    "castle": [
+      "buildings",
+      "gaming",
+      "navigation"
+    ],
+    "cat": [
+      "animals"
+    ],
+    "cctv": [
+      "devices",
+      "photography",
+      "security"
+    ],
+    "cctv-off": [
+      "devices",
+      "photography",
+      "security"
+    ],
+    "certificate": [
+      "files",
+      "security"
+    ],
+    "chart-area": [
+      "charts"
+    ],
+    "chart-bar": [
+      "charts"
+    ],
+    "chart-bar-big": [
+      "charts"
+    ],
+    "chart-bar-decreasing": [
+      "charts"
+    ],
+    "chart-bar-increasing": [
+      "charts"
+    ],
+    "chart-bar-stacked": [
+      "charts"
+    ],
+    "chart-bell-curve": [
+      "charts",
+      "math"
+    ],
+    "chart-candlestick": [
+      "charts",
+      "finance"
+    ],
+    "chart-column": [
+      "charts"
+    ],
+    "chart-column-big": [
+      "charts"
+    ],
+    "chart-column-decreasing": [
+      "charts"
+    ],
+    "chart-column-increasing": [
+      "charts"
+    ],
+    "chart-column-stacked": [
+      "charts"
+    ],
+    "chart-gantt": [
+      "charts",
+      "time"
+    ],
+    "chart-line": [
+      "charts"
+    ],
+    "chart-network": [
+      "charts"
+    ],
+    "chart-no-axes-column": [
+      "charts"
+    ],
+    "chart-no-axes-column-decreasing": [
+      "charts"
+    ],
+    "chart-no-axes-column-increasing": [
+      "charts"
+    ],
+    "chart-no-axes-combined": [
+      "charts"
+    ],
+    "chart-no-axes-gantt": [
+      "charts",
+      "development",
+      "time"
+    ],
+    "chart-pie": [
+      "charts"
+    ],
+    "chart-quadrant": [
+      "charts",
+      "math",
+      "science"
+    ],
+    "chart-radar": [
+      "charts",
+      "science",
+      "shapes"
+    ],
+    "chart-scatter": [
+      "charts"
+    ],
+    "chart-spline": [
+      "charts"
+    ],
+    "check": [
+      "notifications"
+    ],
+    "check-check": [
+      "notifications"
+    ],
+    "check-line": [
+      "notifications"
+    ],
+    "cheese": [
+      "food-beverage"
+    ],
+    "chef-hat": [
+      "food-beverage"
+    ],
+    "cherry": [
+      "food-beverage"
+    ],
+    "chess-bishop": [
+      "gaming"
+    ],
+    "chess-king": [
+      "gaming"
+    ],
+    "chess-knight": [
+      "gaming"
+    ],
+    "chess-pawn": [
+      "gaming"
+    ],
+    "chess-queen": [
+      "gaming"
+    ],
+    "chess-rook": [
+      "gaming"
+    ],
+    "chevron-down": [
+      "arrows"
+    ],
+    "chevron-first": [
+      "arrows",
+      "multimedia"
+    ],
+    "chevron-last": [
+      "arrows",
+      "multimedia"
+    ],
+    "chevron-left": [
+      "arrows",
+      "math"
+    ],
+    "chevron-right": [
+      "arrows",
+      "development",
+      "math"
+    ],
+    "chevron-up": [
+      "arrows",
+      "math"
+    ],
+    "chevrons-down": [
+      "arrows"
+    ],
+    "chevrons-down-up": [
+      "arrows"
+    ],
+    "chevrons-down-up-offset": [
+      "arrows",
+      "development"
+    ],
+    "chevrons-from-axis-dashed-horizontal": [
+      "arrows",
+      "layout"
+    ],
+    "chevrons-from-axis-dashed-vertical": [
+      "arrows",
+      "layout"
+    ],
+    "chevrons-from-axis-horizontal": [
+      "arrows",
+      "layout"
+    ],
+    "chevrons-from-axis-vertical": [
+      "arrows",
+      "layout"
+    ],
+    "chevrons-left": [
+      "arrows"
+    ],
+    "chevrons-left-right": [
+      "arrows"
+    ],
+    "chevrons-left-right-ellipsis": [
+      "connectivity",
+      "devices"
+    ],
+    "chevrons-right": [
+      "arrows"
+    ],
+    "chevrons-right-left": [
+      "arrows"
+    ],
+    "chevrons-right-left-offset": [
+      "arrows",
+      "connectivity",
+      "development"
+    ],
+    "chevrons-to-axis-dashed-horizontal": [
+      "arrows",
+      "layout"
+    ],
+    "chevrons-to-axis-dashed-vertical": [
+      "arrows",
+      "layout"
+    ],
+    "chevrons-to-axis-horizontal": [
+      "arrows",
+      "layout"
+    ],
+    "chevrons-to-axis-vertical": [
+      "arrows",
+      "layout"
+    ],
+    "chevrons-up": [
+      "arrows"
+    ],
+    "chevrons-up-down": [
+      "arrows"
+    ],
+    "chocolate-bar": [
+      "food-beverage"
+    ],
+    "church": [
+      "buildings",
+      "navigation"
+    ],
+    "cigarette": [
+      "medical",
+      "transportation",
+      "travel"
+    ],
+    "cigarette-off": [
+      "medical",
+      "transportation",
+      "travel"
+    ],
+    "cinema": [
+      "multimedia"
+    ],
+    "circle": [
+      "shapes"
+    ],
+    "circle-arrow-down": [
+      "arrows"
+    ],
+    "circle-arrow-down-left-exit": [
+      "arrows"
+    ],
+    "circle-arrow-down-right-exit": [
+      "arrows"
+    ],
+    "circle-arrow-left": [
+      "arrows"
+    ],
+    "circle-arrow-right": [
+      "arrows"
+    ],
+    "circle-arrow-up": [
+      "arrows"
+    ],
+    "circle-arrow-up-left-exit": [
+      "arrows"
+    ],
+    "circle-arrow-up-right-exit": [
+      "arrows"
+    ],
+    "circle-bounce": [
+      "design",
+      "science"
+    ],
+    "circle-check": [
+      "notifications"
+    ],
+    "circle-check-big": [
+      "notifications"
+    ],
+    "circle-chevron-down": [
+      "arrows"
+    ],
+    "circle-chevron-left": [
+      "arrows"
+    ],
+    "circle-chevron-right": [
+      "arrows"
+    ],
+    "circle-chevron-up": [
+      "arrows"
+    ],
+    "circle-chevrons-down": [
+      "arrows"
+    ],
+    "circle-chevrons-left": [
+      "arrows",
+      "multimedia"
+    ],
+    "circle-chevrons-right": [
+      "arrows",
+      "multimedia"
+    ],
+    "circle-chevrons-up": [
+      "arrows"
+    ],
+    "circle-dashed": [
+      "development",
+      "shapes"
+    ],
+    "circle-dashed-check": [
+      "development",
+      "notifications",
+      "shapes"
+    ],
+    "circle-divide": [
+      "math"
+    ],
+    "circle-dollar-sign": [
+      "finance"
+    ],
+    "circle-dot": [
+      "development",
+      "shapes"
+    ],
+    "circle-dot-dashed": [
+      "development",
+      "shapes"
+    ],
+    "circle-ellipsis": [
+      "development",
+      "layout"
+    ],
+    "circle-equal": [
+      "math"
+    ],
+    "circle-euro": [
+      "finance"
+    ],
+    "circle-exclamation-point": [
+      "notifications"
+    ],
+    "circle-fading-arrow-up": [
+      "arrows",
+      "development"
+    ],
+    "circle-fading-check": [
+      "notifications"
+    ],
+    "circle-fading-play": [
+      "multimedia",
+      "social"
+    ],
+    "circle-fading-plus": [
+      "communication",
+      "social"
+    ],
+    "circle-gauge": [
+      "science",
+      "sports",
+      "transportation"
+    ],
+    "circle-letter-a": [
+      "letters-digits"
+    ],
+    "circle-letter-b": [
+      "letters-digits"
+    ],
+    "circle-letter-c": [
+      "letters-digits",
+      "text"
+    ],
+    "circle-letter-d": [
+      "letters-digits"
+    ],
+    "circle-letter-e": [
+      "letters-digits"
+    ],
+    "circle-letter-f": [
+      "letters-digits"
+    ],
+    "circle-letter-g": [
+      "letters-digits"
+    ],
+    "circle-letter-h": [
+      "letters-digits"
+    ],
+    "circle-letter-i": [
+      "letters-digits"
+    ],
+    "circle-letter-j": [
+      "letters-digits"
+    ],
+    "circle-letter-k": [
+      "letters-digits"
+    ],
+    "circle-letter-l": [
+      "letters-digits"
+    ],
+    "circle-letter-m": [
+      "letters-digits"
+    ],
+    "circle-letter-n": [
+      "letters-digits"
+    ],
+    "circle-letter-o": [
+      "letters-digits"
+    ],
+    "circle-letter-p": [
+      "letters-digits",
+      "navigation",
+      "transportation"
+    ],
+    "circle-letter-p-off": [
+      "letters-digits",
+      "navigation",
+      "transportation"
+    ],
+    "circle-letter-q": [
+      "letters-digits"
+    ],
+    "circle-letter-r": [
+      "letters-digits"
+    ],
+    "circle-letter-s": [
+      "letters-digits"
+    ],
+    "circle-letter-t": [
+      "letters-digits"
+    ],
+    "circle-letter-u": [
+      "letters-digits"
+    ],
+    "circle-letter-v": [
+      "letters-digits"
+    ],
+    "circle-letter-w": [
+      "letters-digits"
+    ],
+    "circle-letter-x": [
+      "letters-digits"
+    ],
+    "circle-letter-y": [
+      "letters-digits"
+    ],
+    "circle-letter-z": [
+      "letters-digits"
+    ],
+    "circle-minus": [
+      "math"
+    ],
+    "circle-off": [
+      "shapes"
+    ],
+    "circle-pause": [
+      "multimedia"
+    ],
+    "circle-percent": [
+      "finance",
+      "math",
+      "shopping",
+      "social"
+    ],
+    "circle-person-arms-spread": [
+      "accessibility",
+      "people"
+    ],
+    "circle-pile": [
+      "shapes"
+    ],
+    "circle-play": [
+      "multimedia"
+    ],
+    "circle-plus": [
+      "development",
+      "math"
+    ],
+    "circle-pound-sterling": [
+      "finance"
+    ],
+    "circle-power": [
+      "devices"
+    ],
+    "circle-question-mark": [
+      "accessibility",
+      "notifications",
+      "text"
+    ],
+    "circle-slash": [
+      "development",
+      "math"
+    ],
+    "circle-slash-2": [
+      "development",
+      "math",
+      "shapes"
+    ],
+    "circle-small": [
+      "shapes"
+    ],
+    "circle-speed-lines": [
+      "design"
+    ],
+    "circle-star": [
+      "gaming",
+      "sports"
+    ],
+    "circle-stop": [
+      "multimedia"
+    ],
+    "circle-user": [
+      "account"
+    ],
+    "circle-user-round": [
+      "account"
+    ],
+    "circle-x": [
+      "math",
+      "notifications"
+    ],
+    "circuit-board": [
+      "development",
+      "devices",
+      "science"
+    ],
+    "citrus": [
+      "food-beverage"
+    ],
+    "clapperboard": [
+      "multimedia"
+    ],
+    "clef-alto": [
+      "multimedia"
+    ],
+    "clef-bass": [
+      "multimedia"
+    ],
+    "clef-treble": [
+      "multimedia"
+    ],
+    "clipboard": [
+      "text"
+    ],
+    "clipboard-check": [
+      "text"
+    ],
+    "clipboard-clock": [
+      "text",
+      "time"
+    ],
+    "clipboard-copy": [
+      "text"
+    ],
+    "clipboard-list": [
+      "text"
+    ],
+    "clipboard-minus": [
+      "text"
+    ],
+    "clipboard-paste": [
+      "text"
+    ],
+    "clipboard-pen": [
+      "text"
+    ],
+    "clipboard-pen-line": [
+      "text"
+    ],
+    "clipboard-plus": [
+      "medical",
+      "text"
+    ],
+    "clipboard-type": [
+      "text"
+    ],
+    "clipboard-x": [
+      "text"
+    ],
+    "clock": [
+      "time"
+    ],
+    "clock-1": [
+      "time"
+    ],
+    "clock-10": [
+      "time"
+    ],
+    "clock-11": [
+      "time"
+    ],
+    "clock-12": [
+      "time"
+    ],
+    "clock-2": [
+      "time"
+    ],
+    "clock-3": [
+      "time"
+    ],
+    "clock-4": [
+      "time"
+    ],
+    "clock-5": [
+      "time"
+    ],
+    "clock-6": [
+      "time"
+    ],
+    "clock-7": [
+      "time"
+    ],
+    "clock-8": [
+      "time"
+    ],
+    "clock-9": [
+      "time"
+    ],
+    "clock-arrow-down": [
+      "time"
+    ],
+    "clock-arrow-left": [
+      "time"
+    ],
+    "clock-arrow-right": [
+      "time"
+    ],
+    "clock-arrow-up": [
+      "time"
+    ],
+    "clock-check": [
+      "time"
+    ],
+    "clock-exclamation-point": [
+      "time"
+    ],
+    "clock-fading": [
+      "time"
+    ],
+    "clock-plus": [
+      "time"
+    ],
+    "closed-caption": [
+      "accessibility",
+      "multimedia"
+    ],
+    "cloud": [
+      "weather"
+    ],
+    "cloud-backup": [
+      "arrows",
+      "files"
+    ],
+    "cloud-check": [
+      "development"
+    ],
+    "cloud-cog": [
+      "development"
+    ],
+    "cloud-download": [
+      "arrows",
+      "files"
+    ],
+    "cloud-drizzle": [
+      "weather"
+    ],
+    "cloud-exclamation-point": [
+      "development",
+      "notifications",
+      "weather"
+    ],
+    "cloud-fog": [
+      "weather"
+    ],
+    "cloud-hail": [
+      "weather"
+    ],
+    "cloud-lightning": [
+      "weather"
+    ],
+    "cloud-moon": [
+      "weather"
+    ],
+    "cloud-moon-rain": [
+      "weather"
+    ],
+    "cloud-off": [
+      "connectivity",
+      "weather"
+    ],
+    "cloud-rain": [
+      "weather"
+    ],
+    "cloud-rain-wind": [
+      "weather"
+    ],
+    "cloud-snow": [
+      "weather"
+    ],
+    "cloud-sun": [
+      "weather"
+    ],
+    "cloud-sun-rain": [
+      "weather"
+    ],
+    "cloud-sync": [
+      "arrows",
+      "files"
+    ],
+    "cloud-upload": [
+      "arrows",
+      "files"
+    ],
+    "cloudy": [
+      "weather"
+    ],
+    "clover": [
+      "gaming",
+      "nature"
+    ],
+    "club": [
+      "gaming",
+      "shapes"
+    ],
+    "code": [
+      "development",
+      "text"
+    ],
+    "code-xml": [
+      "development",
+      "text"
+    ],
+    "coffee": [
+      "food-beverage"
+    ],
+    "cog": [
+      "account"
+    ],
+    "coins": [
+      "finance",
+      "gaming"
+    ],
+    "columns-2": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "columns-2-plus-left": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "columns-2-plus-right": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "columns-3": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "columns-3-cog": [
+      "design",
+      "layout"
+    ],
+    "columns-4": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "combine": [
+      "development",
+      "files"
+    ],
+    "command": [
+      "development"
+    ],
+    "compass": [
+      "navigation",
+      "travel"
+    ],
+    "component": [
+      "design",
+      "development"
+    ],
+    "computer": [
+      "development",
+      "devices",
+      "gaming"
+    ],
+    "concierge-bell": [
+      "travel"
+    ],
+    "cone": [
+      "math",
+      "shapes"
+    ],
+    "construction": [
+      "development",
+      "transportation"
+    ],
+    "contact": [
+      "account",
+      "communication",
+      "social"
+    ],
+    "contact-round": [
+      "account",
+      "communication",
+      "social"
+    ],
+    "container": [
+      "development",
+      "logistics",
+      "transportation"
+    ],
+    "contrast": [
+      "accessibility",
+      "design",
+      "photography"
+    ],
+    "cookie": [
+      "account",
+      "food-beverage"
+    ],
+    "cooking-pot": [
+      "food-beverage",
+      "home"
+    ],
+    "copy": [
+      "text"
+    ],
+    "copy-check": [
+      "notifications",
+      "text"
+    ],
+    "copy-minus": [
+      "text"
+    ],
+    "copy-plus": [
+      "text"
+    ],
+    "copy-slash": [
+      "text"
+    ],
+    "copy-x": [
+      "notifications",
+      "text"
+    ],
+    "copyleft": [
+      "text"
+    ],
+    "corner-down-left": [
+      "arrows"
+    ],
+    "corner-down-right": [
+      "arrows",
+      "development",
+      "text"
+    ],
+    "corner-left-down": [
+      "arrows"
+    ],
+    "corner-left-up": [
+      "arrows"
+    ],
+    "corner-right-down": [
+      "arrows"
+    ],
+    "corner-right-up": [
+      "arrows"
+    ],
+    "corner-up-left": [
+      "arrows"
+    ],
+    "corner-up-right": [
+      "arrows"
+    ],
+    "cpu": [
+      "devices"
+    ],
+    "cpu-ai": [
+      "ai",
+      "development",
+      "devices"
+    ],
+    "creative-commons": [
+      "text"
+    ],
+    "credit-card": [
+      "account",
+      "finance"
+    ],
+    "credit-card-check": [
+      "account",
+      "finance",
+      "shopping"
+    ],
+    "credit-card-minus": [
+      "account",
+      "finance",
+      "shopping"
+    ],
+    "credit-card-plus": [
+      "account",
+      "finance",
+      "shopping"
+    ],
+    "credit-card-reader": [
+      "finance",
+      "navigation",
+      "shopping"
+    ],
+    "credit-card-x": [
+      "account",
+      "finance",
+      "shopping"
+    ],
+    "croissant": [
+      "food-beverage"
+    ],
+    "crop": [
+      "design",
+      "photography"
+    ],
+    "cross": [
+      "medical",
+      "shapes"
+    ],
+    "crosshair": [
+      "photography"
+    ],
+    "crown": [
+      "gaming"
+    ],
+    "cuboid": [
+      "math",
+      "shapes"
+    ],
+    "cup-soda": [
+      "food-beverage"
+    ],
+    "cupcake": [
+      "food-beverage"
+    ],
+    "currency": [
+      "finance"
+    ],
+    "cylinder": [
+      "design",
+      "math",
+      "shapes"
+    ],
+    "dam": [
+      "buildings",
+      "navigation",
+      "sustainability"
+    ],
+    "database": [
+      "development",
+      "devices"
+    ],
+    "database-arrow-down": [
+      "development",
+      "devices"
+    ],
+    "database-arrow-up": [
+      "development",
+      "devices"
+    ],
+    "database-backup": [
+      "development",
+      "devices"
+    ],
+    "database-check": [
+      "development",
+      "devices"
+    ],
+    "database-cog": [
+      "development"
+    ],
+    "database-minus": [
+      "development",
+      "devices"
+    ],
+    "database-plus": [
+      "development",
+      "devices"
+    ],
+    "database-search": [
+      "development",
+      "devices"
+    ],
+    "database-x": [
+      "development",
+      "devices"
+    ],
+    "database-zap": [
+      "development",
+      "devices"
+    ],
+    "decimals-arrow-left": [
+      "arrows",
+      "design",
+      "math",
+      "text"
+    ],
+    "decimals-arrow-right": [
+      "arrows",
+      "design",
+      "math",
+      "text"
+    ],
+    "delete": [
+      "arrows",
+      "text"
+    ],
+    "dessert": [
+      "food-beverage"
+    ],
+    "diagram-flow-horizontal": [
+      "charts",
+      "design"
+    ],
+    "diagram-flow-vertical": [
+      "charts",
+      "design",
+      "development"
+    ],
+    "diagram-sankey": [
+      "charts",
+      "finance",
+      "science"
+    ],
+    "diameter": [
+      "design",
+      "math",
+      "shapes",
+      "tools"
+    ],
+    "diamond": [
+      "gaming",
+      "shapes"
+    ],
+    "diamond-minus": [
+      "design",
+      "multimedia"
+    ],
+    "diamond-percent": [
+      "finance",
+      "math",
+      "shopping",
+      "social"
+    ],
+    "diamond-plus": [
+      "design",
+      "multimedia"
+    ],
+    "dice-1": [
+      "gaming"
+    ],
+    "dice-2": [
+      "gaming"
+    ],
+    "dice-3": [
+      "gaming"
+    ],
+    "dice-4": [
+      "gaming"
+    ],
+    "dice-5": [
+      "gaming"
+    ],
+    "dice-6": [
+      "gaming"
+    ],
+    "dices": [
+      "gaming"
+    ],
+    "diff": [
+      "development",
+      "files"
+    ],
+    "disc": [
+      "devices",
+      "multimedia"
+    ],
+    "disc-2": [
+      "devices",
+      "multimedia"
+    ],
+    "disc-3": [
+      "devices",
+      "multimedia"
+    ],
+    "disc-album": [
+      "devices",
+      "multimedia"
+    ],
+    "divide": [
+      "development",
+      "math"
+    ],
+    "dna": [
+      "medical",
+      "science"
+    ],
+    "dna-off": [
+      "food-beverage",
+      "medical",
+      "science"
+    ],
+    "dock": [
+      "layout"
+    ],
+    "dog": [
+      "animals"
+    ],
+    "doghouse": [
+      "animals",
+      "buildings",
+      "home"
+    ],
+    "dollar-sign": [
+      "finance"
+    ],
+    "dome": [
+      "buildings",
+      "navigation",
+      "travel"
+    ],
+    "donut": [
+      "food-beverage"
+    ],
+    "door-closed": [
+      "home",
+      "security",
+      "travel"
+    ],
+    "door-closed-cog": [
+      "home",
+      "security"
+    ],
+    "door-closed-locked": [
+      "home",
+      "security",
+      "travel"
+    ],
+    "door-closed-package": [
+      "home",
+      "logistics",
+      "shopping",
+      "transportation"
+    ],
+    "door-open": [
+      "home",
+      "security",
+      "travel"
+    ],
+    "door-stairwell": [
+      "buildings",
+      "navigation"
+    ],
+    "dot": [
+      "shapes",
+      "text"
+    ],
+    "download": [
+      "arrows",
+      "files"
+    ],
+    "drafting-compass": [
+      "design",
+      "math",
+      "tools"
+    ],
+    "drama": [
+      "multimedia"
+    ],
+    "drill": [
+      "devices",
+      "home",
+      "tools"
+    ],
+    "drone": [
+      "devices",
+      "transportation"
+    ],
+    "droplet": [
+      "weather"
+    ],
+    "droplet-off": [
+      "weather"
+    ],
+    "droplets": [
+      "weather"
+    ],
+    "drum": [
+      "multimedia"
+    ],
+    "drumstick": [
+      "food-beverage"
+    ],
+    "dumbbell": [
+      "navigation",
+      "sports"
+    ],
+    "ear": [
+      "accessibility",
+      "medical"
+    ],
+    "ear-off": [
+      "accessibility",
+      "medical"
+    ],
+    "earbuds": [
+      "devices"
+    ],
+    "earbuds-off": [
+      "devices"
+    ],
+    "earth": [
+      "navigation"
+    ],
+    "earth-lock": [
+      "connectivity",
+      "security"
+    ],
+    "eclipse": [
+      "accessibility",
+      "design",
+      "science"
+    ],
+    "egg": [
+      "animals",
+      "food-beverage"
+    ],
+    "egg-fried": [
+      "food-beverage"
+    ],
+    "egg-off": [
+      "food-beverage"
+    ],
+    "eighth-note": [
+      "multimedia"
+    ],
+    "eighth-notes": [
+      "multimedia"
+    ],
+    "eject": [
+      "devices",
+      "files",
+      "multimedia"
+    ],
+    "elevator": [
+      "accessibility",
+      "buildings",
+      "home",
+      "navigation",
+      "transportation"
+    ],
+    "ellipse": [
+      "shapes"
+    ],
+    "ellipsis": [
+      "development",
+      "layout"
+    ],
+    "ellipsis-vertical": [
+      "layout"
+    ],
+    "emirati-dirham": [
+      "finance"
+    ],
+    "engine": [
+      "transportation"
+    ],
+    "equal": [
+      "development",
+      "math"
+    ],
+    "equal-approximately": [
+      "math"
+    ],
+    "equal-approximately-not": [
+      "development",
+      "math",
+      "science"
+    ],
+    "equal-not": [
+      "development",
+      "math"
+    ],
+    "eraser": [
+      "design",
+      "education",
+      "text"
+    ],
+    "ethernet-port": [
+      "connectivity",
+      "devices"
+    ],
+    "euro": [
+      "finance"
+    ],
+    "ev-charger": [
+      "navigation",
+      "transportation"
+    ],
+    "exclamation-mark": [
+      "letters-digits",
+      "notifications",
+      "text"
+    ],
+    "expand": [
+      "arrows",
+      "layout"
+    ],
+    "external-link": [
+      "arrows",
+      "social",
+      "text"
+    ],
+    "eye": [
+      "accessibility",
+      "design",
+      "photography",
+      "security"
+    ],
+    "eye-closed": [
+      "accessibility",
+      "design",
+      "photography",
+      "security"
+    ],
+    "eye-dashed": [
+      "accessibility",
+      "design",
+      "photography",
+      "security"
+    ],
+    "eye-off": [
+      "accessibility",
+      "design",
+      "photography",
+      "security"
+    ],
+    "face-angry": [
+      "emoji"
+    ],
+    "face-expressionless": [
+      "emoji"
+    ],
+    "face-grinning": [
+      "emoji"
+    ],
+    "face-neutral": [
+      "emoji"
+    ],
+    "face-slightly-frowning": [
+      "emoji"
+    ],
+    "face-slightly-smiling": [
+      "emoji"
+    ],
+    "face-slightly-smiling-plus": [
+      "communication",
+      "emoji",
+      "social"
+    ],
+    "factory": [
+      "buildings",
+      "navigation"
+    ],
+    "fan": [
+      "home"
+    ],
+    "fast-forward": [
+      "arrows",
+      "multimedia"
+    ],
+    "faucet": [
+      "food-beverage",
+      "home",
+      "navigation",
+      "travel"
+    ],
+    "feather": [
+      "animals",
+      "nature",
+      "text"
+    ],
+    "fence": [
+      "buildings",
+      "home"
+    ],
+    "ferris-wheel": [
+      "navigation",
+      "travel"
+    ],
+    "file": [
+      "files"
+    ],
+    "file-archive": [
+      "files"
+    ],
+    "file-axis-3d": [
+      "design",
+      "files"
+    ],
+    "file-badge": [
+      "files"
+    ],
+    "file-box": [
+      "design",
+      "development",
+      "files"
+    ],
+    "file-braces": [
+      "development",
+      "files"
+    ],
+    "file-braces-corner": [
+      "development",
+      "files"
+    ],
+    "file-chart-column": [
+      "charts",
+      "files"
+    ],
+    "file-chart-column-increasing": [
+      "charts",
+      "files"
+    ],
+    "file-chart-line": [
+      "charts",
+      "files"
+    ],
+    "file-chart-pie": [
+      "charts",
+      "files"
+    ],
+    "file-check": [
+      "files"
+    ],
+    "file-check-corner": [
+      "files"
+    ],
+    "file-clock": [
+      "files",
+      "time"
+    ],
+    "file-code": [
+      "development",
+      "files"
+    ],
+    "file-code-corner": [
+      "development",
+      "files"
+    ],
+    "file-cog": [
+      "files"
+    ],
+    "file-database": [
+      "development",
+      "files"
+    ],
+    "file-diff": [
+      "development",
+      "files"
+    ],
+    "file-digit": [
+      "development",
+      "files"
+    ],
+    "file-down": [
+      "files"
+    ],
+    "file-exclamation-point": [
+      "files",
+      "notifications"
+    ],
+    "file-headphone": [
+      "files",
+      "multimedia"
+    ],
+    "file-heart": [
+      "files"
+    ],
+    "file-image": [
+      "files",
+      "photography"
+    ],
+    "file-input": [
+      "files"
+    ],
+    "file-key": [
+      "files",
+      "security"
+    ],
+    "file-lock": [
+      "files",
+      "security"
+    ],
+    "file-minus": [
+      "files"
+    ],
+    "file-minus-corner": [
+      "files"
+    ],
+    "file-music": [
+      "files",
+      "multimedia"
+    ],
+    "file-output": [
+      "files"
+    ],
+    "file-pen": [
+      "files"
+    ],
+    "file-pen-line": [
+      "files"
+    ],
+    "file-play": [
+      "files"
+    ],
+    "file-plus": [
+      "files"
+    ],
+    "file-plus-corner": [
+      "files"
+    ],
+    "file-question-mark": [
+      "files"
+    ],
+    "file-scan": [
+      "files"
+    ],
+    "file-search": [
+      "files"
+    ],
+    "file-search-corner": [
+      "files"
+    ],
+    "file-signal": [
+      "files",
+      "multimedia"
+    ],
+    "file-sliders": [
+      "development",
+      "files"
+    ],
+    "file-spreadsheet": [
+      "files"
+    ],
+    "file-stack": [
+      "development",
+      "files"
+    ],
+    "file-symlink": [
+      "files"
+    ],
+    "file-terminal": [
+      "development",
+      "files"
+    ],
+    "file-text": [
+      "files",
+      "text"
+    ],
+    "file-text-sparkles": [
+      "ai",
+      "files",
+      "text"
+    ],
+    "file-type": [
+      "files",
+      "text"
+    ],
+    "file-type-corner": [
+      "files",
+      "text"
+    ],
+    "file-up": [
+      "files"
+    ],
+    "file-user": [
+      "account",
+      "files"
+    ],
+    "file-video-camera": [
+      "files",
+      "multimedia"
+    ],
+    "file-volume": [
+      "files",
+      "multimedia"
+    ],
+    "file-x": [
+      "files"
+    ],
+    "file-x-corner": [
+      "files"
+    ],
+    "files": [
+      "files"
+    ],
+    "film": [
+      "multimedia",
+      "photography"
+    ],
+    "fingerprint-pattern": [
+      "account",
+      "security"
+    ],
+    "fire-extinguisher": [
+      "home",
+      "tools"
+    ],
+    "fish": [
+      "animals",
+      "food-beverage"
+    ],
+    "fish-off": [
+      "animals",
+      "food-beverage"
+    ],
+    "fish-symbol": [
+      "animals",
+      "food-beverage"
+    ],
+    "fishing-hook": [
+      "sports",
+      "travel"
+    ],
+    "fishing-rod": [
+      "sports",
+      "travel"
+    ],
+    "flag": [
+      "account",
+      "social"
+    ],
+    "flag-off": [
+      "account",
+      "social"
+    ],
+    "flag-triangle-left": [
+      "development",
+      "navigation"
+    ],
+    "flag-triangle-right": [
+      "development",
+      "navigation"
+    ],
+    "flame": [
+      "gaming",
+      "social",
+      "weather"
+    ],
+    "flame-kindling": [
+      "nature"
+    ],
+    "flashlight": [
+      "devices",
+      "photography"
+    ],
+    "flashlight-off": [
+      "devices",
+      "photography"
+    ],
+    "flask-conical": [
+      "gaming",
+      "science"
+    ],
+    "flask-conical-off": [
+      "gaming",
+      "science"
+    ],
+    "flask-round": [
+      "gaming",
+      "science"
+    ],
+    "flower": [
+      "nature",
+      "sustainability"
+    ],
+    "flower-2": [
+      "nature",
+      "sustainability"
+    ],
+    "focus": [
+      "photography"
+    ],
+    "folder": [
+      "files"
+    ],
+    "folder-archive": [
+      "files"
+    ],
+    "folder-bookmark": [
+      "files"
+    ],
+    "folder-check": [
+      "files"
+    ],
+    "folder-clock": [
+      "files",
+      "time"
+    ],
+    "folder-closed": [
+      "files"
+    ],
+    "folder-code": [
+      "development",
+      "files"
+    ],
+    "folder-cog": [
+      "files"
+    ],
+    "folder-dot": [
+      "development",
+      "files"
+    ],
+    "folder-down": [
+      "files"
+    ],
+    "folder-git": [
+      "development",
+      "files"
+    ],
+    "folder-git-2": [
+      "development",
+      "files"
+    ],
+    "folder-heart": [
+      "files"
+    ],
+    "folder-input": [
+      "files"
+    ],
+    "folder-kanban": [
+      "charts",
+      "development",
+      "files"
+    ],
+    "folder-key": [
+      "files",
+      "security"
+    ],
+    "folder-lock": [
+      "files",
+      "security"
+    ],
+    "folder-minus": [
+      "files"
+    ],
+    "folder-network": [
+      "connectivity",
+      "development",
+      "files"
+    ],
+    "folder-open": [
+      "files"
+    ],
+    "folder-open-dot": [
+      "development",
+      "files"
+    ],
+    "folder-output": [
+      "files"
+    ],
+    "folder-pen": [
+      "files"
+    ],
+    "folder-plus": [
+      "files"
+    ],
+    "folder-plus-corner": [
+      "files"
+    ],
+    "folder-root": [
+      "development",
+      "files"
+    ],
+    "folder-search": [
+      "files"
+    ],
+    "folder-search-2": [
+      "files"
+    ],
+    "folder-symlink": [
+      "files"
+    ],
+    "folder-sync": [
+      "files"
+    ],
+    "folder-tree": [
+      "files"
+    ],
+    "folder-up": [
+      "files"
+    ],
+    "folder-user": [
+      "account",
+      "files"
+    ],
+    "folder-users": [
+      "account",
+      "files",
+      "people"
+    ],
+    "folder-x": [
+      "files"
+    ],
+    "folders": [
+      "files"
+    ],
+    "football": [
+      "gaming",
+      "sports"
+    ],
+    "football-helmet": [
+      "gaming",
+      "sports"
+    ],
+    "footprints": [
+      "navigation"
+    ],
+    "forklift": [
+      "logistics",
+      "transportation"
+    ],
+    "form": [
+      "development"
+    ],
+    "forward": [
+      "mail"
+    ],
+    "frame": [
+      "design",
+      "photography"
+    ],
+    "fuel": [
+      "navigation",
+      "transportation"
+    ],
+    "fullscreen": [
+      "layout",
+      "multimedia",
+      "photography"
+    ],
+    "funnel": [
+      "layout"
+    ],
+    "funnel-plus": [
+      "layout"
+    ],
+    "funnel-x": [
+      "layout"
+    ],
+    "galaxy": [
+      "science"
+    ],
+    "gallery-horizontal": [
+      "layout",
+      "multimedia",
+      "photography"
+    ],
+    "gallery-horizontal-end": [
+      "files",
+      "layout",
+      "multimedia",
+      "photography"
+    ],
+    "gallery-thumbnails": [
+      "layout",
+      "multimedia",
+      "photography"
+    ],
+    "gallery-vertical": [
+      "layout",
+      "multimedia",
+      "photography"
+    ],
+    "gallery-vertical-end": [
+      "files",
+      "layout",
+      "multimedia",
+      "photography"
+    ],
+    "gamepad": [
+      "devices",
+      "gaming"
+    ],
+    "gamepad-2": [
+      "devices",
+      "gaming"
+    ],
+    "gamepad-directional": [
+      "devices",
+      "gaming"
+    ],
+    "gap-horizontal": [
+      "design",
+      "layout"
+    ],
+    "gap-vertical": [
+      "design",
+      "layout"
+    ],
+    "gauge": [
+      "charts",
+      "science",
+      "transportation"
+    ],
+    "gavel": [
+      "tools"
+    ],
+    "gem": [
+      "finance",
+      "gaming"
+    ],
+    "georgian-lari": [
+      "finance"
+    ],
+    "germ": [
+      "medical",
+      "science"
+    ],
+    "germ-off": [
+      "medical",
+      "science"
+    ],
+    "ghost": [
+      "gaming"
+    ],
+    "gift": [
+      "gaming",
+      "shopping"
+    ],
+    "git-branch": [
+      "development"
+    ],
+    "git-branch-minus": [
+      "development"
+    ],
+    "git-branch-plus": [
+      "development"
+    ],
+    "git-commit-horizontal": [
+      "development",
+      "navigation"
+    ],
+    "git-commit-vertical": [
+      "development",
+      "navigation"
+    ],
+    "git-compare": [
+      "development"
+    ],
+    "git-compare-arrows": [
+      "development"
+    ],
+    "git-fork": [
+      "development"
+    ],
+    "git-graph": [
+      "development"
+    ],
+    "git-merge": [
+      "development"
+    ],
+    "git-merge-conflict": [
+      "development"
+    ],
+    "git-pull-request": [
+      "development"
+    ],
+    "git-pull-request-arrow": [
+      "development"
+    ],
+    "git-pull-request-closed": [
+      "development"
+    ],
+    "git-pull-request-create": [
+      "development"
+    ],
+    "git-pull-request-create-arrow": [
+      "development"
+    ],
+    "git-pull-request-draft": [
+      "development"
+    ],
+    "glass-water": [
+      "food-beverage"
+    ],
+    "glasses": [
+      "accessibility"
+    ],
+    "globe": [
+      "connectivity",
+      "navigation"
+    ],
+    "globe-ban": [
+      "connectivity",
+      "navigation",
+      "security"
+    ],
+    "globe-check": [
+      "connectivity",
+      "navigation"
+    ],
+    "globe-clock": [
+      "connectivity",
+      "navigation",
+      "time"
+    ],
+    "globe-code": [
+      "connectivity",
+      "development",
+      "navigation"
+    ],
+    "globe-lock": [
+      "connectivity",
+      "security"
+    ],
+    "globe-off": [
+      "connectivity",
+      "navigation"
+    ],
+    "globe-plus": [
+      "connectivity",
+      "navigation"
+    ],
+    "globe-x": [
+      "connectivity",
+      "navigation"
+    ],
+    "goal": [
+      "gaming"
+    ],
+    "golf-ball": [
+      "sports"
+    ],
+    "gpu": [
+      "devices",
+      "gaming"
+    ],
+    "graduation-cap": [
+      "buildings",
+      "education"
+    ],
+    "grape": [
+      "food-beverage"
+    ],
+    "graph-hub": [
+      "connectivity",
+      "development"
+    ],
+    "graph-path": [
+      "charts",
+      "finance",
+      "travel"
+    ],
+    "graph-ring": [
+      "charts"
+    ],
+    "graph-star": [
+      "charts",
+      "development"
+    ],
+    "grid-2x2": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "grid-2x2-check": [
+      "layout",
+      "text"
+    ],
+    "grid-2x2-plus": [
+      "layout",
+      "text"
+    ],
+    "grid-2x2-x": [
+      "layout",
+      "text"
+    ],
+    "grid-3x2": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "grid-3x3": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "grid-3x3-off": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "grip": [
+      "layout"
+    ],
+    "grip-horizontal": [
+      "layout"
+    ],
+    "grip-vertical": [
+      "layout"
+    ],
+    "groceries": [
+      "food-beverage",
+      "shopping"
+    ],
+    "group": [
+      "design",
+      "layout"
+    ],
+    "guitar": [
+      "multimedia"
+    ],
+    "guitar-electric": [
+      "multimedia"
+    ],
+    "half-note": [
+      "multimedia"
+    ],
+    "ham": [
+      "food-beverage"
+    ],
+    "hamburger": [
+      "food-beverage"
+    ],
+    "hammer": [
+      "home",
+      "tools"
+    ],
+    "hand": [
+      "accessibility",
+      "cursors"
+    ],
+    "hand-coins": [
+      "finance"
+    ],
+    "hand-fist": [
+      "emoji",
+      "social",
+      "sports"
+    ],
+    "hand-grab": [
+      "cursors",
+      "design",
+      "layout"
+    ],
+    "hand-heart": [
+      "social"
+    ],
+    "hand-helping": [
+      "emoji",
+      "social"
+    ],
+    "hand-metal": [
+      "emoji",
+      "multimedia"
+    ],
+    "hand-platter": [
+      "food-beverage",
+      "people"
+    ],
+    "hand-truck": [
+      "shopping",
+      "transportation"
+    ],
+    "handbag": [
+      "shopping",
+      "travel"
+    ],
+    "handle-bottom-right": [
+      "design",
+      "layout"
+    ],
+    "handshake": [
+      "finance",
+      "social"
+    ],
+    "hard-drive": [
+      "development",
+      "devices",
+      "files"
+    ],
+    "hard-drive-download": [
+      "development",
+      "devices",
+      "files"
+    ],
+    "hard-drive-upload": [
+      "development",
+      "devices",
+      "files"
+    ],
+    "hard-hat": [
+      "tools"
+    ],
+    "hash": [
+      "social",
+      "text"
+    ],
+    "hat-glasses": [
+      "account",
+      "security",
+      "social"
+    ],
+    "haze": [
+      "weather"
+    ],
+    "hd": [
+      "devices",
+      "multimedia"
+    ],
+    "hdmi-port": [
+      "connectivity",
+      "devices",
+      "multimedia"
+    ],
+    "heading-1": [
+      "letters-digits",
+      "text"
+    ],
+    "heading-2": [
+      "letters-digits",
+      "text"
+    ],
+    "heading-3": [
+      "letters-digits",
+      "text"
+    ],
+    "heading-4": [
+      "letters-digits",
+      "text"
+    ],
+    "heading-5": [
+      "letters-digits",
+      "text"
+    ],
+    "heading-6": [
+      "letters-digits",
+      "text"
+    ],
+    "headphone-off": [
+      "devices",
+      "multimedia"
+    ],
+    "headphones": [
+      "devices",
+      "multimedia"
+    ],
+    "headset": [
+      "communication",
+      "devices",
+      "gaming",
+      "multimedia"
+    ],
+    "heart": [
+      "emoji",
+      "gaming",
+      "medical",
+      "shapes",
+      "social"
+    ],
+    "heart-crack": [
+      "emoji"
+    ],
+    "heart-handshake": [
+      "emoji",
+      "social"
+    ],
+    "heart-minus": [
+      "social"
+    ],
+    "heart-off": [
+      "social"
+    ],
+    "heart-plus": [
+      "social"
+    ],
+    "heart-pulse": [
+      "medical"
+    ],
+    "heart-x": [
+      "gaming",
+      "social"
+    ],
+    "heater": [
+      "devices",
+      "home",
+      "travel"
+    ],
+    "helicopter": [
+      "transportation",
+      "travel"
+    ],
+    "hexagon": [
+      "development",
+      "shapes"
+    ],
+    "highlighter": [
+      "design",
+      "education",
+      "text"
+    ],
+    "hiking-stick": [
+      "nature",
+      "navigation",
+      "sports",
+      "travel"
+    ],
+    "hockey-stick": [
+      "sports"
+    ],
+    "hole": [
+      "shapes",
+      "tools"
+    ],
+    "hop": [
+      "food-beverage"
+    ],
+    "hop-off": [
+      "food-beverage"
+    ],
+    "hospital": [
+      "buildings",
+      "medical",
+      "navigation"
+    ],
+    "hot-air-balloon": [
+      "transportation",
+      "travel"
+    ],
+    "hotel": [
+      "buildings",
+      "navigation",
+      "travel"
+    ],
+    "hourglass": [
+      "gaming",
+      "time"
+    ],
+    "hourglass-cog": [
+      "time"
+    ],
+    "house": [
+      "buildings",
+      "home",
+      "navigation"
+    ],
+    "house-arrow-left": [
+      "account",
+      "arrows",
+      "buildings",
+      "home"
+    ],
+    "house-arrow-right": [
+      "account",
+      "arrows",
+      "buildings",
+      "home"
+    ],
+    "house-cog": [
+      "buildings",
+      "home"
+    ],
+    "house-heart": [
+      "buildings",
+      "home"
+    ],
+    "house-plug": [
+      "buildings",
+      "home",
+      "sustainability"
+    ],
+    "house-plus": [
+      "buildings",
+      "medical"
+    ],
+    "house-wifi": [
+      "buildings",
+      "connectivity",
+      "home"
+    ],
+    "houses": [
+      "buildings",
+      "home"
+    ],
+    "ice-cream-bowl": [
+      "food-beverage"
+    ],
+    "ice-cream-cone": [
+      "food-beverage"
+    ],
+    "ice-skate": [
+      "sports"
+    ],
+    "id-card": [
+      "account",
+      "security"
+    ],
+    "id-card-lanyard": [
+      "account",
+      "security"
+    ],
+    "image": [
+      "files",
+      "multimedia",
+      "photography",
+      "text"
+    ],
+    "image-down": [
+      "files",
+      "multimedia",
+      "photography",
+      "text"
+    ],
+    "image-minus": [
+      "files",
+      "multimedia",
+      "photography"
+    ],
+    "image-off": [
+      "files",
+      "multimedia",
+      "photography"
+    ],
+    "image-play": [
+      "files",
+      "multimedia",
+      "photography",
+      "text"
+    ],
+    "image-plus": [
+      "files",
+      "multimedia",
+      "photography"
+    ],
+    "image-sparkles": [
+      "ai",
+      "multimedia",
+      "photography"
+    ],
+    "image-up": [
+      "files",
+      "multimedia",
+      "photography",
+      "text"
+    ],
+    "image-upscale": [
+      "multimedia",
+      "photography"
+    ],
+    "images": [
+      "files",
+      "multimedia",
+      "photography",
+      "text"
+    ],
+    "import": [
+      "arrows",
+      "files"
+    ],
+    "inbox": [
+      "mail"
+    ],
+    "indian-rupee": [
+      "finance"
+    ],
+    "infinity": [
+      "math",
+      "multimedia"
+    ],
+    "info": [
+      "accessibility",
+      "notifications"
+    ],
+    "inspection-panel": [
+      "tools"
+    ],
+    "italic": [
+      "letters-digits",
+      "text"
+    ],
+    "iteration-ccw": [
+      "arrows",
+      "development"
+    ],
+    "iteration-cw": [
+      "arrows",
+      "development"
+    ],
+    "iv-bag": [
+      "medical"
+    ],
+    "jacket": [
+      "shopping",
+      "sports"
+    ],
+    "japanese-yen": [
+      "finance"
+    ],
+    "joystick": [
+      "devices",
+      "gaming"
+    ],
+    "kanban": [
+      "charts",
+      "development"
+    ],
+    "kayak": [
+      "sports",
+      "transportation"
+    ],
+    "kazakh-tenge": [
+      "finance"
+    ],
+    "key": [
+      "account",
+      "security"
+    ],
+    "key-round": [
+      "account",
+      "security"
+    ],
+    "key-square": [
+      "account",
+      "security"
+    ],
+    "keyboard": [
+      "development",
+      "devices",
+      "text"
+    ],
+    "keyboard-music": [
+      "devices",
+      "multimedia"
+    ],
+    "keyboard-off": [
+      "development",
+      "devices",
+      "text"
+    ],
+    "lambda": [
+      "development",
+      "letters-digits",
+      "math",
+      "science",
+      "text"
+    ],
+    "lamp": [
+      "home"
+    ],
+    "lamp-ceiling": [
+      "home"
+    ],
+    "lamp-desk": [
+      "home"
+    ],
+    "lamp-floor": [
+      "home"
+    ],
+    "lamp-wall-down": [
+      "home"
+    ],
+    "lamp-wall-up": [
+      "home"
+    ],
+    "land-plot": [
+      "math",
+      "navigation"
+    ],
+    "landmark": [
+      "buildings",
+      "finance",
+      "navigation"
+    ],
+    "languages": [
+      "text"
+    ],
+    "laptop": [
+      "devices"
+    ],
+    "laptop-minimal": [
+      "devices"
+    ],
+    "laptop-minimal-check": [
+      "devices",
+      "notifications"
+    ],
+    "laser": [
+      "tools"
+    ],
+    "lasso": [
+      "cursors",
+      "design"
+    ],
+    "lasso-select": [
+      "cursors",
+      "design"
+    ],
+    "layer-arrow-down": [
+      "design",
+      "layout"
+    ],
+    "layer-arrow-up": [
+      "design",
+      "layout"
+    ],
+    "layers": [
+      "design",
+      "layout"
+    ],
+    "layers-2": [
+      "design",
+      "layout"
+    ],
+    "layers-arrow-down": [
+      "design",
+      "layout"
+    ],
+    "layers-arrow-up": [
+      "design",
+      "layout"
+    ],
+    "layers-minus": [
+      "design",
+      "layout"
+    ],
+    "layers-plus": [
+      "design",
+      "layout"
+    ],
+    "layout-arrow-down": [
+      "design",
+      "layout"
+    ],
+    "layout-arrow-right": [
+      "design",
+      "layout"
+    ],
+    "layout-dashboard": [
+      "design",
+      "layout"
+    ],
+    "layout-freeform": [
+      "design",
+      "layout"
+    ],
+    "layout-grid": [
+      "design",
+      "layout"
+    ],
+    "layout-grid-circles": [
+      "design",
+      "layout"
+    ],
+    "layout-grid-plus": [
+      "design",
+      "layout"
+    ],
+    "layout-list": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "layout-panel-left": [
+      "design",
+      "layout"
+    ],
+    "layout-panel-top": [
+      "layout"
+    ],
+    "layout-template": [
+      "layout"
+    ],
+    "leaf": [
+      "nature",
+      "sustainability"
+    ],
+    "leafy-green": [
+      "food-beverage",
+      "sustainability"
+    ],
+    "lectern": [
+      "communication",
+      "education"
+    ],
+    "lens": [
+      "photography",
+      "science",
+      "tools"
+    ],
+    "lens-concave": [
+      "science",
+      "tools"
+    ],
+    "lens-convex": [
+      "science",
+      "tools"
+    ],
+    "letter-a": [
+      "letters-digits",
+      "text"
+    ],
+    "letter-b": [
+      "letters-digits",
+      "text"
+    ],
+    "letter-c": [
+      "letters-digits"
+    ],
+    "letter-d": [
+      "letters-digits"
+    ],
+    "letter-e": [
+      "letters-digits"
+    ],
+    "letter-f": [
+      "letters-digits"
+    ],
+    "letter-g": [
+      "letters-digits"
+    ],
+    "letter-h": [
+      "letters-digits",
+      "text"
+    ],
+    "letter-i": [
+      "letters-digits"
+    ],
+    "letter-j": [
+      "letters-digits"
+    ],
+    "letter-k": [
+      "letters-digits"
+    ],
+    "letter-l": [
+      "letters-digits"
+    ],
+    "letter-m": [
+      "letters-digits"
+    ],
+    "letter-n": [
+      "letters-digits"
+    ],
+    "letter-o": [
+      "letters-digits"
+    ],
+    "letter-p": [
+      "letters-digits"
+    ],
+    "letter-q": [
+      "letters-digits"
+    ],
+    "letter-r": [
+      "letters-digits"
+    ],
+    "letter-s": [
+      "letters-digits"
+    ],
+    "letter-spacing": [
+      "text"
+    ],
+    "letter-t": [
+      "letters-digits",
+      "text"
+    ],
+    "letter-u": [
+      "letters-digits"
+    ],
+    "letter-v": [
+      "letters-digits"
+    ],
+    "letter-w": [
+      "letters-digits"
+    ],
+    "letter-x": [
+      "letters-digits"
+    ],
+    "letter-y": [
+      "letters-digits"
+    ],
+    "letter-z": [
+      "letters-digits"
+    ],
+    "letters": [
+      "letters-digits"
+    ],
+    "library": [
+      "education",
+      "multimedia",
+      "text"
+    ],
+    "library-big": [
+      "education",
+      "multimedia",
+      "text"
+    ],
+    "life-buoy": [
+      "accessibility",
+      "medical"
+    ],
+    "ligature": [
+      "text"
+    ],
+    "lightbulb": [
+      "home",
+      "photography"
+    ],
+    "lightbulb-off": [
+      "home",
+      "photography"
+    ],
+    "lighthouse": [
+      "buildings",
+      "navigation",
+      "travel"
+    ],
+    "line-dot-bottom-vertical": [
+      "development",
+      "navigation"
+    ],
+    "line-dot-left-horizontal": [
+      "development",
+      "navigation"
+    ],
+    "line-dot-right-horizontal": [
+      "development",
+      "navigation"
+    ],
+    "line-dot-top-vertical": [
+      "development",
+      "navigation"
+    ],
+    "line-height": [
+      "text"
+    ],
+    "line-squiggle": [
+      "design",
+      "math",
+      "shapes"
+    ],
+    "line-style": [
+      "design"
+    ],
+    "link": [
+      "text"
+    ],
+    "link-2": [
+      "text"
+    ],
+    "link-2-off": [
+      "text"
+    ],
+    "list": [
+      "text"
+    ],
+    "list-check": [
+      "text"
+    ],
+    "list-checks": [
+      "text"
+    ],
+    "list-chevrons-down-up": [
+      "text"
+    ],
+    "list-chevrons-up-down": [
+      "text"
+    ],
+    "list-clock": [
+      "text",
+      "time"
+    ],
+    "list-collapse": [
+      "text"
+    ],
+    "list-end": [
+      "multimedia",
+      "text"
+    ],
+    "list-filter": [
+      "layout",
+      "text"
+    ],
+    "list-filter-plus": [
+      "layout",
+      "text"
+    ],
+    "list-indent-decrease": [
+      "development",
+      "text"
+    ],
+    "list-indent-increase": [
+      "development",
+      "text"
+    ],
+    "list-minus": [
+      "multimedia",
+      "text"
+    ],
+    "list-music": [
+      "multimedia"
+    ],
+    "list-ordered": [
+      "text"
+    ],
+    "list-plus": [
+      "multimedia",
+      "text"
+    ],
+    "list-restart": [
+      "multimedia",
+      "text"
+    ],
+    "list-sort-ascending": [
+      "layout",
+      "text"
+    ],
+    "list-sort-descending": [
+      "layout",
+      "text"
+    ],
+    "list-start": [
+      "multimedia",
+      "text"
+    ],
+    "list-todo": [
+      "text"
+    ],
+    "list-tree": [
+      "files",
+      "layout",
+      "text"
+    ],
+    "list-video": [
+      "multimedia"
+    ],
+    "list-x": [
+      "multimedia",
+      "text"
+    ],
+    "list-x-corner": [
+      "multimedia",
+      "text"
+    ],
+    "loader": [
+      "cursors"
+    ],
+    "loader-circle": [
+      "cursors"
+    ],
+    "loader-pinwheel": [
+      "cursors"
+    ],
+    "locate": [
+      "navigation"
+    ],
+    "locate-fixed": [
+      "navigation"
+    ],
+    "locate-off": [
+      "navigation"
+    ],
+    "lock": [
+      "security"
+    ],
+    "lock-keyhole": [
+      "security"
+    ],
+    "lock-keyhole-open": [
+      "security"
+    ],
+    "lock-open": [
+      "security"
+    ],
+    "log-in": [
+      "account",
+      "arrows"
+    ],
+    "log-out": [
+      "account",
+      "arrows"
+    ],
+    "logs": [
+      "development",
+      "text"
+    ],
+    "lollipop": [
+      "food-beverage"
+    ],
+    "luggage": [
+      "transportation",
+      "travel"
+    ],
+    "magnet": [
+      "design",
+      "science"
+    ],
+    "mail": [
+      "mail"
+    ],
+    "mail-badge": [
+      "communication",
+      "mail",
+      "security"
+    ],
+    "mail-check": [
+      "mail"
+    ],
+    "mail-clock": [
+      "communication",
+      "mail",
+      "notifications",
+      "time"
+    ],
+    "mail-dot": [
+      "mail",
+      "notifications"
+    ],
+    "mail-exclamation-point": [
+      "mail",
+      "notifications"
+    ],
+    "mail-minus": [
+      "mail"
+    ],
+    "mail-open": [
+      "mail"
+    ],
+    "mail-pen": [
+      "mail"
+    ],
+    "mail-plus": [
+      "mail"
+    ],
+    "mail-question-mark": [
+      "mail"
+    ],
+    "mail-search": [
+      "mail"
+    ],
+    "mail-send": [
+      "communication",
+      "mail"
+    ],
+    "mail-x": [
+      "mail"
+    ],
+    "mailbox": [
+      "mail"
+    ],
+    "mails": [
+      "mail"
+    ],
+    "mango": [
+      "food-beverage"
+    ],
+    "map": [
+      "navigation",
+      "travel"
+    ],
+    "map-minus": [
+      "navigation",
+      "travel"
+    ],
+    "map-pin": [
+      "navigation",
+      "travel"
+    ],
+    "map-pin-check": [
+      "navigation",
+      "travel"
+    ],
+    "map-pin-check-inside": [
+      "navigation",
+      "travel"
+    ],
+    "map-pin-house": [
+      "navigation",
+      "travel"
+    ],
+    "map-pin-minus": [
+      "navigation",
+      "travel"
+    ],
+    "map-pin-minus-inside": [
+      "navigation",
+      "travel"
+    ],
+    "map-pin-off": [
+      "navigation",
+      "travel"
+    ],
+    "map-pin-pen": [
+      "navigation",
+      "travel"
+    ],
+    "map-pin-plus": [
+      "navigation",
+      "travel"
+    ],
+    "map-pin-plus-inside": [
+      "navigation",
+      "travel"
+    ],
+    "map-pin-search": [
+      "navigation",
+      "travel"
+    ],
+    "map-pin-x": [
+      "navigation",
+      "travel"
+    ],
+    "map-pin-x-inside": [
+      "navigation",
+      "travel"
+    ],
+    "map-pinned": [
+      "navigation",
+      "travel"
+    ],
+    "map-plus": [
+      "navigation",
+      "travel"
+    ],
+    "margin": [
+      "design",
+      "layout"
+    ],
+    "margin-bottom": [
+      "design",
+      "layout"
+    ],
+    "margin-horizontal": [
+      "design",
+      "layout"
+    ],
+    "margin-left": [
+      "design",
+      "layout"
+    ],
+    "margin-right": [
+      "design",
+      "layout"
+    ],
+    "margin-top": [
+      "design",
+      "layout"
+    ],
+    "margin-vertical": [
+      "design",
+      "layout"
+    ],
+    "mars": [
+      "medical",
+      "people"
+    ],
+    "mars-stroke": [
+      "medical",
+      "people"
+    ],
+    "martini": [
+      "food-beverage"
+    ],
+    "maximize": [
+      "design",
+      "layout"
+    ],
+    "maximize-2": [
+      "arrows",
+      "design",
+      "layout"
+    ],
+    "medal": [
+      "gaming",
+      "sports"
+    ],
+    "megaphone": [
+      "communication",
+      "multimedia",
+      "notifications"
+    ],
+    "megaphone-off": [
+      "communication",
+      "multimedia",
+      "notifications"
+    ],
+    "memory-stick": [
+      "devices"
+    ],
+    "menu": [
+      "layout"
+    ],
+    "merge": [
+      "arrows",
+      "development"
+    ],
+    "message-circle": [
+      "communication",
+      "social"
+    ],
+    "message-circle-check": [
+      "communication",
+      "social"
+    ],
+    "message-circle-code": [
+      "communication",
+      "development",
+      "social"
+    ],
+    "message-circle-dashed": [
+      "communication",
+      "social"
+    ],
+    "message-circle-dashed-check": [
+      "communication",
+      "social"
+    ],
+    "message-circle-exclamation-point": [
+      "communication",
+      "notifications",
+      "social"
+    ],
+    "message-circle-heart": [
+      "communication",
+      "social"
+    ],
+    "message-circle-more": [
+      "communication",
+      "social"
+    ],
+    "message-circle-off": [
+      "communication",
+      "social"
+    ],
+    "message-circle-plus": [
+      "communication",
+      "social"
+    ],
+    "message-circle-question-mark": [
+      "communication",
+      "social"
+    ],
+    "message-circle-reply": [
+      "communication",
+      "social"
+    ],
+    "message-circle-text": [
+      "communication",
+      "social"
+    ],
+    "message-circle-x": [
+      "communication",
+      "social"
+    ],
+    "message-square": [
+      "communication",
+      "social"
+    ],
+    "message-square-check": [
+      "communication",
+      "social"
+    ],
+    "message-square-code": [
+      "communication",
+      "development",
+      "social"
+    ],
+    "message-square-dashed": [
+      "communication",
+      "social"
+    ],
+    "message-square-diff": [
+      "communication",
+      "development",
+      "files",
+      "social"
+    ],
+    "message-square-dot": [
+      "communication",
+      "notifications",
+      "social"
+    ],
+    "message-square-exclamation-point": [
+      "communication",
+      "notifications",
+      "social"
+    ],
+    "message-square-heart": [
+      "communication",
+      "social"
+    ],
+    "message-square-lock": [
+      "communication",
+      "security",
+      "social"
+    ],
+    "message-square-more": [
+      "communication",
+      "social"
+    ],
+    "message-square-off": [
+      "communication",
+      "social"
+    ],
+    "message-square-plus": [
+      "communication",
+      "social"
+    ],
+    "message-square-quote": [
+      "communication",
+      "social",
+      "text"
+    ],
+    "message-square-reply": [
+      "communication",
+      "social"
+    ],
+    "message-square-share": [
+      "communication",
+      "social"
+    ],
+    "message-square-text": [
+      "communication",
+      "social"
+    ],
+    "message-square-x": [
+      "communication",
+      "social"
+    ],
+    "messages-circle": [
+      "communication",
+      "social"
+    ],
+    "messages-square": [
+      "communication",
+      "social"
+    ],
+    "metronome": [
+      "multimedia",
+      "time"
+    ],
+    "mic": [
+      "communication",
+      "devices",
+      "multimedia"
+    ],
+    "mic-audio-lines": [
+      "communication",
+      "devices",
+      "multimedia"
+    ],
+    "mic-off": [
+      "communication",
+      "devices",
+      "multimedia"
+    ],
+    "mic-signal": [
+      "communication",
+      "connectivity",
+      "devices",
+      "multimedia"
+    ],
+    "mic-vocal": [
+      "devices",
+      "multimedia"
+    ],
+    "microchip": [
+      "devices"
+    ],
+    "microscope": [
+      "medical",
+      "science"
+    ],
+    "microwave": [
+      "food-beverage",
+      "home"
+    ],
+    "midi-port": [
+      "connectivity",
+      "devices",
+      "multimedia"
+    ],
+    "milestone": [
+      "arrows",
+      "development",
+      "navigation"
+    ],
+    "milk": [
+      "food-beverage"
+    ],
+    "milk-off": [
+      "food-beverage"
+    ],
+    "minimize": [
+      "design",
+      "layout"
+    ],
+    "minimize-2": [
+      "arrows",
+      "design",
+      "layout"
+    ],
+    "minus": [
+      "development",
+      "math",
+      "text"
+    ],
+    "mirror-rectangular": [
+      "home",
+      "science"
+    ],
+    "mirror-round": [
+      "home",
+      "science"
+    ],
+    "monitor": [
+      "devices"
+    ],
+    "monitor-activity": [
+      "connectivity",
+      "devices"
+    ],
+    "monitor-check": [
+      "devices"
+    ],
+    "monitor-cloud": [
+      "development",
+      "devices"
+    ],
+    "monitor-cog": [
+      "devices"
+    ],
+    "monitor-dot": [
+      "devices"
+    ],
+    "monitor-down": [
+      "devices"
+    ],
+    "monitor-off": [
+      "devices"
+    ],
+    "monitor-pause": [
+      "devices",
+      "multimedia"
+    ],
+    "monitor-pc": [
+      "development",
+      "devices",
+      "gaming"
+    ],
+    "monitor-play": [
+      "devices",
+      "multimedia"
+    ],
+    "monitor-smartphone": [
+      "devices"
+    ],
+    "monitor-speaker": [
+      "connectivity",
+      "devices"
+    ],
+    "monitor-stop": [
+      "devices",
+      "multimedia"
+    ],
+    "monitor-up": [
+      "devices"
+    ],
+    "monitor-x": [
+      "devices"
+    ],
+    "moon": [
+      "accessibility",
+      "weather"
+    ],
+    "moon-star": [
+      "accessibility",
+      "weather"
+    ],
+    "mop": [
+      "home",
+      "tools"
+    ],
+    "mop-sparkles": [
+      "home",
+      "tools"
+    ],
+    "moped": [
+      "transportation"
+    ],
+    "mosque": [
+      "buildings",
+      "navigation",
+      "travel"
+    ],
+    "motorbike": [
+      "transportation"
+    ],
+    "mound-shovel": [
+      "nature",
+      "tools"
+    ],
+    "mountain": [
+      "nature"
+    ],
+    "mountain-snow": [
+      "nature"
+    ],
+    "mouse": [
+      "devices"
+    ],
+    "mouse-left": [
+      "devices"
+    ],
+    "mouse-off": [
+      "devices"
+    ],
+    "mouse-pointer": [
+      "cursors"
+    ],
+    "mouse-pointer-2": [
+      "cursors"
+    ],
+    "mouse-pointer-2-off": [
+      "cursors"
+    ],
+    "mouse-pointer-ban": [
+      "cursors"
+    ],
+    "mouse-pointer-click": [
+      "cursors"
+    ],
+    "mouse-right": [
+      "devices"
+    ],
+    "mouth": [
+      "accessibility",
+      "communication",
+      "medical"
+    ],
+    "mouth-off": [
+      "accessibility",
+      "communication",
+      "medical"
+    ],
+    "move": [
+      "arrows",
+      "cursors"
+    ],
+    "move-3d": [
+      "design"
+    ],
+    "move-diagonal": [
+      "arrows",
+      "cursors"
+    ],
+    "move-diagonal-2": [
+      "arrows",
+      "cursors"
+    ],
+    "move-down": [
+      "arrows"
+    ],
+    "move-down-left": [
+      "arrows",
+      "cursors"
+    ],
+    "move-down-right": [
+      "arrows",
+      "cursors"
+    ],
+    "move-horizontal": [
+      "arrows",
+      "cursors"
+    ],
+    "move-left": [
+      "arrows"
+    ],
+    "move-right": [
+      "arrows"
+    ],
+    "move-up": [
+      "arrows"
+    ],
+    "move-up-left": [
+      "arrows",
+      "cursors"
+    ],
+    "move-up-right": [
+      "arrows",
+      "cursors"
+    ],
+    "move-vertical": [
+      "arrows",
+      "cursors"
+    ],
+    "navigation": [
+      "navigation"
+    ],
+    "navigation-2": [
+      "navigation"
+    ],
+    "navigation-2-off": [
+      "navigation"
+    ],
+    "navigation-off": [
+      "navigation"
+    ],
+    "nepali-rupee": [
+      "finance"
+    ],
+    "network": [
+      "connectivity",
+      "development"
+    ],
+    "newspaper": [
+      "communication",
+      "multimedia"
+    ],
+    "nfc": [
+      "connectivity",
+      "devices",
+      "finance"
+    ],
+    "nigerian-naira": [
+      "finance"
+    ],
+    "non-binary": [
+      "medical",
+      "people"
+    ],
+    "notebook": [
+      "design",
+      "education",
+      "text"
+    ],
+    "notebook-dot": [
+      "notifications",
+      "text"
+    ],
+    "notebook-pen": [
+      "education",
+      "text"
+    ],
+    "notebook-tabs": [
+      "account",
+      "communication",
+      "social"
+    ],
+    "notebook-text": [
+      "text"
+    ],
+    "notepad-text": [
+      "education",
+      "text"
+    ],
+    "notepad-text-dashed": [
+      "education",
+      "text"
+    ],
+    "numbers": [
+      "letters-digits",
+      "math",
+      "text"
+    ],
+    "nut": [
+      "food-beverage"
+    ],
+    "nut-off": [
+      "food-beverage"
+    ],
+    "octagon": [
+      "shapes"
+    ],
+    "octagon-exclamation-point": [
+      "notifications",
+      "shapes"
+    ],
+    "octagon-minus": [
+      "transportation"
+    ],
+    "octagon-pause": [
+      "multimedia",
+      "shapes"
+    ],
+    "octagon-x": [
+      "notifications"
+    ],
+    "omega": [
+      "letters-digits",
+      "math",
+      "science",
+      "text"
+    ],
+    "opacity": [
+      "design",
+      "photography"
+    ],
+    "option": [
+      "development"
+    ],
+    "orbit": [
+      "science"
+    ],
+    "origami": [
+      "animals",
+      "design"
+    ],
+    "package": [
+      "development",
+      "files",
+      "logistics"
+    ],
+    "package-2": [
+      "development",
+      "files",
+      "logistics"
+    ],
+    "package-arrow-bend-up-left": [
+      "development",
+      "files",
+      "logistics"
+    ],
+    "package-check": [
+      "development",
+      "files",
+      "logistics"
+    ],
+    "package-minus": [
+      "development",
+      "files",
+      "logistics"
+    ],
+    "package-open": [
+      "development",
+      "files",
+      "logistics"
+    ],
+    "package-pen": [
+      "development",
+      "files",
+      "logistics"
+    ],
+    "package-plus": [
+      "development",
+      "files",
+      "logistics"
+    ],
+    "package-question-mark": [
+      "development",
+      "files",
+      "logistics"
+    ],
+    "package-search": [
+      "development",
+      "files",
+      "logistics"
+    ],
+    "package-x": [
+      "development",
+      "files"
+    ],
+    "paint-bucket": [
+      "design",
+      "tools"
+    ],
+    "paint-gun": [
+      "tools"
+    ],
+    "paint-roller": [
+      "design",
+      "home",
+      "tools"
+    ],
+    "paintbrush": [
+      "design",
+      "home",
+      "photography",
+      "text",
+      "tools"
+    ],
+    "paintbrush-vertical": [
+      "design",
+      "home",
+      "photography",
+      "text",
+      "tools"
+    ],
+    "palette": [
+      "design",
+      "photography"
+    ],
+    "panda": [
+      "animals"
+    ],
+    "panel-bottom": [
+      "layout"
+    ],
+    "panel-bottom-close": [
+      "layout"
+    ],
+    "panel-bottom-dashed": [
+      "layout"
+    ],
+    "panel-bottom-open": [
+      "layout"
+    ],
+    "panel-left": [
+      "layout"
+    ],
+    "panel-left-close": [
+      "layout"
+    ],
+    "panel-left-dashed": [
+      "layout"
+    ],
+    "panel-left-open": [
+      "layout"
+    ],
+    "panel-left-right-dashed": [
+      "layout"
+    ],
+    "panel-right": [
+      "layout"
+    ],
+    "panel-right-close": [
+      "layout"
+    ],
+    "panel-right-dashed": [
+      "layout"
+    ],
+    "panel-right-open": [
+      "layout"
+    ],
+    "panel-top": [
+      "layout"
+    ],
+    "panel-top-bottom-dashed": [
+      "layout"
+    ],
+    "panel-top-close": [
+      "layout"
+    ],
+    "panel-top-dashed": [
+      "layout"
+    ],
+    "panel-top-open": [
+      "layout"
+    ],
+    "panels-left-bottom": [
+      "layout"
+    ],
+    "panels-right-bottom": [
+      "layout"
+    ],
+    "panels-top-left": [
+      "design",
+      "development",
+      "layout"
+    ],
+    "paper-bag": [
+      "food-beverage",
+      "shopping"
+    ],
+    "paperclip": [
+      "files",
+      "mail"
+    ],
+    "parasol": [
+      "travel",
+      "weather"
+    ],
+    "parentheses": [
+      "development",
+      "math"
+    ],
+    "park": [
+      "nature",
+      "navigation",
+      "travel"
+    ],
+    "parking-meter": [
+      "navigation",
+      "transportation"
+    ],
+    "party-popper": [
+      "emoji"
+    ],
+    "pause": [
+      "multimedia"
+    ],
+    "paw-print": [
+      "animals"
+    ],
+    "pc-case": [
+      "devices",
+      "gaming"
+    ],
+    "pen": [
+      "design",
+      "text",
+      "tools"
+    ],
+    "pen-line": [
+      "design",
+      "text",
+      "tools"
+    ],
+    "pen-off": [
+      "design",
+      "text",
+      "tools"
+    ],
+    "pen-tool": [
+      "cursors",
+      "design"
+    ],
+    "pencil": [
+      "cursors",
+      "design",
+      "text",
+      "tools"
+    ],
+    "pencil-line": [
+      "design",
+      "text",
+      "tools"
+    ],
+    "pencil-off": [
+      "cursors",
+      "design",
+      "text",
+      "tools"
+    ],
+    "pencil-ruler": [
+      "design",
+      "education",
+      "layout",
+      "tools"
+    ],
+    "pencil-sparkles": [
+      "ai",
+      "cursors",
+      "design",
+      "text",
+      "tools"
+    ],
+    "pentagon": [
+      "shapes"
+    ],
+    "percent": [
+      "development",
+      "finance",
+      "math",
+      "shopping"
+    ],
+    "perfume-bottle": [
+      "shopping"
+    ],
+    "person-standing": [
+      "accessibility",
+      "people"
+    ],
+    "phi": [
+      "letters-digits",
+      "math",
+      "science"
+    ],
+    "philippine-peso": [
+      "finance"
+    ],
+    "phone": [
+      "communication",
+      "connectivity",
+      "devices"
+    ],
+    "phone-call": [
+      "communication",
+      "connectivity",
+      "devices"
+    ],
+    "phone-forwarded": [
+      "communication",
+      "connectivity",
+      "devices"
+    ],
+    "phone-incoming": [
+      "communication",
+      "connectivity",
+      "devices"
+    ],
+    "phone-log": [
+      "communication",
+      "connectivity",
+      "devices"
+    ],
+    "phone-missed": [
+      "communication",
+      "connectivity",
+      "devices"
+    ],
+    "phone-off": [
+      "communication",
+      "connectivity",
+      "devices"
+    ],
+    "phone-outgoing": [
+      "communication",
+      "connectivity",
+      "devices"
+    ],
+    "pi": [
+      "development",
+      "letters-digits",
+      "math"
+    ],
+    "piano": [
+      "devices",
+      "multimedia"
+    ],
+    "pickaxe": [
+      "gaming",
+      "tools"
+    ],
+    "picture-in-picture": [
+      "multimedia"
+    ],
+    "picture-in-picture-2": [
+      "multimedia"
+    ],
+    "piggy-bank": [
+      "finance"
+    ],
+    "pilcrow": [
+      "text"
+    ],
+    "pilcrow-left": [
+      "text"
+    ],
+    "pilcrow-right": [
+      "text"
+    ],
+    "pill": [
+      "medical"
+    ],
+    "pill-bottle": [
+      "medical"
+    ],
+    "pin": [
+      "navigation"
+    ],
+    "pin-off": [
+      "navigation"
+    ],
+    "pipette": [
+      "design",
+      "science"
+    ],
+    "pizza": [
+      "food-beverage"
+    ],
+    "plane": [
+      "navigation",
+      "transportation",
+      "travel"
+    ],
+    "plane-landing": [
+      "transportation",
+      "travel"
+    ],
+    "plane-off": [
+      "navigation",
+      "transportation",
+      "travel"
+    ],
+    "plane-takeoff": [
+      "transportation",
+      "travel"
+    ],
+    "plant-pot": [
+      "home",
+      "nature"
+    ],
+    "play": [
+      "multimedia"
+    ],
+    "play-off": [
+      "multimedia"
+    ],
+    "playing-card": [
+      "gaming"
+    ],
+    "playing-cards": [
+      "gaming"
+    ],
+    "playing-cards-fan": [
+      "gaming",
+      "social"
+    ],
+    "plug": [
+      "connectivity",
+      "devices"
+    ],
+    "plug-2": [
+      "connectivity",
+      "devices"
+    ],
+    "plug-zap": [
+      "devices"
+    ],
+    "plus": [
+      "cursors",
+      "development",
+      "math"
+    ],
+    "pocket-knife": [
+      "tools"
+    ],
+    "podium": [
+      "gaming",
+      "sports"
+    ],
+    "pointer": [
+      "cursors"
+    ],
+    "pointer-off": [
+      "cursors"
+    ],
+    "popcorn": [
+      "food-beverage",
+      "multimedia"
+    ],
+    "popsicle": [
+      "food-beverage"
+    ],
+    "pound-sterling": [
+      "finance"
+    ],
+    "power": [
+      "devices"
+    ],
+    "power-off": [
+      "devices"
+    ],
+    "presentation": [
+      "communication",
+      "design",
+      "education",
+      "multimedia"
+    ],
+    "printer": [
+      "devices"
+    ],
+    "printer-3d": [
+      "devices",
+      "tools"
+    ],
+    "printer-check": [
+      "devices"
+    ],
+    "printer-x": [
+      "devices"
+    ],
+    "projector": [
+      "communication",
+      "devices",
+      "multimedia"
+    ],
+    "proportions": [
+      "design",
+      "devices",
+      "layout",
+      "photography"
+    ],
+    "puzzle": [
+      "development",
+      "gaming"
+    ],
+    "pyramid": [
+      "math",
+      "shapes",
+      "travel"
+    ],
+    "qr-code": [
+      "development",
+      "social"
+    ],
+    "question-mark": [
+      "notifications",
+      "text"
+    ],
+    "quote": [
+      "text"
+    ],
+    "rabbit": [
+      "animals"
+    ],
+    "radar": [
+      "communication",
+      "navigation",
+      "security"
+    ],
+    "radiation": [
+      "science"
+    ],
+    "radical": [
+      "development",
+      "math"
+    ],
+    "radio": [
+      "connectivity",
+      "devices",
+      "multimedia"
+    ],
+    "radio-off": [
+      "connectivity",
+      "devices",
+      "multimedia"
+    ],
+    "radio-receiver": [
+      "devices",
+      "multimedia"
+    ],
+    "radio-tower": [
+      "connectivity",
+      "devices",
+      "multimedia"
+    ],
+    "radius": [
+      "design",
+      "math",
+      "shapes",
+      "tools"
+    ],
+    "rainbow": [
+      "weather"
+    ],
+    "rat": [
+      "animals"
+    ],
+    "ratio": [
+      "design",
+      "layout",
+      "photography"
+    ],
+    "receipt": [
+      "finance",
+      "shopping"
+    ],
+    "receipt-cent": [
+      "finance",
+      "shopping"
+    ],
+    "receipt-euro": [
+      "finance",
+      "shopping"
+    ],
+    "receipt-indian-rupee": [
+      "finance",
+      "shopping"
+    ],
+    "receipt-japanese-yen": [
+      "finance",
+      "shopping"
+    ],
+    "receipt-pound-sterling": [
+      "finance",
+      "shopping"
+    ],
+    "receipt-russian-ruble": [
+      "finance",
+      "shopping"
+    ],
+    "receipt-swiss-franc": [
+      "finance",
+      "shopping"
+    ],
+    "receipt-text": [
+      "finance",
+      "shopping"
+    ],
+    "receipt-turkish-lira": [
+      "finance",
+      "shopping"
+    ],
+    "rectangle-circle": [
+      "development",
+      "text"
+    ],
+    "rectangle-ellipsis": [
+      "development",
+      "text"
+    ],
+    "rectangle-goggles": [
+      "devices",
+      "gaming",
+      "multimedia"
+    ],
+    "rectangle-horizontal": [
+      "design",
+      "shapes"
+    ],
+    "rectangle-horizontal-play": [
+      "arrows",
+      "multimedia"
+    ],
+    "rectangle-horizontal-plus": [
+      "development",
+      "math",
+      "text",
+      "tools"
+    ],
+    "rectangle-vertical": [
+      "design",
+      "shapes"
+    ],
+    "recycle": [
+      "sustainability"
+    ],
+    "redo": [
+      "arrows",
+      "text"
+    ],
+    "redo-2": [
+      "arrows",
+      "text"
+    ],
+    "redo-dot": [
+      "arrows",
+      "text"
+    ],
+    "refresh-ccw": [
+      "arrows"
+    ],
+    "refresh-ccw-dot": [
+      "arrows",
+      "development"
+    ],
+    "refresh-cw": [
+      "arrows"
+    ],
+    "refresh-cw-off": [
+      "arrows"
+    ],
+    "refrigerator": [
+      "food-beverage",
+      "home"
+    ],
+    "regex": [
+      "development",
+      "text"
+    ],
+    "remove-formatting": [
+      "text"
+    ],
+    "repeat": [
+      "arrows",
+      "multimedia"
+    ],
+    "repeat-1": [
+      "arrows",
+      "multimedia"
+    ],
+    "repeat-2": [
+      "arrows",
+      "multimedia",
+      "social"
+    ],
+    "repeat-off": [
+      "arrows",
+      "multimedia"
+    ],
+    "replace": [
+      "text"
+    ],
+    "replace-all": [
+      "text"
+    ],
+    "reply": [
+      "mail"
+    ],
+    "reply-all": [
+      "mail"
+    ],
+    "rewind": [
+      "arrows",
+      "multimedia"
+    ],
+    "ribbon": [
+      "emoji",
+      "medical",
+      "social"
+    ],
+    "road": [
+      "navigation",
+      "transportation"
+    ],
+    "robot-arm": [
+      "science",
+      "tools"
+    ],
+    "robot-vacuum": [
+      "devices",
+      "home"
+    ],
+    "rocket": [
+      "development",
+      "gaming"
+    ],
+    "rocking-chair": [
+      "home"
+    ],
+    "roller-coaster": [
+      "navigation",
+      "travel"
+    ],
+    "rose": [
+      "nature",
+      "social"
+    ],
+    "rotate-3d": [
+      "design"
+    ],
+    "rotate-ccw": [
+      "arrows",
+      "design",
+      "photography"
+    ],
+    "rotate-ccw-clock": [
+      "arrows",
+      "time"
+    ],
+    "rotate-ccw-key": [
+      "account",
+      "security"
+    ],
+    "rotate-ccw-square": [
+      "arrows",
+      "design",
+      "photography"
+    ],
+    "rotate-cw": [
+      "arrows",
+      "design",
+      "photography"
+    ],
+    "rotate-cw-clock": [
+      "arrows",
+      "time"
+    ],
+    "rotate-cw-fading-clock": [
+      "time"
+    ],
+    "rotate-cw-square": [
+      "arrows",
+      "design",
+      "photography"
+    ],
+    "route": [
+      "logistics",
+      "navigation"
+    ],
+    "route-arrow-right": [
+      "arrows",
+      "logistics",
+      "navigation"
+    ],
+    "route-off": [
+      "logistics",
+      "navigation"
+    ],
+    "router": [
+      "connectivity",
+      "devices",
+      "home"
+    ],
+    "rows-2": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "rows-2-plus-bottom": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "rows-2-plus-top": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "rows-3": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "rows-4": [
+      "design",
+      "layout",
+      "text"
+    ],
+    "rss": [
+      "development",
+      "social"
+    ],
+    "rugby-ball": [
+      "gaming",
+      "sports"
+    ],
+    "ruler": [
+      "design",
+      "education",
+      "layout",
+      "math",
+      "tools"
+    ],
+    "ruler-dimension-line": [
+      "design",
+      "education",
+      "layout",
+      "math",
+      "tools"
+    ],
+    "russian-ruble": [
+      "finance"
+    ],
+    "sailboat": [
+      "transportation",
+      "travel"
+    ],
+    "salad": [
+      "food-beverage"
+    ],
+    "sandwich": [
+      "food-beverage"
+    ],
+    "satellite": [
+      "connectivity",
+      "science"
+    ],
+    "satellite-dish": [
+      "connectivity",
+      "devices",
+      "multimedia"
+    ],
+    "saudi-riyal": [
+      "finance"
+    ],
+    "save": [
+      "files"
+    ],
+    "save-all": [
+      "files"
+    ],
+    "save-check": [
+      "files"
+    ],
+    "save-off": [
+      "files"
+    ],
+    "save-pen": [
+      "files"
+    ],
+    "save-plus": [
+      "files"
+    ],
+    "scale": [
+      "finance",
+      "science"
+    ],
+    "scale-3d": [
+      "design"
+    ],
+    "scaling": [
+      "design"
+    ],
+    "scan": [
+      "devices",
+      "photography",
+      "security",
+      "shopping"
+    ],
+    "scan-barcode": [
+      "devices",
+      "logistics",
+      "shopping"
+    ],
+    "scan-box": [
+      "design",
+      "devices",
+      "shopping"
+    ],
+    "scan-eye": [
+      "account",
+      "photography",
+      "security"
+    ],
+    "scan-face": [
+      "account",
+      "devices",
+      "security"
+    ],
+    "scan-heart": [
+      "medical"
+    ],
+    "scan-line": [
+      "devices",
+      "shopping"
+    ],
+    "scan-qr-code": [
+      "account",
+      "devices",
+      "security",
+      "shopping"
+    ],
+    "scan-search": [
+      "accessibility",
+      "multimedia",
+      "photography"
+    ],
+    "scan-square": [
+      "design",
+      "photography"
+    ],
+    "scan-text": [
+      "devices",
+      "text"
+    ],
+    "school": [
+      "buildings",
+      "education",
+      "navigation"
+    ],
+    "scissors": [
+      "design",
+      "text",
+      "tools"
+    ],
+    "scissors-line-dashed": [
+      "design",
+      "tools"
+    ],
+    "scooter": [
+      "transportation"
+    ],
+    "scratch-blocks": [
+      "development",
+      "education"
+    ],
+    "screen-share": [
+      "communication",
+      "connectivity",
+      "devices"
+    ],
+    "screen-share-off": [
+      "communication",
+      "connectivity",
+      "devices"
+    ],
+    "screw": [
+      "tools"
+    ],
+    "screwdriver": [
+      "tools"
+    ],
+    "scroll": [
+      "development",
+      "gaming",
+      "text"
+    ],
+    "scroll-text": [
+      "development",
+      "gaming",
+      "text"
+    ],
+    "search": [
+      "text"
+    ],
+    "search-check": [
+      "text"
+    ],
+    "search-code": [
+      "development",
+      "text"
+    ],
+    "search-exclamation-point": [
+      "text"
+    ],
+    "search-slash": [
+      "text"
+    ],
+    "search-x": [
+      "text"
+    ],
+    "section": [
+      "text"
+    ],
+    "send": [
+      "communication",
+      "mail"
+    ],
+    "send-horizontal": [
+      "communication",
+      "mail"
+    ],
+    "send-to-back": [
+      "design",
+      "layout"
+    ],
+    "separator-horizontal": [
+      "arrows",
+      "layout",
+      "text"
+    ],
+    "separator-vertical": [
+      "arrows",
+      "layout",
+      "text"
+    ],
+    "server": [
+      "development",
+      "devices"
+    ],
+    "server-cog": [
+      "development",
+      "devices"
+    ],
+    "server-crash": [
+      "development",
+      "devices"
+    ],
+    "server-nas": [
+      "development",
+      "devices",
+      "files"
+    ],
+    "server-off": [
+      "development",
+      "devices"
+    ],
+    "server-plus": [
+      "development",
+      "devices"
+    ],
+    "settings": [
+      "account"
+    ],
+    "settings-2": [
+      "account"
+    ],
+    "shapes": [
+      "gaming",
+      "shapes"
+    ],
+    "share": [
+      "social"
+    ],
+    "share-2": [
+      "social"
+    ],
+    "sheet": [
+      "files",
+      "text"
+    ],
+    "shell": [
+      "animals",
+      "development",
+      "nature",
+      "travel"
+    ],
+    "shelving-unit": [
+      "home"
+    ],
+    "shield": [
+      "account",
+      "development",
+      "gaming",
+      "security"
+    ],
+    "shield-ban": [
+      "account",
+      "development",
+      "gaming",
+      "security"
+    ],
+    "shield-check": [
+      "account",
+      "development",
+      "gaming",
+      "security"
+    ],
+    "shield-cog": [
+      "account",
+      "development",
+      "gaming",
+      "security"
+    ],
+    "shield-cog-corner": [
+      "account",
+      "development",
+      "gaming",
+      "security"
+    ],
+    "shield-ellipsis": [
+      "account",
+      "development",
+      "gaming",
+      "security"
+    ],
+    "shield-exclamation-point": [
+      "account",
+      "development",
+      "gaming",
+      "notifications",
+      "security"
+    ],
+    "shield-half": [
+      "account",
+      "development",
+      "gaming",
+      "security"
+    ],
+    "shield-house": [
+      "connectivity",
+      "development",
+      "home",
+      "security"
+    ],
+    "shield-keyhole": [
+      "account",
+      "development",
+      "security"
+    ],
+    "shield-lock": [
+      "account",
+      "security"
+    ],
+    "shield-minus": [
+      "account",
+      "development",
+      "gaming",
+      "security"
+    ],
+    "shield-off": [
+      "account",
+      "development",
+      "gaming",
+      "security"
+    ],
+    "shield-plus": [
+      "account",
+      "development",
+      "gaming",
+      "medical",
+      "security"
+    ],
+    "shield-question-mark": [
+      "account",
+      "development",
+      "gaming",
+      "security"
+    ],
+    "shield-user": [
+      "account",
+      "development",
+      "security"
+    ],
+    "shield-x": [
+      "account",
+      "development",
+      "gaming",
+      "security"
+    ],
+    "ship": [
+      "navigation",
+      "transportation",
+      "travel"
+    ],
+    "ship-cargo": [
+      "logistics",
+      "navigation",
+      "transportation",
+      "travel"
+    ],
+    "ship-wheel": [
+      "navigation",
+      "transportation",
+      "travel"
+    ],
+    "shirt": [
+      "shopping"
+    ],
+    "shopping-bag": [
+      "shopping"
+    ],
+    "shopping-basket": [
+      "shopping"
+    ],
+    "shopping-cart": [
+      "shopping"
+    ],
+    "shopping-cart-minus": [
+      "shopping"
+    ],
+    "shopping-cart-plus": [
+      "shopping"
+    ],
+    "shovel": [
+      "gaming",
+      "nature",
+      "tools"
+    ],
+    "shower-head": [
+      "home",
+      "travel"
+    ],
+    "shredder": [
+      "files",
+      "security"
+    ],
+    "shrimp": [
+      "animals",
+      "food-beverage"
+    ],
+    "shrimp-off": [
+      "animals",
+      "food-beverage"
+    ],
+    "shrink": [
+      "arrows",
+      "layout"
+    ],
+    "shrub": [
+      "nature"
+    ],
+    "shuffle": [
+      "arrows",
+      "multimedia"
+    ],
+    "shuttlecock": [
+      "gaming",
+      "sports"
+    ],
+    "sigma": [
+      "letters-digits",
+      "math",
+      "science",
+      "text"
+    ],
+    "signal": [
+      "connectivity"
+    ],
+    "signal-high": [
+      "connectivity"
+    ],
+    "signal-low": [
+      "connectivity"
+    ],
+    "signal-medium": [
+      "connectivity"
+    ],
+    "signal-zero": [
+      "connectivity"
+    ],
+    "signature": [
+      "text"
+    ],
+    "signpost": [
+      "arrows",
+      "navigation"
+    ],
+    "signpost-big": [
+      "arrows",
+      "navigation"
+    ],
+    "siren": [
+      "medical",
+      "notifications"
+    ],
+    "siren-off": [
+      "medical",
+      "notifications"
+    ],
+    "sixteenth-notes": [
+      "multimedia"
+    ],
+    "skip-back": [
+      "arrows",
+      "multimedia"
+    ],
+    "skip-forward": [
+      "arrows",
+      "multimedia"
+    ],
+    "skull": [
+      "gaming"
+    ],
+    "slash": [
+      "development",
+      "math"
+    ],
+    "slice": [
+      "design"
+    ],
+    "sliders-horizontal": [
+      "account"
+    ],
+    "sliders-vertical": [
+      "account"
+    ],
+    "smartphone": [
+      "devices"
+    ],
+    "smartphone-charging": [
+      "devices"
+    ],
+    "smartphone-nfc": [
+      "connectivity",
+      "devices",
+      "finance"
+    ],
+    "smartphone-user-round": [
+      "account",
+      "devices",
+      "people"
+    ],
+    "snail": [
+      "animals",
+      "food-beverage"
+    ],
+    "snowflake": [
+      "weather"
+    ],
+    "soap-dispenser-droplet": [
+      "home",
+      "travel"
+    ],
+    "sofa": [
+      "home"
+    ],
+    "solar-panel": [
+      "home",
+      "science",
+      "sustainability"
+    ],
+    "soup": [
+      "food-beverage"
+    ],
+    "space": [
+      "text"
+    ],
+    "spade": [
+      "gaming",
+      "shapes"
+    ],
+    "sparkle": [
+      "ai",
+      "shapes"
+    ],
+    "sparkles": [
+      "ai",
+      "gaming",
+      "multimedia"
+    ],
+    "speaker": [
+      "devices",
+      "multimedia"
+    ],
+    "speech": [
+      "accessibility",
+      "communication"
+    ],
+    "spell-check": [
+      "development",
+      "text"
+    ],
+    "spell-check-2": [
+      "development",
+      "text"
+    ],
+    "spline": [
+      "design"
+    ],
+    "spline-pointer": [
+      "cursors",
+      "design"
+    ],
+    "split": [
+      "arrows",
+      "development"
+    ],
+    "spool": [
+      "tools"
+    ],
+    "sport-shoe": [
+      "sports"
+    ],
+    "spotlight": [
+      "devices",
+      "multimedia",
+      "photography"
+    ],
+    "spray-can": [
+      "design",
+      "tools"
+    ],
+    "sprout": [
+      "nature",
+      "sustainability"
+    ],
+    "square": [
+      "multimedia",
+      "shapes"
+    ],
+    "square-activity": [
+      "medical",
+      "multimedia",
+      "science",
+      "social"
+    ],
+    "square-arrow-down": [
+      "arrows"
+    ],
+    "square-arrow-down-enter": [
+      "arrows",
+      "files"
+    ],
+    "square-arrow-down-exit": [
+      "arrows"
+    ],
+    "square-arrow-down-left": [
+      "arrows"
+    ],
+    "square-arrow-down-left-enter": [
+      "arrows"
+    ],
+    "square-arrow-down-left-exit": [
+      "arrows"
+    ],
+    "square-arrow-down-right": [
+      "arrows"
+    ],
+    "square-arrow-down-right-enter": [
+      "arrows"
+    ],
+    "square-arrow-down-right-exit": [
+      "arrows"
+    ],
+    "square-arrow-left": [
+      "arrows"
+    ],
+    "square-arrow-left-enter": [
+      "arrows"
+    ],
+    "square-arrow-left-exit": [
+      "arrows"
+    ],
+    "square-arrow-right": [
+      "arrows"
+    ],
+    "square-arrow-right-enter": [
+      "account",
+      "arrows",
+      "development"
+    ],
+    "square-arrow-right-exit": [
+      "account",
+      "arrows",
+      "development"
+    ],
+    "square-arrow-up": [
+      "arrows"
+    ],
+    "square-arrow-up-enter": [
+      "arrows"
+    ],
+    "square-arrow-up-exit": [
+      "arrows",
+      "files",
+      "social"
+    ],
+    "square-arrow-up-left": [
+      "arrows"
+    ],
+    "square-arrow-up-left-enter": [
+      "arrows"
+    ],
+    "square-arrow-up-left-exit": [
+      "arrows"
+    ],
+    "square-arrow-up-right": [
+      "arrows",
+      "social"
+    ],
+    "square-arrow-up-right-enter": [
+      "arrows"
+    ],
+    "square-arrow-up-right-exit": [
+      "arrows",
+      "social"
+    ],
+    "square-asterisk": [
+      "development",
+      "math",
+      "security",
+      "text"
+    ],
+    "square-axis-dashed-horizontal": [
+      "design",
+      "photography"
+    ],
+    "square-axis-dashed-vertical": [
+      "design",
+      "photography"
+    ],
+    "square-axis-horizontal": [
+      "design",
+      "photography"
+    ],
+    "square-axis-vertical": [
+      "design",
+      "photography"
+    ],
+    "square-bookmark": [
+      "multimedia",
+      "photography"
+    ],
+    "square-bottom-dashed-scissors": [
+      "design",
+      "development",
+      "files",
+      "text",
+      "tools"
+    ],
+    "square-chart-gantt": [
+      "charts",
+      "development",
+      "time"
+    ],
+    "square-check": [
+      "notifications"
+    ],
+    "square-check-big": [
+      "notifications"
+    ],
+    "square-chevron-down": [
+      "arrows"
+    ],
+    "square-chevron-left": [
+      "arrows"
+    ],
+    "square-chevron-right": [
+      "arrows",
+      "development"
+    ],
+    "square-chevron-up": [
+      "arrows",
+      "math"
+    ],
+    "square-chevrons-down": [
+      "arrows",
+      "multimedia",
+      "navigation"
+    ],
+    "square-chevrons-left": [
+      "arrows",
+      "multimedia",
+      "navigation"
+    ],
+    "square-chevrons-right": [
+      "arrows",
+      "multimedia",
+      "navigation"
+    ],
+    "square-chevrons-up": [
+      "arrows",
+      "layout",
+      "multimedia",
+      "navigation"
+    ],
+    "square-code": [
+      "development",
+      "text"
+    ],
+    "square-dashed": [
+      "cursors",
+      "design"
+    ],
+    "square-dashed-bottom": [
+      "development",
+      "files"
+    ],
+    "square-dashed-bottom-code": [
+      "development",
+      "files"
+    ],
+    "square-dashed-kanban": [
+      "charts",
+      "development"
+    ],
+    "square-dashed-mouse-pointer": [
+      "cursors",
+      "development"
+    ],
+    "square-dashed-plus": [
+      "design",
+      "layout"
+    ],
+    "square-dashed-search": [
+      "cursors",
+      "design"
+    ],
+    "square-dashed-text": [
+      "cursors",
+      "text"
+    ],
+    "square-dashed-top-solid": [
+      "design",
+      "development",
+      "layout"
+    ],
+    "square-dashed-x": [
+      "design",
+      "development",
+      "layout"
+    ],
+    "square-dashed-x-corner": [
+      "design",
+      "development",
+      "layout"
+    ],
+    "square-dimensions": [
+      "design",
+      "layout"
+    ],
+    "square-divide": [
+      "math"
+    ],
+    "square-dot": [
+      "development"
+    ],
+    "square-equal": [
+      "math"
+    ],
+    "square-exclamation-point": [
+      "notifications"
+    ],
+    "square-function": [
+      "development",
+      "letters-digits",
+      "math"
+    ],
+    "square-kanban": [
+      "charts",
+      "development"
+    ],
+    "square-kanban-plus": [
+      "charts",
+      "design",
+      "development",
+      "layout"
+    ],
+    "square-letter-a": [
+      "letters-digits"
+    ],
+    "square-letter-b": [
+      "letters-digits"
+    ],
+    "square-letter-c": [
+      "letters-digits"
+    ],
+    "square-letter-d": [
+      "letters-digits"
+    ],
+    "square-letter-e": [
+      "letters-digits"
+    ],
+    "square-letter-f": [
+      "letters-digits"
+    ],
+    "square-letter-g": [
+      "letters-digits"
+    ],
+    "square-letter-h": [
+      "letters-digits"
+    ],
+    "square-letter-i": [
+      "letters-digits"
+    ],
+    "square-letter-j": [
+      "letters-digits"
+    ],
+    "square-letter-k": [
+      "letters-digits"
+    ],
+    "square-letter-l": [
+      "letters-digits"
+    ],
+    "square-letter-m": [
+      "letters-digits",
+      "navigation",
+      "transportation"
+    ],
+    "square-letter-n": [
+      "letters-digits"
+    ],
+    "square-letter-o": [
+      "letters-digits"
+    ],
+    "square-letter-p": [
+      "letters-digits",
+      "navigation",
+      "transportation"
+    ],
+    "square-letter-p-off": [
+      "letters-digits",
+      "navigation",
+      "transportation"
+    ],
+    "square-letter-q": [
+      "letters-digits"
+    ],
+    "square-letter-r": [
+      "letters-digits"
+    ],
+    "square-letter-s": [
+      "letters-digits"
+    ],
+    "square-letter-t": [
+      "letters-digits"
+    ],
+    "square-letter-u": [
+      "letters-digits"
+    ],
+    "square-letter-v": [
+      "letters-digits"
+    ],
+    "square-letter-w": [
+      "letters-digits"
+    ],
+    "square-letter-x": [
+      "letters-digits"
+    ],
+    "square-letter-y": [
+      "letters-digits"
+    ],
+    "square-letter-z": [
+      "letters-digits"
+    ],
+    "square-library": [
+      "education",
+      "multimedia",
+      "text"
+    ],
+    "square-menu": [
+      "layout"
+    ],
+    "square-minus": [
+      "development",
+      "math",
+      "text"
+    ],
+    "square-mouse-pointer": [
+      "cursors",
+      "development"
+    ],
+    "square-off": [
+      "design",
+      "shapes"
+    ],
+    "square-padding": [
+      "design",
+      "layout"
+    ],
+    "square-padding-bottom": [
+      "design",
+      "layout"
+    ],
+    "square-padding-horizontal": [
+      "design",
+      "layout"
+    ],
+    "square-padding-left": [
+      "design",
+      "layout"
+    ],
+    "square-padding-right": [
+      "design",
+      "layout"
+    ],
+    "square-padding-top": [
+      "design",
+      "layout"
+    ],
+    "square-padding-vertical": [
+      "design",
+      "layout"
+    ],
+    "square-pause": [
+      "multimedia"
+    ],
+    "square-pen": [
+      "text"
+    ],
+    "square-percent": [
+      "finance",
+      "math",
+      "shopping",
+      "social"
+    ],
+    "square-pi": [
+      "development",
+      "letters-digits",
+      "math"
+    ],
+    "square-pilcrow": [
+      "text"
+    ],
+    "square-play": [
+      "multimedia"
+    ],
+    "square-plus": [
+      "development",
+      "math",
+      "text"
+    ],
+    "square-plus-corner": [
+      "development",
+      "math",
+      "text"
+    ],
+    "square-power": [
+      "devices"
+    ],
+    "square-radical": [
+      "development",
+      "math"
+    ],
+    "square-round-corner": [
+      "design",
+      "development",
+      "layout"
+    ],
+    "square-scissors": [
+      "design",
+      "development",
+      "files",
+      "text",
+      "tools"
+    ],
+    "square-sigma": [
+      "letters-digits",
+      "math",
+      "text"
+    ],
+    "square-slash": [
+      "development",
+      "math"
+    ],
+    "square-sparkles": [
+      "ai",
+      "multimedia",
+      "photography"
+    ],
+    "square-split-horizontal": [
+      "layout"
+    ],
+    "square-split-vertical": [
+      "layout"
+    ],
+    "square-square": [
+      "layout"
+    ],
+    "square-stack": [
+      "development",
+      "files",
+      "text"
+    ],
+    "square-star": [
+      "gaming",
+      "sports"
+    ],
+    "square-stop": [
+      "multimedia"
+    ],
+    "square-terminal": [
+      "development"
+    ],
+    "square-text": [
+      "layout",
+      "text"
+    ],
+    "square-text-align-bottom-center": [
+      "layout",
+      "text"
+    ],
+    "square-text-align-bottom-left": [
+      "layout",
+      "text"
+    ],
+    "square-text-align-bottom-right": [
+      "layout",
+      "text"
+    ],
+    "square-text-align-middle-center": [
+      "layout",
+      "text"
+    ],
+    "square-text-align-middle-left": [
+      "layout",
+      "text"
+    ],
+    "square-text-align-middle-right": [
+      "layout",
+      "text"
+    ],
+    "square-text-align-top-center": [
+      "layout",
+      "text"
+    ],
+    "square-text-align-top-left": [
+      "layout",
+      "text"
+    ],
+    "square-text-align-top-right": [
+      "layout",
+      "text"
+    ],
+    "square-user": [
+      "account"
+    ],
+    "square-user-round": [
+      "account"
+    ],
+    "square-x": [
+      "math",
+      "notifications"
+    ],
+    "squares-exclude": [
+      "design"
+    ],
+    "squares-intersect": [
+      "design"
+    ],
+    "squares-subtract": [
+      "design"
+    ],
+    "squares-unite": [
+      "design"
+    ],
+    "squircle": [
+      "shapes"
+    ],
+    "squircle-dashed": [
+      "design",
+      "development",
+      "shapes"
+    ],
+    "squirrel": [
+      "animals"
+    ],
+    "stairs-arrow-down-left": [
+      "arrows",
+      "buildings",
+      "navigation"
+    ],
+    "stairs-arrow-up-right": [
+      "arrows",
+      "buildings",
+      "navigation"
+    ],
+    "stamp": [
+      "design",
+      "tools"
+    ],
+    "star": [
+      "emoji",
+      "gaming",
+      "shapes",
+      "social"
+    ],
+    "star-check": [
+      "emoji",
+      "gaming",
+      "shapes",
+      "social"
+    ],
+    "star-half": [
+      "social"
+    ],
+    "star-minus": [
+      "emoji",
+      "gaming",
+      "shapes",
+      "social"
+    ],
+    "star-off": [
+      "social"
+    ],
+    "star-plus": [
+      "emoji",
+      "gaming",
+      "shapes",
+      "social"
+    ],
+    "star-x": [
+      "emoji",
+      "gaming",
+      "shapes",
+      "social"
+    ],
+    "steering-wheel": [
+      "gaming",
+      "sports",
+      "transportation"
+    ],
+    "step-back": [
+      "arrows",
+      "multimedia"
+    ],
+    "step-forward": [
+      "arrows",
+      "multimedia"
+    ],
+    "stethoscope": [
+      "medical",
+      "science"
+    ],
+    "sticker": [
+      "emoji",
+      "social"
+    ],
+    "sticky-note": [
+      "social",
+      "text"
+    ],
+    "sticky-note-check": [
+      "social",
+      "text"
+    ],
+    "sticky-note-minus": [
+      "social",
+      "text"
+    ],
+    "sticky-note-off": [
+      "social",
+      "text"
+    ],
+    "sticky-note-plus": [
+      "social",
+      "text"
+    ],
+    "sticky-note-x": [
+      "social",
+      "text"
+    ],
+    "sticky-notes": [
+      "social",
+      "text"
+    ],
+    "stone": [
+      "nature"
+    ],
+    "store": [
+      "buildings",
+      "navigation",
+      "shopping"
+    ],
+    "stretch-horizontal": [
+      "layout"
+    ],
+    "stretch-vertical": [
+      "layout"
+    ],
+    "strikethrough": [
+      "text"
+    ],
+    "stroke-line-cap-butt": [
+      "design",
+      "shapes"
+    ],
+    "stroke-line-cap-round": [
+      "design",
+      "shapes"
+    ],
+    "stroke-line-cap-square": [
+      "design",
+      "shapes"
+    ],
+    "stroke-line-join-bevel": [
+      "design",
+      "shapes"
+    ],
+    "stroke-line-join-miter": [
+      "design",
+      "shapes"
+    ],
+    "stroke-line-join-round": [
+      "design",
+      "shapes"
+    ],
+    "stroke-width": [
+      "design"
+    ],
+    "subscript": [
+      "text"
+    ],
+    "summary": [
+      "ai",
+      "text"
+    ],
+    "sun": [
+      "accessibility",
+      "sustainability",
+      "weather"
+    ],
+    "sun-dim": [
+      "accessibility",
+      "weather"
+    ],
+    "sun-medium": [
+      "accessibility",
+      "weather"
+    ],
+    "sun-moon": [
+      "accessibility"
+    ],
+    "sun-snow": [
+      "weather"
+    ],
+    "sunrise": [
+      "time",
+      "weather"
+    ],
+    "sunset": [
+      "time",
+      "weather"
+    ],
+    "superscript": [
+      "text"
+    ],
+    "swatch-book": [
+      "design",
+      "photography"
+    ],
+    "swiss-franc": [
+      "finance"
+    ],
+    "switch-camera": [
+      "communication",
+      "devices",
+      "photography"
+    ],
+    "sword": [
+      "gaming"
+    ],
+    "swords": [
+      "gaming"
+    ],
+    "syringe": [
+      "medical",
+      "science"
+    ],
+    "table": [
+      "files",
+      "text"
+    ],
+    "table-2": [
+      "files",
+      "text"
+    ],
+    "table-cells-merge": [
+      "files",
+      "text"
+    ],
+    "table-cells-split": [
+      "files",
+      "text"
+    ],
+    "table-columns-split": [
+      "files",
+      "text"
+    ],
+    "table-of-contents": [
+      "text"
+    ],
+    "table-properties": [
+      "development",
+      "files",
+      "text"
+    ],
+    "table-rows-split": [
+      "files",
+      "text"
+    ],
+    "table-tennis": [
+      "gaming",
+      "sports"
+    ],
+    "tablet": [
+      "devices"
+    ],
+    "tablet-smartphone": [
+      "design",
+      "development",
+      "devices"
+    ],
+    "tablets": [
+      "medical"
+    ],
+    "tag": [
+      "account",
+      "shopping"
+    ],
+    "tag-plus": [
+      "account",
+      "shopping"
+    ],
+    "tag-x": [
+      "account",
+      "shopping"
+    ],
+    "tags": [
+      "account",
+      "shopping"
+    ],
+    "tally-1": [
+      "gaming",
+      "math"
+    ],
+    "tally-2": [
+      "gaming",
+      "math"
+    ],
+    "tally-3": [
+      "gaming",
+      "math"
+    ],
+    "tally-4": [
+      "gaming",
+      "math"
+    ],
+    "tally-5": [
+      "gaming",
+      "math"
+    ],
+    "tangent": [
+      "design",
+      "math",
+      "shapes"
+    ],
+    "target": [
+      "gaming"
+    ],
+    "telescope": [
+      "science",
+      "tools"
+    ],
+    "tennis-ball": [
+      "gaming",
+      "sports"
+    ],
+    "tent": [
+      "nature",
+      "travel"
+    ],
+    "tent-tree": [
+      "nature",
+      "travel"
+    ],
+    "terminal": [
+      "development"
+    ],
+    "test-tube": [
+      "science"
+    ],
+    "test-tube-diagonal": [
+      "science"
+    ],
+    "test-tubes": [
+      "science"
+    ],
+    "text-align-center": [
+      "text"
+    ],
+    "text-align-end": [
+      "text"
+    ],
+    "text-align-justify": [
+      "text"
+    ],
+    "text-align-justify-center": [
+      "text"
+    ],
+    "text-align-justify-end": [
+      "text"
+    ],
+    "text-align-justify-start": [
+      "text"
+    ],
+    "text-align-start": [
+      "text"
+    ],
+    "text-cursor": [
+      "cursors",
+      "text"
+    ],
+    "text-cursor-input": [
+      "layout",
+      "text"
+    ],
+    "text-initial": [
+      "text"
+    ],
+    "text-pen": [
+      "development",
+      "text"
+    ],
+    "text-quote": [
+      "text"
+    ],
+    "text-search": [
+      "text"
+    ],
+    "text-wrap": [
+      "text"
+    ],
+    "theater": [
+      "buildings",
+      "social"
+    ],
+    "thermometer": [
+      "weather"
+    ],
+    "thermometer-snowflake": [
+      "weather"
+    ],
+    "thermometer-sun": [
+      "weather"
+    ],
+    "thumbs-down": [
+      "emoji",
+      "social"
+    ],
+    "thumbs-up": [
+      "emoji",
+      "social"
+    ],
+    "tic-tac-toe": [
+      "gaming"
+    ],
+    "ticket": [
+      "account",
+      "transportation"
+    ],
+    "ticket-check": [
+      "transportation"
+    ],
+    "ticket-minus": [
+      "transportation"
+    ],
+    "ticket-percent": [
+      "shopping",
+      "transportation"
+    ],
+    "ticket-plus": [
+      "transportation"
+    ],
+    "ticket-slash": [
+      "transportation"
+    ],
+    "ticket-x": [
+      "transportation"
+    ],
+    "tickets": [
+      "transportation",
+      "travel"
+    ],
+    "tickets-plane": [
+      "transportation",
+      "travel"
+    ],
+    "timeline": [
+      "time"
+    ],
+    "timer": [
+      "time"
+    ],
+    "timer-off": [
+      "time"
+    ],
+    "timer-reset": [
+      "time"
+    ],
+    "toggle-left": [
+      "development",
+      "layout"
+    ],
+    "toggle-right": [
+      "development",
+      "layout"
+    ],
+    "toilet": [
+      "home",
+      "travel"
+    ],
+    "tombstone": [
+      "development",
+      "gaming",
+      "navigation"
+    ],
+    "tool-case": [
+      "development",
+      "home",
+      "tools"
+    ],
+    "toolbox": [
+      "home",
+      "tools"
+    ],
+    "toothbrush": [
+      "home",
+      "medical",
+      "travel"
+    ],
+    "toothbrush-sparkles": [
+      "home",
+      "medical",
+      "travel"
+    ],
+    "tornado": [
+      "weather"
+    ],
+    "torus": [
+      "design",
+      "food-beverage",
+      "math",
+      "shapes"
+    ],
+    "touchpad": [
+      "devices"
+    ],
+    "touchpad-off": [
+      "devices"
+    ],
+    "towel-rack": [
+      "home",
+      "travel"
+    ],
+    "tower-control": [
+      "buildings",
+      "transportation",
+      "travel"
+    ],
+    "toy-brick": [
+      "development",
+      "gaming"
+    ],
+    "tractor": [
+      "food-beverage",
+      "sustainability",
+      "transportation"
+    ],
+    "traffic-cone": [
+      "transportation"
+    ],
+    "trailer": [
+      "logistics",
+      "transportation"
+    ],
+    "train-front": [
+      "transportation"
+    ],
+    "train-front-tunnel": [
+      "navigation",
+      "transportation"
+    ],
+    "train-high-speed": [
+      "transportation",
+      "travel"
+    ],
+    "train-track": [
+      "navigation",
+      "transportation"
+    ],
+    "tram-front": [
+      "transportation"
+    ],
+    "transgender": [
+      "medical",
+      "people"
+    ],
+    "trash": [
+      "files",
+      "mail"
+    ],
+    "trash-leaf": [
+      "files",
+      "mail",
+      "sustainability"
+    ],
+    "trash-off": [
+      "files",
+      "mail"
+    ],
+    "tree-deciduous": [
+      "nature",
+      "sustainability"
+    ],
+    "tree-palm": [
+      "nature",
+      "sustainability",
+      "travel"
+    ],
+    "tree-pine": [
+      "nature",
+      "sustainability"
+    ],
+    "trees": [
+      "nature",
+      "sustainability"
+    ],
+    "trending-down": [
+      "arrows",
+      "charts"
+    ],
+    "trending-up": [
+      "arrows",
+      "charts"
+    ],
+    "trending-up-down": [
+      "arrows",
+      "charts"
+    ],
+    "triangle": [
+      "shapes"
+    ],
+    "triangle-dashed": [
+      "shapes"
+    ],
+    "triangle-exclamation-point": [
+      "development",
+      "notifications",
+      "shapes"
+    ],
+    "triangle-right": [
+      "math",
+      "shapes"
+    ],
+    "trophy": [
+      "gaming",
+      "sports"
+    ],
+    "truck": [
+      "logistics",
+      "transportation"
+    ],
+    "truck-electric": [
+      "logistics",
+      "transportation"
+    ],
+    "tube-lotion": [
+      "home",
+      "medical",
+      "shopping",
+      "travel"
+    ],
+    "turkish-lira": [
+      "finance"
+    ],
+    "turntable": [
+      "home",
+      "multimedia"
+    ],
+    "turtle": [
+      "animals"
+    ],
+    "tv": [
+      "communication",
+      "devices",
+      "multimedia"
+    ],
+    "tv-minimal": [
+      "devices",
+      "multimedia"
+    ],
+    "tv-minimal-play": [
+      "devices",
+      "multimedia"
+    ],
+    "type": [
+      "letters-digits",
+      "text"
+    ],
+    "type-outline": [
+      "letters-digits",
+      "text"
+    ],
+    "umbrella": [
+      "weather"
+    ],
+    "umbrella-off": [
+      "weather"
+    ],
+    "underline": [
+      "text"
+    ],
+    "undo": [
+      "arrows",
+      "text"
+    ],
+    "undo-2": [
+      "arrows",
+      "text"
+    ],
+    "undo-dot": [
+      "arrows",
+      "text"
+    ],
+    "ungroup": [
+      "files",
+      "layout"
+    ],
+    "university": [
+      "buildings",
+      "education",
+      "navigation"
+    ],
+    "unlink": [
+      "text"
+    ],
+    "unlink-2": [
+      "text"
+    ],
+    "unplug": [
+      "connectivity",
+      "development",
+      "devices"
+    ],
+    "upload": [
+      "arrows",
+      "files"
+    ],
+    "usb": [
+      "connectivity",
+      "devices"
+    ],
+    "usb-c-port": [
+      "connectivity",
+      "devices"
+    ],
+    "user": [
+      "account"
+    ],
+    "user-check": [
+      "account"
+    ],
+    "user-cog": [
+      "account"
+    ],
+    "user-exclamation-point": [
+      "account"
+    ],
+    "user-group": [
+      "account",
+      "people",
+      "social"
+    ],
+    "user-key": [
+      "account",
+      "security"
+    ],
+    "user-lock": [
+      "account",
+      "security"
+    ],
+    "user-minus": [
+      "account"
+    ],
+    "user-pen": [
+      "account"
+    ],
+    "user-plus": [
+      "account"
+    ],
+    "user-round": [
+      "account"
+    ],
+    "user-round-arrow-left": [
+      "account",
+      "people"
+    ],
+    "user-round-check": [
+      "account"
+    ],
+    "user-round-clock": [
+      "account",
+      "people",
+      "time"
+    ],
+    "user-round-cog": [
+      "account"
+    ],
+    "user-round-exclamation-point": [
+      "account"
+    ],
+    "user-round-group": [
+      "account",
+      "people",
+      "social"
+    ],
+    "user-round-key": [
+      "account",
+      "security"
+    ],
+    "user-round-minus": [
+      "account"
+    ],
+    "user-round-pen": [
+      "account"
+    ],
+    "user-round-plus": [
+      "account"
+    ],
+    "user-round-search": [
+      "account",
+      "social"
+    ],
+    "user-round-shield": [
+      "account",
+      "security"
+    ],
+    "user-round-star": [
+      "account"
+    ],
+    "user-round-x": [
+      "account"
+    ],
+    "user-search": [
+      "account",
+      "social"
+    ],
+    "user-shield": [
+      "account",
+      "people",
+      "security"
+    ],
+    "user-star": [
+      "account"
+    ],
+    "user-x": [
+      "account"
+    ],
+    "users": [
+      "account",
+      "people"
+    ],
+    "users-collaboration": [
+      "account",
+      "people",
+      "social"
+    ],
+    "users-round": [
+      "account",
+      "people"
+    ],
+    "users-round-collaboration": [
+      "account",
+      "people",
+      "social"
+    ],
+    "utensils": [
+      "food-beverage",
+      "navigation",
+      "travel"
+    ],
+    "utensils-crossed": [
+      "food-beverage",
+      "navigation",
+      "travel"
+    ],
+    "utility-pole": [
+      "buildings",
+      "home",
+      "sustainability"
+    ],
+    "van": [
+      "logistics",
+      "transportation"
+    ],
+    "variable": [
+      "development",
+      "math"
+    ],
+    "vault": [
+      "finance",
+      "home",
+      "security"
+    ],
+    "vector-polygon": [
+      "design",
+      "math",
+      "shapes"
+    ],
+    "vector-square": [
+      "design",
+      "math",
+      "shapes"
+    ],
+    "vegan": [
+      "food-beverage",
+      "sustainability"
+    ],
+    "venetian-mask": [
+      "account",
+      "gaming"
+    ],
+    "venus": [
+      "medical",
+      "people"
+    ],
+    "venus-and-mars": [
+      "medical",
+      "people"
+    ],
+    "vibrate": [
+      "devices",
+      "notifications"
+    ],
+    "vibrate-off": [
+      "devices",
+      "notifications"
+    ],
+    "video": [
+      "communication",
+      "devices",
+      "multimedia",
+      "photography"
+    ],
+    "video-off": [
+      "communication",
+      "devices",
+      "multimedia",
+      "photography"
+    ],
+    "videotape": [
+      "devices",
+      "files",
+      "multimedia",
+      "photography"
+    ],
+    "view": [
+      "design",
+      "photography"
+    ],
+    "virus": [
+      "medical",
+      "science",
+      "security"
+    ],
+    "virus-off": [
+      "medical",
+      "science",
+      "security"
+    ],
+    "voicemail": [
+      "communication",
+      "devices"
+    ],
+    "volleyball": [
+      "sports",
+      "travel"
+    ],
+    "volume": [
+      "communication",
+      "multimedia"
+    ],
+    "volume-1": [
+      "communication",
+      "multimedia"
+    ],
+    "volume-2": [
+      "communication",
+      "multimedia"
+    ],
+    "volume-off": [
+      "communication",
+      "multimedia"
+    ],
+    "volume-x": [
+      "communication",
+      "multimedia"
+    ],
+    "vote": [
+      "social"
+    ],
+    "wallet": [
+      "account",
+      "finance"
+    ],
+    "wallet-cards": [
+      "account",
+      "finance"
+    ],
+    "wallet-minimal": [
+      "account",
+      "finance"
+    ],
+    "wallpaper": [
+      "devices",
+      "photography"
+    ],
+    "wand": [
+      "cursors",
+      "design",
+      "gaming",
+      "photography"
+    ],
+    "wand-sparkles": [
+      "ai",
+      "cursors",
+      "design",
+      "gaming",
+      "photography"
+    ],
+    "warehouse": [
+      "buildings",
+      "logistics",
+      "navigation"
+    ],
+    "warehouse-waves": [
+      "buildings",
+      "development"
+    ],
+    "washing-machine": [
+      "devices",
+      "home",
+      "travel"
+    ],
+    "watch": [
+      "time"
+    ],
+    "waves-arrow-down": [
+      "sustainability",
+      "weather"
+    ],
+    "waves-arrow-up": [
+      "sustainability",
+      "weather"
+    ],
+    "waves-horizontal": [
+      "multimedia",
+      "navigation",
+      "sustainability",
+      "weather"
+    ],
+    "waves-ladder": [
+      "home",
+      "sports"
+    ],
+    "waves-vertical": [
+      "weather"
+    ],
+    "waypoints": [
+      "development",
+      "navigation",
+      "security"
+    ],
+    "webcam": [
+      "communication",
+      "devices"
+    ],
+    "webcam-off": [
+      "communication",
+      "devices"
+    ],
+    "webhook": [
+      "development"
+    ],
+    "webhook-off": [
+      "development"
+    ],
+    "weight": [
+      "math"
+    ],
+    "weight-tilde": [
+      "math"
+    ],
+    "wheat": [
+      "food-beverage"
+    ],
+    "wheat-off": [
+      "food-beverage"
+    ],
+    "whistle": [
+      "notifications",
+      "sports"
+    ],
+    "whole-word": [
+      "text"
+    ],
+    "wifi": [
+      "connectivity",
+      "devices"
+    ],
+    "wifi-cog": [
+      "connectivity",
+      "devices"
+    ],
+    "wifi-high": [
+      "connectivity",
+      "devices"
+    ],
+    "wifi-lock": [
+      "connectivity",
+      "devices",
+      "security"
+    ],
+    "wifi-low": [
+      "connectivity",
+      "devices"
+    ],
+    "wifi-off": [
+      "connectivity",
+      "devices"
+    ],
+    "wifi-pen": [
+      "connectivity",
+      "devices"
+    ],
+    "wifi-sync": [
+      "connectivity",
+      "devices"
+    ],
+    "wifi-zero": [
+      "connectivity",
+      "devices"
+    ],
+    "wind": [
+      "sustainability",
+      "weather"
+    ],
+    "wind-arrow-down": [
+      "sustainability",
+      "weather"
+    ],
+    "wind-arrow-up": [
+      "sustainability",
+      "weather"
+    ],
+    "wine": [
+      "food-beverage"
+    ],
+    "wine-off": [
+      "food-beverage"
+    ],
+    "workflow": [
+      "development"
+    ],
+    "worm": [
+      "animals",
+      "security"
+    ],
+    "wrench": [
+      "account",
+      "development",
+      "tools"
+    ],
+    "wrench-off": [
+      "account",
+      "development",
+      "tools"
+    ],
+    "x": [
+      "letters-digits",
+      "math",
+      "notifications"
+    ],
+    "x-line-top": [
+      "letters-digits",
+      "math",
+      "notifications"
+    ],
+    "zap": [
+      "devices",
+      "photography",
+      "weather"
+    ],
+    "zap-off": [
+      "devices",
+      "photography"
+    ],
+    "zodiac-aquarius": [
+      "emoji",
+      "social"
+    ],
+    "zodiac-aries": [
+      "emoji",
+      "social"
+    ],
+    "zodiac-cancer": [
+      "emoji",
+      "social"
+    ],
+    "zodiac-capricorn": [
+      "emoji",
+      "social"
+    ],
+    "zodiac-gemini": [
+      "emoji",
+      "social"
+    ],
+    "zodiac-leo": [
+      "emoji",
+      "social"
+    ],
+    "zodiac-libra": [
+      "emoji",
+      "social"
+    ],
+    "zodiac-ophiuchus": [
+      "emoji",
+      "social"
+    ],
+    "zodiac-pisces": [
+      "emoji",
+      "social"
+    ],
+    "zodiac-sagittarius": [
+      "emoji",
+      "social"
+    ],
+    "zodiac-scorpio": [
+      "emoji",
+      "social"
+    ],
+    "zodiac-taurus": [
+      "emoji",
+      "social"
+    ],
+    "zodiac-virgo": [
+      "emoji",
+      "social"
+    ],
+    "zoom-in": [
+      "accessibility",
+      "design",
+      "layout",
+      "photography"
+    ],
+    "zoom-out": [
+      "accessibility",
+      "design",
+      "layout",
+      "photography"
+    ]
+  }
+}
