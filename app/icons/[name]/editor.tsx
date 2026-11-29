@@ -16,16 +16,17 @@ import {
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 import { useUrlState } from "@/lib/url-state/use-url-state";
 import { IconList, IconListDialog } from "./icon-list";
+import { configToSearchParams } from "@/lib/url-state";
 import {
+  applyPanelAction,
   layerFolders,
   layersFromPanel,
   layersLayout,
-  MAX_LAYERS,
-  NEW_LAYER,
   panelAction,
   panelConfig,
   panelValues,
   REPLAY_ACTION,
+  RESET_ACTION,
   styleFromPanel,
   triggerControl,
   triggerFromPanel,
@@ -35,6 +36,7 @@ import { Playground, type PlaygroundHandle } from "./playground";
 // Built once: DialKit reconciles by path.
 const PANEL = {
   ...REPLAY_ACTION,
+  ...RESET_ACTION,
   trigger: triggerControl(defaultConfig.trigger),
   ...panelConfig(defaultConfig.style),
 };
@@ -63,15 +65,17 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
   const panelledLayers = useMemo(() => layersFromPanel(values, panelLayers), [values, panelLayers]);
   if (!hydrating && layersLayout(panelledLayers) !== layersLayout(panelLayers)) setPanelLayers(panelledLayers);
 
-  const { setValues } = dial;
+  const { setValues, resetValues } = dial;
   useEffect(() => {
     if (!hydrating) return;
+    // The panel's own defaults are the default config (its colour swatch too).
+    if (hydrating === defaultConfig) resetValues();
     // (Cast: DialKit types a conditional slider's update as its tuple config.)
-    setValues(panelValues(hydrating) as Parameters<typeof setValues>[0]);
+    else setValues(panelValues(hydrating) as Parameters<typeof setValues>[0]);
     // The external store (DialKit) now holds the config, so read from it again.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setHydrating(null);
-  }, [hydrating, panel, setValues]);
+  }, [hydrating, panel, setValues, resetValues]);
 
   const paneled = useMemo<AnimatedIconConfig>(
     () => ({
@@ -100,12 +104,12 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
     const action = panelAction(path);
     if (!action) return;
     if (action.type === "replay") return playground.current?.replay();
-    const layers =
-      action.type === "add"
-        ? [...config.layers, NEW_LAYER].slice(0, MAX_LAYERS)
-        : config.layers.filter((_, index) => index !== action.index);
-    if (layers.length) load({ ...config, layers });
+    const next = applyPanelAction(config, action);
+    if (next !== config) load(next);
   }
+
+  // Default is what the URL leaves out entirely.
+  const isDefault = configToSearchParams(config) === "";
 
   useUrlState(config, load);
 
@@ -124,6 +128,7 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
             name={name}
             nodes={nodes}
             config={config}
+            onReset={isDefault ? undefined : () => load(defaultConfig)}
             tools={
               <div className="lg:hidden">
                 <IconListDialog current={name} />
