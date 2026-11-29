@@ -41,3 +41,17 @@ export function styleFromPanel({ Style }: PanelValues): IconStyle {
     color: Style.useCurrentColor ? "currentColor" : Style.color,
   };
 }
+
+/** The inverse of `styleFromPanel`: values to hand DialKit's `setValues`. */
+export function panelValues(style: IconStyle) {
+  const custom = style.color !== "currentColor";
+  return {
+    Style: {
+      size: style.size,
+      strokeWidth: style.strokeWidth,
+      absoluteStrokeWidth: style.absoluteStrokeWidth,
+      useCurrentColor: !custom,
+      ...(custom && { color: style.color }),
+    },
+  };
+}
