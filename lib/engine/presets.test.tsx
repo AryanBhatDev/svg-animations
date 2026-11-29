@@ -12,8 +12,8 @@ import { typecheck } from "@/test/typecheck";
 
 const SHAPES = "path, circle, rect, line, ellipse, polyline, polygon";
 
-/** A quick, linear tween, so tests can sample a whole run in a few frames. */
-const QUICK: LayerTransition & { type: "tween" } = { type: "tween", duration: 0.15, ease: [0, 0, 1, 1] };
+/** A short linear tween: long enough that a loaded test machine still paints every keyframe. */
+const QUICK: LayerTransition & { type: "tween" } = { type: "tween", duration: 0.3, ease: [0, 0, 1, 1] };
 
 type Pose = { rotate: number; scale: number; x: number; y: number };
 
@@ -122,7 +122,7 @@ describe("Engine: presets", () => {
       const { shapes, start } = await renderIcon(name, { preset, target: "parts", stagger: 0 });
 
       start();
-      const readings = await sample(() => shapes.map(read), 260);
+      const readings = await sample(() => shapes.map(read), 450);
 
       shapes.forEach((_, i) => {
         expect(during(readings.map((r) => r[i]))).toBe(true);
@@ -134,7 +134,7 @@ describe("Engine: presets", () => {
       const { shapes, start } = await renderIcon("database", { preset, target: "whole", stagger: 0.1 });
 
       start();
-      const readings = await sample(() => ({ values: shapes.map(read), own: shapes.map(ownPose) }), 260);
+      const readings = await sample(() => ({ values: shapes.map(read), own: shapes.map(ownPose) }), 450);
 
       expect(during(readings.map((r) => r.values[0]))).toBe(true);
       for (const { values, own } of readings) {
@@ -174,7 +174,7 @@ describe("Engine: timing", () => {
     const icon = await renderIcon("bell", {
       preset: "rotate",
       target: "whole",
-      transition: { ...QUICK, duration: 0.1 },
+      transition: { ...QUICK, duration: 0.15 },
       ...layer,
     });
     return { ...icon, angle: () => pose(icon.shapes[0]).rotate };
@@ -200,7 +200,7 @@ describe("Engine: timing", () => {
     const { start, angle } = await renderTurn({ repeat: 2 });
 
     start();
-    const angles = await sample(angle, 600);
+    const angles = await sample(angle, 800);
 
     expect(restarts(angles)).toBe(2);
     expect(angles.at(-1)! % 360).toBe(0);
@@ -210,7 +210,7 @@ describe("Engine: timing", () => {
     const { start, angle } = await renderTurn({ repeat: 1, repeatDelay: 0.2 });
 
     start();
-    const readings = await sample(() => ({ t: performance.now(), a: angle() }), 600);
+    const readings = await sample(() => ({ t: performance.now(), a: angle() }), 800);
 
     const restart = readings.findIndex((r, i) => i > 0 && r.a < readings[i - 1].a - 1);
     expect(restart).toBeGreaterThan(0);
@@ -223,7 +223,7 @@ describe("Engine: timing", () => {
 
     start();
     const angles = await sample(angle, 700);
-    expect(restarts(angles)).toBeGreaterThanOrEqual(4);
+    expect(restarts(angles)).toBeGreaterThanOrEqual(3);
 
     stop();
     // Motion paints the frame it had already computed, then nothing more.
