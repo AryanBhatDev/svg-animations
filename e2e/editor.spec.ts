@@ -265,3 +265,14 @@ test("a shared link with several layers opens in one go, with no console error",
   await expect(controls.getByText("Layer 2", { exact: true })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("the panel has no versions UI", async ({ page }) => {
+  await page.goto("/icons/bell");
+  const controls = page.getByRole("complementary", { name: "Controls" });
+  await expect(controls.getByRole("slider", { name: "Size" })).toBeVisible();
+  await expect(controls.getByRole("button", { name: "Copy parameters" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save version" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^All versions/ })).toHaveCount(0);
+  await expect(page.getByRole("listbox", { name: "Versions" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Versions" })).toHaveCount(0);
+});
