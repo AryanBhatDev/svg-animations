@@ -1,6 +1,6 @@
 // The editor's URL binding, a client hook beside the URL state it reads and
 // writes. Kept out of ./index.ts, which server components import too.
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AnimatedIconConfig } from "@/lib/config";
 import { configFromSearchParams, configToSearchParams } from "./index";
 
@@ -9,26 +9,35 @@ import { configFromSearchParams, configToSearchParams } from "./index";
  * them the editor starts from its own defaults), then mirrors every
  * config change into the URL with `replaceState`: no navigation, no history
  * entry per change.
+ *
+ * `hydrate` runs in a layout effect, so the state updates it makes are
+ * rendered synchronously, like a click's, before the browser paints: the
+ * shared config appears in one render without the caller reaching for
+ * flushSync (which React rejects inside an effect).
  */
 export function useUrlState(config: AnimatedIconConfig, hydrate: (config: AnimatedIconConfig) => void) {
+  // The config rendered before hydration, which must not overwrite the link.
+  const [mountConfig] = useState(config);
   const hydrated = useRef(false);
-  const hydrateRef = useRef(hydrate);
-  useEffect(() => {
-    hydrateRef.current = hydrate;
-  });
+
+  useLayoutEffect(() => {
+    if (hydrated.current) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.size === 0) return;
+    hydrated.current = true;
+    hydrate(configFromSearchParams(params));
+    // Mount only: a later `hydrate` is a new closure of the same loader.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
+    if (hydrated.current && config === mountConfig) return;
+    // The render with the hydrated config writes it back (normalised).
     const { pathname, search, hash } = window.location;
-    if (!hydrated.current) {
-      hydrated.current = true;
-      const params = new URLSearchParams(search);
-      // The re-render with the hydrated config writes it back (normalised).
-      if (params.size > 0) return hydrateRef.current(configFromSearchParams(params));
-    }
     const query = configToSearchParams(config);
     const url = `${pathname}${query && `?${query}`}${hash}`;
     if (url !== `${pathname}${search}${hash}`) {
       window.history.replaceState(window.history.state, "", url);
     }
-  }, [config]);
+  }, [config, mountConfig]);
 }

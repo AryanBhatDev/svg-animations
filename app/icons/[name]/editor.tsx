@@ -2,7 +2,6 @@
 import "dialkit/styles.css";
 import { DialRoot, useDialKitController } from "dialkit";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { flushSync } from "react-dom";
 import { type AnimatedIconConfig, type AnimationLayer, defaultConfig } from "@/lib/config";
 import type { IconNode } from "@/lib/engine";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
@@ -84,15 +83,17 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
   );
   const config = hydrating ?? paneled;
 
-  /** Puts a whole config on the panel, rebuilding the layer folders for it. */
+  /**
+   * Puts a whole config on the panel, rebuilding the layer folders for it.
+   * Only called from a click or from useUrlState's layout effect: React
+   * renders both synchronously, so DialKit's follow-up updates (its control
+   * list and its values) land in the same render and its panel never shows a
+   * removed control with no value. (No flushSync: React rejects it inside an
+   * effect.)
+   */
   function load(next: AnimatedIconConfig) {
-    // Synchronously, so DialKit's own follow-up updates (its control list and
-    // its values) land in one render, as they do after a click. Otherwise its
-    // panel can briefly render a removed control with no value, and throw.
-    flushSync(() => {
-      setHydrating(next);
-      setPanelLayers(next.layers);
-    });
+    setHydrating(next);
+    setPanelLayers(next.layers);
   }
 
   const playground = useRef<PlaygroundHandle>(null);
