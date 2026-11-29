@@ -2,11 +2,8 @@
 import "dialkit/styles.css";
 import { DialRoot, useDialKitController } from "dialkit";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { RotateCcw } from "lucide-react";
 import { type AnimatedIconConfig, defaultConfig } from "@/lib/config";
 import {
-  AnimatedIcon,
-  type AnimatedIconHandle,
   type CodeLanguage,
   componentName,
   generateComponent,
@@ -16,18 +13,20 @@ import {
 } from "@/lib/engine";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 import { configFromSearchParams, configToSearchParams } from "@/lib/url-state";
+import { IconList, IconListDialog } from "./icon-list";
 import { panelConfig, panelValues, styleFromPanel, triggerControl, triggerFromPanel } from "./panel";
+import { Playground } from "./playground";
 
 // Built once: DialKit reconciles by path, and a stable id keeps the tuned
 // values when you switch to another icon.
 const PANEL = { trigger: triggerControl(defaultConfig.trigger), ...panelConfig(defaultConfig.style) };
 
-// The playground and the DialKit panel side by side, with the generated code
-// below. The icon list arrives in a later ticket.
+// The editor: icon list, playground and DialKit panel side by side (80vh on
+// desktop), the generated code below. Below the desktop breakpoint it stacks
+// as playground, controls, code, and the icon list opens from a button.
 export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
   const dial = useDialKitController("Icon", PANEL, { id: "editor" });
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
-  const icon = useRef<AnimatedIconHandle>(null);
   // Config parts the panel has no controls for yet; they still come from and
   // go back to the URL so shared links keep them.
   const [unpaneled, setUnpaneled] = useState(() => ({ layers: defaultConfig.layers }));
@@ -45,38 +44,28 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex flex-col border-b border-line lg:flex-row">
-        <section
-          aria-label="Playground"
-          className="relative flex h-[80vh] min-w-0 flex-1 items-center justify-center overflow-hidden"
+      <div className="flex flex-col border-b border-line lg:h-[80vh] lg:flex-row">
+        <nav
+          aria-label="Icons"
+          className="hidden w-56 shrink-0 flex-col border-r border-line lg:flex"
         >
-          {/*
-            Rendered at the configured size, exactly as the export renders.
-            Keyed by trigger so switching to mount, loop or in-view plays it
-            as a fresh mount would. It animates under reduced motion too: here
-            the animation is the thing being tuned, and Replay is explicit.
-          */}
-          <AnimatedIcon
-            key={trigger}
-            ref={icon}
+          <IconList current={name} />
+        </nav>
+        <div className="flex h-[70svh] min-w-0 lg:h-auto lg:flex-1">
+          <Playground
+            name={name}
             nodes={nodes}
-            defaults={config}
-            ignoreReducedMotion
-            aria-label={name}
-            role="img"
+            config={config}
+            tools={
+              <div className="lg:hidden">
+                <IconListDialog current={name} />
+              </div>
+            }
           />
-          <button
-            type="button"
-            onClick={() => icon.current?.start()}
-            className="absolute right-4 bottom-4 inline-flex h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-4 text-sm hover:bg-surface-2"
-          >
-            <RotateCcw aria-hidden className="size-4" />
-            Replay
-          </button>
-        </section>
+        </div>
         <aside
           aria-label="Controls"
-          className="w-full shrink-0 border-t border-line lg:h-[80vh] lg:w-80 lg:overflow-y-auto lg:border-t-0 lg:border-l"
+          className="w-full shrink-0 border-t border-line lg:w-80 lg:overflow-y-auto lg:border-t-0 lg:border-l"
         >
           <DialRoot mode="inline" theme={theme} productionEnabled />
         </aside>

@@ -9,6 +9,12 @@ import { Editor } from "./editor";
 // fallback shell with a 200 first.
 export const ensureStatic = "navigation";
 
+// Switching icons from the editor's list may wait for the (static) page
+// rather than show a Suspense fallback first. Reading `params` inside
+// <Suspense> would make navigations "instant", but it streams a 200 before
+// notFound() can set a 404 for an unknown icon.
+export const instant = false;
+
 export function generateStaticParams() {
   return getAllIcons().map((icon) => ({ name: icon.name }));
 }

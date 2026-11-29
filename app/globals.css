@@ -23,6 +23,9 @@
   --muted: oklch(0.72 0.006 260);
   --accent: oklch(0.8 0.15 160);
   --accent-ink: oklch(0.2 0.03 160);
+  --checker-a: oklch(0.2 0.004 260);
+  --checker-b: oklch(0.245 0.005 260);
+  --checker-ink: oklch(0.96 0.003 260);
 }
 
 [data-theme="light"] {
@@ -36,6 +39,36 @@
   --muted: oklch(0.47 0.008 260);
   --accent: oklch(0.52 0.12 160);
   --accent-ink: oklch(0.99 0.01 160);
+  --checker-a: oklch(1 0 0);
+  --checker-b: oklch(0.93 0.003 260);
+  --checker-ink: oklch(0.2 0.008 260);
+}
+
+/*
+ * The editor playground's backgrounds. Light and dark are fixed (they are for
+ * judging contrast, not theming); the checkerboard follows the site theme.
+ * The icon's currentColor is the stage ink.
+ */
+.stage[data-bg="light"] {
+  --stage-ink: oklch(0.2 0.008 260);
+  --stage-muted: oklch(0.47 0.008 260);
+  background: oklch(0.985 0.002 260);
+}
+
+.stage[data-bg="dark"] {
+  --stage-ink: oklch(0.96 0.003 260);
+  --stage-muted: oklch(0.72 0.006 260);
+  background: oklch(0.16 0.004 260);
+}
+
+.stage[data-bg="checker"] {
+  --stage-ink: var(--checker-ink);
+  --stage-muted: var(--muted);
+  background: repeating-conic-gradient(var(--checker-a) 0 25%, var(--checker-b) 0 50%) 0 0 / 16px 16px;
+}
+
+.stage {
+  color: var(--stage-ink);
 }
 
 /* `dark:` follows the theme attribute, not the OS preference. */
