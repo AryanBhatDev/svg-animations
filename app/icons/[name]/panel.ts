@@ -124,9 +124,16 @@ export const NEW_LAYER: AnimationLayer = { ...defaultLayer, preset: "pop", targe
 export const layerKey = (index: number) => `Layer ${index + 1}`;
 
 const ADD_LAYER = "addLayer";
+const REPLAY = "replay";
 
-/** What a DialKit action path asks for: add a layer, or remove one by index. */
-export function layerAction(path: string): { type: "add" } | { type: "remove"; index: number } | undefined {
+/** The Replay action, spread at the top of the panel (the playground has a Replay button too). */
+export const REPLAY_ACTION = { [REPLAY]: { type: "action" as const, label: "Replay" } };
+
+export type PanelAction = { type: "replay" } | { type: "add" } | { type: "remove"; index: number };
+
+/** What a DialKit action path asks for: replay, add a layer, or remove one by index. */
+export function panelAction(path: string): PanelAction | undefined {
+  if (path === REPLAY) return { type: "replay" };
   if (path === ADD_LAYER) return { type: "add" };
   const match = /^Layer (\d)\.remove$/.exec(path);
   return match ? { type: "remove", index: Number(match[1]) - 1 } : undefined;

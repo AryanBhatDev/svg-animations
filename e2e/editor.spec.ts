@@ -82,3 +82,22 @@ test("layers are added up to three, removed, and round-trip through the URL", as
   await expect(page).toHaveURL(new RegExp(`\\?layer=${draw}&layer=${pop}$`));
   expect(errors).toEqual([]);
 });
+
+test("a link outside the panel's ranges opens as the panel shows it", async ({ page }) => {
+  await page.goto("/icons/bell?size=400&stroke=1.3");
+  const controls = page.getByRole("complementary", { name: "Controls" });
+  await expect(controls.getByRole("slider", { name: "Size" })).toHaveAttribute("aria-valuenow", "256");
+  await expect(controls.getByRole("slider", { name: "Stroke Width" })).toHaveAttribute("aria-valuenow", "1.25");
+  // The URL holds what the panel holds, so it re-shares exactly.
+  await expect(page).toHaveURL(/\/icons\/bell\?size=256&stroke=1\.25$/);
+});
+
+test("the panel's Replay action replays the playground", async ({ page }) => {
+  await page.goto("/icons/bell");
+  const controls = page.getByRole("complementary", { name: "Controls" });
+  const shape = page.getByRole("img", { name: "bell" }).locator("path").first();
+  // Hover trigger: nothing has played yet, so the draw hasn't touched the path.
+  await expect(shape).not.toHaveAttribute("stroke-dasharray", /.+/);
+  await controls.getByRole("button", { name: "Replay" }).click();
+  await expect(shape).toHaveAttribute("stroke-dasharray", /.+/);
+});

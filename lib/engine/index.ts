@@ -11,6 +11,7 @@ export {
   INSTALL_COMMAND,
   usageSnippet,
 } from "./generate";
+export { usePrefersReducedMotion } from "./runtime";
 export type {
   AnimatedIconConfig,
   AnimatedIconConfigOverride,

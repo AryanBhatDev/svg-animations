@@ -201,6 +201,11 @@ function prefersReducedMotion() {
   return typeof matchMedia !== "undefined" && matchMedia(REDUCED_MOTION).matches;
 }
 
+/** Whether the visitor prefers reduced motion, kept live (false on the server). */
+export function usePrefersReducedMotion() {
+  return useSyncExternalStore(subscribeToReducedMotion, prefersReducedMotion, () => false);
+}
+
 export function useAnimatedIcon(
   defaults: AnimatedIconConfig,
   props: AnimatedIconProps,
@@ -218,8 +223,7 @@ export function useAnimatedIcon(
     ...rest
   } = props;
 
-  const reducedMotion =
-    useSyncExternalStore(subscribeToReducedMotion, prefersReducedMotion, () => false) && !ignoreReducedMotion;
+  const reducedMotion = usePrefersReducedMotion() && !ignoreReducedMotion;
 
   const config = useMemo<AnimatedIconConfig>(
     () => ({
