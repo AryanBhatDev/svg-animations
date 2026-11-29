@@ -15,6 +15,10 @@ const eslintConfig = defineConfig([
     // Untracked worktrees and skill scripts.
     ".claude/**",
     ".agents/**",
+    // The taste skill's local state (Chrome profiles, shots) and its
+    // vendored moment loader, served unchanged from public/.
+    ".taste-skill/**",
+    "public/assets/**",
   ]),
 ]);
 

@@ -116,3 +116,10 @@
     outline-offset: 2px;
   }
 }
+
+/* DialKit's stylesheet removes its controls' outline; put the ring back. */
+:root .dialkit-root :where(button, input, textarea, [tabindex]):focus-visible,
+:root .dialkit-color-css-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
