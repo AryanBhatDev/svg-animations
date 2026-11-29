@@ -178,15 +178,29 @@ export function LayerGroups({ layers, children }: { layers: AnimationLayer[]; ch
   const parts = Children.map(children, (shape) =>
     layers.reduceRight<ReactNode>(
       (inner, layer, index) =>
-        layer.target === "parts" && isTransform(layer) ? <g data-part={index}>{inner}</g> : inner,
+        layer.target === "parts" && isTransform(layer) ? (
+          <g data-part={index} style={PIVOT}>
+            {inner}
+          </g>
+        ) : (
+          inner
+        ),
       shape,
     ),
   );
   return layers.reduceRight<ReactNode>(
-    (inner, _, index) => <g data-layer={index}>{inner}</g>,
+    (inner, _, index) => (
+      <g data-layer={index} style={PIVOT}>
+        {inner}
+      </g>
+    ),
     parts,
   );
 }
+
+// Groups scale and turn about their own centre. Motion leaves an SVG element's
+// origin at its top-left corner, which pushes a pulse or wiggle out past the edges.
+const PIVOT = { transformBox: "fill-box", transformOrigin: "center" } as const;
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -353,6 +367,8 @@ export function useAnimatedIcon(
     strokeWidth: absolute ? (Number(stroke) * 24) / Number(iconSize) : stroke,
     strokeLinecap: "round",
     strokeLinejoin: "round",
+    // Presets like pulse, pop and wiggle overshoot the 24×24 box; let them draw past it.
+    overflow: "visible",
     ...rest,
     ref: scope,
     onHoverStart: (event, info) => {
