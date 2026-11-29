@@ -88,9 +88,21 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/*
+ * The site header's height: the one number every offset under the sticky
+ * header is built from (header row, page-level scroll padding, sticky
+ * elements' `top`, viewport-height layouts). Use `var(--header-h)`, e.g.
+ * `top-(--header-h)` or `h-[calc(100dvh-var(--header-h))]`, never 3.5rem.
+ */
+:root {
+  --header-h: 3.5rem;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    /* Anchors, focus and scrollIntoView stop below the sticky header. */
+    scroll-padding-top: var(--header-h);
   }
 
   body {
@@ -114,6 +126,21 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+}
+
+/*
+ * DialKit's panel and folder headers are sticky at the top of their scroller. Below lg the
+ * editor's Controls panel is not a scroller, so the page is: stick it under
+ * the site header instead of behind it.
+ */
+@media (width < 64rem) {
+  .editor-controls .dialkit-panel-inner:not([data-collapsed="true"]) > .dialkit-folder-root > .dialkit-panel-header {
+    top: var(--header-h);
+  }
+
+  .editor-controls .dialkit-panel .dialkit-folder.dialkit-folder-section > .dialkit-folder-header {
+    top: calc(var(--header-h) + var(--dial-panel-header-height, 0px));
   }
 }
 
