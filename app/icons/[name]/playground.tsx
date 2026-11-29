@@ -1,7 +1,8 @@
 "use client";
 import { type ReactNode, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AnimatedIconConfig } from "@/lib/config";
-import { AnimatedIcon, type IconNode } from "@/lib/engine";
+import { RotateCcw } from "lucide-react";
+import { AnimatedIcon, type AnimatedIconHandle, type IconNode } from "@/lib/engine";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 
 type Background = "light" | "dark" | "checker";
@@ -52,6 +53,13 @@ export function Playground({
   const [background, setBackground] = useState<Background | null>(() => savedBackground);
   const [zoom, setZoom] = useState<Zoom>(() => savedZoom);
   const stageRef = useRef<HTMLDivElement>(null);
+  // The main icon and the strip icons; Replay restarts them all.
+  const mainIcon = useRef<AnimatedIconHandle>(null);
+  const stripIcons = [
+    useRef<AnimatedIconHandle>(null),
+    useRef<AnimatedIconHandle>(null),
+    useRef<AnimatedIconHandle>(null),
+  ];
   const [stageSide, setStageSide] = useState<number | null>(null);
 
   useLayoutEffect(() => {
@@ -101,23 +109,47 @@ export function Playground({
         <p className="absolute top-3 left-3 text-xs text-(--stage-muted)">
           Preview {shownScale}× · exports at {size} px
         </p>
+        <button
+          type="button"
+          onClick={() => [mainIcon, ...stripIcons].forEach((icon) => icon.current?.start())}
+          className="absolute top-2 right-2 z-10 inline-flex h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-4 text-sm text-ink transition-[background-color,transform] hover:bg-surface-2 active:scale-[0.97]"
+        >
+          <RotateCcw aria-hidden="true" className="size-4" />
+          Replay
+        </button>
         <div ref={stageRef} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
           <div style={{ zoom: scale }} className="flex">
-            <AnimatedIcon nodes={nodes} defaults={config} aria-label={name} role="img" />
+            {/*
+              Keyed by trigger so switching to mount, loop or in-view plays it
+              as a fresh mount would. It animates under reduced motion too:
+              here the animation is the thing being tuned, and Replay is explicit.
+            */}
+            <AnimatedIcon
+              key={config.trigger}
+              ref={mainIcon}
+              nodes={nodes}
+              defaults={config}
+              ignoreReducedMotion
+              aria-label={name}
+              role="img"
+            />
           </div>
         </div>
         <ul
           aria-label="Real sizes"
           className="flex shrink-0 items-end justify-center gap-8 border-t border-(--stage-muted)/20 px-4 py-4"
         >
-          {STRIP_SIZES.map((stripSize) => (
+          {STRIP_SIZES.map((stripSize, i) => (
             <li key={stripSize} className="flex flex-col items-center gap-2">
               <div className="flex size-12 items-center justify-center">
                 <AnimatedIcon
+                  key={config.trigger}
+                  ref={stripIcons[i]}
                   nodes={nodes}
                   defaults={config}
+                  ignoreReducedMotion
                   size={stripSize}
-                  aria-label={`${name} at ${stripSize} px`}
+                  aria-label={`${stripSize} px`}
                   role="img"
                 />
               </div>
