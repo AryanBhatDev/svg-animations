@@ -10,7 +10,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { AnimatedIconConfig } from "@/lib/config";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, Undo2 } from "lucide-react";
 import { AnimatedIcon, type AnimatedIconHandle, type IconNode } from "@/lib/engine";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 
@@ -54,12 +54,15 @@ export function Playground({
   name,
   nodes,
   config,
+  onReset,
   tools,
 }: {
   ref?: Ref<PlaygroundHandle>;
   name: string;
   nodes: IconNode;
   config: AnimatedIconConfig;
+  /** Resets every setting to its default; omitted while they already are. */
+  onReset?: () => void;
   /** Extra toolbar content, e.g. the phone-width icon list button. */
   tools?: ReactNode;
 }) {
@@ -128,14 +131,32 @@ export function Playground({
         <p className="absolute top-3 left-3 text-xs text-(--stage-muted)">
           Preview {shownScale}× · exports at {size} px
         </p>
-        <button
-          type="button"
-          onClick={replay}
-          className="absolute top-2 right-2 z-10 inline-flex h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-4 text-sm text-ink transition-[background-color,transform] hover:bg-surface-2 active:scale-[0.97]"
-        >
-          <RotateCcw aria-hidden="true" className="size-4" />
-          Replay
-        </button>
+        <div className="absolute top-2 right-2 z-10 flex gap-2">
+          {/*
+            aria-disabled rather than disabled, so focus stays on the button
+            after a reset instead of falling back to the page.
+          */}
+          <button
+            type="button"
+            onClick={onReset}
+            aria-disabled={!onReset}
+            title={onReset ? "Reset to default" : "Already at the default settings"}
+            className="inline-flex h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-3 text-sm sm:px-4 text-ink transition-[background-color,transform] hover:bg-surface-2 active:scale-[0.97] aria-disabled:cursor-default aria-disabled:text-muted aria-disabled:hover:bg-surface aria-disabled:active:scale-100"
+          >
+            <Undo2 aria-hidden="true" className="size-4" />
+            {/* Icon-only on phones, where the preview caption needs the room. */}
+            <span className="max-sm:sr-only">Reset</span>
+            <span className="sr-only"> to default</span>
+          </button>
+          <button
+            type="button"
+            onClick={replay}
+            className="inline-flex h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-4 text-sm text-ink transition-[background-color,transform] hover:bg-surface-2 active:scale-[0.97]"
+          >
+            <RotateCcw aria-hidden="true" className="size-4" />
+            Replay
+          </button>
+        </div>
         <div ref={stageRef} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
           <div style={{ zoom: scale }} className="flex">
             {/*

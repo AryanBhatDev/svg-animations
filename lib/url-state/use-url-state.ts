@@ -5,8 +5,8 @@ import type { AnimatedIconConfig } from "@/lib/config";
 import { configFromSearchParams, configToSearchParams } from "./index";
 
 /**
- * Hydrates from the URL once on mount (only when it carries params, so an
- * icon switch without params keeps the current settings), then mirrors every
+ * Hydrates from the URL once on mount (only when it carries params; without
+ * them the editor starts from its own defaults), then mirrors every
  * config change into the URL with `replaceState`: no navigation, no history
  * entry per change.
  */

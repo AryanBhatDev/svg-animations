@@ -2,7 +2,9 @@
 // and DialKit's returned values back to the config: the trigger select, the
 // Style folder, one folder per layer (up to three) and an Add layer action.
 import {
+  type AnimatedIconConfig,
   type AnimationLayer,
+  defaultConfig,
   defaultLayer,
   type Ease,
   type IconStyle,
@@ -108,7 +110,8 @@ export function panelValues({
 // controls, so the folders are rebuilt from the layers' current values:
 // stagger only when targeting parts, a repeat count unless repeating forever,
 // a repeat delay only when repeating, a start rule from the second layer on,
-// Remove only while there is more than one layer, Add layer only below three.
+// Reset layer always, Remove only while there is more than one layer, Add
+// layer only below three.
 // Rebuild them (call `layerFolders` again) whenever `layersLayout` changes.
 // Spring vs tween needs no rebuild: DialKit's transition control switches
 // between Easing (tween), Time (spring) and Physics itself, showing only the
@@ -125,18 +128,58 @@ export const layerKey = (index: number) => `Layer ${index + 1}`;
 
 const ADD_LAYER = "addLayer";
 const REPLAY = "replay";
+const RESET = "reset";
 
 /** The Replay action, spread at the top of the panel (the playground has a Replay button too). */
 export const REPLAY_ACTION = { [REPLAY]: { type: "action" as const, label: "Replay" } };
 
-export type PanelAction = { type: "replay" } | { type: "add" } | { type: "remove"; index: number };
+/** Reset to default, spread at the top of the panel beside Replay (the playground has one too). */
+export const RESET_ACTION = { [RESET]: { type: "action" as const, label: "Reset to default" } };
 
-/** What a DialKit action path asks for: replay, add a layer, or remove one by index. */
+export type PanelAction =
+  | { type: "replay" }
+  | { type: "reset" }
+  | { type: "add" }
+  | { type: "remove"; index: number }
+  | { type: "reset-layer"; index: number };
+
+/** What a DialKit action path asks for: replay, reset, add a layer, or remove or reset one by index. */
 export function panelAction(path: string): PanelAction | undefined {
   if (path === REPLAY) return { type: "replay" };
+  if (path === RESET) return { type: "reset" };
   if (path === ADD_LAYER) return { type: "add" };
-  const match = /^Layer (\d)\.remove$/.exec(path);
-  return match ? { type: "remove", index: Number(match[1]) - 1 } : undefined;
+  const match = /^Layer (\d)\.(remove|reset)$/.exec(path);
+  if (!match) return undefined;
+  const index = Number(match[1]) - 1;
+  return match[2] === "remove" ? { type: "remove", index } : { type: "reset-layer", index };
+}
+
+/**
+ * A layer's defaults: the default config's layer for the first, what Add
+ * layer appends for the rest.
+ */
+export const layerDefault = (index: number): AnimationLayer => defaultConfig.layers[index] ?? NEW_LAYER;
+
+/** The config after a panel action that changes it (every action but Replay). */
+export function applyPanelAction(
+  config: AnimatedIconConfig,
+  action: Exclude<PanelAction, { type: "replay" }>,
+): AnimatedIconConfig {
+  switch (action.type) {
+    case "reset":
+      return defaultConfig;
+    case "add":
+      return { ...config, layers: [...config.layers, NEW_LAYER].slice(0, MAX_LAYERS) };
+    case "remove": {
+      const layers = config.layers.filter((_, index) => index !== action.index);
+      return layers.length ? { ...config, layers } : config;
+    }
+    case "reset-layer":
+      return {
+        ...config,
+        layers: config.layers.map((layer, index) => (index === action.index ? layerDefault(index) : layer)),
+      };
+  }
 }
 
 /** Every preset, in the order the panel lists them. */
@@ -194,6 +237,7 @@ function layerFolder(layer: AnimationLayer, index: number, count: number) {
     repeatForever: forever,
     ...(!forever && { repeat: slider(layer.repeat, RANGES.repeat) }),
     ...(layer.repeat > 0 && { repeatDelay: slider(layer.repeatDelay, RANGES.repeatDelay) }),
+    [RESET]: { type: "action" as const, label: `Reset layer ${index + 1}` },
     ...(count > 1 && { remove: { type: "action" as const, label: `Remove layer ${index + 1}` } }),
   };
 }
