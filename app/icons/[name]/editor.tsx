@@ -2,6 +2,7 @@
 import "dialkit/styles.css";
 import { DialRoot, useDialKitController } from "dialkit";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { type AnimatedIconConfig, defaultConfig } from "@/lib/config";
 import {
   type CodeLanguage,
@@ -142,7 +143,15 @@ function CodePanel({ name, nodes, config }: { name: string; nodes: IconNode; con
         <div className="min-w-0">
           <div className="mb-2 flex h-11 items-center justify-between gap-3">
             <h2 className="text-sm font-medium">Usage</h2>
-            <CopyButton text={usageSnippet(name)} label="usage snippet" />
+            <div className="flex items-center gap-2">
+              <Link
+                href="/docs"
+                className="inline-flex h-11 items-center px-2 text-sm text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-accent"
+              >
+                Props and triggers
+              </Link>
+              <CopyButton text={usageSnippet(name)} label="usage snippet" />
+            </div>
           </div>
           <Snippet>{usageSnippet(name)}</Snippet>
         </div>
