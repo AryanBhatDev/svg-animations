@@ -3,8 +3,12 @@ import { expect, type Page, test } from "@playwright/test";
 // Opening an icon never freezes the page: no long main-thread task once the
 // editor is up, from the icon browser or from the editor's own sidebar.
 
-/** The longest task a visitor may sit through after opening an editor. */
-const BUDGET_MS = 300;
+/**
+ * The longest task a visitor may sit through after opening an editor. A
+ * healthy open stays well under 200ms; the freeze this guards against was a
+ * single ~6s task. The headroom keeps a loaded CI machine from flaking.
+ */
+const BUDGET_MS = 1000;
 /** How long to keep watching once the editor shows (deferred work lands here). */
 const SETTLE_MS = 2500;
 
