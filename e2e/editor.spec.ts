@@ -233,3 +233,14 @@ test("Reset layer restores only that layer", async ({ page }) => {
   await expect(controls.getByRole("slider", { name: "Size" })).toHaveAttribute("aria-valuenow", "48");
   expect(errors).toEqual([]);
 });
+
+test("the panel has no versions UI", async ({ page }) => {
+  await page.goto("/icons/bell");
+  const controls = page.getByRole("complementary", { name: "Controls" });
+  await expect(controls.getByRole("slider", { name: "Size" })).toBeVisible();
+  await expect(controls.getByRole("button", { name: "Copy parameters" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save version" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^All versions/ })).toHaveCount(0);
+  await expect(page.getByRole("listbox", { name: "Versions" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Versions" })).toHaveCount(0);
+});
