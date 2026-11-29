@@ -4,7 +4,6 @@ import { DialRoot, useDialKit } from "dialkit";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { type AnimatedIconConfig, defaultConfig } from "@/lib/config";
 import {
-  AnimatedIcon,
   type CodeLanguage,
   componentName,
   generateComponent,
@@ -13,14 +12,17 @@ import {
   usageSnippet,
 } from "@/lib/engine";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
+import { IconList, IconListDialog } from "./icon-list";
 import { panelConfig, styleFromPanel } from "./panel";
+import { Playground } from "./playground";
 
 // Built once: DialKit reconciles by path, and a stable id keeps the tuned
 // values when you switch to another icon.
 const PANEL = panelConfig(defaultConfig.style);
 
-// The playground and the DialKit panel side by side, with the generated code
-// below. The icon list and URL state arrive in later tickets.
+// The editor: icon list, playground and DialKit panel side by side (80vh on
+// desktop), the generated code below. Below the desktop breakpoint it stacks
+// as playground, controls, code, and the icon list opens from a button.
 export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
   const values = useDialKit("Icon", PANEL, { id: "editor" });
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
@@ -33,17 +35,28 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex flex-col border-b border-line lg:flex-row">
-        <section
-          aria-label="Playground"
-          className="flex h-[80vh] min-w-0 flex-1 items-center justify-center overflow-hidden"
+      <div className="flex flex-col border-b border-line lg:h-[80vh] lg:flex-row">
+        <nav
+          aria-label="Icons"
+          className="hidden w-56 shrink-0 flex-col border-r border-line lg:flex"
         >
-          {/* Rendered at the configured size, exactly as the export renders. */}
-          <AnimatedIcon nodes={nodes} defaults={config} aria-label={name} role="img" />
-        </section>
+          <IconList current={name} />
+        </nav>
+        <div className="flex h-[70svh] min-w-0 lg:h-auto lg:flex-1">
+          <Playground
+            name={name}
+            nodes={nodes}
+            config={config}
+            tools={
+              <div className="lg:hidden">
+                <IconListDialog current={name} />
+              </div>
+            }
+          />
+        </div>
         <aside
           aria-label="Controls"
-          className="w-full shrink-0 border-t border-line lg:h-[80vh] lg:w-80 lg:overflow-y-auto lg:border-t-0 lg:border-l"
+          className="w-full shrink-0 border-t border-line lg:w-80 lg:overflow-y-auto lg:border-t-0 lg:border-l"
         >
           <DialRoot mode="inline" theme={theme} productionEnabled />
         </aside>
