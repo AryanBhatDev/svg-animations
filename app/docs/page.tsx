@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getIcon } from "@/lib/catalog";
 import { configFields, DOCS_ICON, docsExamples, layerFields, propRows, triggerDetails } from "@/lib/docs";
 import { componentName, type Trigger } from "@/lib/engine";
+import { CopyButton } from "@/components/site/copy-button";
+import { DocsNav } from "./docs-nav";
 import { editorHref } from "@/lib/url-state";
 import { TriggerDemo } from "./trigger-demos";
 
@@ -31,28 +34,16 @@ export default async function DocsPage() {
   const nodes = getIcon(DOCS_ICON)!.nodes;
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-16 lg:py-16">
-      <nav aria-label="On this page" className="hidden lg:block">
-        <ul className="sticky top-[calc(var(--header-h)+4rem)] flex flex-col">
-          {SECTIONS.map(({ id, label }) => (
-            <li key={id}>
-              <a
-                href={`#${id}`}
-                className="flex h-9 items-center rounded-md text-sm text-muted transition-colors hover:text-ink"
-              >
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+    <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 pt-12 pb-20 sm:px-6 sm:pt-16 lg:grid-cols-[12rem_minmax(0,1fr)] xl:grid-cols-[12rem_minmax(0,1fr)_15rem]">
+      <aside className="hidden lg:block">
+        <DocsNav sections={SECTIONS} />
+      </aside>
 
-      <article className="min-w-0 max-w-3xl">
-        <header className="mb-12">
-          <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            Using the generated component
-          </h1>
-          <p className="mt-4 text-lg leading-relaxed text-pretty text-muted">
+      <article className="min-w-0 max-w-[46rem]">
+        <header>
+          <p className="text-label font-medium text-accent">Reference</p>
+          <h1 className="mt-3 text-h1 text-balance">Using the generated component</h1>
+          <p className="mt-5 text-lead text-pretty text-ink-2">
             Every icon you copy from the editor is one self-contained file. The examples below use{" "}
             <Code>{Name}</Code>, copied from the{" "}
             <TextLink href={editorHref(DOCS_ICON)}>{DOCS_ICON} editor</TextLink> with its default settings.
@@ -60,14 +51,26 @@ export default async function DocsPage() {
           </p>
         </header>
 
+        <nav aria-label="On this page" className="-mx-4 mt-8 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:hidden">
+          <ul className="flex w-max gap-2 py-1">
+            {SECTIONS.map(({ id, label }) => (
+              <li key={id}>
+                <a href={`#${id}`} className="chip">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
         <Section id="usage" title="Install and use">
           <P>
             The file depends only on <Code>motion</Code>. Save it next to the code that uses it, as{" "}
             <Code>{Name}.tsx</Code> (or <Code>.jsx</Code> if you copied JavaScript), and import it like any
             component. It is a client component, so it works in the Next.js App Router as is.
           </P>
-          <CodeBlock>{install}</CodeBlock>
-          <CodeBlock>{snippets.usage}</CodeBlock>
+          <CodeBlock label="Terminal">{install}</CodeBlock>
+          <CodeBlock label="Example.tsx">{snippets.usage}</CodeBlock>
         </Section>
 
         <Section id="props" title="Props">
@@ -75,18 +78,18 @@ export default async function DocsPage() {
             The component takes the props you know from <Code>lucide-react</Code>, plus <Code>config</Code>{" "}
             and <Code>ignoreReducedMotion</Code>.
           </P>
-          <dl className="divide-y divide-line border-y border-line">
+          <dl className="card divide-y divide-line">
             {propRows.map((row) => (
-              <div key={row.name} className="grid gap-1 py-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-4">
+              <div key={row.name} className="grid gap-1.5 px-4 py-3.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4 sm:px-5">
                 <dt className="min-w-0">
                   <Code>{row.name}</Code>
-                  <div className="mt-1 font-mono text-xs break-words text-muted">{row.type}</div>
+                  <div className="mt-1.5 font-mono text-label break-words text-muted">{row.type}</div>
                 </dt>
-                <dd className="text-[15px] leading-relaxed text-muted">{row.detail}</dd>
+                <dd className="leading-relaxed text-ink-2">{row.detail}</dd>
               </div>
             ))}
           </dl>
-          <CodeBlock>{snippets.props}</CodeBlock>
+          <CodeBlock label="Example.tsx">{snippets.props}</CodeBlock>
         </Section>
 
         <Section id="config" title="The config object">
@@ -95,8 +98,8 @@ export default async function DocsPage() {
             edit it to change the defaults of every <Code>{`<${Name} />`}</Code> in your app.
           </P>
           <FieldList fields={configFields} />
-          <CodeBlock>{config}</CodeBlock>
-          <h3 className="mt-8 mb-3 text-base font-medium">Each layer</h3>
+          <CodeBlock label={`${Name}.tsx`}>{config}</CodeBlock>
+          <h3 className="mt-10 mb-3 text-h3">Each layer</h3>
           <FieldList fields={layerFields} />
         </Section>
 
@@ -105,7 +108,7 @@ export default async function DocsPage() {
             Pass part of a config to the <Code>config</Code> prop to change one instance. It is merged over{" "}
             <Code>{Name}Config</Code> by three rules:
           </P>
-          <ul className="mb-6 flex list-disc flex-col gap-2 pl-5 text-[15px] leading-relaxed text-muted marker:text-line-strong">
+          <ul className="mb-6 flex list-disc flex-col gap-2 pl-5 leading-7 text-ink-2 marker:text-muted">
             <li>
               <Code>trigger</Code> replaces the default.
             </li>
@@ -120,7 +123,7 @@ export default async function DocsPage() {
             The <Code>size</Code>, <Code>color</Code>, <Code>strokeWidth</Code> and{" "}
             <Code>absoluteStrokeWidth</Code> props win over <Code>config.style</Code>.
           </P>
-          <CodeBlock>{snippets.override}</CodeBlock>
+          <CodeBlock label="Example.tsx">{snippets.override}</CodeBlock>
         </Section>
 
         <Section id="triggers" title="Triggers">
@@ -128,18 +131,18 @@ export default async function DocsPage() {
             One trigger starts the whole animation, every layer in sequence. Starting again always plays from
             the beginning. Try each one here: these icons run the same code you copy.
           </P>
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="card divide-y divide-line">
             {(Object.entries(triggerDetails) as [Trigger, string][]).map(([trigger, detail]) => (
-              <li key={trigger} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-6">
+              <li key={trigger} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-6 sm:px-5">
                 <div className="min-w-0 flex-1">
                   <Code>{`"${trigger}"`}</Code>
-                  <p className="mt-1 text-[15px] leading-relaxed text-muted">{detail}</p>
+                  <p className="mt-1.5 leading-relaxed text-ink-2">{detail}</p>
                 </div>
                 <TriggerDemo trigger={trigger} nodes={nodes} name={DOCS_ICON} />
               </li>
             ))}
           </ul>
-          <CodeBlock>{snippets.triggers}</CodeBlock>
+          <CodeBlock label="Example.tsx">{snippets.triggers}</CodeBlock>
         </Section>
 
         <Section id="ref" title="Ref control">
@@ -148,7 +151,7 @@ export default async function DocsPage() {
             <Code>&quot;manual&quot;</Code> trigger to play the icon from your own events, such as a saved
             form or a new message. They work with every other trigger too.
           </P>
-          <ul className="mb-6 flex list-disc flex-col gap-2 pl-5 text-[15px] leading-relaxed text-muted marker:text-line-strong">
+          <ul className="mb-6 flex list-disc flex-col gap-2 pl-5 leading-7 text-ink-2 marker:text-muted">
             <li>
               <Code>start()</Code> plays from the beginning, cutting off a run in progress.
             </li>
@@ -156,7 +159,7 @@ export default async function DocsPage() {
               <Code>stop()</Code> halts the animation where it is and ends a loop.
             </li>
           </ul>
-          <CodeBlock>{snippets.ref}</CodeBlock>
+          <CodeBlock label="Example.tsx">{snippets.ref}</CodeBlock>
         </Section>
 
         <Section id="reduced-motion" title="Reduced motion">
@@ -168,18 +171,41 @@ export default async function DocsPage() {
           <P>
             To handle the preference yourself, pass <Code>ignoreReducedMotion</Code>.
           </P>
-          <CodeBlock>{snippets.reducedMotion}</CodeBlock>
+          <CodeBlock label="Example.tsx">{snippets.reducedMotion}</CodeBlock>
         </Section>
       </article>
+
+      <aside className="hidden xl:block">
+        <div className="card sticky top-[calc(var(--header-h)+3rem)] p-5">
+          <TriggerDemo trigger="hover" nodes={nodes} name={DOCS_ICON} />
+          <h2 className="mt-4 text-h3">Try it on {DOCS_ICON}</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+            Hover the icon above, then tune the same component in the editor.
+          </p>
+          <Link href={editorHref(DOCS_ICON)} className="btn btn-primary mt-5 w-full">
+            Open the {DOCS_ICON} editor
+            <ArrowRight aria-hidden className="size-4" />
+          </Link>
+          <Link href="/icons" className="btn btn-quiet mt-1 w-full">
+            Browse all icons
+          </Link>
+        </div>
+      </aside>
     </div>
   );
 }
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6 border-t border-line py-10">
-      <h2 id={`${id}-title`} className="mb-4 text-xl font-semibold tracking-tight">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6 pt-14">
+      <h2 id={`${id}-title`} className="group mb-4 flex items-center gap-2 text-h2">
         {title}
+        <a
+          href={`#${id}`}
+          className="text-muted opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 hover:text-accent"
+        >
+          #<span className="sr-only"> Link to {title}</span>
+        </a>
       </h2>
       {children}
     </section>
@@ -187,32 +213,36 @@ function Section({ id, title, children }: { id: string; title: string; children:
 }
 
 function P({ children }: { children: ReactNode }) {
-  return <p className="mb-4 text-[15px] leading-relaxed text-pretty text-muted">{children}</p>;
+  return <p className="mb-4 leading-7 text-pretty text-ink-2">{children}</p>;
 }
 
 function Code({ children }: { children: ReactNode }) {
-  return (
-    <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.85em] text-ink">{children}</code>
-  );
+  return <code className="code-inline">{children}</code>;
 }
 
-function CodeBlock({ children }: { children: string }) {
+function CodeBlock({ label, children }: { label: string; children: string }) {
   return (
-    <pre className="mt-6 overflow-x-auto rounded-lg border border-line bg-surface p-4 font-mono text-xs leading-relaxed">
-      <code>{children}</code>
-    </pre>
+    <div className="code-block mt-6">
+      <div className="code-block__bar">
+        <span className="font-mono">{label}</span>
+        <CopyButton text={children} label={label} />
+      </div>
+      <pre>
+        <code>{children}</code>
+      </pre>
+    </div>
   );
 }
 
 function FieldList({ fields }: { fields: Record<string, string> }) {
   return (
-    <dl className="divide-y divide-line border-y border-line">
+    <dl className="card divide-y divide-line">
       {Object.entries(fields).map(([field, detail]) => (
-        <div key={field} className="grid gap-1 py-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">
+        <div key={field} className="grid gap-1.5 px-4 py-3.5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4 sm:px-5">
           <dt>
             <Code>{field}</Code>
           </dt>
-          <dd className="text-[15px] leading-relaxed text-muted">{detail}</dd>
+          <dd className="leading-relaxed text-ink-2">{detail}</dd>
         </div>
       ))}
     </dl>
@@ -221,10 +251,7 @@ function FieldList({ fields }: { fields: Record<string, string> }) {
 
 function TextLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link
-      href={href}
-      className="text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-accent"
-    >
+    <Link href={href} className="link">
       {children}
     </Link>
   );

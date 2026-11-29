@@ -33,7 +33,7 @@ export function TriggerDemo({ trigger, nodes, name }: { trigger: Trigger; nodes:
 
   return (
     <div className="flex items-center gap-3 sm:w-36">
-      <div className="flex size-14 shrink-0 items-center justify-center rounded-lg border border-line bg-surface">
+      <div className="flex size-14 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-2">
         <AnimatedIcon
           key={mount}
           ref={icon}
@@ -48,7 +48,7 @@ export function TriggerDemo({ trigger, nodes, name }: { trigger: Trigger; nodes:
         <button
           type="button"
           onClick={act}
-          className="h-11 rounded-md border border-line-strong bg-surface px-3 text-sm transition-[background-color,transform] hover:bg-surface-2 active:scale-[0.97]"
+          className="btn btn-secondary"
         >
           {label}
           <span className="sr-only"> {trigger} demo</span>

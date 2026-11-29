@@ -13,13 +13,13 @@ export function ThemeToggle() {
       onClick={() => setTheme(next)}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
-      className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+      className="btn btn-quiet btn-icon"
     >
       {/* Icons follow the DOM attribute via CSS, so the first paint is right. */}
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className="hidden size-5 dark:block"
+        className="hidden size-[18px] dark:block"
         fill="none"
         stroke="currentColor"
         strokeWidth={2}
@@ -32,7 +32,7 @@ export function ThemeToggle() {
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className="block size-5 dark:hidden"
+        className="block size-[18px] dark:hidden"
         fill="none"
         stroke="currentColor"
         strokeWidth={2}
