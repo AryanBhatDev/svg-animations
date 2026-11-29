@@ -45,3 +45,40 @@ test("a shared link reproduces its config, and survives a refresh", async ({ pag
     await page.reload();
   }
 });
+
+test("layers are added up to three, removed, and round-trip through the URL", async ({ page }) => {
+  const draw = "draw_parts_0.08_after_0_0_0_t_0.5_0.22_1_0.36_1";
+  const rotate = "rotate_whole_0_together_0_0_0_s_0.3_0.5";
+  const pop = "pop_whole_0_after_0.2_0_0_s_0.4_0.3";
+  const controls = page.getByRole("complementary", { name: "Controls" });
+  const code = page.getByRole("region", { name: "Code" }).locator('pre[aria-busy="false"] code');
+  const addLayer = controls.getByRole("button", { name: "Add layer" });
+  // Rebuilding the panel's folders must not trip DialKit up, even recoverably.
+  const errors: Error[] = [];
+  page.on("pageerror", (error) => errors.push(error));
+
+  await page.goto(`/icons/bell?layer=${draw}&layer=${rotate}`);
+  await expect(code).toContainText('preset: "rotate"');
+  await expect(controls.getByText("Layer 2", { exact: true })).toBeVisible();
+
+  await addLayer.click();
+  await expect(controls.getByText("Layer 3", { exact: true })).toBeVisible();
+  // The cap: no fourth layer.
+  await expect(addLayer).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(`\\?layer=${draw}&layer=${rotate}&layer=pop_whole_`));
+
+  await page.goto(`/icons/bell?layer=${draw}&layer=${rotate}&layer=${pop}`);
+  await expect(code).toContainText("delay: 0.2");
+  await expect(addLayer).toHaveCount(0);
+
+  await controls.getByRole("button", { name: "Remove layer 2" }).click();
+  await expect(page).toHaveURL(new RegExp(`\\?layer=${draw}&layer=${pop}$`));
+  await expect(code).not.toContainText('preset: "rotate"');
+  await expect(controls.getByText("Layer 3", { exact: true })).toHaveCount(0);
+
+  await page.reload();
+  await expect(code).toContainText('preset: "pop"');
+  await expect(addLayer).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`\\?layer=${draw}&layer=${pop}$`));
+  expect(errors).toEqual([]);
+});

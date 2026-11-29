@@ -10,6 +10,7 @@
 // - write it as code people will read in their own repo: it ships to them
 // - after editing, run `npm run engine:runtime` (also runs before dev/build/test)
 import {
+  Children,
   type ForwardedRef,
   type ReactNode,
   useCallback,
@@ -162,14 +163,28 @@ function kickVelocity(distance: number, { bounce, visualDuration }: { bounce: nu
   return (distance * frequency) / reach;
 }
 
+/** Whether a layer moves its own group(s) rather than the shapes themselves. */
+function isTransform(layer: AnimationLayer) {
+  return !(PRESETS[layer.preset] ?? PRESETS.draw).shape;
+}
+
 /**
  * Wraps the icon's shapes in one group per layer, so each layer's transforms
- * live on their own element and stacked layers compose.
+ * live on their own element and stacked layers compose. A transform layer
+ * targeting parts also wraps every shape in a group of its own; the shapes
+ * themselves only ever draw or fade.
  */
 export function LayerGroups({ layers, children }: { layers: AnimationLayer[]; children: ReactNode }) {
+  const parts = Children.map(children, (shape) =>
+    layers.reduceRight<ReactNode>(
+      (inner, layer, index) =>
+        layer.target === "parts" && isTransform(layer) ? <g data-part={index}>{inner}</g> : inner,
+      shape,
+    ),
+  );
   return layers.reduceRight<ReactNode>(
     (inner, _, index) => <g data-layer={index}>{inner}</g>,
-    children,
+    parts,
   );
 }
 
@@ -239,26 +254,54 @@ export function useAnimatedIcon(
     const parts = scope.current?.querySelectorAll<SVGElement>(SHAPES);
     if (!parts?.length) return;
 
-    config.layers.forEach((layer, index) => {
+    const layers = config.layers;
+    const trigger = config.trigger;
+    const playLayer = (layer: AnimationLayer, index: number) => {
       const preset = PRESETS[layer.preset] ?? PRESETS.draw;
-      const group = scope.current?.querySelector<SVGGElement>(`[data-layer="${index}"]`);
-      const targets = preset.shape || layer.target === "parts" || !group ? Array.from(parts) : [group];
+      const targets: Element[] = preset.shape
+        ? Array.from(parts)
+        : Array.from(
+            scope.current?.querySelectorAll(
+              layer.target === "parts" ? `[data-part="${index}"]` : `[data-layer="${index}"]`,
+            ) ?? [],
+          );
       const gap = layer.target === "parts" ? layer.stagger : 0;
-      targets.forEach((target, i) => {
+      return targets.map((target, i) => {
         const [keyframes, transition] = motionFor(preset.keyframes, layer.transition, {
           delay: layer.delay + i * gap,
           repeat: layer.repeat,
           repeatDelay: layer.repeatDelay,
         });
-        running.current.push(animate(target, keyframes, transition));
+        const controls = animate(target, keyframes, transition);
+        running.current.push(controls);
+        return controls;
       });
-    });
+    };
+    const finished = (controls: AnimationPlaybackControls[]) => Promise.all(controls.map((c) => c.finished));
+    const played: AnimationPlaybackControls[] = [];
 
-    if (config.trigger === "loop" && running.current.length) {
-      Promise.all(running.current.map((controls) => controls.finished)).then(() => {
-        if (run.current === thisRun) latestStart.current();
-      });
-    }
+    // Plays layer `from` and every "together" layer that follows it. The next
+    // "after" layer waits for the one right before it to complete.
+    const playFrom = (from: number) => {
+      if (run.current !== thisRun) return;
+      let index = from;
+      let previous: AnimationPlaybackControls[];
+      do {
+        previous = playLayer(layers[index], index);
+        played.push(...previous);
+        index += 1;
+      } while (index < layers.length && layers[index].start === "together");
+
+      if (index < layers.length) {
+        finished(previous).then(() => playFrom(index));
+      } else if (trigger === "loop" && played.length) {
+        // A loop starts over once the whole sequence has finished.
+        finished(played).then(() => {
+          if (run.current === thisRun) latestStart.current();
+        });
+      }
+    };
+    if (layers.length) playFrom(0);
   }, [animate, config.layers, config.trigger, reducedMotion, scope, stop]);
 
   useImperativeHandle(ref, () => ({ start, stop }), [start, stop]);
@@ -270,6 +313,8 @@ export function useAnimatedIcon(
   // Switching to reduced motion mid-animation jumps straight to the end.
   useEffect(() => {
     if (!reducedMotion) return;
+    // Layers still waiting for their turn never start.
+    run.current += 1;
     running.current.forEach((controls) => controls.complete());
     running.current = [];
   }, [reducedMotion]);
