@@ -566,7 +566,7 @@ body:has(.l-close) > header {
   }
 }
 
-/* The site footer's credits (Lucide, MIT, GitHub) are the close's own rows
+/* The site footer's credits (the Lucide credit) are the close's own rows
    on this page, so the close and the footer are one screen. */
 body:has(.l-close) > footer {
   display: none;
