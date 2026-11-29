@@ -1,6 +1,4 @@
-import Link from "next/link";
-import { site } from "@/lib/site";
-import { LogoMark } from "./logo-mark";
+import { BrandLink } from "./brand-link";
 import { NavLinks } from "./nav-links";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -16,13 +14,7 @@ export function SiteHeader() {
         Skip to content
       </a>
       <div className="page-wrap flex h-full items-center gap-2">
-        <Link
-          href="/"
-          className="mr-auto inline-flex h-11 items-center gap-2.5 rounded-md text-[17px] font-semibold tracking-tight text-ink"
-        >
-          <LogoMark />
-          {site.name}
-        </Link>
+        <BrandLink className="mr-auto" />
         <nav aria-label="Main">
           <NavLinks />
         </nav>

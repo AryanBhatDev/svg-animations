@@ -4,6 +4,7 @@ import { DialRoot, useDialKit } from "dialkit";
 import { ArrowUpRight, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { StaticIcon } from "@/components/site/static-icon";
 import { AnimatedIcon, type AnimatedIconHandle, type IconNode } from "@/lib/engine";
 import { HERO_DIALS, HERO_ICONS, heroConfig, type HeroIconName } from "@/lib/landing";
 import { editorHref } from "@/lib/url-state";
@@ -62,22 +63,7 @@ export function HeroEditor({ nodes }: { nodes: Record<HeroIconName, IconNode> })
               onClick={() => setName(item.name)}
               className="btn btn-quiet btn-icon size-11 rounded-md"
             >
-              <svg
-                viewBox="0 0 24 24"
-                width={18}
-                height={18}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                {nodes[item.name].map(([tag, attrs], i) => {
-                  const Tag = tag as "path";
-                  return <Tag key={i} {...attrs} />;
-                })}
-              </svg>
+              <StaticIcon nodes={nodes[item.name]} size={18} />
             </button>
           ))}
         </div>

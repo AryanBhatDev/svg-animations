@@ -1,20 +1,16 @@
 import Link from "next/link";
 import { navLinks, site } from "@/lib/site";
-import { LogoMark } from "./logo-mark";
+import { BrandLink } from "./brand-link";
+import { FooterHeight } from "./footer-height";
 
 export function SiteFooter() {
   return (
     <footer className="border-t border-line bg-surface/40">
+      <FooterHeight />
       <div className="page-wrap wrap">
         <div className="flex flex-col gap-6 py-10 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-sm">
-            <Link
-              href="/"
-              className="inline-flex h-11 items-center gap-2.5 rounded-md text-[17px] font-semibold tracking-tight text-ink"
-            >
-              <LogoMark />
-              {site.name}
-            </Link>
+            <BrandLink />
             <p className="mt-1 text-sm leading-relaxed text-pretty text-ink-2">{site.description}</p>
           </div>
           <nav aria-label="Footer">
