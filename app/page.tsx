@@ -7,10 +7,10 @@ import { IconWall } from "@/components/landing/icon-wall";
 import { Moments } from "@/components/landing/moments";
 import { StackShowcase } from "@/components/landing/stack-showcase";
 import { CopyCode } from "@/components/landing/copy-code";
-import { GitHubMark } from "@/components/site/github-mark";
 import { getIcon } from "@/lib/catalog";
 import { componentName, generateComponent } from "@/lib/engine";
-import { editorHref, HERO_DIALS, HERO_ICON, heroConfig, STACK_CONFIG, STACK_ICON, WALL } from "@/lib/landing";
+import { HERO_DIALS, HERO_ICON, heroConfig, STACK_CONFIG, STACK_ICON, WALL } from "@/lib/landing";
+import { editorHref } from "@/lib/url-state";
 import { site } from "@/lib/site";
 import "./landing.css";
 
@@ -72,10 +72,9 @@ export default async function Home() {
                 Browse icons
                 <ArrowRight aria-hidden="true" className="l-arrow size-4" />
               </Link>
-              <a href={site.githubUrl} className="l-btn l-btn--secondary">
-                <GitHubMark className="size-4" />
-                Read the source
-              </a>
+              <Link href="/docs" className="l-btn l-btn--secondary">
+                Read the docs
+              </Link>
             </div>
           </div>
           <div className="hero__media">
@@ -172,20 +171,20 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="l-sec l-close" id="open-source" aria-labelledby="close-h">
+      <section className="l-sec l-close" id="credits" aria-labelledby="close-h">
         <div className="wrap">
           <h2 id="close-h" className="l-h2">
-            Quiver is open source under MIT
+            Pick an icon, tune it, copy it
           </h2>
-          <p className="l-sub">Ship the files in commercial work, change them, or send a fix upstream.</p>
+          <p className="l-sub">The editor runs in your browser, and every file it writes drops straight into a React project.</p>
           <div className="fill close-actions">
             <ul className="close-facts">
               <li>
-                <h3 className="l-h3">Quiver, MIT</h3>
-                <p>The editor and every file it writes. No sign-up and no account.</p>
-                <a href={site.licenseUrl} className="l-link inline-flex h-11 items-center">
-                  Read the MIT license
-                </a>
+                <h3 className="l-h3">No sign-up</h3>
+                <p>Open the editor and start tuning. No account and nothing to install.</p>
+                <Link href="/icons" className="l-link inline-flex h-11 items-center">
+                  Open the catalogue
+                </Link>
               </li>
               <li>
                 <h3 className="l-h3">Icons by Lucide, ISC</h3>
@@ -195,12 +194,11 @@ export default async function Home() {
                 </a>
               </li>
               <li>
-                <h3 className="l-h3">Source on GitHub</h3>
-                <p>Next.js, Motion and DialKit. Issues and pull requests are open.</p>
-                <a href={site.githubUrl} className="l-link inline-flex h-11 items-center gap-2">
-                  <GitHubMark className="size-4" />
-                  See the code on GitHub
-                </a>
+                <h3 className="l-h3">Read the docs</h3>
+                <p>Triggers, presets, layers and the props every exported file accepts.</p>
+                <Link href="/docs" className="l-link inline-flex h-11 items-center">
+                  Read the docs
+                </Link>
               </li>
             </ul>
             <Link href="/icons" className="l-btn l-btn--primary l-btn--xl">

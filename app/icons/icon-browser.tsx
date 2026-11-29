@@ -8,6 +8,7 @@ import type { IconCategory, IconEntry } from "@/lib/catalog";
 import { defaultConfig } from "@/lib/config";
 import { AnimatedIcon, type AnimatedIconConfigOverride, type AnimatedIconHandle } from "@/lib/engine";
 import { createIconSearch } from "@/lib/icon-search";
+import { editorHref } from "@/lib/url-state";
 import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 
 // Tiles start the preview themselves (on pointer enter and on focus), so the
@@ -294,7 +295,7 @@ function IconTile({
 }) {
   const ref = useRef<AnimatedIconHandle>(null);
   const router = useRouter();
-  const href = `/icons/${icon.name}`;
+  const href = editorHref(icon.name);
 
   // Prefetching every tile in view would fetch hundreds of pages; fetch the
   // one the visitor is about to open instead.

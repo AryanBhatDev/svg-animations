@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type AnimatedIconConfig, defaultConfig, defaultLayer } from "@/lib/config";
-import { configFromSearchParams, configToSearchParams } from "@/lib/url-state";
+import { configFromSearchParams, configToSearchParams, editorHref } from "@/lib/url-state";
 
 const roundTrip = (config: AnimatedIconConfig) =>
   configFromSearchParams(new URLSearchParams(configToSearchParams(config)));
@@ -58,6 +58,15 @@ describe("URL state", () => {
     expect(roundTrip(config)).toEqual(config);
   });
 
+  it("links to an icon's editor with a config, a query string, or nothing", () => {
+    expect(editorHref("bell")).toBe("/icons/bell");
+    expect(editorHref("bell", defaultConfig)).toBe("/icons/bell");
+    expect(editorHref("bell", { ...defaultConfig, trigger: "loop" })).toBe("/icons/bell?trigger=loop");
+    expect(editorHref("bell", "?trigger=loop&size=48")).toBe("/icons/bell?trigger=loop&size=48");
+    expect(editorHref("bell", "trigger=loop")).toBe("/icons/bell?trigger=loop");
+    expect(editorHref("bell", "")).toBe("/icons/bell");
+  });
+
   it("omits layers that equal the default", () => {
     expect(configToSearchParams({ ...defaultConfig, layers: [defaultLayer] })).toBe("");
   });
@@ -75,19 +84,27 @@ describe("URL state", () => {
       expect(parse("color=fff").style.color).toBe("#fff");
     });
 
-    it("clamps out-of-range numbers", () => {
+    it("clamps out-of-range numbers to the editor panel's ranges", () => {
       const { style, layers } = parse(
         "size=99999&stroke=-3&layer=pop_whole_9_after_-1_2.5_100_s_7_0",
       );
-      expect(style.size).toBe(512);
-      expect(style.strokeWidth).toBe(0);
+      expect(style.size).toBe(256);
+      expect(style.strokeWidth).toBe(0.25);
       expect(layers[0]).toMatchObject({
-        stagger: 2,
+        stagger: 1,
         delay: 0,
         repeat: 3,
-        repeatDelay: 30,
+        repeatDelay: 5,
         transition: { type: "spring", bounce: 1, visualDuration: 0.01 },
       });
+      expect(parse("size=2&layer=pop_whole_0_after_9_50_0").layers[0]).toMatchObject({ delay: 5, repeat: 10 });
+      expect(parse("size=2").style.size).toBe(8);
+    });
+
+    it("snaps numbers to the panel's slider steps, so a link opens exactly as the panel shows it", () => {
+      const { style, layers } = parse("size=40.4&stroke=1.3&layer=pop_parts_0.123_after_0.33_2_1.01");
+      expect(style).toMatchObject({ size: 40, strokeWidth: 1.25 });
+      expect(layers[0]).toMatchObject({ stagger: 0.12, delay: 0.35, repeat: 2, repeatDelay: 1 });
     });
 
     it("replaces an unknown preset, target or start rule with the default layer's", () => {

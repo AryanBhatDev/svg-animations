@@ -5,10 +5,12 @@ import { RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatedIcon, type AnimatedIconHandle, type IconNode } from "@/lib/engine";
-import { editorHref, HERO_DIALS, HERO_ICON, heroConfig } from "@/lib/landing";
+import { HERO_DIALS, HERO_ICON, heroConfig } from "@/lib/landing";
+import { editorHref } from "@/lib/url-state";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 
-// Slider ranges stay inside url-state LIMITS, so "Open in editor" is lossless.
+// Slider ranges and steps stay inside the config's RANGES (stroke width on its
+// 0.25 step), so "Open in editor" is lossless.
 const DIALS = {
   bounce: [HERO_DIALS.bounce, 0, 1, 0.05] as [number, number, number, number],
   duration: [HERO_DIALS.duration, 0.1, 1.5, 0.05] as [number, number, number, number],
