@@ -44,6 +44,15 @@
   --checker-a: oklch(0.19 0.005 75);
   --checker-b: oklch(0.228 0.006 75);
   --checker-ink: oklch(0.965 0.004 75);
+  /* Syntax colours for code frames: the accent for keywords, the neutral's
+     own warm hue for strings, ink for names, grey for punctuation. */
+  --code-keyword: oklch(0.86 0.15 122);
+  --code-string: oklch(0.82 0.08 75);
+  --code-entity: oklch(0.965 0.004 75);
+  --code-class: oklch(0.93 0.05 105);
+  --code-property: oklch(0.8 0.05 122);
+  --code-comment: oklch(0.66 0.009 75);
+  --code-sign: oklch(0.68 0.009 75);
 }
 
 [data-theme="light"] {
@@ -67,6 +76,13 @@
   --checker-a: oklch(1 0 0);
   --checker-b: oklch(0.93 0.005 85);
   --checker-ink: oklch(0.2 0.008 75);
+  --code-keyword: oklch(0.47 0.14 138);
+  --code-string: oklch(0.48 0.1 60);
+  --code-entity: oklch(0.2 0.008 75);
+  --code-class: oklch(0.42 0.09 110);
+  --code-property: oklch(0.42 0.07 138);
+  --code-comment: oklch(0.5 0.01 75);
+  --code-sign: oklch(0.47 0.01 75);
 }
 
 /*
@@ -529,6 +545,20 @@
     font-size: 0.8125rem;
     line-height: 1.7;
     color: var(--ink-2);
+  }
+
+  /* Highlighted code (lib/code, sugar-high): its tokens read --sh-*. */
+  .code-block pre {
+    --sh-keyword: var(--code-keyword);
+    --sh-string: var(--code-string);
+    --sh-entity: var(--code-entity);
+    --sh-class: var(--code-class);
+    --sh-property: var(--code-property);
+    --sh-comment: var(--code-comment);
+    --sh-sign: var(--code-sign);
+    --sh-identifier: var(--ink-2);
+    --sh-jsxliterals: var(--ink-2);
+    --sh-space: inherit;
   }
 }
 

@@ -104,9 +104,9 @@ export async function generateComponent(options: GenerateComponentOptions): Prom
 }
 
 /** A short snippet showing how to drop the generated component into an app. */
-export function usageSnippet(iconName: string): string {
+export function usageSnippet(iconName: string, importPath = `./${componentName(iconName)}`): string {
   const Name = componentName(iconName);
-  return `import { ${Name} } from "./${Name}";
+  return `import { ${Name} } from "${importPath}";
 
 export function Example() {
   return <${Name} size={32} />;

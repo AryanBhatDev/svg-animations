@@ -3,16 +3,8 @@ import "dialkit/styles.css";
 import { DialRoot, useDialKitController } from "dialkit";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import Link from "next/link";
 import { type AnimatedIconConfig, type AnimationLayer, defaultConfig } from "@/lib/config";
-import {
-  type CodeLanguage,
-  componentName,
-  generateComponent,
-  type IconNode,
-  INSTALL_COMMAND,
-  usageSnippet,
-} from "@/lib/engine";
+import type { IconNode } from "@/lib/engine";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 import { useUrlState } from "@/lib/url-state/use-url-state";
 import { IconList, IconListDialog } from "./icon-list";
@@ -32,6 +24,7 @@ import {
   triggerFromPanel,
 } from "./panel";
 import { Playground, type PlaygroundHandle } from "./playground";
+import { CodeSection } from "./code-section";
 
 // Built once: DialKit reconciles by path.
 const PANEL = {
@@ -41,9 +34,13 @@ const PANEL = {
   ...panelConfig(defaultConfig.style),
 };
 
-// The editor: icon list, playground and DialKit panel side by side (80vh on
-// desktop), the generated code below. Below the desktop breakpoint it stacks
-// as playground, controls, code, and the icon list opens from a button.
+// The editor. On desktop, three columns that run the page's full height: the
+// icon list, the main column (the playground at 80vh, then the code below it
+// on scroll) and the DialKit panel. The two side columns keep their content
+// stuck under the header, each scrolling on its own, so the list and the
+// controls stay at hand while you read the code. Below the desktop breakpoint
+// it stacks as playground, controls, code, and the icon list opens from a
+// button.
 export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
   const panelId = usePanelId();
   // The layers the layer folders were last built from. DialKit has no
@@ -114,39 +111,43 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
   useUrlState(config, load);
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="flex flex-col border-b border-line lg:h-[80vh] lg:flex-row">
-        <nav
-          aria-label="Icons"
-          className="hidden w-56 shrink-0 flex-col border-r border-line lg:flex"
-        >
+    <div className="grid flex-1 grid-cols-1 lg:grid-cols-[14rem_minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+      <nav aria-label="Icons" className="hidden border-r border-line lg:row-span-2 lg:block">
+        <div className={`${SIDE_COLUMN} flex flex-col`}>
           <IconList current={name} />
-        </nav>
-        <div className="flex h-[70svh] min-w-0 lg:h-auto lg:flex-1">
-          <Playground
-            ref={playground}
-            name={name}
-            nodes={nodes}
-            config={config}
-            onReset={isDefault ? undefined : () => load(defaultConfig)}
-            tools={
-              <div className="lg:hidden">
-                <IconListDialog current={name} />
-              </div>
-            }
-          />
         </div>
-        <aside
-          aria-label="Controls"
-          className="editor-controls w-full shrink-0 border-t border-line lg:w-80 lg:overflow-y-auto lg:border-t-0 lg:border-l"
-        >
-          <DialRoot mode="inline" theme={theme} productionEnabled />
-        </aside>
+      </nav>
+      <div className="flex h-[70svh] min-w-0 border-b border-line lg:col-start-2 lg:h-[80vh]">
+        <Playground
+          ref={playground}
+          name={name}
+          nodes={nodes}
+          config={config}
+          onReset={isDefault ? undefined : () => load(defaultConfig)}
+          tools={
+            <div className="lg:hidden">
+              <IconListDialog current={name} />
+            </div>
+          }
+        />
       </div>
-      <CodePanel name={name} nodes={nodes} config={config} />
+      <aside
+        aria-label="Controls"
+        className="border-b border-line lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:border-b-0 lg:border-l"
+      >
+        <div className={`editor-controls ${SIDE_COLUMN} lg:overflow-y-auto lg:overscroll-contain`}>
+          <DialRoot mode="inline" theme={theme} productionEnabled />
+        </div>
+      </aside>
+      <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+        <CodeSection name={name} nodes={nodes} config={config} />
+      </div>
     </div>
   );
 }
+
+/** A side column's content: stuck under the header, one viewport tall (desktop). */
+const SIDE_COLUMN = "lg:sticky lg:top-(--header-h) lg:h-[calc(100dvh-var(--header-h))]";
 
 let panels = 0;
 
@@ -163,114 +164,3 @@ function usePanelId() {
   return id;
 }
 
-const LANGUAGES: { value: CodeLanguage; label: string }[] = [
-  { value: "ts", label: "TypeScript" },
-  { value: "js", label: "JavaScript" },
-];
-
-function CodePanel({ name, nodes, config }: { name: string; nodes: IconNode; config: AnimatedIconConfig }) {
-  const [language, setLanguage] = useState<CodeLanguage>("ts");
-  // The last generated code, tagged with its inputs so a stale result is
-  // never shown as current. Generation is async (the formatter loads lazily).
-  const [generated, setGenerated] = useState<{ code: string; key: object; language: CodeLanguage }>();
-  const inputs = useMemo(() => ({ name, nodes, config }), [name, nodes, config]);
-
-  useEffect(() => {
-    let cancelled = false;
-    generateComponent({ ...inputs, language }).then((code) => {
-      if (!cancelled) setGenerated({ code, key: inputs, language });
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [inputs, language]);
-
-  const code = generated?.key === inputs && generated.language === language ? generated.code : undefined;
-  const fileName = `${componentName(name)}.${language}x`;
-
-  return (
-    <section aria-label="Code" className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
-      <div className="mb-6 grid gap-4 md:grid-cols-2">
-        <div className="min-w-0">
-          <div className="mb-2 flex h-11 items-center justify-between gap-3">
-            <h2 className="text-sm font-medium">Install</h2>
-            <CopyButton text={INSTALL_COMMAND} label="install command" />
-          </div>
-          <Snippet>{INSTALL_COMMAND}</Snippet>
-        </div>
-        <div className="min-w-0">
-          <div className="mb-2 flex h-11 items-center justify-between gap-3">
-            <h2 className="text-sm font-medium">Usage</h2>
-            <div className="flex items-center gap-2">
-              <Link
-                href="/docs"
-                className="inline-flex h-11 items-center px-2 text-sm text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-accent"
-              >
-                Props and triggers
-              </Link>
-              <CopyButton text={usageSnippet(name)} label="usage snippet" />
-            </div>
-          </div>
-          <Snippet>{usageSnippet(name)}</Snippet>
-        </div>
-      </div>
-
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-mono text-sm font-medium">{fileName}</h2>
-        <div className="flex items-center gap-2">
-          <div role="group" aria-label="Language" className="flex rounded-md border border-line-strong p-0.5">
-            {LANGUAGES.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={language === option.value}
-                onClick={() => setLanguage(option.value)}
-                className="h-10 rounded px-3 text-sm text-muted hover:text-ink aria-pressed:bg-surface-2 aria-pressed:text-ink"
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-          <CopyButton text={code} label={fileName} />
-        </div>
-      </div>
-      <pre
-        aria-busy={code === undefined}
-        className="max-h-[70vh] overflow-auto rounded-lg border border-line bg-surface p-4 font-mono text-xs leading-relaxed"
-      >
-        <code>{code ?? generated?.code ?? "Generating…"}</code>
-      </pre>
-    </section>
-  );
-}
-
-function Snippet({ children }: { children: string }) {
-  return (
-    <pre className="overflow-x-auto rounded-lg border border-line bg-surface p-4 font-mono text-xs leading-relaxed">
-      <code>{children}</code>
-    </pre>
-  );
-}
-
-function CopyButton({ text, label }: { text: string | undefined; label: string }) {
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    if (text === undefined) return;
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={copy}
-      disabled={text === undefined}
-      className="h-11 shrink-0 rounded-md border border-line-strong bg-surface px-4 text-sm hover:bg-surface-2 disabled:opacity-50"
-    >
-      <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
-      <span className="sr-only"> {label}</span>
-    </button>
-  );
-}

@@ -5,7 +5,7 @@ import * as prettier from "prettier";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getIcon } from "@/lib/catalog";
 import { defaultConfig } from "@/lib/config";
-import { type AnimatedIconConfig, type AnimatedIconHandle, generateComponent } from "@/lib/engine";
+import { type AnimatedIconConfig, type AnimatedIconHandle, generateComponent, usageSnippet } from "@/lib/engine";
 import { compileComponent } from "@/test/compile-component";
 import { typecheck } from "@/test/typecheck";
 
@@ -434,5 +434,13 @@ describe("Engine: triggers", () => {
       scrollIntoView();
       await waitFor(() => expect(drawn(first)).toBeGreaterThan(0));
     });
+  });
+});
+
+describe("usage snippet", () => {
+  it("imports the component from where it was installed", () => {
+    expect(usageSnippet("alarm-clock", "@/components/icons/alarm-clock")).toBe(
+      `import { AlarmClock } from "@/components/icons/alarm-clock";\n\nexport function Example() {\n  return <AlarmClock size={32} />;\n}`,
+    );
   });
 });

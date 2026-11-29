@@ -87,6 +87,19 @@ describe.each([
     expect(contrast(color("--accent"), color(ground))).toBeGreaterThanOrEqual(4.5);
   });
 
+  // Syntax colours for code frames (the --sh-* variables sugar-high reads).
+  it.each([
+    "--code-keyword",
+    "--code-string",
+    "--code-entity",
+    "--code-property",
+    "--code-class",
+    "--code-comment",
+    "--code-sign",
+  ])("syntax colour %s reads at 4.5:1 on the code frame (surface)", (token) => {
+    expect(contrast(color(token), color("--surface"))).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("ink stays readable on the accent wash used for selected items", () => {
     const wash = over(color("--accent-soft"), color("--surface"));
     expect(contrast(color("--ink"), wash)).toBeGreaterThanOrEqual(7);
