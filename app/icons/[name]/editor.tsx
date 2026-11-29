@@ -17,10 +17,12 @@ import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 import { configFromSearchParams, configToSearchParams } from "@/lib/url-state";
 import { IconList, IconListDialog } from "./icon-list";
 import {
-  layerFolder,
-  layerFromPanel,
-  layerLayout,
-  type LayerPanelValues,
+  layerAction,
+  layerFolders,
+  layersFromPanel,
+  layersLayout,
+  MAX_LAYERS,
+  NEW_LAYER,
   panelConfig,
   panelValues,
   styleFromPanel,
@@ -37,25 +39,24 @@ const PANEL = { trigger: triggerControl(defaultConfig.trigger), ...panelConfig(d
 // desktop), the generated code below. Below the desktop breakpoint it stacks
 // as playground, controls, code, and the icon list opens from a button.
 export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
-  // The layer the layer folder was last built from. DialKit has no
-  // conditional controls, so the folder is rebuilt when the layer's layout
-  // (which controls apply) changes; its values become the new defaults.
-  const [panelLayer, setPanelLayer] = useState<AnimationLayer>(defaultConfig.layers[0]);
-  const panel = useMemo(() => ({ ...PANEL, ...layerFolder(panelLayer) }), [panelLayer]);
-  const dial = useDialKitController("Icon", panel, { id: "editor" });
+  // The layers the layer folders were last built from. DialKit has no
+  // conditional controls, so the folders are rebuilt when a layer's layout
+  // (which controls apply) changes; their values become the new defaults.
+  const [panelLayers, setPanelLayers] = useState<AnimationLayer[]>(defaultConfig.layers);
+  const panel = useMemo(() => ({ ...PANEL, ...layerFolders(panelLayers) }), [panelLayers]);
+  // (DialKit calls the latest `onAction` it was rendered with.)
+  const dial = useDialKitController("Icon", panel, { id: "editor", onAction: (path) => onPanelAction(path) });
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
-  // Layers after the first: the panel has no controls for them yet, but they
-  // still come from and go back to the URL so shared links keep them.
-  const [stackedLayers, setStackedLayers] = useState(() => defaultConfig.layers.slice(1));
 
   const trigger = triggerFromPanel(dial.values.trigger);
   const { size, strokeWidth, absoluteStrokeWidth, color } = styleFromPanel(dial.values);
-  // A config loaded from the URL, waiting for the folder to be rebuilt in its
-  // layout: DialKit's setValues ignores controls the panel doesn't have yet.
+  // A config loaded into the panel (from the URL, or after adding or removing
+  // a layer), waiting for the folders to be rebuilt in its layout: DialKit's
+  // setValues ignores controls the panel doesn't have yet.
   const [hydrating, setHydrating] = useState<AnimatedIconConfig | null>(null);
-  const layerValues = (dial.values as { Layer?: Partial<LayerPanelValues> }).Layer;
-  const panelledLayer = useMemo(() => layerFromPanel(layerValues, panelLayer), [layerValues, panelLayer]);
-  if (!hydrating && layerLayout(panelledLayer) !== layerLayout(panelLayer)) setPanelLayer(panelledLayer);
+  const values = dial.values as Record<string, unknown>;
+  const panelledLayers = useMemo(() => layersFromPanel(values, panelLayers), [values, panelLayers]);
+  if (!hydrating && layersLayout(panelledLayers) !== layersLayout(panelLayers)) setPanelLayers(panelledLayers);
 
   const { setValues } = dial;
   useEffect(() => {
@@ -71,21 +72,34 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
     () => ({
       trigger,
       style: { size, strokeWidth, absoluteStrokeWidth, color },
-      layers: [panelledLayer, ...stackedLayers],
+      layers: panelledLayers,
     }),
-    [trigger, size, strokeWidth, absoluteStrokeWidth, color, panelledLayer, stackedLayers],
+    [trigger, size, strokeWidth, absoluteStrokeWidth, color, panelledLayers],
   );
   const config = hydrating ?? paneled;
-  useUrlState(config, (parsed) => {
+
+  /** Puts a whole config on the panel, rebuilding the layer folders for it. */
+  function load(next: AnimatedIconConfig) {
     // Synchronously, so DialKit's own follow-up updates (its control list and
     // its values) land in one render, as they do after a click. Otherwise its
     // panel can briefly render a removed control with no value, and throw.
     flushSync(() => {
-      setHydrating(parsed);
-      setPanelLayer(parsed.layers[0]);
-      setStackedLayers(parsed.layers.slice(1));
+      setHydrating(next);
+      setPanelLayers(next.layers);
     });
-  });
+  }
+
+  function onPanelAction(path: string) {
+    const action = layerAction(path);
+    if (!action) return;
+    const layers =
+      action.type === "add"
+        ? [...config.layers, NEW_LAYER].slice(0, MAX_LAYERS)
+        : config.layers.filter((_, index) => index !== action.index);
+    if (layers.length) load({ ...config, layers });
+  }
+
+  useUrlState(config, load);
 
   return (
     <div className="flex flex-1 flex-col">

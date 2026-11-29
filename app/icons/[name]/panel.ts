@@ -1,7 +1,14 @@
 // The editor's DialKit panel: maps the animation config to DialKit controls
-// and DialKit's returned values back to the config. The trigger select, the
-// Style folder and one layer folder; stacked layers and add-layer arrive later.
-import type { AnimationLayer, IconStyle, LayerTransition, Preset, Trigger } from "@/lib/config";
+// and DialKit's returned values back to the config: the trigger select, the
+// Style folder, one folder per layer (up to three) and an Add layer action.
+import {
+  type AnimationLayer,
+  defaultLayer,
+  type IconStyle,
+  type LayerTransition,
+  type Preset,
+  type Trigger,
+} from "@/lib/config";
 
 /** The swatch shown when the colour is `currentColor`, until one is picked. */
 const FALLBACK_SWATCH = "#10b981";
@@ -81,18 +88,38 @@ export function panelValues({
       useCurrentColor: !custom,
       ...(custom && { color: style.color }),
     },
-    Layer: layerPanelValues(layers[0]),
+    ...Object.fromEntries(layers.map((layer, index) => [layerKey(index), layerPanelValues(layer, index)])),
   };
 }
 
 // ---------------------------------------------------------------------------
-// The layer folder. DialKit has no conditional controls, so the folder is
-// rebuilt from the layer's current values: stagger only when targeting parts,
-// a repeat count unless repeating forever, a repeat delay only when repeating.
-// Rebuild it (call `layerFolder` again) whenever `layerLayout` changes.
+// The layer folders, "Layer 1" to "Layer 3". DialKit has no conditional
+// controls, so the folders are rebuilt from the layers' current values:
+// stagger only when targeting parts, a repeat count unless repeating forever,
+// a repeat delay only when repeating, a start rule from the second layer on,
+// Remove only while there is more than one layer, Add layer only below three.
+// Rebuild them (call `layerFolders` again) whenever `layersLayout` changes.
 // Spring vs tween needs no rebuild: DialKit's transition control switches
 // between Easing (tween), Time (spring) and Physics itself, showing only the
 // chosen type's fields, and its returned value says which one it is.
+
+/** The most layers a config can stack (the URL state enforces it too). */
+export const MAX_LAYERS = 3;
+
+/** The layer Add layer appends: a pop once the layer before it finishes. */
+export const NEW_LAYER: AnimationLayer = { ...defaultLayer, preset: "pop", target: "whole", stagger: 0, start: "after" };
+
+/** The panel path of a layer's folder. */
+export const layerKey = (index: number) => `Layer ${index + 1}`;
+
+const ADD_LAYER = "addLayer";
+
+/** What a DialKit action path asks for: add a layer, or remove one by index. */
+export function layerAction(path: string): { type: "add" } | { type: "remove"; index: number } | undefined {
+  if (path === ADD_LAYER) return { type: "add" };
+  const match = /^Layer (\d)\.remove$/.exec(path);
+  return match ? { type: "remove", index: Number(match[1]) - 1 } : undefined;
+}
 
 /** Every preset, in the order the panel lists them. */
 export const PRESETS: { value: Preset; label: string }[] = [
@@ -105,6 +132,11 @@ export const PRESETS: { value: Preset; label: string }[] = [
   { value: "wiggle", label: "Wiggle" },
   { value: "float", label: "Float" },
   { value: "pulse", label: "Pulse" },
+];
+
+const STARTS: { value: AnimationLayer["start"]; label: string }[] = [
+  { value: "after", label: "After previous" },
+  { value: "together", label: "With previous" },
 ];
 
 const TARGETS: { value: AnimationLayer["target"]; label: string }[] = [
@@ -126,29 +158,46 @@ type DialTransition =
       mass?: number;
     };
 
-/** The layer folder's controls, with the layer's values as defaults. */
-export function layerFolder(layer: AnimationLayer) {
-  const forever = layer.repeat === Infinity;
+/** One folder per layer, with the layers' values as defaults, and Add layer below three. */
+export function layerFolders(layers: AnimationLayer[]) {
   return {
-    Layer: {
-      preset: { type: "select" as const, options: PRESETS, default: layer.preset },
-      target: { type: "select" as const, options: TARGETS, default: layer.target },
-      ...(layer.target === "parts" && { stagger: [layer.stagger, 0, 1, 0.01] as Slider }),
-      timing: dialTransition(layer.transition),
-      delay: [layer.delay, 0, 5, 0.05] as Slider,
-      repeatForever: forever,
-      ...(!forever && { repeat: [layer.repeat, 0, 10, 1] as Slider }),
-      ...(layer.repeat > 0 && { repeatDelay: [layer.repeatDelay, 0, 5, 0.05] as Slider }),
-    },
+    ...Object.fromEntries(layers.map((layer, index) => [layerKey(index), layerFolder(layer, index, layers.length)])),
+    ...(layers.length < MAX_LAYERS && { [ADD_LAYER]: { type: "action" as const, label: "Add layer" } }),
   };
 }
 
-/** Which controls the layer folder shows; rebuild the folder when it changes. */
-export function layerLayout(layer: AnimationLayer): string {
-  return [layer.target === "parts", layer.repeat === Infinity, layer.repeat > 0].join();
+function layerFolder(layer: AnimationLayer, index: number, count: number) {
+  const forever = layer.repeat === Infinity;
+  return {
+    ...(index > 0 && { start: { type: "select" as const, options: STARTS, default: layer.start } }),
+    preset: { type: "select" as const, options: PRESETS, default: layer.preset },
+    target: { type: "select" as const, options: TARGETS, default: layer.target },
+    ...(layer.target === "parts" && { stagger: [layer.stagger, 0, 1, 0.01] as Slider }),
+    timing: dialTransition(layer.transition),
+    delay: [layer.delay, 0, 5, 0.05] as Slider,
+    repeatForever: forever,
+    ...(!forever && { repeat: [layer.repeat, 0, 10, 1] as Slider }),
+    ...(layer.repeat > 0 && { repeatDelay: [layer.repeatDelay, 0, 5, 0.05] as Slider }),
+    ...(count > 1 && { remove: { type: "action" as const, label: `Remove layer ${index + 1}` } }),
+  };
+}
+
+/** Which controls the layer folders show; rebuild them when it changes. */
+export function layersLayout(layers: AnimationLayer[]): string {
+  return layers
+    .map((layer) => [layer.target === "parts", layer.repeat === Infinity, layer.repeat > 0].join())
+    .join("|");
+}
+
+/** Reads every layer back from its folder (see `layerFromPanel`). */
+export function layersFromPanel(values: Record<string, unknown>, previous: AnimationLayer[]): AnimationLayer[] {
+  return previous.map((layer, index) =>
+    layerFromPanel(values[layerKey(index)] as Partial<LayerPanelValues> | undefined, layer),
+  );
 }
 
 export type LayerPanelValues = {
+  start?: string;
   preset: string;
   target: string;
   stagger?: number;
@@ -163,7 +212,7 @@ export type LayerPanelValues = {
  * Reads the layer back from the folder. Controls the folder is not showing
  * (or has not registered yet, right after a rebuild) keep `previous`'s values.
  */
-export function layerFromPanel(
+function layerFromPanel(
   values: Partial<LayerPanelValues> | undefined,
   previous: AnimationLayer,
 ): AnimationLayer {
@@ -172,6 +221,7 @@ export function layerFromPanel(
   const count = v.repeat ?? (previous.repeat === Infinity ? 0 : previous.repeat);
   return {
     ...previous,
+    start: STARTS.find((option) => option.value === v.start)?.value ?? previous.start,
     preset: PRESETS.find((option) => option.value === v.preset)?.value ?? previous.preset,
     target: TARGETS.find((option) => option.value === v.target)?.value ?? previous.target,
     stagger: v.stagger ?? previous.stagger,
@@ -182,10 +232,11 @@ export function layerFromPanel(
   };
 }
 
-/** The folder's values for `setValues`, only for controls `layerFolder(layer)` shows. */
-function layerPanelValues(layer: AnimationLayer): LayerPanelValues {
+/** The folder's values for `setValues`, only for controls `layerFolder` shows. */
+function layerPanelValues(layer: AnimationLayer, index: number): LayerPanelValues {
   const forever = layer.repeat === Infinity;
   return {
+    ...(index > 0 && { start: layer.start }),
     preset: layer.preset,
     target: layer.target,
     ...(layer.target === "parts" && { stagger: layer.stagger }),

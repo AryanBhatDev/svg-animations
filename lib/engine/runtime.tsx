@@ -254,7 +254,8 @@ export function useAnimatedIcon(
     const parts = scope.current?.querySelectorAll<SVGElement>(SHAPES);
     if (!parts?.length) return;
 
-    const { layers } = config;
+    const layers = config.layers;
+    const trigger = config.trigger;
     const playLayer = (layer: AnimationLayer, index: number) => {
       const preset = PRESETS[layer.preset] ?? PRESETS.draw;
       const targets: Element[] = preset.shape
@@ -293,7 +294,7 @@ export function useAnimatedIcon(
 
       if (index < layers.length) {
         finished(previous).then(() => playFrom(index));
-      } else if (config.trigger === "loop" && played.length) {
+      } else if (trigger === "loop" && played.length) {
         // A loop starts over once the whole sequence has finished.
         finished(played).then(() => {
           if (run.current === thisRun) latestStart.current();
