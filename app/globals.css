@@ -585,6 +585,15 @@
   }
 }
 
+/* No versions, for now: DialKit's saved versions (the thumbnail gallery and
+   the "menu" picker) are hidden on every panel, to be replaced later. DialKit
+   has no option to turn them off, so this rule does it; delete it to bring
+   them back. */
+.dialkit-versions-host,
+.dialkit-preset-manager {
+  display: none;
+}
+
 /* DialKit's stylesheet removes its controls' outline; put the ring back. */
 :root .dialkit-root :where(button, input, textarea, [tabindex]):focus-visible,
 :root .dialkit-color-css-input:focus-visible {
