@@ -7,6 +7,7 @@ import { configFields, DOCS_ICON, docsExamples, layerFields, propRows, triggerDe
 import { componentName, type Trigger } from "@/lib/engine";
 import { CopyButton } from "@/components/site/copy-button";
 import { DocsNav } from "./docs-nav";
+import { editorHref } from "@/lib/url-state";
 import { TriggerDemo } from "./trigger-demos";
 
 export const metadata: Metadata = {
@@ -45,7 +46,7 @@ export default async function DocsPage() {
           <p className="mt-5 text-lead text-pretty text-ink-2">
             Every icon you copy from the editor is one self-contained file. The examples below use{" "}
             <Code>{Name}</Code>, copied from the{" "}
-            <TextLink href={`/icons/${DOCS_ICON}`}>{DOCS_ICON} editor</TextLink> with its default settings.
+            <TextLink href={editorHref(DOCS_ICON)}>{DOCS_ICON} editor</TextLink> with its default settings.
             Your file has the same shape, with your icon&apos;s name and the values you tuned.
           </p>
         </header>
@@ -181,7 +182,7 @@ export default async function DocsPage() {
           <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
             Hover the icon above, then tune the same component in the editor.
           </p>
-          <Link href={`/icons/${DOCS_ICON}`} className="btn btn-primary mt-5 w-full">
+          <Link href={editorHref(DOCS_ICON)} className="btn btn-primary mt-5 w-full">
             Open the {DOCS_ICON} editor
             <ArrowRight aria-hidden className="size-4" />
           </Link>

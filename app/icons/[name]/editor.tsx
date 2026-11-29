@@ -14,26 +14,31 @@ import {
   usageSnippet,
 } from "@/lib/engine";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
-import { configFromSearchParams, configToSearchParams } from "@/lib/url-state";
+import { useUrlState } from "@/lib/url-state/use-url-state";
 import { IconList, IconListDialog } from "./icon-list";
 import {
-  layerAction,
   layerFolders,
   layersFromPanel,
   layersLayout,
   MAX_LAYERS,
   NEW_LAYER,
+  panelAction,
   panelConfig,
   panelValues,
+  REPLAY_ACTION,
   styleFromPanel,
   triggerControl,
   triggerFromPanel,
 } from "./panel";
-import { Playground } from "./playground";
+import { Playground, type PlaygroundHandle } from "./playground";
 
 // Built once: DialKit reconciles by path, and a stable id keeps the tuned
 // values when you switch to another icon.
-const PANEL = { trigger: triggerControl(defaultConfig.trigger), ...panelConfig(defaultConfig.style) };
+const PANEL = {
+  ...REPLAY_ACTION,
+  trigger: triggerControl(defaultConfig.trigger),
+  ...panelConfig(defaultConfig.style),
+};
 
 // The editor: icon list, playground and DialKit panel side by side (80vh on
 // desktop), the generated code below. Below the desktop breakpoint it stacks
@@ -89,9 +94,12 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
     });
   }
 
+  const playground = useRef<PlaygroundHandle>(null);
+
   function onPanelAction(path: string) {
-    const action = layerAction(path);
+    const action = panelAction(path);
     if (!action) return;
+    if (action.type === "replay") return playground.current?.replay();
     const layers =
       action.type === "add"
         ? [...config.layers, NEW_LAYER].slice(0, MAX_LAYERS)
@@ -112,6 +120,7 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
         </nav>
         <div className="flex h-[70svh] min-w-0 lg:h-auto lg:flex-1">
           <Playground
+            ref={playground}
             name={name}
             nodes={nodes}
             config={config}
@@ -132,35 +141,6 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
       <CodePanel name={name} nodes={nodes} config={config} />
     </div>
   );
-}
-
-/**
- * Hydrates from the URL once on mount (only when it carries params, so an
- * icon switch without params keeps the current settings), then mirrors every
- * config change into the URL with `replaceState`: no navigation, no history
- * entry per change.
- */
-function useUrlState(config: AnimatedIconConfig, hydrate: (config: AnimatedIconConfig) => void) {
-  const hydrated = useRef(false);
-  const hydrateRef = useRef(hydrate);
-  useEffect(() => {
-    hydrateRef.current = hydrate;
-  });
-
-  useEffect(() => {
-    const { pathname, search, hash } = window.location;
-    if (!hydrated.current) {
-      hydrated.current = true;
-      const params = new URLSearchParams(search);
-      // The re-render with the hydrated config writes it back (normalised).
-      if (params.size > 0) return hydrateRef.current(configFromSearchParams(params));
-    }
-    const query = configToSearchParams(config);
-    const url = `${pathname}${query && `?${query}`}${hash}`;
-    if (url !== `${pathname}${search}${hash}`) {
-      window.history.replaceState(window.history.state, "", url);
-    }
-  }, [config]);
 }
 
 const LANGUAGES: { value: CodeLanguage; label: string }[] = [

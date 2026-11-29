@@ -7,8 +7,11 @@ import {
   type AnimationLayer,
   defaultConfig,
   defaultLayer,
+  fitToRange,
   type LayerTransition,
   type Preset,
+  RANGES,
+  type Range,
   type Trigger,
 } from "@/lib/config";
 
@@ -37,6 +40,15 @@ function encodeLayer(layer: AnimationLayer): string {
   ].join(SEP);
 }
 
+/**
+ * The editor route for an icon: `/icons/<name>`, plus the query that
+ * reproduces a config, or a query string as is (with or without its `?`).
+ */
+export function editorHref(name: string, state?: AnimatedIconConfig | string): string {
+  const query = typeof state === "object" ? configToSearchParams(state) : (state ?? "").replace(/^\?/, "");
+  return `/icons/${name}${query && `?${query}`}`;
+}
+
 /** Serialises a config to a query string (no leading `?`; "" for the default config). */
 export function configToSearchParams(config: AnimatedIconConfig): string {
   const params = new URLSearchParams();
@@ -57,21 +69,6 @@ export function configToSearchParams(config: AnimatedIconConfig): string {
   return params.toString();
 }
 
-/** Ranges a parsed value is clamped to. Panel controls should stay inside these. */
-export const LIMITS = {
-  size: [1, 512],
-  strokeWidth: [0, 10],
-  stagger: [0, 2],
-  delay: [0, 30],
-  repeat: [0, 1000], // or Infinity
-  repeatDelay: [0, 30],
-  bounce: [0, 1],
-  visualDuration: [0.01, 30],
-  duration: [0.01, 30],
-  easeX: [0, 1],
-  easeY: [-5, 5],
-} as const satisfies Record<string, readonly [number, number]>;
-
 const PRESETS: readonly Preset[] = [
   "draw", "rotate", "pop", "bounce", "shake", "wiggle", "float", "pulse", "fade",
 ];
@@ -83,16 +80,16 @@ const HEX = /^(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const oneOf = <T extends string>(options: readonly T[], raw: string | null | undefined, fallback: T) =>
   options.find((o) => o === raw) ?? fallback;
 
-/** A finite number clamped to `[min, max]`, or the fallback when unparseable. */
-function parseNum(raw: string | null | undefined, [min, max]: readonly [number, number], fallback: number) {
+/** A finite number fitted into its range (see `fitToRange`), or the fallback when unparseable. */
+function parseNum(raw: string | null | undefined, range: Range, fallback: number) {
   if (raw == null || raw.trim() === "") return fallback;
   const n = Number(raw);
-  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+  return Number.isFinite(n) ? fitToRange(n, range) : fallback;
 }
 
 function parseRepeat(raw: string | undefined, fallback: number) {
   if (raw === "inf") return Infinity;
-  return Math.round(parseNum(raw, LIMITS.repeat, fallback));
+  return parseNum(raw, RANGES.repeat, fallback);
 }
 
 function decodeTransition([type, ...f]: string[], fallback: LayerTransition): LayerTransition {
@@ -100,19 +97,19 @@ function decodeTransition([type, ...f]: string[], fallback: LayerTransition): La
   if (type === "s" && nums(2)) {
     return {
       type: "spring",
-      bounce: parseNum(f[0], LIMITS.bounce, 0),
-      visualDuration: parseNum(f[1], LIMITS.visualDuration, 0),
+      bounce: parseNum(f[0], RANGES.bounce, 0),
+      visualDuration: parseNum(f[1], RANGES.visualDuration, 0),
     };
   }
   if (type === "t" && nums(5)) {
     return {
       type: "tween",
-      duration: parseNum(f[0], LIMITS.duration, 0),
+      duration: parseNum(f[0], RANGES.duration, 0),
       ease: [
-        parseNum(f[1], LIMITS.easeX, 0),
-        parseNum(f[2], LIMITS.easeY, 0),
-        parseNum(f[3], LIMITS.easeX, 0),
-        parseNum(f[4], LIMITS.easeY, 0),
+        parseNum(f[1], RANGES.easeX, 0),
+        parseNum(f[2], RANGES.easeY, 0),
+        parseNum(f[3], RANGES.easeX, 0),
+        parseNum(f[4], RANGES.easeY, 0),
       ],
     };
   }
@@ -125,12 +122,12 @@ function decodeLayer(raw: string): AnimationLayer {
   return {
     preset: oneOf(PRESETS, preset, d.preset),
     target: oneOf(TARGETS, target, d.target),
-    stagger: parseNum(stagger, LIMITS.stagger, d.stagger),
+    stagger: parseNum(stagger, RANGES.stagger, d.stagger),
     start: oneOf(STARTS, start, d.start),
     transition: decodeTransition(transition, d.transition),
-    delay: parseNum(delay, LIMITS.delay, d.delay),
+    delay: parseNum(delay, RANGES.delay, d.delay),
     repeat: parseRepeat(repeat, d.repeat),
-    repeatDelay: parseNum(repeatDelay, LIMITS.repeatDelay, d.repeatDelay),
+    repeatDelay: parseNum(repeatDelay, RANGES.repeatDelay, d.repeatDelay),
   };
 }
 
@@ -142,7 +139,8 @@ function decodeColor(raw: string | null, fallback: string) {
 /**
  * Parses editor state from query params. Never throws: unknown params are
  * ignored, malformed or outdated values fall back to the defaults, numbers are
- * clamped to LIMITS and only the first three layers are kept.
+ * fitted into the config's RANGES (the editor panel's) and only the first
+ * three layers are kept.
  */
 export function configFromSearchParams(params: URLSearchParams): AnimatedIconConfig {
   const d = defaultConfig.style;
@@ -151,8 +149,8 @@ export function configFromSearchParams(params: URLSearchParams): AnimatedIconCon
   return {
     trigger: oneOf(TRIGGERS, params.get("trigger"), defaultConfig.trigger),
     style: {
-      size: parseNum(params.get("size"), LIMITS.size, d.size),
-      strokeWidth: parseNum(params.get("stroke"), LIMITS.strokeWidth, d.strokeWidth),
+      size: parseNum(params.get("size"), RANGES.size, d.size),
+      strokeWidth: parseNum(params.get("stroke"), RANGES.strokeWidth, d.strokeWidth),
       absoluteStrokeWidth: abs === "1" ? true : abs === "0" ? false : d.absoluteStrokeWidth,
       color: decodeColor(params.get("color"), d.color),
     },

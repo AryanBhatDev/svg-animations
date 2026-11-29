@@ -1,5 +1,14 @@
 "use client";
-import { type ReactNode, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type ReactNode,
+  type Ref,
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { AnimatedIconConfig } from "@/lib/config";
 import { RotateCcw } from "lucide-react";
 import { AnimatedIcon, type AnimatedIconHandle, type IconNode } from "@/lib/engine";
@@ -31,6 +40,9 @@ const FIT_SHARE = 0.5;
 let savedBackground: Background | null = null;
 let savedZoom: Zoom = "fit";
 
+/** What the editor can ask of the playground (the panel's Replay action). */
+export type PlaygroundHandle = { replay: () => void };
+
 /**
  * The playground: the icon on a light, dark or checkerboard stage, magnified
  * for viewing, with a strip at real sizes underneath. Magnification uses CSS
@@ -38,11 +50,13 @@ let savedZoom: Zoom = "fit";
  * included) and stays crisp; the exported size is never changed.
  */
 export function Playground({
+  ref,
   name,
   nodes,
   config,
   tools,
 }: {
+  ref?: Ref<PlaygroundHandle>;
   name: string;
   nodes: IconNode;
   config: AnimatedIconConfig;
@@ -61,6 +75,11 @@ export function Playground({
     useRef<AnimatedIconHandle>(null),
   ];
   const [stageSide, setStageSide] = useState<number | null>(null);
+
+  function replay() {
+    [mainIcon, ...stripIcons].forEach((icon) => icon.current?.start());
+  }
+  useImperativeHandle(ref, () => ({ replay }));
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
@@ -111,7 +130,7 @@ export function Playground({
         </p>
         <button
           type="button"
-          onClick={() => [mainIcon, ...stripIcons].forEach((icon) => icon.current?.start())}
+          onClick={replay}
           className="absolute top-2 right-2 z-10 inline-flex h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-4 text-sm text-ink transition-[background-color,transform] hover:bg-surface-2 active:scale-[0.97]"
         >
           <RotateCcw aria-hidden="true" className="size-4" />

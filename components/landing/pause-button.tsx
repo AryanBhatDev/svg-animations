@@ -1,19 +1,7 @@
 "use client";
 import { Pause, Play } from "lucide-react";
-import { useState, useSyncExternalStore } from "react";
-
-const QUERY = "(prefers-reduced-motion: reduce)";
-
-function subscribe(callback: () => void) {
-  const query = window.matchMedia(QUERY);
-  query.addEventListener("change", callback);
-  return () => query.removeEventListener("change", callback);
-}
-
-/** Whether the visitor prefers reduced motion (false on the server). */
-export function useReducedMotionPreference() {
-  return useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => false);
-}
+import { useState } from "react";
+import { usePrefersReducedMotion } from "@/lib/engine";
 
 /** Paused state for a group of looping icons; toggling stops or restarts them. */
 export function usePaused(stop: () => void, start: () => void) {
@@ -41,7 +29,8 @@ export function PauseButton({
   label: string;
   className?: string;
 }) {
-  const reduced = useReducedMotionPreference();
+  // The Engine's own preference hook, so this hides exactly when icons rest.
+  const reduced = usePrefersReducedMotion();
   if (reduced) return null;
   return (
     <button

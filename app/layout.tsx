@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { site } from "@/lib/site";
+import { SITE_URL } from "@/lib/site-url";
 import { DEFAULT_THEME, themeScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -17,6 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: `${site.name}: animated Lucide icons for React`,
     template: `%s · ${site.name}`,
