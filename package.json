@@ -3,24 +3,43 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "npm run -s engine:runtime",
     "dev": "next dev",
+    "prebuild": "npm run -s engine:runtime",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "pretest": "npm run -s engine:runtime",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "engine:runtime": "node scripts/generate-runtime-source.mjs",
+    "catalog:aliases": "node scripts/generate-icon-aliases.mjs"
   },
   "dependencies": {
+    "dialkit": "^2.2.1",
+    "lucide-react": "^1.84.0",
+    "lucide-static": "^1.84.0",
+    "motion": "^14.14.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "jsdom": "^31.0.1",
+    "sucrase": "^3.35.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }
