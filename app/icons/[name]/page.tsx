@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getAllIcons, getIcon } from "@/lib/catalog";
+import { componentName } from "@/lib/engine";
+import { Editor } from "./editor";
+
+// Every editor page is fully static. This also makes an unknown icon name a
+// real 404: Next renders the page before responding instead of streaming a
+// fallback shell with a 200 first.
+export const ensureStatic = "navigation";
+
+export function generateStaticParams() {
+  return getAllIcons().map((icon) => ({ name: icon.name }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/icons/[name]">): Promise<Metadata> {
+  const { name } = await params;
+  if (!getIcon(name)) return {};
+  return {
+    title: `${componentName(name)} animated icon`,
+    description: `Animate the Lucide ${name} icon and copy a self-contained React component.`,
+  };
+}
+
+export default async function IconPage({ params }: PageProps<"/icons/[name]">) {
+  const { name } = await params;
+  const icon = getIcon(name);
+  if (!icon) notFound();
+
+  return <Editor name={icon.name} nodes={icon.nodes} />;
+}
