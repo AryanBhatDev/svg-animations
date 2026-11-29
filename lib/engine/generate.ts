@@ -87,6 +87,8 @@ function literal(value: unknown): string {
     );
     return `{\n${entries.join(",\n")},\n}`;
   }
+  // JSON has no Infinity (an endless repeat); it would print null.
+  if (value === Infinity) return "Infinity";
   return JSON.stringify(value);
 }
 
@@ -153,10 +155,12 @@ ${importLines(language)}
 export const ${Name}Config${typed ? ": AnimatedIconConfig" : ""} = ${literal(config)};
 
 export const ${Name} = forwardRef${typed ? "<AnimatedIconHandle, AnimatedIconProps>" : ""}(function ${Name}(props, ref) {
-  const { svgProps } = useAnimatedIcon(${Name}Config, props, ref);
+  const { svgProps, layers } = useAnimatedIcon(${Name}Config, props, ref);
   return (
     <motion.svg {...svgProps}>
+      <LayerGroups layers={layers}>
 ${shapeMarkup(nodes)}
+      </LayerGroups>
     </motion.svg>
   );
 });
