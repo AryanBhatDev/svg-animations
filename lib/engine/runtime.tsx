@@ -274,52 +274,82 @@ export function useAnimatedIcon(
 
     const layers = config.layers;
     const trigger = config.trigger;
-    const playLayer = (layer: AnimationLayer, index: number) => {
-      const preset = PRESETS[layer.preset] ?? PRESETS.draw;
-      const targets: Element[] = preset.shape
+    const current = () => run.current === thisRun;
+    let animated = false;
+
+    // What a layer animates: the shapes for draw and fade, otherwise its own
+    // group (whole) or its group around each shape (parts).
+    const targetsOf = (layer: AnimationLayer, index: number): Element[] =>
+      (PRESETS[layer.preset] ?? PRESETS.draw).shape
         ? Array.from(parts)
         : Array.from(
             scope.current?.querySelectorAll(
               layer.target === "parts" ? `[data-part="${index}"]` : `[data-layer="${index}"]`,
             ) ?? [],
           );
+
+    // Every layer starts from rest, even one that an earlier run (replayed or
+    // stopped partway) left mid-animation, so a layer waiting for its turn
+    // never sits frozen where it was left.
+    layers.forEach((layer, index) => {
+      const rest: Keyframes = {};
+      for (const [key, values] of Object.entries((PRESETS[layer.preset] ?? PRESETS.draw).keyframes)) {
+        rest[key] = [values[values.length - 1]];
+      }
+      targetsOf(layer, index).forEach((target) => animate(target, rest, { duration: 0 }));
+    });
+
+    // Plays one pass of a layer over all of its targets (staggered for parts)
+    // and resolves once every target has finished it.
+    const playPass = (layer: AnimationLayer, targets: Element[], delay: number) => {
       const gap = layer.target === "parts" ? layer.stagger : 0;
-      return targets.map((target, i) => {
-        const [keyframes, transition] = motionFor(preset.keyframes, layer.transition, {
-          delay: layer.delay + i * gap,
-          repeat: layer.repeat,
-          repeatDelay: layer.repeatDelay,
-        });
+      const preset = PRESETS[layer.preset] ?? PRESETS.draw;
+      const pass = targets.map((target, i): AnimationPlaybackControls => {
+        const [keyframes, transition] = motionFor(preset.keyframes, layer.transition, { delay: delay + i * gap });
         const controls = animate(target, keyframes, transition);
         running.current.push(controls);
+        animated = true;
         return controls;
       });
+      return Promise.all(pass.map((controls) => controls.finished)).then(() => {
+        running.current = running.current.filter((controls) => !pass.includes(controls));
+      });
     };
-    const finished = (controls: AnimationPlaybackControls[]) => Promise.all(controls.map((c) => c.finished));
-    const played: AnimationPlaybackControls[] = [];
 
-    // Plays layer `from` and every "together" layer that follows it. The next
-    // "after" layer waits for the one right before it to complete.
-    const playFrom = (from: number) => {
-      if (run.current !== thisRun) return;
-      let index = from;
-      let previous: AnimationPlaybackControls[];
-      do {
-        previous = playLayer(layers[index], index);
-        played.push(...previous);
-        index += 1;
-      } while (index < layers.length && layers[index].start === "together");
-
-      if (index < layers.length) {
-        finished(previous).then(() => playFrom(index));
-      } else if (trigger === "loop" && played.length) {
-        // A loop starts over once the whole sequence has finished.
-        finished(played).then(() => {
-          if (run.current === thisRun) latestStart.current();
-        });
+    // Repeats are played here rather than by Motion, per target: each pass of
+    // the layer (every part, staggered) completes before the next one starts,
+    // so no part starts over while the others are still playing.
+    const playLayer = async (layer: AnimationLayer, index: number) => {
+      const targets = targetsOf(layer, index);
+      if (!targets.length) return;
+      for (let pass = 0; pass <= layer.repeat && current(); pass += 1) {
+        if (pass > 0 && layer.repeatDelay > 0) {
+          // The icon holds its resting (final) state between passes.
+          await new Promise((resolve) => setTimeout(resolve, layer.repeatDelay * 1000));
+          if (!current()) return;
+        }
+        await playPass(layer, targets, pass === 0 ? layer.delay : 0);
       }
     };
-    if (layers.length) playFrom(0);
+
+    // Starts each layer in order: a "together" layer at once, with the one
+    // before it; an "after" layer once the layer right before it (repeats
+    // included) has completed. Resolves when every layer has completed.
+    const playAll = async () => {
+      const playing: Promise<void>[] = [];
+      for (let index = 0; index < layers.length; index += 1) {
+        if (index > 0 && layers[index].start === "after") await playing[index - 1];
+        if (!current()) return;
+        playing.push(playLayer(layers[index], index));
+      }
+      await Promise.all(playing);
+    };
+
+    playAll().then(() => {
+      // A loop starts over once the whole sequence has finished (and only if
+      // there was something to play, or it would start over endlessly).
+      if (trigger === "loop" && animated && current()) latestStart.current();
+    });
   }, [animate, config.layers, config.trigger, reducedMotion, scope, stop]);
 
   useImperativeHandle(ref, () => ({ start, stop }), [start, stop]);

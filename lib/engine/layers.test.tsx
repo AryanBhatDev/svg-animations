@@ -165,6 +165,26 @@ describe("Engine: sequencing layers", () => {
     expect(readings.every((p) => p.scale === 1)).toBe(true);
   });
 
+  it.each([
+    ["replayed", (icon: { start: () => void }) => icon.start()],
+    ["stopped and started", (icon: { start: () => void; stop: () => void }) => (icon.stop(), icon.start())],
+  ])("starts the sequence over from rest when %s partway through a later layer", async (_, restart) => {
+    const icon = await renderTurnThenPop("after");
+
+    icon.start();
+    const first = await sample(icon.read, 350);
+    expect(first.at(-1)!.scale).toBeLessThan(1);
+    restart(icon);
+    const again = await sample(icon.read, 600);
+
+    // The pop waits for the turn again, at rest, instead of where it was left.
+    const turning = again.filter((p) => p.rotate < 360);
+    expect(turning.some((p) => p.rotate > 0)).toBe(true);
+    expect(turning.every((p) => p.scale === 1)).toBe(true);
+    expect(again.some((p) => p.rotate === 360 && p.scale < 0.9)).toBe(true);
+    expect(again.at(-1)).toEqual({ rotate: 360, scale: 1, x: 0, y: 0 });
+  });
+
   it("loops the whole sequence, not just the first layer", async () => {
     const { start, stop, read } = await renderTurnThenPop("after", { trigger: "loop" });
 
@@ -176,6 +196,38 @@ describe("Engine: sequencing layers", () => {
     expect(restarts).toBeGreaterThanOrEqual(1);
     // Each turn waits for the pop before it: the icon never turns and pops at once.
     expect(readings.every((p) => p.rotate === 360 || p.rotate === 0 || p.scale === 1)).toBe(true);
+  });
+});
+
+describe("Engine: ordering 'after' layers", () => {
+  // Three layers that are easy to tell apart on the bell: a turn, a pop and a float.
+  const turn = layer({ preset: "rotate", transition: linear(0.1) });
+  const pop = layer({ preset: "pop", start: "after", transition: linear(0.1) });
+  const float = layer({ preset: "float", start: "after", transition: linear(0.1) });
+
+  /** Which layers are visibly mid-animation in a reading of the bell's pose. */
+  function playing(p: Pose) {
+    return [p.rotate > 0 && p.rotate < 360, p.scale < 1, p.y < 0].flatMap((active, i) => (active ? [i] : []));
+  }
+
+  it.each([
+    ["2 layers", [turn, pop]],
+    ["3 layers", [turn, pop, float]],
+    ["2 repeating layers", [{ ...turn, repeat: 1 }, { ...pop, repeat: 1 }]],
+    ["3 repeating layers", [{ ...turn, repeat: 1 }, { ...pop, repeat: 2 }, { ...float, repeat: 1 }]],
+  ])("plays %s strictly one after the other, every loop", async (_, layers) => {
+    const { shapes, start, stop } = await renderIcon("bell", { trigger: "loop", layers });
+    const cycle = layers.reduce((total, l) => total + 0.1 * (l.repeat + 1), 0);
+
+    start();
+    const readings = await sample(() => playing(pose(shapes[0])), cycle * 2.5 * 1000);
+    stop();
+
+    // Never two at once, and always in layer order: 0, 1, (2,) 0, 1, ...
+    for (const active of readings) expect(active.length).toBeLessThanOrEqual(1);
+    const order = readings.flat().filter((index, i, all) => i === 0 || index !== all[i - 1]);
+    expect(order).toEqual(order.map((_, i) => i % layers.length));
+    expect(order.length).toBeGreaterThanOrEqual(layers.length * 2);
   });
 });
 
@@ -200,4 +252,56 @@ describe("Engine: stacked layers in the exported code", () => {
     expect(preview.innerHTML).toBe(exported.innerHTML);
     expect(exports.InboxConfig).toEqual(config);
   });
+});
+
+describe("Engine: repeat cycles", () => {
+  /** How much of a shape's stroke is drawn, 0..1, read from its dash pattern. */
+  function drawn(el: Element): number {
+    const dash = el.getAttribute("stroke-dasharray");
+    return dash === null ? 1 : parseFloat(dash);
+  }
+
+  /**
+   * Counts the times the icon started drawing again, checking each one: the
+   * whole icon had just finished (every part fully drawn in the reading
+   * before) and every part starts over together (no part snaps back alone).
+   */
+  function cycleStarts(readings: number[][]) {
+    let starts = 0;
+    readings.forEach((parts, i) => {
+      if (i === 0) return;
+      const dropped = parts.map((value, part) => value < readings[i - 1][part] - 0.05);
+      if (!dropped.some(Boolean)) return;
+      expect(readings[i - 1]).toEqual(parts.map(() => 1));
+      expect(dropped).toEqual(parts.map(() => true));
+      starts += 1;
+    });
+    return starts;
+  }
+
+  // A staggered draw of database's three parts: the last part starts 0.2s
+  // after the first, so a part repeating on its own would start over while
+  // the others are still drawing.
+  const staggeredDraw = layer({ preset: "draw", target: "parts", stagger: 0.1, transition: linear(0.15) });
+
+  it.each([
+    ["a repeat count", { trigger: "manual", layers: [{ ...staggeredDraw, repeat: 2 }] }],
+    ["repeat forever", { trigger: "manual", layers: [{ ...staggeredDraw, repeat: Infinity }] }],
+    ["the loop trigger", { trigger: "loop", layers: [staggeredDraw] }],
+  ] satisfies [string, Partial<AnimatedIconConfig>][])(
+    "finishes every part before starting over with %s",
+    async (_, config) => {
+      const { shapes, start, stop } = await renderIcon("database", config);
+      expect(shapes).toHaveLength(3);
+
+      start();
+      const readings = await sample(() => shapes.map(drawn), 1100);
+      stop();
+
+      // The first pass starts from the drawn icon at rest, then each repeat.
+      // A repeat count of 2 plays exactly three passes; the others keep going.
+      if (config.layers[0].repeat === 2) expect(cycleStarts(readings)).toBe(3);
+      else expect(cycleStarts(readings)).toBeGreaterThanOrEqual(3);
+    },
+  );
 });
