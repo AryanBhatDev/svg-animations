@@ -33,7 +33,7 @@ export default async function DocsPage() {
   return (
     <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-16 lg:py-16">
       <nav aria-label="On this page" className="hidden lg:block">
-        <ul className="sticky top-[calc(3.5rem+4rem)] flex flex-col">
+        <ul className="sticky top-[calc(var(--header-h)+4rem)] flex flex-col">
           {SECTIONS.map(({ id, label }) => (
             <li key={id}>
               <a
@@ -177,7 +177,7 @@ export default async function DocsPage() {
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-line py-10">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6 border-t border-line py-10">
       <h2 id={`${id}-title`} className="mb-4 text-xl font-semibold tracking-tight">
         {title}
       </h2>

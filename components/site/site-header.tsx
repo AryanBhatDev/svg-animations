@@ -5,14 +5,16 @@ import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
   return (
-    <header className="nav sticky top-0 z-40 border-b border-line bg-bg">
+    // Exactly --header-h tall, border included: every offset under the
+    // header (scroll padding, sticky tops) is built from that one token.
+    <header className="nav sticky top-0 z-40 h-(--header-h) border-b border-line bg-bg">
       <a
         href="#main"
         className="sr-only rounded-lg bg-accent text-sm font-medium text-accent-ink focus:not-sr-only focus:absolute focus:top-2 focus:left-4 focus:z-50 focus:inline-flex focus:h-10 focus:items-center focus:px-4"
       >
         Skip to content
       </a>
-      <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-4 sm:px-6">
+      <div className="mx-auto flex h-full w-full max-w-7xl items-center gap-2 px-4 sm:px-6">
         <Link
           href="/"
           className="mr-auto inline-flex h-11 items-center rounded-lg text-lg font-semibold tracking-tight text-ink"

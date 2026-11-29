@@ -278,7 +278,7 @@ export function IconListDialog({ current }: { current: string }) {
         onClose={() => setOpen(false)}
         className="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink backdrop:bg-black/50 open:flex open:flex-col"
       >
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
+        <div className="flex h-(--header-h) shrink-0 items-center justify-between border-b border-line px-4">
           <h2 className="text-sm font-medium">Icons</h2>
           <button
             type="button"
