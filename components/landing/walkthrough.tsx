@@ -13,7 +13,8 @@ import {
   type Trigger,
 } from "@/lib/engine";
 import { WALKTHROUGH, walkthroughConfig } from "@/lib/landing";
-import { installCommand, PACKAGE_MANAGERS, type PackageManager } from "@/lib/registry";
+import { installCommand, installsByName, namespaceCommand, PACKAGE_MANAGERS, type PackageManager } from "@/lib/registry";
+import { useSiteUrl } from "@/lib/registry/use-site-url";
 import { editorHref } from "@/lib/url-state";
 
 type IconName = (typeof WALKTHROUGH.icons)[number];
@@ -34,7 +35,10 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
   const [way, setWay] = useState<Way>("cli");
   const [pm, setPm] = useState<PackageManager>("npm");
   const config = useMemo(() => walkthroughConfig(preset, trigger), [preset, trigger]);
-  const command = installCommand({ name, config }, pm);
+  const siteUrl = useSiteUrl();
+  const command = installCommand({ name, config, siteUrl }, pm);
+  // The default config installs by name, which needs the namespace once.
+  const setup = installsByName(config) ? namespaceCommand(pm, siteUrl) : undefined;
   const fileName = `${componentName(name)}.tsx`;
 
   // The generated file for the current picks, kept per pick.
@@ -141,13 +145,24 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
           )}
           <span className="ml-auto">
             <CopyButton
-              text={way === "cli" ? command : (code ?? "")}
+              text={way === "cli" ? (setup ? `${setup}\n${command}` : command) : (code ?? "")}
               label={way === "cli" ? "install command" : fileName}
             />
           </span>
         </div>
         {way === "cli" ? (
           <div className="walk-cli">
+            {setup && (
+              <pre tabIndex={0} aria-label="Registry setup command" className="walk-code walk-code--cli walk-code--setup">
+                <code>
+                  <span className="text-muted">{"# Once per project\n"}</span>
+                  <span className="text-muted" aria-hidden="true">
+                    ${" "}
+                  </span>
+                  {setup}
+                </code>
+              </pre>
+            )}
             <pre tabIndex={0} aria-label="Install command" className="walk-code walk-code--cli">
               <code>
                 <span className="text-muted" aria-hidden="true">

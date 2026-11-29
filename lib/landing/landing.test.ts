@@ -40,10 +40,10 @@ describe("the icon wall", () => {
 describe("the walkthrough", () => {
   const site = "https://quiver.test";
 
-  it("starts on the default config, so its install command has no query", () => {
+  it("starts on the default config, so it installs by its namespaced name", () => {
     const config = walkthroughConfig(WALKTHROUGH.presets[0], WALKTHROUGH.triggers[0]);
     expect(installCommand({ name: WALKTHROUGH.icons[0], config, siteUrl: site })).toBe(
-      `npx shadcn@latest add https://quiver.test/r/${WALKTHROUGH.icons[0]}.json`,
+      `npx shadcn@latest add @quiver-svg/${WALKTHROUGH.icons[0]}`,
     );
   });
 
