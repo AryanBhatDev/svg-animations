@@ -100,22 +100,61 @@ const SHAPES = "path, circle, ellipse, line, polygon, polyline, rect";
 
 type Keyframes = Record<string, number[]>;
 
+type PresetMotion = {
+  /** Draw and fade act on the shapes themselves, never on a group. */
+  shape?: true;
+  keyframes: Keyframes;
+  /**
+   * Values that finish early, as a share of the layer's duration. They always
+   * ease out (a spring's bounce means nothing to them).
+   */
+  lead?: Record<string, number>;
+};
+
 /**
  * What each preset animates. "Shape" presets always act on the individual
  * shapes; transform presets move the layer's group (whole icon) or each
  * shape (parts). Every preset ends where it starts: the icon at rest.
  */
-const PRESETS: Record<Preset, { shape?: true; keyframes: Keyframes }> = {
-  draw: { shape: true, keyframes: { pathLength: [0, 1], opacity: [0, 1] } },
+const PRESETS: Record<Preset, PresetMotion> = {
+  draw: {
+    shape: true,
+    // Motion's default gap (1 - pathLength) starts the next dash exactly at the
+    // stroke's far end, where the round line cap shows a dot before the line
+    // gets there. A gap longer than the stroke keeps that dash off it entirely.
+    keyframes: { pathLength: [0, 1], pathSpacing: [2, 2], opacity: [0, 1] },
+    // Hidden at the start (a zero-length dash still shows its round cap), then
+    // quickly at full strength, so the line draws on rather than fading in.
+    lead: { opacity: 0.25 },
+  },
   fade: { shape: true, keyframes: { opacity: [0, 1] } },
   rotate: { keyframes: { rotate: [0, 360] } },
   pop: { keyframes: { scale: [0, 1] } },
   pulse: { keyframes: { scale: [1, 1.15, 1] } },
   bounce: { keyframes: { y: [0, -4, 0, -1.5, 0] } },
   float: { keyframes: { y: [0, -2, 0] } },
-  shake: { keyframes: { x: [0, -1.5, 1.5, -1.5, 1.5, 0] } },
-  wiggle: { keyframes: { rotate: [0, -12, 10, -6, 4, 0] } },
+  // Swings pass through rest, so each one can speed up into it (see swingEase).
+  shake: { keyframes: { x: [0, -1.5, 0, 1.5, 0, -1.5, 0, 1.5, 0] } },
+  wiggle: { keyframes: { rotate: [0, -12, 0, 10, 0, -6, 0, 4, 0] } },
 };
+
+type Ease = [number, number, number, number];
+
+/**
+ * The easing for each leg of a preset that goes out and back. A leg away
+ * from rest eases into its peak with the layer's curve; a leg back towards
+ * rest plays that curve in reverse, so it speeds up as it returns (a ball
+ * falling back to the floor, a pendulum swinging through the bottom). The
+ * last leg settles at rest with the layer's curve.
+ */
+function swingEase(values: number[], ease: Ease): Ease[] {
+  const [x1, y1, x2, y2] = ease;
+  const reversed: Ease = [1 - x2, 1 - y2, 1 - x1, 1 - y1];
+  const rest = values[0];
+  return values
+    .slice(1)
+    .map((value, i, legs) => (value === rest && i < legs.length - 1 ? reversed : ease));
+}
 
 /**
  * The keyframes and transition Motion should play for a preset. A spring can
@@ -125,12 +164,26 @@ const PRESETS: Record<Preset, { shape?: true; keyframes: Keyframes }> = {
  * bounce decides how much it swings back and forth before settling.
  */
 function motionFor(
-  keyframes: Keyframes,
+  { keyframes, lead = {} }: PresetMotion,
   transition: LayerTransition,
   timing: Transition,
 ): [Keyframes, Transition] {
-  if (transition.type === "tween") {
-    return [keyframes, { type: "tween", duration: transition.duration, ease: transition.ease, ...timing }];
+  const tween = transition.type === "tween";
+  const perValue: Record<string, Transition> = {};
+  for (const [key, share] of Object.entries(lead)) {
+    perValue[key] = {
+      type: "tween",
+      duration: share * (tween ? transition.duration : transition.visualDuration),
+      ease: tween ? transition.ease : "easeOut",
+      ...timing,
+    };
+  }
+  if (tween) {
+    const base: Transition = { type: "tween", duration: transition.duration, ease: transition.ease, ...timing };
+    for (const [key, values] of Object.entries(keyframes)) {
+      if (values.length > 2) perValue[key] = { ...base, ease: swingEase(values, transition.ease) };
+    }
+    return [keyframes, { ...base, ...perValue }];
   }
   const spring: Transition = {
     type: "spring",
@@ -139,7 +192,6 @@ function motionFor(
     ...timing,
   };
   const out: Keyframes = {};
-  const perValue: Record<string, Transition> = {};
   for (const [key, values] of Object.entries(keyframes)) {
     if (values.length <= 2) {
       out[key] = values;
@@ -305,7 +357,7 @@ export function useAnimatedIcon(
       const gap = layer.target === "parts" ? layer.stagger : 0;
       const preset = PRESETS[layer.preset] ?? PRESETS.draw;
       const pass = targets.map((target, i): AnimationPlaybackControls => {
-        const [keyframes, transition] = motionFor(preset.keyframes, layer.transition, { delay: delay + i * gap });
+        const [keyframes, transition] = motionFor(preset, layer.transition, { delay: delay + i * gap });
         const controls = animate(target, keyframes, transition);
         running.current.push(controls);
         animated = true;
