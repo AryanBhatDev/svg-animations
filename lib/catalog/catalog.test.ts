@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { getAllIcons, getCategories, getIcon } from "@/lib/catalog";
+import { featuredIconNames } from "@/lib/catalog/featured";
+
+describe("featured icons", () => {
+  it("names only icons in the catalog, once each", () => {
+    for (const name of featuredIconNames) expect(getIcon(name), name).toBeDefined();
+    expect(new Set(featuredIconNames).size).toBe(featuredIconNames.length);
+  });
+});
 
 describe("icon catalog categories", () => {
   it("lists Lucide's categories by title", () => {
