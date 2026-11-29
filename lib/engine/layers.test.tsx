@@ -91,5 +91,113 @@ describe("Engine: stacked transforms", () => {
       expect(readings.at(-1)).toEqual(shapes.map(() => 720));
     },
   );
+});
 
+describe("Engine: sequencing layers", () => {
+  /** A linear quarter-second full turn of the icon, then a pop. */
+  async function renderTurnThenPop(start: AnimationLayer["start"], config: Partial<AnimatedIconConfig> = {}) {
+    const icon = await renderIcon("bell", {
+      layers: [
+        layer({ preset: "rotate", transition: linear(0.25) }),
+        layer({ preset: "pop", start, transition: linear(0.25) }),
+      ],
+      ...config,
+    });
+    return { ...icon, read: () => pose(icon.shapes[0]) };
+  }
+
+  it("starts a layer set to 'together' at the same time as the previous one", async () => {
+    const { start, read } = await renderTurnThenPop("together");
+
+    start();
+    const readings = await sample(read, 400);
+
+    expect(readings.some((p) => p.rotate > 0 && p.rotate < 360 && p.scale < 1)).toBe(true);
+  });
+
+  it("starts a layer set to 'after' once the previous one completes", async () => {
+    const { start, read } = await renderTurnThenPop("after");
+
+    start();
+    const readings = await sample(read, 700);
+
+    const turning = readings.filter((p) => p.rotate < 360);
+    expect(turning.some((p) => p.rotate > 0)).toBe(true);
+    expect(turning.every((p) => p.scale === 1)).toBe(true);
+    expect(readings.some((p) => p.rotate === 360 && p.scale < 0.9)).toBe(true);
+    expect(readings.at(-1)).toEqual({ rotate: 360, scale: 1, x: 0, y: 0 });
+  });
+
+  it("starts a 'together' layer with the 'after' layer before it", async () => {
+    const { shapes, start } = await renderIcon("bell", {
+      layers: [
+        layer({ preset: "rotate", transition: linear(0.25) }),
+        layer({ preset: "pop", start: "after", transition: linear(0.25) }),
+        layer({ preset: "float", start: "together", transition: linear(0.25) }),
+      ],
+    });
+
+    start();
+    const readings = await sample(() => pose(shapes[0]), 700);
+
+    expect(readings.filter((p) => p.rotate < 360).every((p) => p.y === 0)).toBe(true);
+    expect(readings.some((p) => p.scale < 1 && p.y < 0)).toBe(true);
+  });
+
+  it("plays the whole sequence from a single trigger", async () => {
+    const { svg, read } = await renderTurnThenPop("after", { trigger: "hover" });
+
+    await userEvent.hover(svg);
+    const readings = await sample(read, 700);
+
+    expect(readings.some((p) => p.rotate > 0 && p.rotate < 360)).toBe(true);
+    expect(readings.some((p) => p.rotate === 360 && p.scale < 0.9)).toBe(true);
+  });
+
+  it("never starts the layers still waiting when stopped", async () => {
+    const { start, stop, read } = await renderTurnThenPop("after");
+
+    start();
+    await sample(read, 100);
+    stop();
+    const readings = await sample(read, 500);
+
+    expect(readings.every((p) => p.scale === 1)).toBe(true);
+  });
+
+  it("loops the whole sequence, not just the first layer", async () => {
+    const { start, stop, read } = await renderTurnThenPop("after", { trigger: "loop" });
+
+    start();
+    const readings = await sample(read, 1100);
+    stop();
+
+    const restarts = readings.filter((p, i) => i > 0 && p.rotate < readings[i - 1].rotate - 1).length;
+    expect(restarts).toBeGreaterThanOrEqual(1);
+    // Each turn waits for the pop before it: the icon never turns and pops at once.
+    expect(readings.every((p) => p.rotate === 360 || p.rotate === 0 || p.scale === 1)).toBe(true);
+  });
+});
+
+describe("Engine: stacked layers in the exported code", () => {
+  it("renders the same nested groups in the playground as the exported component", async () => {
+    const icon = getIcon("inbox")!;
+    const config: AnimatedIconConfig = {
+      ...defaultConfig,
+      layers: [
+        layer({ preset: "draw", target: "parts", stagger: 0.1 }),
+        layer({ preset: "wiggle", target: "parts", start: "after" }),
+        layer({ preset: "pop", target: "whole" }),
+      ],
+    };
+    const source = await generateComponent({ name: "inbox", nodes: icon.nodes, config });
+    const { exports } = compileComponent(source);
+    const Inbox = exports.Inbox as ComponentType;
+
+    const exported = render(<Inbox />).container;
+    const preview = render(<AnimatedIcon nodes={icon.nodes} defaults={config} />).container;
+
+    expect(preview.innerHTML).toBe(exported.innerHTML);
+    expect(exports.InboxConfig).toEqual(config);
+  });
 });

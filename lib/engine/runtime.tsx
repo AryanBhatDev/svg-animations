@@ -254,7 +254,8 @@ export function useAnimatedIcon(
     const parts = scope.current?.querySelectorAll<SVGElement>(SHAPES);
     if (!parts?.length) return;
 
-    config.layers.forEach((layer, index) => {
+    const { layers } = config;
+    const playLayer = (layer: AnimationLayer, index: number) => {
       const preset = PRESETS[layer.preset] ?? PRESETS.draw;
       const targets: Element[] = preset.shape
         ? Array.from(parts)
@@ -264,21 +265,42 @@ export function useAnimatedIcon(
             ) ?? [],
           );
       const gap = layer.target === "parts" ? layer.stagger : 0;
-      targets.forEach((target, i) => {
+      return targets.map((target, i) => {
         const [keyframes, transition] = motionFor(preset.keyframes, layer.transition, {
           delay: layer.delay + i * gap,
           repeat: layer.repeat,
           repeatDelay: layer.repeatDelay,
         });
-        running.current.push(animate(target, keyframes, transition));
+        const controls = animate(target, keyframes, transition);
+        running.current.push(controls);
+        return controls;
       });
-    });
+    };
+    const finished = (controls: AnimationPlaybackControls[]) => Promise.all(controls.map((c) => c.finished));
+    const played: AnimationPlaybackControls[] = [];
 
-    if (config.trigger === "loop" && running.current.length) {
-      Promise.all(running.current.map((controls) => controls.finished)).then(() => {
-        if (run.current === thisRun) latestStart.current();
-      });
-    }
+    // Plays layer `from` and every "together" layer that follows it. The next
+    // "after" layer waits for the one right before it to complete.
+    const playFrom = (from: number) => {
+      if (run.current !== thisRun) return;
+      let index = from;
+      let previous: AnimationPlaybackControls[];
+      do {
+        previous = playLayer(layers[index], index);
+        played.push(...previous);
+        index += 1;
+      } while (index < layers.length && layers[index].start === "together");
+
+      if (index < layers.length) {
+        finished(previous).then(() => playFrom(index));
+      } else if (config.trigger === "loop" && played.length) {
+        // A loop starts over once the whole sequence has finished.
+        finished(played).then(() => {
+          if (run.current === thisRun) latestStart.current();
+        });
+      }
+    };
+    if (layers.length) playFrom(0);
   }, [animate, config.layers, config.trigger, reducedMotion, scope, stop]);
 
   useImperativeHandle(ref, () => ({ start, stop }), [start, stop]);
@@ -290,6 +312,8 @@ export function useAnimatedIcon(
   // Switching to reduced motion mid-animation jumps straight to the end.
   useEffect(() => {
     if (!reducedMotion) return;
+    // Layers still waiting for their turn never start.
+    run.current += 1;
     running.current.forEach((controls) => controls.complete());
     running.current = [];
   }, [reducedMotion]);
