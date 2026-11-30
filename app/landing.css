@@ -546,7 +546,12 @@
   color: var(--ink);
 }
 
-/* At 640-1023 the steps sit side by side over the panel. */
+/* At 640-1023 the steps sit over the panel. Each control row fills its
+   column, so nothing wraps into a ragged second line: the switches become
+   full-width rows of equal buttons, the six icons an even grid. From 900
+   the three steps fit side by side (icons in two rows of three); below it
+   picking and tuning share a row (icons in one row) and installing goes
+   under both. */
 @media (min-width: 640px) and (max-width: 1023px) {
   .steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -563,8 +568,37 @@
     font-size: 15px;
   }
 
+  .steps .step-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steps .step-row[role="group"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .steps .step-row .pick {
+    width: auto;
+  }
+
   .steps .segmented > button {
-    padding-inline: 8px;
+    flex: 1 1 0;
+    padding-inline: 4px;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 899px) {
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .steps > li:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .steps .step-row[role="group"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
   }
 }
 
