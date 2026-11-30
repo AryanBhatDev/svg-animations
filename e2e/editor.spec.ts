@@ -249,12 +249,14 @@ test("Reset layer restores only that layer", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("a shared link with several layers opens in one go, with no console error", async ({ page }) => {
+// Tagged @dev: it also runs against `next dev` (see playwright.config.ts).
+test("a shared link with several layers opens in one go, with no console error", { tag: "@dev" }, async ({ page }) => {
   const draw = "draw_parts_0.08_after_0_0_0_t_0.5_0.22_1_0.36_1";
   const rotate = "rotate_whole_0_together_0_0_0_s_0.3_0.5";
   const pop = "pop_whole_0_after_0.2_inf_1_s_0.4_0.3";
-  // Any console error counts: React's dev warnings (flushSync from inside a
-  // lifecycle) as well as DialKit tripping over a control with no value.
+  // Any console error counts: React's dev-only warnings (flushSync from inside
+  // a lifecycle; only the @dev run sees those) as well as DialKit tripping over
+  // a control with no value.
   const errors: string[] = [];
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
