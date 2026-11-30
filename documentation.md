@@ -1,0 +1,751 @@
+# Quiver: how it is built
+
+Quiver lets you animate any of the 2,151 Lucide icons with live dials and take the result away as one self-contained React file. You can copy the file or install it with the shadcn CLI from the `@quiver-svg` registry that the site serves itself. Production home: **https://quiver-svg.com** (not deployed yet, see [Hosting and DNS](#7-hosting-and-dns-for-quiver-svgcom)).
+
+This document is for a developer who did not write the code. Every claim in it was checked against the code on `quiver-v1`. The Vitest suite (295 tests), the Playwright suite (68 tests, including the `next dev` project) and `npm run build` were run to confirm them, after the round-3 review fixes were merged.
+
+## Contents
+
+1. [Overview, stack and repo map](#1-overview-stack-and-repo-map)
+2. [Icon data: why nothing is downloaded per icon](#2-icon-data-why-nothing-is-downloaded-per-icon)
+3. [The animation config and its URL format](#3-the-animation-config-and-its-url-format)
+4. [The Engine](#4-the-engine)
+5. [Pages and flows](#5-pages-and-flows)
+6. [Distribution: the shadcn registry](#6-distribution-the-shadcn-registry)
+7. [Hosting and DNS for quiver-svg.com](#7-hosting-and-dns-for-quiver-svgcom)
+8. [Visual system and theming](#8-visual-system-and-theming)
+9. [Testing, scripts and maintenance](#9-testing-scripts-and-maintenance)
+10. [Decisions, limitations and open items](#10-decisions-limitations-and-open-items)
+
+---
+
+## 1. Overview, stack and repo map
+
+### What it does
+
+- **`/`** is the landing page. It has a live mini-editor, a wall of animated icons, a pick-tune-install walkthrough and a stacked-layers showcase.
+- **`/icons`** is the browser: every icon, with search, categories and hover previews.
+- **`/icons/<name>`** is the editor: an icon list, a playground, a DialKit control panel and the install/code section.
+- **`/docs`** is the reference for the generated component.
+- **`/r/*`** is the shadcn registry: a JSON index plus one generated component per icon, optionally tuned by query params.
+
+The exported file renders the icon's real SVG shapes inline. Its only imports are `react` and `motion/react`. DialKit and lucide-react are never part of it.
+
+### Stack (from `package.json`)
+
+| Package | Version | Role |
+|---|---|---|
+| `next` | 16.4.6 | App Router, Turbopack, `cacheComponents` + `partialPrefetching` on |
+| `react` / `react-dom` | 19.3.0 | |
+| `motion` | ^14.14.0 | Animation runtime (`motion/react`), also the exported file's only dependency |
+| `lucide-static` | ^1.84.0 | Icon shapes (`icon-nodes.json`) and tags (`tags.json`) |
+| `lucide-react` | ^1.84.0 | Source of aliases (build script only), plus the site's own UI icons |
+| `dialkit` | ^2.2.1 | Control panel in the editor and the landing hero |
+| `prettier` | ^3.10.1 | Formats generated code, in the browser and on the server |
+| `sugar-high` | ^2.7.0 | Syntax highlighting (about 10 kB, synchronous) |
+| `tailwindcss` / `@tailwindcss/turbopack` | 4.3.3 | Styling |
+| `typescript` | ^5 | |
+| `vitest` | ^5.1.2 (jsdom ^31.0.1, Testing Library) | Unit tests at public seams |
+| `@playwright/test` | ^1.65.1 | End-to-end tests against a production build |
+| `sucrase` | ^3.35.1 | TS to JS for the runtime snapshot and the test compiler |
+| `eslint` / `eslint-config-next` | ^9 / 16.4.6 | Lint |
+
+Node 20 or newer is needed. Local runs used Node 24.18.
+
+### Repo map
+
+```
+app/
+  layout.tsx            Root layout: fonts, theme script, sticky header, <main>, footer, metadataBase
+  globals.css           The whole visual system (tokens, Tailwind theme, .btn/.card/.code-block…)
+  landing.css           Landing-only layout and motion (hero entrance, sections, close)
+  page.tsx              Landing page (server): picks icon shapes from the catalog, renders client demos
+  icons/
+    page.tsx            /icons (server): passes the full catalog to the browser component
+    icon-browser.tsx    Search, categories, featured row, virtualized grid, hover previews
+    [name]/
+      page.tsx          /icons/<name> (server): generateStaticParams for every icon, 404s unknown names
+      editor.tsx        The editor: layout, DialKit wiring, URL hydration, reset
+      panel.ts          Config <-> DialKit controls (style, trigger, layer folders, actions)
+      playground.tsx    Stage, background, zoom, real-size strip, Replay/Reset
+      icon-list.tsx     Virtualized sidebar (list/grid), phone dialog
+      icon-index.ts     Lazy chunk: every icon's name, tags and aliases (search data)
+      icon-glyphs.ts    Lazy chunk: every icon's shapes (sidebar glyphs)
+      code-section.tsx  Installation (CLI | Manual) and Usage
+  docs/                 /docs page, scroll-spy nav, registry install block, live trigger demos
+  r/
+    [item]/route.ts     GET /r/<icon>.json?<params>: one registry item, generated per request
+    registry.json/route.ts  GET /r/registry.json: the index, prerendered
+components/
+  site/                 Header, footer, nav (shared-layout indicator), theme toggle, ArrowLink,
+                        CodeBlock, CopyButton, Segmented, StaticIcon, BrandLink, LogoMark, FooterHeight
+  landing/              Hero editor, statement icon, icon wall, walkthrough, stack showcase,
+                        close install, pause button, Moments loader
+lib/
+  engine/               The Engine: runtime.tsx (shared runtime), animated-icon.tsx (live preview),
+                        generate.ts (code generator), runtime-source.generated.ts (snapshot)
+  config/               Default config, value RANGES, fitToRange
+  url-state/            Config <-> query string, editorHref, useUrlState hook
+  catalog/              Icon catalog (shapes, tags, aliases, categories), featured list,
+                        vendored aliases.json and categories.json
+  icon-search/          Ranked name/alias/tag search (client-safe)
+  virtual/              useVirtualGrid (windowing for the grid and the sidebar)
+  registry/             Install-command helpers (client-safe), registry items (server),
+                        useSiteUrl, usePackageManager
+  docs/                 /docs content, generated from the Engine
+  landing/              Landing demo configs
+  code/                 sugar-high wrapper
+  site.ts, site-url.ts  Site name/URL/nav, NEXT_PUBLIC_SITE_URL resolution
+  stored-preference.ts  localStorage-backed visitor preferences (icon-list view, package manager)
+  site-icons.ts         Shapes and configs for the site's own animated icons
+  theme.ts              Theme get/set/subscribe, the pre-paint theme script
+scripts/                generate-runtime-source.mjs, generate-icon-aliases.mjs, generate-icon-categories.mjs
+test/                   Vitest setup, compileComponent, typecheck, theme contrast test
+e2e/                    Playwright specs
+public/assets/moments/  Vendored landing "moment" loader (letters-assemble)
+```
+
+---
+
+## 2. Icon data: why nothing is downloaded per icon
+
+Nothing fetches icons one by one at build time or at runtime, and no icon files are committed. Every icon's geometry already ships in two JSON files inside the `lucide-static` npm package. Quiver reads those files once and treats an icon as data, not as a file or a component.
+
+### Where each piece comes from
+
+| Data | Source | When |
+|---|---|---|
+| Shapes | `lucide-static/icon-nodes.json`: `{ "<name>": [[tag, attrs], …] }`, 2,151 icons, 7 element types (path, circle, rect, line, ellipse, polyline, polygon) | Imported at build time |
+| Tags | `lucide-static/tags.json` | Imported at build time |
+| Aliases | `lib/catalog/aliases.json` (committed): 280 icons, 314 alias names. `scripts/generate-icon-aliases.mjs` builds it by parsing `lucide-react/dist/esm/dynamicIconImports.mjs`, where an alias key points at another icon's module file. | Regenerated by hand (`npm run catalog:aliases`) |
+| Categories | `lib/catalog/categories.json` (committed): 45 categories, every icon in at least one, tagged with the Lucide version (1.84.0). `scripts/generate-icon-categories.mjs` downloads the Lucide source tarball at the tag matching the installed `lucide-static`, reads `categories/*.json` and `icons/*.json`, and resolves `$extends:`/`$group:` references. Categories are in no npm package. | Regenerated by hand (`npm run catalog:categories`). Needs network, so it never runs during a build. |
+
+`lib/catalog/index.ts` joins these into `IconEntry { name, nodes, tags, aliases, categories }`, sorted by name, and exposes `getAllIcons()`, `getIcon(name)` (canonical names only) and `getCategories()`. It is about 1.5 MB of JSON, so it is imported only by server code (pages, route handlers, `generateStaticParams`). Client components receive just the shapes they need.
+
+### Build time vs runtime
+
+- **Build time:** `/icons/[name]` has `generateStaticParams` over every icon, so `next build` prerenders 2,159 pages (2,151 editors, plus `/`, `/icons`, `/docs`, `/r/registry.json` and the rest). The `/docs` examples are generated by the Engine at build time. `/r/registry.json` is prerendered.
+- **Runtime, server:** `/r/<icon>.json` runs the Engine on each request (then the CDN caches it).
+- **Runtime, browser:** the Engine animates the live preview, and the generator plus Prettier produce the code you copy. Prettier is dynamically imported on first use.
+
+### What ships to the browser per page
+
+Measured on a production build (`next start`, gzip sizes):
+
+| Page | HTML (with RSC payload) | Notes |
+|---|---|---|
+| `/icons` | 1.29 MB raw, about 213 kB gzipped | The full catalog (shapes, tags, aliases, categories for all 2,151 icons) is in the payload, because the grid renders and searches all of them. Initial JS is about 245 kB gzipped. |
+| `/icons/<name>` | about 48 kB raw, 9 kB gzipped | Only that icon's shapes. Initial JS is about 326 kB gzipped (React, Next, Motion, DialKit). |
+| editor, lazy | search index chunk about 71 kB gzipped; glyph chunk about 100 kB gzipped | Loaded with `import()` the first time the sidebar mounts (the glyphs once the browser is idle), then cached and shared by every editor page. |
+| `/` and `/docs` | about 16 kB and 15 kB gzipped | Only the shapes of the icons they show. |
+
+Per-icon *files* are never needed, because an icon is just its `[tag, attrs][]` list. The same list is:
+
+- rendered by `<AnimatedIcon>` with `createElement(tag, attrs)` for the live preview,
+- printed as JSX (`<path d="…" />`) into the generated file, and
+- rendered still by `StaticIcon` in the sidebar.
+
+---
+
+## 3. The animation config and its URL format
+
+### The domain object
+
+The types live in the runtime (`lib/engine/runtime.tsx`), so they ship inside every exported component. `lib/config` re-exports them and owns the defaults and ranges.
+
+```ts
+type AnimatedIconConfig = {
+  trigger: "hover" | "click" | "loop" | "in-view" | "mount" | "manual";
+  style: { size: number; strokeWidth: number; absoluteStrokeWidth: boolean; color: string };
+  layers: AnimationLayer[]; // 1 to 3
+};
+
+type AnimationLayer = {
+  preset: "draw" | "rotate" | "pop" | "bounce" | "shake" | "wiggle" | "float" | "pulse" | "fade";
+  target: "whole" | "parts";
+  stagger: number;              // seconds between parts (parts only)
+  start: "together" | "after";  // relative to the previous layer; ignored on layer 1
+  transition:
+    | { type: "spring"; bounce: number; visualDuration: number }
+    | { type: "tween"; duration: number; ease: [x1, y1, x2, y2] };
+  delay: number;
+  repeat: number;               // Infinity = forever
+  repeatDelay: number;
+};
+```
+
+**Defaults** (`defaultConfig`): trigger `hover`. Style: size 24, stroke 2, absolute stroke off, colour `currentColor`. One layer: `draw`, `parts`, stagger 0.08, start `after`, tween 0.5 s with ease `[0.22, 1, 0.36, 1]`, delay 0, repeat 0, repeatDelay 0. "Staggered draw" is not a separate preset. It is `draw` targeting parts.
+
+**Ranges** (`RANGES` in `lib/config`) are the single source for both the panel sliders and URL parsing:
+
+| Field | Min | Max | Step |
+|---|---|---|---|
+| size | 8 | 256 | 1 |
+| strokeWidth | 0.25 | 4 | 0.25 |
+| stagger | 0 | 1 | 0.01 |
+| delay, repeatDelay | 0 | 5 | 0.05 |
+| repeat | 0 | 10 | 1 (or `Infinity`) |
+| bounce | 0 | 1 | none |
+| visualDuration, duration | 0.01 | 30 | none |
+| ease x1, x2 | 0 | 1 | none |
+| ease y1, y2 | -5 | 5 | none |
+
+`fitToRange` clamps a value and then snaps it to the step, counted from `min`, exactly as DialKit's sliders do. A shared link therefore opens with the very values the panel can display. Transition fields have no step, because DialKit's transition control keeps whatever value it is given. If you add a numeric slider, add it to `RANGES` and use it in both places.
+
+### URL encoding (`lib/url-state`)
+
+Example: `/icons/bell?trigger=loop&size=48&stroke=1.5&abs=1&color=10B981&layer=…&layer=…`
+
+| Param | Value | Omitted when |
+|---|---|---|
+| `trigger` | one of the six triggers | `hover` |
+| `size` | number | 24 |
+| `stroke` | number | 2 |
+| `abs` | `1` / `0` | off |
+| `color` | hex without `#` (3, 4, 6 or 8 digits, case kept) or `currentColor` | `currentColor` |
+| `layer` (repeated, at most 3) | `preset_target_stagger_start_delay_repeat_repeatDelay_<transition>` | all layers equal the default layers (otherwise every layer is written) |
+
+The transition part is `s_<bounce>_<visualDuration>` or `t_<duration>_<x1>_<y1>_<x2>_<y2>`, and `repeat` Infinity is written `inf`. For example, `pop_whole_0_together_0.25_inf_1_s_0.4_0.3`. Only `[A-Za-z0-9._-]` is used, so nothing gets percent-encoded. The default config serialises to `""`.
+
+`configFromSearchParams` never throws:
+
+- unknown params are ignored
+- a bad enum falls back to the default
+- a bad or missing number falls back to the default, and an out-of-range number is clamped and snapped
+- missing trailing layer fields take `defaultLayer`'s values
+- a malformed transition falls back to the default transition
+- only the first 3 `layer` params count, and zero layers give the default layers
+
+`editorHref(name, config | query)` is the one place that builds editor links.
+
+---
+
+## 4. The Engine
+
+`lib/engine` is one deep module with two outputs: the live `<AnimatedIcon>` and `generateComponent()`. Both run the same code.
+
+### One runtime, two outputs
+
+```mermaid
+flowchart LR
+  R["runtime.tsx<br/>// #region runtime … // #endregion"] -->|"npm run engine:runtime<br/>(predev / prebuild / pretest)"| S["runtime-source.generated.ts<br/>RUNTIME_BODY (TS), RUNTIME_BODY_JS,<br/>RUNTIME_IMPORTS(_JS)"]
+  R -->|imported directly| A["animated-icon.tsx<br/>&lt;AnimatedIcon nodes defaults /&gt;<br/>live preview"]
+  S --> G["generate.ts<br/>generateComponent({ name, nodes, config, language })"]
+  G -->|Prettier, lazy import| F["bell.tsx / bell.jsx<br/>header + 'use client' + imports +<br/>BellConfig + Bell + runtime body"]
+```
+
+- **`runtime.tsx`** holds everything between `// #region runtime` and `// #endregion`: the types, the presets, `LayerGroups`, `usePrefersReducedMotion` and `useAnimatedIcon`. The region is pasted **verbatim** into every generated file, and the playground imports the same code. Preview and export cannot drift apart. The rules: import only from `react` and `motion/react` (one named import per module, above the region, with inline `type` modifiers), and write the code for the people who will read it in their own repo.
+- **`scripts/generate-runtime-source.mjs`** snapshots the region and its imports into `runtime-source.generated.ts` (committed). The TS flavour is kept as written. For the JS flavour, top-level `type`/`interface` statements are removed together with their doc comments, then sucrase strips inline annotations while keeping JSX. Put comments that JS users should see on code, not on type declarations. The browser needs the snapshot because it cannot read files. If you run `npx vitest` directly after editing the runtime, run `npm run engine:runtime` first.
+- **`generate.ts`** builds the file in this order:
+  1. a header comment (the Lucide ISC credit, usage, and how overrides work)
+  2. `"use client"`
+  3. merged imports
+  4. `export const <Name>Config` (a literal printer that writes `Infinity`, which JSON cannot)
+  5. `export const <Name> = forwardRef(…)`, rendering `<motion.svg {...svgProps}><LayerGroups>` with the shapes as JSX
+  6. `export default`
+  7. the runtime body
+
+  It then formats the result with Prettier's defaults (`babel-ts` or `babel`). `componentName("alarm-clock-check")` gives `AlarmClockCheck`, and a leading digit gets an `Icon` prefix. The function is async because Prettier and its babel/estree plugins load on first call.
+- **`animated-icon.tsx`** is the live component. `defaults` is the full config, and `config` is the same override prop the exported component takes.
+
+### The component contract (exported and live)
+
+- **Props:** `config` (an override: `style` merged key by key, `layers` replaced), `size`, `color`, `strokeWidth`, `absoluteStrokeWidth` (these win over `config.style`), `ignoreReducedMotion`, and any other SVG/Motion prop, which is passed through to `<svg>`.
+- **Ref:** `{ start(), stop() }`. `start()` always stops first, then plays from the beginning. `stop()` halts where it is and ends a loop.
+- **SVG defaults:** Lucide's `viewBox="0 0 24 24"`, `fill="none"`, round caps and joins, and `overflow="visible"`. Absolute stroke width is `strokeWidth * 24 / size`.
+
+### Presets
+
+`PRESETS` in the runtime maps each preset to `{ shape?, keyframes, lead? }`. Every preset ends where it starts, which is the icon at rest.
+
+| Preset | Acts on | Keyframes |
+|---|---|---|
+| draw | shapes | `pathLength [0,1]`, `pathSpacing [2,2]`, `opacity [0,1]` with `lead: { opacity: 0.25 }` |
+| fade | shapes | `opacity [0,1]` |
+| rotate | group | `rotate [0,360]` |
+| pop | group | `scale [0,1]` |
+| pulse | group | `scale [1,1.15,1]` |
+| bounce | group | `y [0,-4,0,-1.5,0]` |
+| float | group | `y [0,-2,0]` |
+| shake | group | `x [0,-1.5,0,1.5,0,-1.5,0,1.5,0]` |
+| wiggle | group | `rotate [0,-12,0,10,0,-6,0,4,0]` |
+
+Distances are in viewBox units. An unknown preset falls back to `draw`.
+
+**Round-3 changes (ticket #17) and why.** The owner reported that some animations "weren't working really well". All nine presets were reviewed frame by frame across the seven element types, and four were changed:
+
+- **draw.** Motion's `pathLength` writes `stroke-dasharray: p (1-p)`. The next dash then starts exactly at the stroke's far end, and a round line cap shows it as a dot at point B before the line gets there. `pathSpacing: [2, 2]` makes the gap longer than the stroke, so nothing appears at B. Opacity starts at 0, so zero-length dashes and dot paths such as `M12 17h.01` are hidden at the start. It then reaches full strength in the first quarter (`lead`, always eased out), so the line draws on rather than fading in.
+- **shake and wiggle** now pass through rest between swings. On tweens, `swingEase()` gives each leg its own easing: legs back to rest play the layer's curve reversed (`[1-x2, 1-y2, 1-x1, 1-y1]`), so the motion is fastest through the middle, like a pendulum.
+- **bounce** keeps its keyframes. Only its tween return leg changed: the fall now speeds up into the floor instead of easing into it.
+- **rotate, pop, pulse, float and fade** were unchanged.
+
+**Timing.** A tween is `{ type: "tween", duration, ease }`. A spring is `{ type: "spring", bounce, visualDuration }`. Motion springs take only two keyframes, so a multi-keyframe preset plays on a spring as a **kick**: keyframes `[rest, rest]` plus a starting `velocity` (`kickVelocity`) computed so the spring peaks at the preset's first offset. The spring's bounce then decides how much it swings back. The editor's DialKit transition control offers Easing, Time and Physics modes. Physics values (stiffness, damping, mass) are converted back to bounce and visualDuration (`layerTransition` in `panel.ts`).
+
+### Targeting, layers and group composition
+
+`LayerGroups` wraps the shapes in **one `<g data-layer={i}>` per layer**, layer 0 outermost. Every layer gets a group, not only transform layers, so shapes don't remount when a preset changes. A transform layer that targets parts also wraps each shape in `<g data-part={i}>`.
+
+- `draw` and `fade` animate the shape elements themselves (pathLength and opacity).
+- Transform presets **never** animate a shape. With `whole` they move `[data-layer=i]`. With `parts` they move every `[data-part=i]`, staggered by `delay + i * stagger`.
+- Because each layer has its own element, stacked transforms compose. A parts-rotate on top of a whole-pulse works.
+- **Centred pivot.** Every group has `transformBox: fill-box; transformOrigin: center`. Motion otherwise leaves an SVG element's origin at its top-left corner, which pushes pulses and wiggles out past the edges.
+- **Overflow visible** (ticket #18). The `<svg>` has `overflow="visible"`, and no site container clips an animating icon. Pop, pulse and wiggle overshoot the 24×24 box and are drawn in full.
+
+Switching a layer between transform+parts and anything else changes the tree, so the shapes remount and reset to rest. That is acceptable.
+
+### Sequencing and engine-owned repeat cycles (ticket #16)
+
+`start()` works in these steps:
+
+1. Stop everything and bump the run counter.
+2. If reduced motion applies, return.
+3. Snap every layer's targets to rest (`duration: 0`), so a replay never leaves a waiting layer frozen mid-pose.
+4. `playAll()` walks the layers in order. A `together` layer starts at once, with the one before it. An `after` layer awaits the previous layer's promise, repeats included.
+5. `playLayer()` runs the repeats itself, not through Motion's `repeat`. Each pass animates every target (staggered), waits for all of them, optionally waits `repeatDelay` at rest, then starts the next pass. No part starts over while others are still playing, and there is no flicker between cycles.
+6. A **loop** trigger restarts once the whole sequence has finished, if the run is still current. `stop()` or a new `start()` bumps the counter, which cancels waiting layers and loops.
+
+A layer that repeats forever means later `after` layers never start.
+
+### Triggers
+
+| Trigger | Wiring |
+|---|---|
+| hover | Motion `onHoverStart` |
+| click | Motion `onTap`. `onClick` is typed as a possible MotionValue and fails the strict type check. |
+| mount | plays in a mount effect |
+| loop | plays on mount, restarts after each full sequence |
+| in-view | Motion `inView()`, plays the first time it enters, once per mount. Plays immediately without `IntersectionObserver`. |
+| manual | only `ref.start()` |
+
+The trigger effect depends on `[trigger]` only and calls the latest `start` through a ref. Editing the config therefore doesn't replay mount animations. Unmount calls `stop()`.
+
+### Reduced motion
+
+`usePrefersReducedMotion()` is the runtime's own `useSyncExternalStore` over `matchMedia("(prefers-reduced-motion: reduce)")`. Motion's `useReducedMotion` caches globally and can't be toggled in tests. When reduced motion is on, `start()` returns without animating, and the rest state is the final state. If the setting turns on mid-animation, running controls `complete()` and pending layers are cancelled. Pass `ignoreReducedMotion` to opt out. The editor playground does, because there the animation is the thing being tuned.
+
+---
+
+## 5. Pages and flows
+
+### Request and data flow
+
+```mermaid
+flowchart TB
+  subgraph Build["next build"]
+    LS["lucide-static JSON<br/>+ aliases.json + categories.json"] --> CAT["lib/catalog"]
+    CAT --> P1["/ (shapes of shown icons)"]
+    CAT --> P2["/icons (full catalog in RSC payload)"]
+    CAT --> P3["/icons/&lt;name&gt; × 2,151<br/>(one icon's shapes)"]
+    CAT --> P4["/docs (examples generated by the Engine)"]
+    CAT --> P5["/r/registry.json"]
+  end
+  subgraph Browser
+    P3 --> ED["Editor: DialKit panel → config"]
+    ED <--> URL["URL query (replaceState)"]
+    ED --> AI["&lt;AnimatedIcon&gt; preview"]
+    ED --> GEN["generateComponent + Prettier → Manual tab"]
+    ED --> CMD["install command (lib/registry)"]
+    ED -.lazy.-> CH["icon-index / icon-glyphs chunks"]
+  end
+  subgraph Server["per request"]
+    RI["GET /r/&lt;name&gt;.json?params"] --> ENG["configFromSearchParams → generateComponent"]
+  end
+  CLI["npx shadcn add @quiver-svg/&lt;name&gt;<br/>or the tuned URL"] --> RI
+  CMD -.copied by user.-> CLI
+```
+
+### `/` (landing)
+
+`app/page.tsx` is a server component. It looks up shapes in the catalog and passes only those to client demos. Their configs live in `lib/landing` and are all real `AnimatedIconConfig`s, linked into the editor with `editorHref`, so opening a demo shows exactly what you saw. The sections, in order:
+
+- **Hero.** Headline, CTAs and three facts, with `HeroEditor` beside them: four icons (bell-ring, heart, rocket, settings), each drawing on and then making its own move on a spring. Three real DialKit dials (bounce, duration, stroke width, with ranges inside `RANGES`) and an "Open in editor" link. It replays after each change. Under reduced motion the icon moves only once the visitor asks.
+- **Statement.** "Every icon can move", with the sparkles icon drawing on in view. The letters-assemble "moment" from `public/assets/moments`, mounted by `Moments`, adds no motion under reduced motion.
+- **Icon wall.** Each tile loops its own preset. A preset switch plays one preset on every tile, swept corner to corner. It pauses off screen and has a pause button. Each tile links to its editor config.
+- **Walkthrough.** Pick an icon, a preset and a trigger, then see the CLI command (with namespace setup when the config is the default) or the generated file in the Manual tab. Generation happens only once Manual is opened. It shares the package-manager preference with the editor.
+- **Layers showcase.** Three rocket cards on one clock with one, two and three layers (draw, then pop, then wiggle), running only while on screen.
+- **Close.** The install snippet (`CloseInstall`). Its height uses the footer's live `--footer-h`.
+
+### `/icons` (browser)
+
+`app/icons/page.tsx` passes every `IconEntry`, the categories and the 12 featured icons (`lib/catalog/featured.ts`) to `IconBrowser`.
+
+- **Search.** `createIconSearch` (in `lib/icon-search`) ranks matches: exact name or alias, then name prefix, name contains, alias contains, exact tag, and tag contains. Ties keep alphabetical order. Case and spaces are ignored. Typing uses `useDeferredValue`. `/` focuses the search from anywhere, and a new filter scrolls back to the top of the results, just under the sticky toolbar.
+- **Categories.** A sidebar list with counts at `lg`, a `<select>` below it, and a chip for the selected category.
+- **Virtualization.** `useVirtualGrid` windows the grid against window scroll. It uses 112 px rows, a 100 px minimum tile width and an 8 px gap, and computes columns like `repeat(auto-fill, minmax())`. It renders 60 tiles before the grid has measured itself (server render). Tab traversal works thanks to overscan.
+- **Hover previews.** Tiles render `<AnimatedIcon config={{ trigger: "manual" }}>` and call `ref.start()` on pointer enter or focus, skipped under reduced motion. Links use `prefetch={false}` (prefetching hundreds of visible tiles would mean hundreds of requests) and call `router.prefetch()` on intent.
+
+### `/icons/[name]` (editor)
+
+**Route.** It is fully static: `generateStaticParams` over every icon, plus `ensureStatic = "navigation"`, so an unknown name is a real 404 rather than a streamed 200. `instant = false` makes a sidebar switch wait for the static page instead of flashing a Suspense fallback. `<Editor key={name}>` is keyed, so nothing carries over between icons.
+
+**Layout.**
+
+- **Desktop (`lg`+):** one grid, `14rem | 1fr | 20rem`. The icon list (`nav`) and the controls (`aside`) span the page height, and their content is sticky under the header, one viewport tall, each scrolling on its own. The main column holds the playground (`80svh`) with the code section below it.
+- **Below `lg`:** it stacks as playground (`70svh`), controls, then code, on the page gutter. The icon list opens from an "Icons" button as a full-screen `<dialog>`.
+
+**DialKit panel** (`panel.ts`). `PANEL` is built once: Replay, Reset to default, a trigger select and a Style folder. Style has size and stroke sliders from `RANGES`, an absolute-stroke toggle, a "use currentColor" toggle and a colour swatch, because DialKit would turn the string `currentColor` into a text field. Layer folders `Layer 1` to `Layer 3` are added from `layerFolders(panelLayers)`. Each folder has:
+
+- a start rule (from layer 2 on)
+- preset and target
+- stagger (parts only)
+- one timing transition control
+- delay
+- repeat forever, a repeat count (unless forever) and a repeat delay (only when repeating)
+- Reset layer N, and Remove layer N while there is more than one layer
+
+"Add layer" appears below three layers and appends `NEW_LAYER` (pop, whole, after). DialKit has no conditional controls, so when `layersLayout()` changes (which controls apply), the folders are rebuilt from the current values. `applyPanelAction()` handles reset, reset-layer, add and remove. `RANGES` keeps the sliders and URL parsing identical.
+
+**The `versions="menu"` freeze (ticket #21).** Opening an icon used to freeze the page for about 6 s. The root cause was DialKit's default versions mode, a thumbnail gallery that screenshots the whole page (every element's computed style, in one task) about 900 ms after each panel mounts. Hiding it with CSS didn't stop the capture. Both the editor and the landing hero now pass `<DialRoot versions="menu">`, which mounts nothing that captures. `e2e/open-icon.spec.ts` guards it with long-task timing. Versions stay hidden by a CSS rule in `globals.css` (`.dialkit-versions-host, .dialkit-preset-manager { display: none }`).
+
+**Sidebar** (`icon-list.tsx`, ticket #20).
+
+- **Views.** A list (glyph beside each name) or an icons-only grid (the name in a fixed-position tip on hover or focus). The toggle (an icon-only `Segmented`) is remembered in `localStorage` under `quiver:icon-list-view`, through `createStoredPreference` (`lib/stored-preference.ts`). That helper is a `useSyncExternalStore` store that falls back to memory when storage throws, and the package-manager preference uses it too.
+- **Scrolling.** Virtualized with `useVirtualGrid` on the panel's own scroller. No scrollbar is visible (`scrollbar-none`, with a mask fading the edges). The current icon is highlighted and centred, and a view's scroll position is restored if the current icon is in view there.
+- **Keyboard.** Roving tabindex, arrow keys, Home and End. ArrowDown from the search enters the list, and Enter opens the first result. The query and scroll survive switching icons (module-level).
+- **Data.** Names and search come from the lazy `icon-index` chunk. Glyphs come from the `icon-glyphs` chunk once the browser is idle, so names, search and the first code generation aren't held up. Links prefetch on intent.
+
+**Playground and zoom** (`playground.tsx`).
+
+- **Toolbar.** A background switch (Light, Dark or Checker; it defaults to the site theme) and a zoom switch (Fit, 1×, 2× or 4×). Both are view-only preferences kept at module level across icon switches, not part of the config or the URL.
+- **Zoom.** Magnification uses CSS `zoom`, so the icon renders exactly as configured (absolute stroke included) and stays crisp. The zoom is capped so an animating icon is never cropped: the icon times `OVERSHOOT` (2, which covers a pop on a full-bounce spring peaking near 1.9×) must fit the stage's shorter side. "Fit" is that largest safe zoom (at most 16×). A fixed zoom that would crop is held back to it, and the caption says so ("Preview 2.3× (4× would crop)"). An e2e test checks 4× on a 256 px looping pop and pulse frame by frame.
+- **Stage.** A caption ("Preview N× · exports at S px") and a strip at the real sizes 16, 24 and 48.
+- **Replay** restarts the main icon and the strip icons. It is the same as the panel's Replay action.
+- **Icon keying.** The preview icon is keyed by trigger, so switching to mount, loop or in-view plays it the way a fresh mount would.
+
+**Reset.** "Reset to default" in the playground and in the panel both call `load(defaultConfig)`. The playground button is `aria-disabled` while the config is already the default, so focus stays put. "Reset layer N" resets one layer (layer 1 to the default layer, later layers to `NEW_LAYER`).
+
+**No carry-over** (a round-2 owner decision that reverses the spec's original story 18). Switching icons opens the next one with `defaultConfig`. DialKit keeps a panel's values under its id after unmount, so each editor instance gets its own id (`editor-<n>`, from a module counter, not `useId`). The sidebar's `open()` pushes `editorHref(name)` with no query. Back still restores a page Next kept hidden, because that instance and its id survive.
+
+**Shared-link hydration (ticket #15).** `useUrlState(config, load)`:
+
+1. In a **layout effect** on mount, if `location.search` has params, it parses them and calls `load(parsed)`.
+2. `load` sets `hydrating` (shown as the config meanwhile) and `panelLayers`, so the folders rebuild in the parsed layout.
+3. After DialKit registers the rebuilt controls, an editor effect calls `setValues(panelValues(parsed))`, or `resetValues()` for the default, then clears `hydrating`.
+4. From then on, every config change is mirrored with `history.replaceState`: no navigation and no history entries. The default config clears the query.
+
+A layout effect is used because its updates render synchronously, like a click's. Before #15 this used `flushSync`, which React rejects inside an effect. The reason for single-render loading still holds: without it DialKit briefly renders a removed control with no value and throws. `setValues` ignores controls the panel doesn't have yet, which is why the folders are rebuilt first.
+
+**Code section** (`code-section.tsx`). It has two parts, Installation and Usage.
+
+Installation has tabs **CLI | Manual** (an ARIA tablist with arrow keys). Both panels stay mounted, so the component keeps generating in the background. The chosen tab survives icon switches.
+
+- **CLI** (the default). For the default config, it shows step 1, add the registry once (the `registry add` command, or the `components.json` entry by hand), and step 2, `npx shadcn@latest add @quiver-svg/<name>`. For a tuned config, it shows one command with the quoted direct URL. An npm/pnpm/yarn/bun switch applies to every command on the site and is remembered in `localStorage` under `quiver:package-manager`.
+- **Manual.** Step 1 is `npm i motion` (per package manager). Step 2 is the file `components/icons/<name>.tsx|jsx`, with a TS/JS switch. The file folds to 22 lines with "Show all N lines" and "Fold the file". A result is shown only if it matches the current inputs, so a stale one never appears. While generating, the frame is `aria-busy` and Copy is disabled.
+
+Usage is `usageSnippet(name, "@/components/icons/<name>")` plus a link to `/docs`.
+
+**Code frames and copy.** Every code frame on the site (the editor, `/docs`, the landing close) is the shared `CodeBlock` (`components/site/code-block.tsx`): a `.code-block` bar holding a label or controls, a `CopyButton`, a focusable `pre`, and an optional `after` slot (the editor's fold control). `CopyButton` writes exactly the text shown. `lib/code/highlight.test.ts` guards that the highlighted output's text equals the source. The check icon draws on through the Engine.
+
+### `/docs`
+
+A static page with sections: Install with shadcn, Copy and use, Props, The config object, Overrides, Triggers, Ref control, Reduced motion. Every example is written against `bell` as generated by the Engine at build time. `lib/docs/docs.test.ts` type-checks every snippet against that generated file, so the docs can't drift from the export. The trigger list has live `TriggerDemo`s running the same Engine. `RegistryInstall` is a client component, so its commands use `useSiteUrl()`.
+
+Layout: three columns at `xl` (a sticky "On this page" scroll-spy, a 46 rem article, a sticky "Try it on bell" card), two at `lg`, and a chip row under `lg`.
+
+### `/r/*` registry routes
+
+See [section 6](#6-distribution-the-shadcn-registry).
+
+### The site's own animated icons (ticket #23)
+
+The site uses its own Engine for its chrome icons. `lib/site-icons.ts` holds copies of the Lucide shapes for sun, moon, arrow-right and check (`lib/site-icons.test.ts` keeps them identical to `lucide-static`), with real configs:
+
+- **Theme toggle.** The icon you switch to draws on (sun core first, then the rays). The trigger is `manual`, so it never plays on load.
+- **`ArrowLink`.** The CTA arrow redraws on mouse hover or keyboard focus, but not on touch.
+- **`CopyButton`.** The check draws on when a copy lands (`mount`).
+
+They play only when the visitor acts, never leave their box, and respect reduced motion. The header's active-link bar is a Motion shared-layout `layoutId` transition (ticket #22) with a quick spring that has no overshoot. It jumps instead under reduced motion (`MotionConfig reducedMotion="user"`). A `layoutRoot` keeps route-change scroll resets from turning into motion.
+
+---
+
+## 6. Distribution: the shadcn registry
+
+### What Quiver serves
+
+| URL | Handler | Content |
+|---|---|---|
+| `/r/registry.json` | `app/r/registry.json/route.ts` (prerendered) | Index: `name: "quiver"`, `homepage: https://quiver-svg.com`, every icon with the default config, no file contents |
+| `/r/<icon>.json` | `app/r/[item]/route.ts` (dynamic) | One `registry:component` item. Its single file is `generateComponent({ name, nodes, config: configFromSearchParams(query) })` in TypeScript. |
+| `/r/<icon>.json?<params>` | same | Same item, with the share-link params as the config |
+
+Each item has `name` (the Lucide name), `type: registry:component`, `dependencies: ["motion"]` and one file with `target: "@components/icons/<name>.tsx"`. It lands at `<your components alias>/icons/<name>.tsx`. An unknown icon, or a path without `.json`, returns a JSON 404. The index and the items were validated against `https://ui.shadcn.com/schema/registry.json` and `registry-item.json` during ticket #25 (not in the unit suite, which stays offline).
+
+**Headers** (`registryHeaders(params)` in `lib/registry/item.ts`). Every response is `Content-Type: application/json` with `Access-Control-Allow-Origin: *`. The cache policy depends on the query:
+
+| Request | `Cache-Control` |
+|---|---|
+| `/r/registry.json` and `/r/<icon>.json` with no query (`REGISTRY_HEADERS`) | `public, max-age=300, s-maxage=86400, stale-while-revalidate=604800` |
+| `/r/<icon>.json?<params>`, a tuned item (`TUNED_REGISTRY_HEADERS`) | `private, max-age=300` |
+
+Default contents change only with a deploy, so CDNs keep them for a day and serve stale copies for up to a week while they revalidate. Browsers get 5 minutes, and the CLI doesn't cache. Tuned items stay out of shared caches, because some CDNs key on the pathname alone and would hand every tuned install the default component. The JSON 404 carries neither header.
+
+**Why route handlers instead of `shadcn build`.** `shadcn build` compiles committed source files into static JSON, one per item. Quiver has 2,151 icons times any config, and the source is generated by the Engine. Route handlers give:
+
+- nothing committed per icon (no `public/r`, no per-icon source)
+- tuned configs through the same query string as the editor's share link
+- output that is always the current Engine's
+
+`shadcn registry validate` therefore only reports that per-icon source files are missing, which is expected, and it finds no schema errors.
+
+### Using it (consumer side)
+
+The project needs a `components.json`. Run `npx shadcn@latest init` if it has none.
+
+**1. Register the namespace once.** Either use the CLI, which writes the entry for you (verified to exist in shadcn CLI 4.23.1):
+
+```bash
+npx shadcn@latest registry add @quiver-svg=https://quiver-svg.com/r/{name}.json
+```
+
+or add the entry to `components.json` by hand:
+
+```json
+{
+  "registries": {
+    "@quiver-svg": "https://quiver-svg.com/r/{name}.json"
+  }
+}
+```
+
+**2. Add one icon or several:**
+
+```bash
+npx shadcn@latest add @quiver-svg/sparkles
+npx shadcn@latest add @quiver-svg/sparkles @quiver-svg/bell-ring
+npx shadcn@latest search @quiver-svg -q bell      # find names (reads /r/registry.json)
+```
+
+```tsx
+import { BellRing } from "@/components/icons/bell-ring";
+<BellRing size={32} />
+```
+
+**3. Tuned icons.** A namespace name can't carry a config, so the editor's CLI tab shows the direct URL instead. It needs no namespace setup. Quote the URL, because `?` is a glob in zsh and `&` backgrounds the command in any shell:
+
+```bash
+npx shadcn@latest add "https://quiver-svg.com/r/bell-ring.json?trigger=loop"
+```
+
+For other package managers, use `pnpm dlx`, `yarn dlx` (Yarn 2+ only; Yarn 1 users should use npx) or `bunx --bun`. The site's helpers in `lib/registry/index.ts` produce all four.
+
+**Dependencies.** Only `motion` (the file imports `motion/react`), which the CLI installs from the item. React 18 or 19. No DialKit, no lucide-react, no Tailwind requirement.
+
+**Listing.** The ui.shadcn.com registry directory accepts only open-source registries, so Quiver isn't eligible. Consumers add the namespace themselves.
+
+### How a new icon gets into the registry
+
+The catalog is whatever the installed Lucide packages contain, so new icons need no code:
+
+1. Bump `lucide-static` and `lucide-react` to the same version.
+2. Run `npm run catalog:categories` (network) and `npm run catalog:aliases`.
+3. Run `npm test` (this checks featured names and the site-icon shape copies) and `npm run build`.
+4. Deploy. The new names are in `/r/registry.json`, and `@quiver-svg/<name>` installs them.
+
+CDNs may serve the old index for up to a day unless the host purges on deploy.
+
+### `NEXT_PUBLIC_SITE_URL`
+
+`lib/site-url.ts` reads `NEXT_PUBLIC_SITE_URL` (trailing slashes stripped) into `CONFIGURED_SITE_URL`. `SITE_URL` is that value, or `http://localhost:3000`. It is **inlined at build time**, so set it before `npm run build`. It is used for:
+
+- the namespace template and tuned install URLs
+- `metadataBase` in `app/layout.tsx`
+
+The registry index's `homepage` comes from `site.url` in `lib/site.ts`, which is hard-coded to `https://quiver-svg.com`.
+
+When the variable is unset:
+
+- `next.config.ts` prints a warning during a production build (seen in this run), naming `site.url` as the value to set.
+- Server-rendered HTML shows `http://localhost:3000`.
+- In the browser, `useSiteUrl()` swaps in `window.location.origin` after hydration, so a preview deploy never shows localhost.
+
+`.env.example` documents it as `NEXT_PUBLIC_SITE_URL=https://quiver-svg.com`.
+
+### Build and publish commands
+
+**Production:**
+
+```bash
+export NEXT_PUBLIC_SITE_URL=https://quiver-svg.com   # or set it in the host's build env
+npm ci
+npm run build        # prebuild regenerates the Engine runtime snapshot
+npm start            # next start, port 3000 (-p to change)
+curl -sI https://quiver-svg.com/r/registry.json      # 200, application/json, public, CORS *
+curl -s  https://quiver-svg.com/r/bell.json | head
+```
+
+It needs a Node server: `/r/<icon>.json` is generated per request, so a static export won't work.
+
+**Local development:**
+
+```bash
+npm run dev                                  # or: npm run build && npx next start -p 3125
+# in a consumer app with components.json:
+npx shadcn@latest registry add @quiver-svg=http://localhost:3125/r/{name}.json
+npx shadcn@latest add @quiver-svg/sparkles @quiver-svg/bell-ring
+```
+
+Use `localhost` with `next dev` or `next start`, which listen on IPv4 and IPv6. A server bound to IPv4 only made the CLI time out on `::1`. For production, re-point the namespace URL in `components.json`. Ticket #25 verified this end to end in a fresh Next 16 consumer: the files landed at `components/icons/`, `motion@^14.14.0` was installed, `tsc` and `next build` passed, and both icons animated in a browser.
+
+---
+
+## 7. Hosting and DNS for quiver-svg.com
+
+Nothing is configured yet. There is no linked host, no `vercel.json` and no other host config in the repo, and nothing below has been done.
+
+1. **Domain.** Confirm `quiver-svg.com` is registered to you and that you can edit its DNS.
+2. **Host.** Pick one that runs a Next.js 16 Node server (route handlers, Cache Components/PPR): for example Vercel, Netlify, or a container or VM running `next start` behind a reverse proxy or CDN.
+3. **Project.** Create it from the repo with Node 20+. Install with `npm ci`, build with `npm run build`, start with `npm start` (managed Next hosts detect these). The build prerenders 2,159 pages, so expect a sizeable `.next` output.
+4. **Environment.** In Production, at build time, set `NEXT_PUBLIC_SITE_URL=https://quiver-svg.com`. For preview deploys, either leave it unset (the browser falls back to the preview origin) or set the preview URL.
+5. **DNS.** Add the domain in the host's dashboard, then create exactly the records the host shows. Use the host's values; typical forms are:
+   - apex `quiver-svg.com`: an `A` record to the host's IPv4 (plus `AAAA` if given), or `ALIAS`/`ANAME`/flattened `CNAME` if your DNS supports it
+   - `www.quiver-svg.com`: a `CNAME` to the host's target
+   - any `TXT` verification record the host asks for
+
+   Remove conflicting old `A`/`CNAME` records, and lower the TTL (for example to 300) before switching.
+6. **Canonical host.** Redirect `www` to the apex. The namespace URL and `NEXT_PUBLIC_SITE_URL` must use `https://quiver-svg.com`, so registry fetches never hit a redirect.
+7. **HTTPS.** Let the host issue the certificate (automatic once DNS resolves), or use Let's Encrypt on your own server. Enforce HTTP to HTTPS. If you use CAA records, allow the host's CA.
+8. **CDN.** Respect the origin's `Cache-Control`. Tuned items are sent `private`, so they are safe even on a CDN that ignores query strings, but keeping the query in the cache key is still the right setting. Purge after a deploy that changes icons or the Engine.
+9. **Verify** after propagation:
+   - `curl -sI https://quiver-svg.com/r/registry.json` shows 200, `application/json`, `cache-control: public, …` and `access-control-allow-origin: *`.
+   - In a scratch app, `registry add` and then `add @quiver-svg/sparkles` work.
+   - The editor's CLI tab and `/docs` show `https://quiver-svg.com/…`, never localhost.
+
+---
+
+## 8. Visual system and theming
+
+All of it lives in `app/globals.css`. Components use the Tailwind utilities it maps (`bg-surface`, `text-ink-2`, `border-line`, `rounded-lg`, `shadow-card`, `text-h2`…) or its shared classes. Never hard-code a colour.
+
+- **Palette.** A warm graphite neutral (hue 75–85, very low chroma), so the icons stay the vivid element, plus one accent: lime `oklch(.89 .18 122)` in dark, green in light.
+
+  | Token | Use |
+  |---|---|
+  | `bg` | page ground |
+  | `surface`, `surface-2`, `surface-3` | panels and cards, then raised and hovered controls, then pressed and selected controls |
+  | `line`, `line-strong` | dividers, control borders |
+  | `ink` | headings and controls |
+  | `ink-2` | reading text |
+  | `muted` | meta only |
+  | `accent` | primary button, focus ring, active nav bar, selected marks |
+  | `accent-ink`, `accent-soft`, `accent-line` | text on the accent, selection wash, selection border |
+  | `--code-*` | syntax colours, mapped to sugar-high's `--sh-*` |
+
+  The rules: one filled accent button per view, the accent never on large areas, no new hues. `test/theme-tokens.test.ts` enforces WCAG contrast for every token pair: ink and ink-2 at 7:1 or more, muted at 4.5:1 or more, and code colours at 4.5:1 or more on the surface.
+- **Dark and light.** Dark is the default. `<html data-theme="dark|light">` selects the set. An inline script in `<head>` (`lib/theme.ts`) restores the saved choice (localStorage key `quiver-theme`) before first paint. The OS preference isn't read. Tailwind's `dark:` variant follows the attribute. Components that need the theme in JS (DialKit, the playground background) subscribe to the attribute with a MutationObserver.
+- **Scales.** Radius: sm 6, md 10 (buttons, fields), lg 14 (cards, code frames), xl 18, 2xl 22. These override Tailwind's defaults. Shadows: `shadow-card`, `shadow-raised`, `shadow-pop`, never on buttons. Type: `text-h1` (clamp 32–48), `text-h2`, `text-h3` (17), `text-lead`, `text-label` (13), with reading text at 16 px, `leading-7`. Easing: `ease-out-quint`, 150 ms for controls.
+- **Shared classes.** `.btn` (`-primary`, `-secondary`, `-quiet`, `-icon`; 44 px tall), `.segmented` (with modifiers `-plain` inside a bar, `-compact` for the playground toolbar (44 px, 32 px from `lg`) and `-icon` for square icon-only buttons; the `Segmented` component renders them), `.field`, `.chip`, `.card` / `.card-link`, `.link`, `.code-inline`, `.code-block` (with `.code-block__bar`), `.kbd`.
+- **Header offset.** The header is `sticky` on every page, never `fixed`, and exactly `--header-h` (3.5 rem) tall, border included. `html { scroll-padding-top: var(--header-h) }` clears it for anchors and focus. Sticky elements use `top-(--header-h)`, and viewport layouts use `calc(100dvh - var(--header-h))`. Never hard-code 56 px. Next keeps a left page mounted but hidden, so `body:has(...)` rules leak onto later pages; avoid them. `e2e/header.spec.ts` guards this.
+- **Gutters.** `--gut` is 24 px on phones, 48 from 640 px and 80 from 1024 px. `page-wrap` gives `min(100% - 2 × gut, 1280px)`, and the header, every page and the footer share those edges. Bleeds (the `/icons` toolbar, the docs chip row) use `-mx-(--gut)`. The landing page has its own section rhythm tokens (`--padt`, `--padb`, `--head-gap`) in `landing.css`.
+- **Spacing pass (ticket #26).** A polish pass, not a redesign, on a 4 px rhythm with the values centralised in tokens:
+  - fixed the landing close running into the footer on short desktops (it now uses `--footer-h`)
+  - put the stacked editor on the page gutter
+  - tightened the `/icons` grid on phones
+  - kept bleeds on the gutter token
+  - gave the docs tables one name column and code frames one rhythm
+  - lined up the editor sidebar with the playground toolbar
+
+  A new `e2e/overflow.spec.ts` checks 375–1440 px for any element past the screen edge. Body clips sideways overflow, so `scrollWidth` alone would hide it.
+
+---
+
+## 9. Testing, scripts and maintenance
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | `next dev` (predev regenerates the runtime snapshot) |
+| `npm run build` | `next build` (prebuild regenerates the snapshot) |
+| `npm start` | `next start` |
+| `npm run lint` | ESLint (Next core-web-vitals + TS) |
+| `npm test` | `vitest run` (pretest regenerates the snapshot) |
+| `npm run test:watch` | Vitest in watch mode |
+| `npm run test:e2e` | Playwright |
+| `npm run engine:runtime` | snapshot `runtime.tsx` into `runtime-source.generated.ts` |
+| `npm run catalog:aliases` | regenerate `lib/catalog/aliases.json` from lucide-react |
+| `npm run catalog:categories` | regenerate `lib/catalog/categories.json` from the Lucide source tarball (network) |
+
+### Unit tests (Vitest, jsdom)
+
+The project convention is **no unit tests for UI**: unit tests sit at public seams, and UI behaviour is covered end to end. Round-2 review fixes (#24) removed the panel and landing unit tests for this reason. The seams are:
+
+- **Engine** (`lib/engine/*.test.tsx`): the generated component across all 7 element types, applied styles, JS output, the config prop and standard props, triggers, reduced motion, in-view, presets, draw-on endpoints, swing physics, timing, parts targeting, stacked transforms, together/after sequencing, repeat cycles, and **preview markup equal to export markup**. Two helpers support these tests:
+  - `test/compile-component.ts` compiles generated source with sucrase and evaluates it with only `react` and `motion/react` resolvable.
+  - `test/typecheck.ts` type-checks it strictly against the real React and Motion types.
+- **URL state:** round-trips, fallbacks, the 3-layer cap.
+- **Registry:** install commands, item and index shape, the route handlers, the site-URL fallback.
+- **Catalog and search:** categories, featured names, ranking.
+- **Docs:** every snippet type-checks against the generated bell.
+- **Theme tokens:** contrast. **Highlight:** text is preserved. **Site icons:** shapes match Lucide.
+
+Engine tests stub `matchMedia` and `IntersectionObserver` with `vi.stubGlobal`. Motion's JS animations run in jsdom in real time.
+
+### End-to-end (Playwright)
+
+`playwright.config.ts` defines two Chromium projects, each with its own web server:
+
+- **`chromium`** runs every spec against a **production build**: `npm run build && npx next start -p $E2E_PORT` (default 3100). DialKit runs with `productionEnabled` there, exactly as deployed.
+- **`dev`** runs only tests tagged `@dev` against `npx next dev -p $E2E_DEV_PORT` (default `E2E_PORT + 1`), with a 120 s timeout because dev compiles each route on first request. React logs some warnings, such as flushSync inside a lifecycle, only in development. The shared-link "no console error" test is tagged `@dev` for that reason.
+
+The specs cover:
+
+| Spec | Covers |
+|---|---|
+| `editor.spec.ts` | panel, copy, shared links with layers, reset, add/remove, install command, keyboard tabs and fold |
+| `icon-sidebar.spec.ts` | list and grid views |
+| `open-icon.spec.ts` | no long tasks when opening icons |
+| `landing.spec.ts`, `docs.spec.ts` | landing demos, docs |
+| `header.spec.ts`, `nav-indicator.spec.ts` | header offset, nav indicator |
+| `site-icons.spec.ts` | the site's own icons |
+| `overflow.spec.ts` | nothing past the screen edge |
+
+Locally, `reuseExistingServer` reuses any server on either port, including another checkout's. Pass unique `E2E_PORT`/`E2E_DEV_PORT` values, or set `CI=1` to force fresh servers.
+
+### Environment variables
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | build | Public origin for install commands and `metadataBase` (section 6) |
+| `E2E_PORT` | tests | Playwright production-server port (default 3100) |
+| `E2E_DEV_PORT` | tests | Playwright dev-server port (default `E2E_PORT + 1`) |
+| `CI` | tests | Forces a fresh server, enables retries and forbids `.only` |
+
+### Maintenance
+
+- **Updating Lucide:** follow the four steps in [How a new icon gets into the registry](#how-a-new-icon-gets-into-the-registry). If `lib/site-icons.test.ts` fails, copy the new shapes into `SITE_ICON_NODES`. The landing page throws at build time if one of its icons disappears.
+- **Editing the runtime:** keep the region rules (section 4), then run `npm run engine:runtime` (automatic before dev, build and test) and commit the regenerated snapshot.
+- **Adding a config field:** add it to the types in the runtime, the default in `lib/config`, a URL param (omitted when default) with a parse fallback so old links still parse, and a panel control using `RANGES`.
+- **Dev-server gotcha:** after editing `globals.css`, Turbopack's persistent cache has served stale CSS. Stop the server, delete `.next/dev` and `.next/cache`, and restart.
+
+---
+
+## 10. Decisions, limitations and open items
+
+### Decisions
+
+- **CLI first.** The code section opens on the CLI tab (shadcn install), and the full file sits behind Manual. Most users want one command. The file is still one click away and always generated.
+- **Closed source.** The code isn't published. Distribution is the site and its shadcn registry only, with no `owner/repo` addresses and no listing in the shadcn directory (which requires open source). The only credit and licence shown is Lucide's ISC notice, which every generated file keeps.
+- **Versions hidden with CSS.** DialKit has no switch to turn versions off, so one rule in `globals.css` hides them. Delete it to bring them back. Ticket #19 asked for versions to be commented out, but there was no versions code to comment out. Panels also pass `versions="menu"` to avoid the screenshot freeze (section 5).
+- **Registry from route handlers**, not `shadcn build` (section 6).
+- **No settings carry-over** between icons. Each icon opens at the defaults, with explicit Reset buttons.
+- **One set of ranges** (`RANGES`) for sliders and URLs, so links reproduce exactly.
+- **sugar-high over Shiki:** it is synchronous, about 10 kB, and identical on server and client, fast enough to re-highlight on every dial change.
+
+### Known limitations and trade-offs
+
+- **Landscape tablets.** On short landscape tablets, the landing walkthrough's code area is still squeezed. This was left over from #26.
+- **`/icons` payload.** `/icons` ships the whole catalog (about 213 kB gzipped HTML) so search and the grid work instantly offline of the server. A slimmer payload with lazily loaded shapes is possible.
+- **Prettier on every editor open.** The Manual panel is mounted, hidden, from the start, so every editor open loads Prettier and generates the file even if the visitor stays on CLI.
+- **Repeat forever.** A layer that repeats forever blocks any later `after` layer.
+- **Shape remounts.** Switching a layer between transform+parts and other modes remounts the shapes, which resets them to rest.
+- **Colour.** Colours are hex or `currentColor` only. Named or `rgb()` colours can't be represented in the URL.
+- **Theme.** Dark is the default regardless of the OS theme.
+- **CDN delay.** Registry caches can serve a day-old index after an icon upgrade unless the host purges.
+
+### Open items for the owner before launch
+
+1. **Hosting and DNS:** do every step in [section 7](#7-hosting-and-dns-for-quiver-svgcom), including `NEXT_PUBLIC_SITE_URL=https://quiver-svg.com` in the production build environment.
+2. **Post-deploy check:** run the `curl` checks and a real `registry add` and `add @quiver-svg/<name>` against quiver-svg.com. The registry has only been verified against a local production server, never behind a real CDN.
+3. **`README.md`:** it is still the create-next-app boilerplate. Replace it or point it at this document.
+4. **Leftover assets:** remove the unused create-next-app files in `public/` (`file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`) and replace the default `app/favicon.ico`. There is no Open Graph image, although the landing page declares a `summary_large_image` Twitter card.
+5. **Landscape tablets:** decide whether to fix the walkthrough squeeze.
