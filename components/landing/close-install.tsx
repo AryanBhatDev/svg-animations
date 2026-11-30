@@ -1,5 +1,5 @@
 "use client";
-import { CopyButton } from "@/components/site/copy-button";
+import { CodeBlock } from "@/components/site/code-block";
 import { addCommand, namespaceCommand } from "@/lib/registry";
 import { useSiteUrl } from "@/lib/registry/use-site-url";
 
@@ -12,14 +12,15 @@ export function CloseInstall({ name, label }: { name: string; label: string }) {
   const siteUrl = useSiteUrl();
   const commands = `${namespaceCommand(siteUrl)}\n${addCommand([name])}`;
   return (
-    <div data-ui className="code-block close-install">
-      <div className="code-block__bar">
-        <span>{label}</span>
-        <CopyButton text={commands} label="install commands" />
-      </div>
-      <pre tabIndex={0} aria-label="Install commands">
-        <code>{commands}</code>
-      </pre>
-    </div>
+    <CodeBlock
+      data-ui
+      className="close-install"
+      bar={<span>{label}</span>}
+      copy={commands}
+      copyLabel="install commands"
+      label="Install commands"
+    >
+      {commands}
+    </CodeBlock>
   );
 }

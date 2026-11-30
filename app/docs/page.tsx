@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { getIcon } from "@/lib/catalog";
 import { configFields, DOCS_ICON, docsExamples, layerFields, propRows, triggerDetails } from "@/lib/docs";
 import { componentName, type Trigger } from "@/lib/engine";
-import { CopyButton } from "@/components/site/copy-button";
+import { CodeBlock as Frame } from "@/components/site/code-block";
 import { DocsNav } from "./docs-nav";
 import { editorHref } from "@/lib/url-state";
 import { RegistryInstall } from "./registry-install";
@@ -232,15 +232,9 @@ function Code({ children }: { children: ReactNode }) {
 
 function CodeBlock({ label, children }: { label: string; children: string }) {
   return (
-    <div className="code-block mt-6">
-      <div className="code-block__bar">
-        <span className="font-mono">{label}</span>
-        <CopyButton text={children} label={label} />
-      </div>
-      <pre>
-        <code>{children}</code>
-      </pre>
-    </div>
+    <Frame className="mt-6" bar={label} copy={children} copyLabel={label} label={label}>
+      {children}
+    </Frame>
   );
 }
 
