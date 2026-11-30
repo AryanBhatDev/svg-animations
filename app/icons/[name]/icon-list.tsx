@@ -367,7 +367,7 @@ export function IconList({
                       open(name);
                     }}
                     // The current icon: a tinted row with its glyph in the accent.
-                    className={`flex h-full items-center rounded-md text-ink-2 transition-colors duration-120 ease-out-quint hover:bg-surface-2 hover:text-ink hover:duration-200 focus-visible:-outline-offset-2 aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-ink [&[aria-current=page]_svg]:text-accent ${
+                    className={`flex h-full items-center rounded-md text-ink-2 transition-[color,background-color,box-shadow] duration-120 ease-out-quint hover:bg-surface-2 hover:text-ink hover:duration-200 focus-visible:-outline-offset-2 aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-ink [&[aria-current=page]_svg]:text-accent ${
                       isGrid
                         ? "justify-center aria-[current=page]:bg-accent-soft aria-[current=page]:shadow-[inset_0_0_0_1px_var(--accent-line)]"
                         : "gap-2.5 px-2.5 text-[0.8125rem] tracking-[-0.003em]"

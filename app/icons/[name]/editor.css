@@ -67,14 +67,6 @@
   }
 }
 
-/* The Custom | Normal switch above is the panel's heading, and the code
-   section is its output: DialKit's own title row ("Icon") and its copy
-   toolbar would repeat both. */
-.editor-controls .dialkit-folder-root > .dialkit-panel-header,
-.editor-controls .dialkit-panel-toolbar {
-  display: none;
-}
-
 /* Sticky headers sit on the page, not on DialKit's grey. */
 .editor-controls .dialkit-panel-inner:not([data-collapsed="true"]) > .dialkit-folder-root > .dialkit-panel-header::before,
 .editor-controls .dialkit-folder-section > .dialkit-folder-header::before {
@@ -144,17 +136,24 @@
 }
 
 /* Actions (Replay, Reset, Add layer): hairline buttons, not grey slabs. */
-.editor-controls :is(.dialkit-button, .dialkit-toolbar-copy) {
+.editor-controls :is(.dialkit-button, .dialkit-toolbar-copy, .dialkit-toolbar-primary) {
   box-shadow: inset 0 0 0 1px var(--line);
   background: transparent;
   color: var(--ink-2);
   transition:
     background-color 150ms var(--ease-out-quint),
-    color 150ms var(--ease-out-quint);
+    color 150ms var(--ease-out-quint),
+    transform 150ms var(--ease-out-quint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-controls .dialkit-button:active {
+    transform: none;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .editor-controls :is(.dialkit-button, .dialkit-toolbar-copy):hover {
+  .editor-controls :is(.dialkit-button, .dialkit-toolbar-copy, .dialkit-toolbar-primary):hover {
     background: var(--dial-surface);
     color: var(--ink);
   }
@@ -173,4 +172,29 @@
 .editor-controls .dialkit-select-dropdown {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
+}
+
+/* The panel's title row: its name and the Copy parameters button on one
+   line, a quiet sub-heading under the Custom | Normal switch. */
+.editor-controls .dialkit-folder-root > .dialkit-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.editor-controls .dialkit-folder-root > .dialkit-panel-header .dialkit-panel-toolbar {
+  margin-bottom: 0;
+  height: 28px;
+}
+
+.editor-controls .dialkit-panel-toolbar :is(.dialkit-toolbar-copy, .dialkit-toolbar-primary) {
+  height: 28px;
+  padding-inline: 7px;
+}
+
+.editor-controls .dialkit-folder-title-root {
+  color: var(--muted);
+  font-weight: 500;
 }
