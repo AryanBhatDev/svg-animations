@@ -76,10 +76,10 @@ export function CodeSection({ name, nodes, config }: { name: string; nodes: Icon
   }
 
   return (
-    <section aria-label="Code" className="flex flex-col gap-14 px-(--gut) pt-10 pb-16 lg:px-4 lg:pt-12">
+    <section aria-label="Code" className="flex max-w-[52rem] flex-col gap-14 px-(--gut) pt-10 pb-20 lg:px-4 lg:pt-14">
       <div>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-line">
-          <h2 className="pb-3 text-h2">Installation</h2>
+          <h2 className="pb-3 text-xl font-semibold tracking-[-0.02em]">Installation</h2>
           <div role="tablist" aria-label="Install with" className="-mb-px flex">
             {METHODS.map((option) => (
               <button
@@ -92,7 +92,7 @@ export function CodeSection({ name, nodes, config }: { name: string; nodes: Icon
                 tabIndex={method === option.value ? 0 : -1}
                 onClick={() => choose(option.value)}
                 onKeyDown={onTabKey}
-                className="h-11 px-4 text-sm font-medium text-muted transition-colors duration-150 ease-out-quint hover:text-ink focus-visible:-outline-offset-2 aria-selected:text-ink aria-selected:shadow-[inset_0_-2px_0_var(--accent)]"
+                className="h-11 px-3.5 text-[0.8125rem] font-medium text-muted transition-colors duration-150 ease-out-quint hover:text-ink focus-visible:-outline-offset-2 aria-selected:text-ink aria-selected:shadow-[inset_0_-2px_0_var(--accent)]"
               >
                 {option.label}
               </button>
@@ -121,8 +121,8 @@ export function CodeSection({ name, nodes, config }: { name: string; nodes: Icon
       </div>
 
       <div>
-        <h2 className="border-b border-line pb-3 text-h2">Usage</h2>
-        <p className="mt-5 max-w-prose leading-7 text-ink-2">
+        <h2 className="border-b border-line pb-3 text-xl font-semibold tracking-[-0.02em]">Usage</h2>
+        <p className="mt-5 max-w-prose text-sm leading-6 text-ink-2">
           Import it like any component. Props, triggers and the ref API are in the{" "}
           <Link href="/docs" className="link text-ink">
             docs
@@ -156,7 +156,7 @@ function CliInstall({ name, config, filePath }: { name: string; config: Animated
   if (!installsByName(config)) {
     return (
       <>
-        <p className="max-w-prose leading-7 text-ink-2">
+        <p className="max-w-prose text-sm leading-6 text-ink-2">
           Run this in a project set up for shadcn (one with a <code className="code-inline">components.json</code>).
           Tuned settings install from their own URL, so no registry setup is needed. {adds}
         </p>
@@ -175,7 +175,7 @@ function CliInstall({ name, config, filePath }: { name: string; config: Animated
   return (
     <ol className="flex flex-col">
       <Step number={1} title="Add the Quiver registry (once per project)">
-        <p className="max-w-prose leading-7 text-ink-2">
+        <p className="max-w-prose text-sm leading-6 text-ink-2">
           Run this in a project set up for shadcn (one with a <code className="code-inline">components.json</code>).
           It registers the <code className="code-inline">{REGISTRY_NAMESPACE}</code> namespace.
         </p>
@@ -187,7 +187,7 @@ function CliInstall({ name, config, filePath }: { name: string; config: Animated
           label="Registry setup command"
           copyLabel="registry setup command"
         />
-        <p className="mt-4 max-w-prose leading-7 text-ink-2">
+        <p className="mt-4 max-w-prose text-sm leading-6 text-ink-2">
           Or add it to <code className="code-inline">components.json</code> by hand:
         </p>
         <CodeFrame
@@ -200,7 +200,7 @@ function CliInstall({ name, config, filePath }: { name: string; config: Animated
         />
       </Step>
       <Step number={2} title="Add the icon" last>
-        <p className="max-w-prose leading-7 text-ink-2">{adds}</p>
+        <p className="max-w-prose text-sm leading-6 text-ink-2">{adds}</p>
         <CodeFrame
           className="mt-4"
           bar={<PackageManagerSwitch />}
@@ -256,7 +256,7 @@ function ManualInstall({
         />
       </Step>
       <Step number={2} title="Add the component" last>
-        <p className="max-w-prose leading-7 text-ink-2">
+        <p className="max-w-prose text-sm leading-6 text-ink-2">
           Create <code className="code-inline">{`${filePath}.${language}x`}</code> and paste this in. It carries the
           settings you tuned above, and the icon&apos;s shapes, so nothing else is needed.
         </p>
@@ -309,7 +309,7 @@ function Step({
         {number}
       </span>
       <div className="min-w-0">
-        <h3 className="flex min-h-7 items-center text-h3">
+        <h3 className="flex min-h-7 items-center text-[0.9375rem] font-semibold tracking-[-0.01em]">
           <span className="sr-only">Step {number}: </span>
           {title}
         </h3>

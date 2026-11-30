@@ -1,5 +1,6 @@
 "use client";
 import "dialkit/styles.css";
+import "./editor.css";
 import { DialRoot, useDialKitController } from "dialkit";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Segmented } from "@/components/site/segmented";
@@ -156,7 +157,7 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
   useUrlState(config, load, customDefault);
 
   return (
-    <div className="grid flex-1 grid-cols-1 lg:grid-cols-[14rem_minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+    <div className="editor-shell grid flex-1 grid-cols-1 lg:grid-cols-[15rem_minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
       <nav aria-label="Icons" className="hidden border-r border-line lg:row-span-2 lg:block">
         <div className={`${SIDE_COLUMN} flex flex-col`}>
           <IconList current={name} />
@@ -181,8 +182,15 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
         className="border-b border-line lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:border-b-0 lg:border-l"
       >
         <div className={`editor-controls ${SIDE_COLUMN} lg:overflow-y-auto lg:overscroll-contain`}>
-          <div className="px-3 pt-3">
-            <Segmented label="Animation" options={MODES} value={mode} onChange={setMode} className="w-full" />
+          <div className="px-(--gut) pt-4 pb-3 lg:px-4">
+            <Segmented
+              label="Animation"
+              options={MODES}
+              value={mode}
+              onChange={setMode}
+              size="compact"
+              className="editor-modes grid w-full grid-cols-2"
+            />
           </div>
           {/* versions="menu": DialKit's default thumbnail gallery screenshots
               the whole page (every element's computed style, in one task)

@@ -257,13 +257,15 @@ export function IconList({
   const hideTip = () => setTip(null);
 
   const glyphSize = isGrid ? 20 : 16;
+  // The phone dialog's list starts on the page gutter, under its title.
+  const inset = density === "touch" ? "px-(--gut)" : "px-2";
   const itemWidth = `calc((100% - ${(columns - 1) * gap}px) / ${columns})`;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-col gap-2 px-2 pt-3.5">
-        <div className="flex items-center justify-between gap-2 pl-1">
-          <p aria-hidden="true" className="text-label text-muted tabular-nums">
+      <div className={`flex flex-col gap-2 pt-4 ${inset}`}>
+        <div className="flex items-center justify-between gap-2 pl-1.5">
+          <p aria-hidden="true" className="font-mono text-[0.6875rem] text-muted tabular-nums">
             {!icons
               ? ""
               : query
@@ -302,7 +304,7 @@ export function IconList({
             placeholder={icons ? `Search ${icons.length.toLocaleString("en")} icons` : "Search icons"}
             autoComplete="off"
             spellCheck={false}
-            className="field pl-9"
+            className="field pl-9 text-[0.8125rem] pointer-fine:h-9"
           />
         </label>
         <p aria-live="polite" className="sr-only">
@@ -318,7 +320,7 @@ export function IconList({
         }}
         onKeyDown={onListKeyDown}
         // No scrollbar: soft edges show there is more.
-        className="scrollbar-none min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2 [mask-image:linear-gradient(to_bottom,transparent,#000_10px,#000_calc(100%-10px),transparent)]"
+        className={`scrollbar-none min-h-0 flex-1 overflow-y-auto overscroll-contain py-2 ${inset} [mask-image:linear-gradient(to_bottom,transparent,#000_10px,#000_calc(100%-10px),transparent)]`}
       >
         {!icons ? (
           <p className="px-2.5 py-2 text-sm text-muted">Loading icons…</p>
@@ -364,10 +366,11 @@ export function IconList({
                       event.preventDefault();
                       open(name);
                     }}
-                    className={`flex h-full items-center rounded-md text-ink-2 transition-colors duration-150 ease-out-quint hover:bg-surface-2 hover:text-ink focus-visible:-outline-offset-2 aria-[current=page]:text-ink ${
+                    // The current icon: a tinted row with its glyph in the accent.
+                    className={`flex h-full items-center rounded-md text-ink-2 transition-colors duration-120 ease-out-quint hover:bg-surface-2 hover:text-ink hover:duration-200 focus-visible:-outline-offset-2 aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-ink [&[aria-current=page]_svg]:text-accent ${
                       isGrid
                         ? "justify-center aria-[current=page]:bg-accent-soft aria-[current=page]:shadow-[inset_0_0_0_1px_var(--accent-line)]"
-                        : "gap-2.5 px-2.5 text-sm aria-[current=page]:bg-surface-2 aria-[current=page]:shadow-[inset_2px_0_0_var(--accent)]"
+                        : "gap-2.5 px-2.5 text-[0.8125rem] tracking-[-0.003em]"
                     }`}
                   >
                     <Glyph nodes={glyphs?.[name]} size={glyphSize} />
@@ -405,7 +408,7 @@ export function IconListDialog({ current }: { current: string }) {
           dialogRef.current?.showModal();
           setOpen(true);
         }}
-        className="inline-flex h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-3 text-sm text-ink transition-[background-color,transform] hover:bg-surface-2 active:scale-[0.97]"
+        className="btn btn-secondary gap-1.5 px-3 text-[0.8125rem]"
       >
         <Search aria-hidden="true" className="size-4 text-muted" />
         Icons
@@ -416,12 +419,12 @@ export function IconListDialog({ current }: { current: string }) {
         onClose={() => setOpen(false)}
         className="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink backdrop:bg-black/50 open:flex open:flex-col"
       >
-        <div className="flex h-(--header-h) shrink-0 items-center justify-between border-b border-line px-4">
-          <h2 className="text-sm font-medium">Icons</h2>
+        <div className="flex h-(--header-h) shrink-0 items-center justify-between border-b border-line pr-2 pl-(--gut)">
+          <h2 className="text-[0.9375rem] font-semibold tracking-[-0.01em]">Icons</h2>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="-mr-2.5 inline-flex h-11 items-center rounded-md px-3 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+            className="btn btn-quiet px-3"
           >
             Close
           </button>

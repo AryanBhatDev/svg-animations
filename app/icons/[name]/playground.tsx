@@ -11,7 +11,7 @@ import {
 import type { AnimatedIconConfig } from "@/lib/config";
 import { RotateCcw, Undo2 } from "lucide-react";
 import { Segmented } from "@/components/site/segmented";
-import { AnimatedIcon, type AnimatedIconHandle, type IconNode } from "@/lib/engine";
+import { AnimatedIcon, type AnimatedIconHandle, componentName, type IconNode } from "@/lib/engine";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 
 type Background = "light" | "dark" | "checker";
@@ -31,6 +31,9 @@ const ZOOMS: { value: Zoom; label: string }[] = [
 ];
 
 const STRIP_SIZES = [16, 24, 48];
+
+/** The stage's own buttons: compact for a pointer, a full 44px target on touch. */
+const STAGE_BUTTON = "btn btn-secondary gap-1.5 px-3 text-[0.8125rem] pointer-fine:h-8";
 
 /**
  * How far past its box a preset can carry the icon, as a multiple of its
@@ -107,10 +110,16 @@ export function Playground({
   const shownScale = Math.round(scale * 10) / 10;
 
   return (
-    <section aria-label="Playground" className="flex min-w-0 flex-1 flex-col gap-3 px-(--gut) py-4 lg:p-4">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 className="mr-auto truncate font-mono text-sm text-ink">{name}</h1>
+    <section aria-label="Playground" className="flex min-w-0 flex-1 flex-col gap-3 px-(--gut) pt-4 pb-5 lg:px-4 lg:pb-4">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
+        <div className="mr-auto flex min-w-0 items-baseline gap-2.5">
+          <h1 className="truncate text-[0.9375rem] leading-6 font-semibold tracking-[-0.01em] text-ink">{name}</h1>
+          <span aria-hidden="true" className="hidden truncate font-mono text-xs text-muted sm:inline">
+            {`<${componentName(name)} />`}
+          </span>
+        </div>
         {tools}
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
         <Segmented
           label="Background"
           options={BACKGROUNDS}
@@ -120,6 +129,7 @@ export function Playground({
             setBackground(value);
           }}
           size="compact"
+          className="max-sm:grid max-sm:flex-auto max-sm:grid-cols-3"
         />
         <Segmented
           label="Preview zoom"
@@ -130,21 +140,27 @@ export function Playground({
             setZoom(value);
           }}
           size="compact"
+          className="max-sm:grid max-sm:flex-auto max-sm:grid-cols-4"
         />
+        </div>
       </div>
 
       <div
         data-bg={background ?? theme}
-        className="stage relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line"
+        className="stage relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line shadow-card"
       >
         {/* The caption and the actions share the stage's top row. On phones the
             row takes its own height, so the icon never runs under the buttons and
             the caption wraps beside them; from sm it floats over the stage. */}
-        <div className="pointer-events-none z-10 flex shrink-0 items-start justify-between gap-2 p-2 sm:absolute sm:inset-x-0 sm:top-0">
-          <p className="min-w-0 pt-1 pl-1 text-xs text-balance text-(--stage-muted)">
-            Preview {shownScale}×{capped && ` (${zoom}× would crop)`} · exports at {size} px
+        <div className="pointer-events-none z-10 flex shrink-0 items-center justify-between gap-2 p-2.5 sm:absolute sm:inset-x-0 sm:top-0">
+          <p className="min-w-0 pl-1.5 font-mono text-[0.6875rem] leading-4 text-balance text-(--stage-muted) tabular-nums">
+            <span className="whitespace-nowrap">
+              {shownScale}× preview{capped && ` (${zoom}× would crop)`}
+            </span>
+            <span aria-hidden="true" className="px-1.5 opacity-60">·</span>
+            <span className="whitespace-nowrap">{size} px export</span>
           </p>
-          <div className="pointer-events-auto flex shrink-0 gap-2">
+          <div className="pointer-events-auto flex shrink-0 gap-1.5">
             {/*
               aria-disabled rather than disabled, so focus stays on the button
               after a reset instead of falling back to the page.
@@ -154,19 +170,15 @@ export function Playground({
               onClick={onReset}
               aria-disabled={!onReset}
               title={onReset ? "Reset to default" : "Already at the default settings"}
-              className="btn btn-secondary max-sm:w-11 max-sm:px-0"
+              className={`${STAGE_BUTTON} max-sm:w-11 max-sm:px-0`}
             >
-              <Undo2 aria-hidden="true" className="size-4" />
+              <Undo2 aria-hidden="true" className="size-3.5" />
               {/* Icon-only on phones, where the preview caption needs the room. */}
               <span className="max-sm:sr-only">Reset</span>
               <span className="sr-only"> to default</span>
             </button>
-            <button
-              type="button"
-              onClick={replay}
-              className="btn btn-secondary"
-            >
-              <RotateCcw aria-hidden="true" className="size-4" />
+            <button type="button" onClick={replay} className={STAGE_BUTTON}>
+              <RotateCcw aria-hidden="true" className="size-3.5" />
               Replay
             </button>
           </div>
@@ -192,10 +204,10 @@ export function Playground({
         </div>
         <ul
           aria-label="Real sizes"
-          className="flex shrink-0 items-end justify-center gap-8 border-t border-(--stage-muted)/20 px-4 py-4"
+          className="flex shrink-0 items-end justify-center gap-10 border-t border-(--stage-muted)/15 px-4 pt-4 pb-3"
         >
           {STRIP_SIZES.map((stripSize, i) => (
-            <li key={stripSize} className="flex flex-col items-center gap-2">
+            <li key={stripSize} className="flex flex-col items-center gap-1.5">
               <div className="flex size-12 items-center justify-center">
                 <AnimatedIcon
                   ref={stripIcons[i]}
@@ -207,7 +219,7 @@ export function Playground({
                   role="img"
                 />
               </div>
-              <span aria-hidden="true" className="font-mono text-xs text-(--stage-muted)">
+              <span aria-hidden="true" className="font-mono text-[0.6875rem] text-(--stage-muted) tabular-nums">
                 {stripSize}
               </span>
             </li>
