@@ -2,7 +2,7 @@
 
 Quiver lets you animate any of the 2,151 Lucide icons with live dials and take the result away as one self-contained React file. You can copy the file or install it with the shadcn CLI from the `@quiver-svg` registry that the site serves itself. Production home: **https://quiver-svg.com** (not deployed yet, see [Hosting and DNS](#7-hosting-and-dns-for-quiver-svgcom)).
 
-This document is for a developer who did not write the code. Every claim in it was checked against the code on `quiver-v1`. The Vitest suite (294 tests), the Playwright suite (66 tests) and `npm run build` were run to confirm them.
+This document is for a developer who did not write the code. Every claim in it was checked against the code on `quiver-v1`. The Vitest suite (295 tests), the Playwright suite (68 tests, including the `next dev` project) and `npm run build` were run to confirm them, after the round-3 review fixes were merged.
 
 ## Contents
 
@@ -78,7 +78,7 @@ app/
     registry.json/route.ts  GET /r/registry.json: the index, prerendered
 components/
   site/                 Header, footer, nav (shared-layout indicator), theme toggle, ArrowLink,
-                        CopyButton, Segmented, StaticIcon, BrandLink, LogoMark, FooterHeight
+                        CodeBlock, CopyButton, Segmented, StaticIcon, BrandLink, LogoMark, FooterHeight
   landing/              Hero editor, statement icon, icon wall, walkthrough, stack showcase,
                         close install, pause button, Moments loader
 lib/
@@ -96,6 +96,7 @@ lib/
   landing/              Landing demo configs
   code/                 sugar-high wrapper
   site.ts, site-url.ts  Site name/URL/nav, NEXT_PUBLIC_SITE_URL resolution
+  stored-preference.ts  localStorage-backed visitor preferences (icon-list view, package manager)
   site-icons.ts         Shapes and configs for the site's own animated icons
   theme.ts              Theme get/set/subscribe, the pre-paint theme script
 scripts/                generate-runtime-source.mjs, generate-icon-aliases.mjs, generate-icon-categories.mjs
@@ -398,7 +399,7 @@ flowchart TB
 
 **Sidebar** (`icon-list.tsx`, ticket #20).
 
-- **Views.** A list (glyph beside each name) or an icons-only grid (the name in a fixed-position tip on hover or focus). The toggle is remembered in `localStorage` under `quiver:icon-list-view`.
+- **Views.** A list (glyph beside each name) or an icons-only grid (the name in a fixed-position tip on hover or focus). The toggle (an icon-only `Segmented`) is remembered in `localStorage` under `quiver:icon-list-view`, through `createStoredPreference` (`lib/stored-preference.ts`). That helper is a `useSyncExternalStore` store that falls back to memory when storage throws, and the package-manager preference uses it too.
 - **Scrolling.** Virtualized with `useVirtualGrid` on the panel's own scroller. No scrollbar is visible (`scrollbar-none`, with a mask fading the edges). The current icon is highlighted and centred, and a view's scroll position is restored if the current icon is in view there.
 - **Keyboard.** Roving tabindex, arrow keys, Home and End. ArrowDown from the search enters the list, and Enter opens the first result. The query and scroll survive switching icons (module-level).
 - **Data.** Names and search come from the lazy `icon-index` chunk. Glyphs come from the `icon-glyphs` chunk once the browser is idle, so names, search and the first code generation aren't held up. Links prefetch on intent.
@@ -406,7 +407,7 @@ flowchart TB
 **Playground and zoom** (`playground.tsx`).
 
 - **Toolbar.** A background switch (Light, Dark or Checker; it defaults to the site theme) and a zoom switch (Fit, 1×, 2× or 4×). Both are view-only preferences kept at module level across icon switches, not part of the config or the URL.
-- **Zoom.** Magnification uses CSS `zoom`, so the icon renders exactly as configured (absolute stroke included) and stays crisp. "Fit" targets about half of the stage's shorter side, clamped to 0.25×–16×.
+- **Zoom.** Magnification uses CSS `zoom`, so the icon renders exactly as configured (absolute stroke included) and stays crisp. The zoom is capped so an animating icon is never cropped: the icon times `OVERSHOOT` (2, which covers a pop on a full-bounce spring peaking near 1.9×) must fit the stage's shorter side. "Fit" is that largest safe zoom (at most 16×). A fixed zoom that would crop is held back to it, and the caption says so ("Preview 2.3× (4× would crop)"). An e2e test checks 4× on a 256 px looping pop and pulse frame by frame.
 - **Stage.** A caption ("Preview N× · exports at S px") and a strip at the real sizes 16, 24 and 48.
 - **Replay** restarts the main icon and the strip icons. It is the same as the panel's Replay action.
 - **Icon keying.** The preview icon is keyed by trigger, so switching to mount, loop or in-view plays it the way a fresh mount would.
@@ -433,7 +434,7 @@ Installation has tabs **CLI | Manual** (an ARIA tablist with arrow keys). Both p
 
 Usage is `usageSnippet(name, "@/components/icons/<name>")` plus a link to `/docs`.
 
-**Copy.** `CopyButton` writes exactly the text shown. `lib/code/highlight.test.ts` guards that the highlighted output's text equals the source. The check icon draws on through the Engine.
+**Code frames and copy.** Every code frame on the site (the editor, `/docs`, the landing close) is the shared `CodeBlock` (`components/site/code-block.tsx`): a `.code-block` bar holding a label or controls, a `CopyButton`, a focusable `pre`, and an optional `after` slot (the editor's fold control). `CopyButton` writes exactly the text shown. `lib/code/highlight.test.ts` guards that the highlighted output's text equals the source. The check icon draws on through the Engine.
 
 ### `/docs`
 
@@ -469,15 +470,14 @@ They play only when the visitor acts, never leave their box, and respect reduced
 
 Each item has `name` (the Lucide name), `type: registry:component`, `dependencies: ["motion"]` and one file with `target: "@components/icons/<name>.tsx"`. It lands at `<your components alias>/icons/<name>.tsx`. An unknown icon, or a path without `.json`, returns a JSON 404. The index and the items were validated against `https://ui.shadcn.com/schema/registry.json` and `registry-item.json` during ticket #25 (not in the unit suite, which stays offline).
 
-**Headers** (`REGISTRY_HEADERS` in `lib/registry/item.ts`), verified on `next start`:
+**Headers** (`registryHeaders(params)` in `lib/registry/item.ts`). Every response is `Content-Type: application/json` with `Access-Control-Allow-Origin: *`. The cache policy depends on the query:
 
-```
-Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=604800
-Access-Control-Allow-Origin: *
-Content-Type: application/json
-```
+| Request | `Cache-Control` |
+|---|---|
+| `/r/registry.json` and `/r/<icon>.json` with no query (`REGISTRY_HEADERS`) | `public, max-age=300, s-maxage=86400, stale-while-revalidate=604800` |
+| `/r/<icon>.json?<params>`, a tuned item (`TUNED_REGISTRY_HEADERS`) | `private, max-age=300` |
 
-Contents change only with a deploy, so CDNs keep them for a day and serve stale copies for up to a week while they revalidate. Browsers get 5 minutes, and the CLI doesn't cache.
+Default contents change only with a deploy, so CDNs keep them for a day and serve stale copies for up to a week while they revalidate. Browsers get 5 minutes, and the CLI doesn't cache. Tuned items stay out of shared caches, because some CDNs key on the pathname alone and would hand every tuned install the default component. The JSON 404 carries neither header.
 
 **Why route handlers instead of `shadcn build`.** `shadcn build` compiles committed source files into static JSON, one per item. Quiver has 2,151 icons times any config, and the source is generated by the Engine. Route handlers give:
 
@@ -554,7 +554,7 @@ The registry index's `homepage` comes from `site.url` in `lib/site.ts`, which is
 
 When the variable is unset:
 
-- `next.config.ts` prints a warning during a production build (seen in this run).
+- `next.config.ts` prints a warning during a production build (seen in this run), naming `site.url` as the value to set.
 - Server-rendered HTML shows `http://localhost:3000`.
 - In the browser, `useSiteUrl()` swaps in `window.location.origin` after hydration, so a preview deploy never shows localhost.
 
@@ -604,7 +604,7 @@ Nothing is configured yet. There is no linked host, no `vercel.json` and no othe
    Remove conflicting old `A`/`CNAME` records, and lower the TTL (for example to 300) before switching.
 6. **Canonical host.** Redirect `www` to the apex. The namespace URL and `NEXT_PUBLIC_SITE_URL` must use `https://quiver-svg.com`, so registry fetches never hit a redirect.
 7. **HTTPS.** Let the host issue the certificate (automatic once DNS resolves), or use Let's Encrypt on your own server. Enforce HTTP to HTTPS. If you use CAA records, allow the host's CA.
-8. **CDN.** Keep query strings in the cache key (tuned installs differ only by query) and respect the origin's `Cache-Control`. Purge after a deploy that changes icons or the Engine.
+8. **CDN.** Respect the origin's `Cache-Control`. Tuned items are sent `private`, so they are safe even on a CDN that ignores query strings, but keeping the query in the cache key is still the right setting. Purge after a deploy that changes icons or the Engine.
 9. **Verify** after propagation:
    - `curl -sI https://quiver-svg.com/r/registry.json` shows 200, `application/json`, `cache-control: public, …` and `access-control-allow-origin: *`.
    - In a scratch app, `registry add` and then `add @quiver-svg/sparkles` work.
@@ -633,7 +633,7 @@ All of it lives in `app/globals.css`. Components use the Tailwind utilities it m
   The rules: one filled accent button per view, the accent never on large areas, no new hues. `test/theme-tokens.test.ts` enforces WCAG contrast for every token pair: ink and ink-2 at 7:1 or more, muted at 4.5:1 or more, and code colours at 4.5:1 or more on the surface.
 - **Dark and light.** Dark is the default. `<html data-theme="dark|light">` selects the set. An inline script in `<head>` (`lib/theme.ts`) restores the saved choice (localStorage key `quiver-theme`) before first paint. The OS preference isn't read. Tailwind's `dark:` variant follows the attribute. Components that need the theme in JS (DialKit, the playground background) subscribe to the attribute with a MutationObserver.
 - **Scales.** Radius: sm 6, md 10 (buttons, fields), lg 14 (cards, code frames), xl 18, 2xl 22. These override Tailwind's defaults. Shadows: `shadow-card`, `shadow-raised`, `shadow-pop`, never on buttons. Type: `text-h1` (clamp 32–48), `text-h2`, `text-h3` (17), `text-lead`, `text-label` (13), with reading text at 16 px, `leading-7`. Easing: `ease-out-quint`, 150 ms for controls.
-- **Shared classes.** `.btn` (`-primary`, `-secondary`, `-quiet`, `-icon`; 44 px tall), `.segmented` (and `.segmented-plain` inside a bar), `.field`, `.chip`, `.card` / `.card-link`, `.link`, `.code-inline`, `.code-block` (with `.code-block__bar`), `.kbd`.
+- **Shared classes.** `.btn` (`-primary`, `-secondary`, `-quiet`, `-icon`; 44 px tall), `.segmented` (with modifiers `-plain` inside a bar, `-compact` for the playground toolbar (44 px, 32 px from `lg`) and `-icon` for square icon-only buttons; the `Segmented` component renders them), `.field`, `.chip`, `.card` / `.card-link`, `.link`, `.code-inline`, `.code-block` (with `.code-block__bar`), `.kbd`.
 - **Header offset.** The header is `sticky` on every page, never `fixed`, and exactly `--header-h` (3.5 rem) tall, border included. `html { scroll-padding-top: var(--header-h) }` clears it for anchors and focus. Sticky elements use `top-(--header-h)`, and viewport layouts use `calc(100dvh - var(--header-h))`. Never hard-code 56 px. Next keeps a left page mounted but hidden, so `body:has(...)` rules leak onto later pages; avoid them. `e2e/header.spec.ts` guards this.
 - **Gutters.** `--gut` is 24 px on phones, 48 from 640 px and 80 from 1024 px. `page-wrap` gives `min(100% - 2 × gut, 1280px)`, and the header, every page and the footer share those edges. Bleeds (the `/icons` toolbar, the docs chip row) use `-mx-(--gut)`. The landing page has its own section rhythm tokens (`--padt`, `--padb`, `--head-gap`) in `landing.css`.
 - **Spacing pass (ticket #26).** A polish pass, not a redesign, on a 4 px rhythm with the values centralised in tokens:
@@ -682,7 +682,12 @@ Engine tests stub `matchMedia` and `IntersectionObserver` with `vi.stubGlobal`. 
 
 ### End-to-end (Playwright)
 
-`playwright.config.ts` runs `e2e/` in Chromium against a **production build**: the webServer is `npm run build && npx next start -p $E2E_PORT` (default 3100). DialKit runs with `productionEnabled` there, exactly as deployed. The specs cover:
+`playwright.config.ts` defines two Chromium projects, each with its own web server:
+
+- **`chromium`** runs every spec against a **production build**: `npm run build && npx next start -p $E2E_PORT` (default 3100). DialKit runs with `productionEnabled` there, exactly as deployed.
+- **`dev`** runs only tests tagged `@dev` against `npx next dev -p $E2E_DEV_PORT` (default `E2E_PORT + 1`), with a 120 s timeout because dev compiles each route on first request. React logs some warnings, such as flushSync inside a lifecycle, only in development. The shared-link "no console error" test is tagged `@dev` for that reason.
+
+The specs cover:
 
 | Spec | Covers |
 |---|---|
@@ -694,14 +699,15 @@ Engine tests stub `matchMedia` and `IntersectionObserver` with `vi.stubGlobal`. 
 | `site-icons.spec.ts` | the site's own icons |
 | `overflow.spec.ts` | nothing past the screen edge |
 
-Locally, `reuseExistingServer` reuses any server on the port, including another checkout's. Pass a unique `E2E_PORT`, or set `CI=1` to force a fresh build. The configuration on `quiver-v1` has a single `chromium` project. See [Review-fix changes](#review-fix-changes) for any dev-server project.
+Locally, `reuseExistingServer` reuses any server on either port, including another checkout's. Pass unique `E2E_PORT`/`E2E_DEV_PORT` values, or set `CI=1` to force fresh servers.
 
 ### Environment variables
 
 | Variable | Where | Purpose |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | build | Public origin for install commands and `metadataBase` (section 6) |
-| `E2E_PORT` | tests | Playwright server port (default 3100) |
+| `E2E_PORT` | tests | Playwright production-server port (default 3100) |
+| `E2E_DEV_PORT` | tests | Playwright dev-server port (default `E2E_PORT + 1`) |
 | `CI` | tests | Forces a fresh server, enables retries and forbids `.only` |
 
 ### Maintenance
