@@ -2,19 +2,26 @@
 import "dialkit/styles.css";
 import { DialRoot, useDialKitController } from "dialkit";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Segmented } from "@/components/site/segmented";
 import { type AnimatedIconConfig, type AnimationLayer, defaultConfig } from "@/lib/config";
+import { customConfig } from "@/lib/custom";
 import type { IconNode } from "@/lib/engine";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 import { useUrlState } from "@/lib/url-state/use-url-state";
 import { IconList, IconListDialog } from "./icon-list";
-import { configToSearchParams } from "@/lib/url-state";
+import { configToSearchParams, type EditorMode } from "@/lib/url-state";
 import {
   applyPanelAction,
+  customFromPanel,
+  customPanelConfig,
+  type CustomPanelValues,
+  customPanelValues,
   layerFolders,
   layersFromPanel,
   layersLayout,
   panelAction,
   panelConfig,
+  type PanelValues,
   panelValues,
   REPLAY_ACTION,
   RESET_ACTION,
@@ -24,6 +31,11 @@ import {
 } from "./panel";
 import { Playground, type PlaygroundHandle } from "./playground";
 import { CodeSection } from "./code-section";
+
+const MODES = [
+  { value: "custom", label: "Custom" },
+  { value: "normal", label: "Normal" },
+] as const;
 
 // Built once: DialKit reconciles by path.
 const PANEL = {
@@ -40,52 +52,74 @@ const PANEL = {
 // controls stay at hand while you read the code. Below the desktop breakpoint
 // it stacks as playground, controls, code, and the icon list opens from a
 // button.
+//
+// The controls have two tabs. Custom (the default) plays the icon's own
+// choreography, with only trigger, speed, intensity, loop and colour. Normal
+// is the preset-and-layers editor, starting from the global default. Each
+// tab is its own DialKit panel (DialRoot shows every registered panel, so
+// only the open tab's is registered); DialKit keeps a panel's values under
+// its id while it is away, so each tab keeps its tweaks during a visit.
 export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
   const panelId = usePanelId();
+  const customDefault = useMemo(() => customConfig(name), [name]);
+  const [mode, setMode] = useState<EditorMode>("custom");
+  // Bumped by Reset to default: both tabs get fresh panels, as on a new visit.
+  const [visit, setVisit] = useState(0);
+  const custom = mode === "custom";
   // The layers the layer folders were last built from. DialKit has no
   // conditional controls, so the folders are rebuilt when a layer's layout
   // (which controls apply) changes; their values become the new defaults.
   const [panelLayers, setPanelLayers] = useState<AnimationLayer[]>(defaultConfig.layers);
-  const panel = useMemo(() => ({ ...PANEL, ...layerFolders(panelLayers) }), [panelLayers]);
+  const normalPanel = useMemo(() => ({ ...PANEL, ...layerFolders(panelLayers) }), [panelLayers]);
+  const customPanel = useMemo(() => customPanelConfig(customDefault), [customDefault]);
+  const panel = custom ? customPanel : normalPanel;
   // (DialKit calls the latest `onAction` it was rendered with.)
-  const dial = useDialKitController("Icon", panel, { id: panelId, onAction: (path) => onPanelAction(path) });
+  const dial = useDialKitController("Icon", panel, {
+    id: `${panelId}-${visit}-${mode}`,
+    onAction: (path) => onPanelAction(path),
+  });
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
 
-  const trigger = triggerFromPanel(dial.values.trigger);
-  const { size, strokeWidth, absoluteStrokeWidth, color } = styleFromPanel(dial.values);
   // A config loaded into the panel (from the URL, or after adding or removing
   // a layer), waiting for the folders to be rebuilt in its layout: DialKit's
   // setValues ignores controls the panel doesn't have yet.
   const [hydrating, setHydrating] = useState<AnimatedIconConfig | null>(null);
   const values = dial.values as Record<string, unknown>;
-  const panelledLayers = useMemo(() => layersFromPanel(values, panelLayers), [values, panelLayers]);
-  if (!hydrating && layersLayout(panelledLayers) !== layersLayout(panelLayers)) setPanelLayers(panelledLayers);
+  const panelledLayers = useMemo(
+    () => (custom ? panelLayers : layersFromPanel(values, panelLayers)),
+    [custom, values, panelLayers],
+  );
+  if (!custom && !hydrating && layersLayout(panelledLayers) !== layersLayout(panelLayers)) {
+    setPanelLayers(panelledLayers);
+  }
 
   const { setValues, resetValues } = dial;
   useEffect(() => {
     if (!hydrating) return;
-    // The panel's own defaults are the default config (its colour swatch too).
-    if (hydrating === defaultConfig) resetValues();
+    // The panels' own defaults are the defaults (their colour swatches too).
+    if (hydrating === defaultConfig || hydrating === customDefault) resetValues();
     // (Cast: DialKit types a conditional slider's update as its tuple config.)
+    else if (hydrating.custom) setValues(customPanelValues(hydrating) as Parameters<typeof setValues>[0]);
     else setValues(panelValues(hydrating) as Parameters<typeof setValues>[0]);
     // The external store (DialKit) now holds the config, so read from it again.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setHydrating(null);
-  }, [hydrating, panel, setValues, resetValues]);
+  }, [hydrating, panel, setValues, resetValues, customDefault]);
 
-  const paneled = useMemo<AnimatedIconConfig>(
-    () => ({
-      trigger,
+  const paneled = useMemo<AnimatedIconConfig>(() => {
+    if (custom) return customFromPanel(values as CustomPanelValues, customDefault);
+    const { size, strokeWidth, absoluteStrokeWidth, color } = styleFromPanel(values as PanelValues);
+    return {
+      trigger: triggerFromPanel(values.trigger as string),
       style: { size, strokeWidth, absoluteStrokeWidth, color },
       layers: panelledLayers,
-    }),
-    [trigger, size, strokeWidth, absoluteStrokeWidth, color, panelledLayers],
-  );
+    };
+  }, [custom, values, customDefault, panelledLayers]);
   const config = hydrating ?? paneled;
 
   /**
-   * Puts a whole config on the panel, rebuilding the layer folders for it.
-   * Only called from a click or from useUrlState's layout effect: React
+   * Puts a whole config on its tab's panel, rebuilding the layer folders for
+   * it. Only called from a click or from useUrlState's layout effect: React
    * renders both synchronously, so DialKit's follow-up updates (its control
    * list and its values) land in the same render and its panel never shows a
    * removed control with no value. (No flushSync: React rejects it inside an
@@ -93,7 +127,16 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
    */
   function load(next: AnimatedIconConfig) {
     setHydrating(next);
-    setPanelLayers(next.layers);
+    setMode(next.custom ? "custom" : "normal");
+    if (!next.custom) setPanelLayers(next.layers);
+  }
+
+  /** Back to how the icon opens: Custom, untuned, and Normal at the global default. */
+  function reset() {
+    setVisit((n) => n + 1);
+    setMode("custom");
+    setPanelLayers(defaultConfig.layers);
+    setHydrating(null);
   }
 
   const playground = useRef<PlaygroundHandle>(null);
@@ -102,14 +145,15 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
     const action = panelAction(path);
     if (!action) return;
     if (action.type === "replay") return playground.current?.replay();
+    if (action.type === "reset") return reset();
     const next = applyPanelAction(config, action);
     if (next !== config) load(next);
   }
 
-  // Default is what the URL leaves out entirely.
+  // Default is what the URL leaves out entirely: the untuned Custom animation.
   const isDefault = configToSearchParams(config) === "";
 
-  useUrlState(config, load);
+  useUrlState(config, load, customDefault);
 
   return (
     <div className="grid flex-1 grid-cols-1 lg:grid-cols-[14rem_minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
@@ -124,7 +168,7 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
           name={name}
           nodes={nodes}
           config={config}
-          onReset={isDefault ? undefined : () => load(defaultConfig)}
+          onReset={isDefault ? undefined : reset}
           tools={
             <div className="lg:hidden">
               <IconListDialog current={name} />
@@ -137,6 +181,9 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
         className="border-b border-line lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:border-b-0 lg:border-l"
       >
         <div className={`editor-controls ${SIDE_COLUMN} lg:overflow-y-auto lg:overscroll-contain`}>
+          <div className="px-3 pt-3">
+            <Segmented label="Animation" options={MODES} value={mode} onChange={setMode} className="w-full" />
+          </div>
           {/* versions="menu": DialKit's default thumbnail gallery screenshots
               the whole page (every element's computed style, in one task)
               shortly after each panel mounts, freezing the editor for seconds

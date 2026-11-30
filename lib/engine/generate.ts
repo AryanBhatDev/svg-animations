@@ -82,6 +82,7 @@ function literal(value: unknown): string {
     return `[\n${value.map(literal).join(",\n")},\n]`;
   }
   if (value && typeof value === "object") {
+    if (Object.keys(value).length === 0) return "{}";
     const entries = Object.entries(value).map(
       ([key, item]) => `${/^[a-zA-Z_$][\w$]*$/.test(key) ? key : JSON.stringify(key)}: ${literal(item)}`,
     );
@@ -155,10 +156,10 @@ ${importLines(language)}
 export const ${Name}Config${typed ? ": AnimatedIconConfig" : ""} = ${literal(config)};
 
 export const ${Name} = forwardRef${typed ? "<AnimatedIconHandle, AnimatedIconProps>" : ""}(function ${Name}(props, ref) {
-  const { svgProps, layers } = useAnimatedIcon(${Name}Config, props, ref);
+  const { svgProps, layers, choreography } = useAnimatedIcon(${Name}Config, props, ref);
   return (
     <motion.svg {...svgProps}>
-      <LayerGroups layers={layers}>
+      <LayerGroups layers={layers} choreography={choreography}>
 ${shapeMarkup(nodes)}
       </LayerGroups>
     </motion.svg>

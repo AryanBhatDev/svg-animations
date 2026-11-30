@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type AnimatedIconConfig, defaultConfig } from "@/lib/config";
+import { customConfig } from "@/lib/custom";
 import {
   addCommand,
   componentsJsonRegistries,
@@ -13,7 +14,9 @@ import {
   registryTemplate,
 } from "@/lib/registry";
 
-const looping: AnimatedIconConfig = { ...defaultConfig, trigger: "loop" };
+/** The icon's default: its untuned Custom animation. */
+const bell = customConfig("bell");
+const looping: AnimatedIconConfig = { ...bell, trigger: "loop" };
 const site = "https://quiver-svg.com";
 
 describe("namespace setup", () => {
@@ -42,10 +45,17 @@ describe("namespace setup", () => {
 });
 
 describe("install command", () => {
-  it("installs the default config by name through the namespace", () => {
-    expect(installsByName(defaultConfig)).toBe(true);
-    expect(installCommand({ name: "bell", config: defaultConfig, siteUrl: site })).toBe(
+  it("installs the default config (Custom, untuned) by name through the namespace", () => {
+    expect(installsByName(bell)).toBe(true);
+    expect(installCommand({ name: "bell", config: bell, siteUrl: site })).toBe(
       "npx shadcn@latest add @quiver-svg/bell",
+    );
+  });
+
+  it("installs Normal, even at its default, from its direct URL", () => {
+    expect(installsByName(defaultConfig)).toBe(false);
+    expect(installCommand({ name: "bell", config: defaultConfig, siteUrl: site })).toBe(
+      `npx shadcn@latest add "https://quiver-svg.com/r/bell.json?mode=normal"`,
     );
   });
 
@@ -57,7 +67,7 @@ describe("install command", () => {
   });
 
   it("has an equivalent per package manager", () => {
-    expect(installCommands({ name: "bell", config: defaultConfig, siteUrl: site })).toEqual({
+    expect(installCommands({ name: "bell", config: bell, siteUrl: site })).toEqual({
       npm: "npx shadcn@latest add @quiver-svg/bell",
       pnpm: "pnpm dlx shadcn@latest add @quiver-svg/bell",
       yarn: "yarn dlx shadcn@latest add @quiver-svg/bell",
@@ -83,7 +93,7 @@ describe("registry item URL", () => {
     expect(registryItemUrl({ name: "bell", config: looping, siteUrl: "https://quiver-svg.com/" })).toBe(
       "https://quiver-svg.com/r/bell.json?trigger=loop",
     );
-    expect(registryItemUrl({ name: "bell", config: defaultConfig })).toBe("http://localhost:3000/r/bell.json");
+    expect(registryItemUrl({ name: "bell", config: bell })).toBe("http://localhost:3000/r/bell.json");
   });
 });
 

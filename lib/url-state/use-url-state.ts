@@ -15,7 +15,12 @@ import { configFromSearchParams, configToSearchParams } from "./index";
  * shared config appears in one render without the caller reaching for
  * flushSync (which React rejects inside an effect).
  */
-export function useUrlState(config: AnimatedIconConfig, hydrate: (config: AnimatedIconConfig) => void) {
+export function useUrlState(
+  config: AnimatedIconConfig,
+  hydrate: (config: AnimatedIconConfig) => void,
+  /** The icon's Custom default, which a link without Normal's params tunes. */
+  customDefault?: AnimatedIconConfig,
+) {
   // The config rendered before hydration, which must not overwrite the link.
   const [mountConfig] = useState(config);
   const hydrated = useRef(false);
@@ -25,7 +30,7 @@ export function useUrlState(config: AnimatedIconConfig, hydrate: (config: Animat
     const params = new URLSearchParams(window.location.search);
     if (params.size === 0) return;
     hydrated.current = true;
-    hydrate(configFromSearchParams(params));
+    hydrate(configFromSearchParams(params, customDefault));
     // Mount only: a later `hydrate` is a new closure of the same loader.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

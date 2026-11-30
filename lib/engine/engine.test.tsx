@@ -111,7 +111,9 @@ describe("Engine: generated component", () => {
     await waitFor(() => expect(drawn(first)).toBeGreaterThan(0));
     expect(drawn(first)).toBeGreaterThan(drawn(second));
     expect(drawn(second)).toBeGreaterThanOrEqual(drawn(third));
-    await waitFor(() => expect(drawn(third)).toBe(1), { timeout: 2000 });
+    await waitFor(() => expect(drawn(third)).toBeGreaterThan(0));
+    // Fully drawn, the dash pattern comes off again: the icon is back to its static shapes.
+    await waitFor(() => expect(third).not.toHaveAttribute("stroke-dasharray"), { timeout: 2000 });
   });
 
   describe("applies the configured style", () => {

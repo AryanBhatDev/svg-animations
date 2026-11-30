@@ -202,6 +202,30 @@ describe("Engine: drawing on", () => {
       readings.at(-1)!.forEach((r) => expect(r.drawn).toBeCloseTo(1, 2));
     });
 
+    it("closes a closed shape cleanly: once the draw ends the icon is exactly the static icon", async () => {
+      // The rounded rect is the repro: a dash pattern left on a closed shape
+      // renders it as one open dash with two round caps, a bump at the seam.
+      const icon = getIcon("align-horizontal-space-around")!;
+      const { shapes, start } = await renderIcon("align-horizontal-space-around", {
+        preset: "draw",
+        target: "parts",
+        stagger: 0.05,
+        transition: TIMINGS[timing],
+      });
+
+      start();
+      await waitFor(() => expect(shapes[0]).toHaveAttribute("stroke-dasharray"));
+      // Through the end of the draw (and a spring's settling) and beyond it.
+      await sample(() => null, 900);
+
+      shapes.forEach((shape, i) => {
+        // Nothing but Lucide's own attributes: no dash pattern, no pathLength, no style.
+        const attrs = Object.fromEntries([...shape.attributes].map((a) => [a.name, a.value]));
+        const expected = Object.fromEntries(Object.entries(icon.nodes[i][1]).map(([k, v]) => [k, String(v)]));
+        expect(attrs).toEqual(expected);
+      });
+    });
+
     it("draws at full strength, not faded, for most of the way", async () => {
       const { shapes, start } = await renderIcon("bell", { preset: "draw", target: "whole", transition: TIMINGS[timing] });
 

@@ -67,15 +67,86 @@ export type IconStyle = {
   color: string;
 };
 
+/** A cubic-bezier easing: `[x1, y1, x2, y2]`. */
+export type CubicBezier = [number, number, number, number];
+
+/** A named part of the icon: some of its shapes, moving together about one point. */
+export type ChoreographyPart = {
+  /** Indexes of the icon's shapes, in drawing order. Leave out for every shape. */
+  shapes?: number[];
+  /** The point it turns and scales about, in viewBox units (0 to 24). */
+  pivot?: [number, number];
+};
+
+type TrackTiming = {
+  /** Which part moves. */
+  part: string;
+  /** Seconds, at speed 1. */
+  duration: number;
+  /** Seconds after its step starts, at speed 1. */
+  delay?: number;
+  /** One easing for every leg between keyframes, or one per leg. */
+  ease?: CubicBezier | CubicBezier[];
+  /** When each keyframe is reached, as a share of the duration (0 to 1). */
+  times?: number[];
+};
+
+/** One part's motion within a step. */
+export type ChoreographyTrack = TrackTiming &
+  (
+    | {
+        /** Keyframes per transform. Each starts and ends at rest (0, or 1 for a scale). */
+        keyframes: Partial<Record<"rotate" | "x" | "y" | "scale" | "scaleX" | "scaleY", number[]>>;
+        draw?: undefined;
+      }
+    | {
+        /** Draws the part's shapes on, one after another `stagger` seconds apart. */
+        draw: true;
+        stagger?: number;
+        keyframes?: undefined;
+      }
+  );
+
+/**
+ * A fixed animation designed for one icon: named parts move about their
+ * pivots through keyframes, in ordered steps. A step's tracks play together;
+ * the next step starts once they have all finished.
+ */
+export type Choreography = {
+  parts: Record<string, ChoreographyPart>;
+  steps: ChoreographyTrack[][];
+  /** The most intensity can scale amplitudes before a part would leave the 24×24 box. */
+  maxIntensity: number;
+};
+
+/** An icon's Custom animation: its choreography, and the few things you may tune. */
+export type CustomMotion = {
+  /** 1 plays as designed; 2 twice as fast. */
+  speed: number;
+  /** 1 moves as designed; 0.5 half as far. Capped at the choreography's maxIntensity. */
+  intensity: number;
+  /** Play again after a short rest, until stopped. */
+  loop: boolean;
+  choreography: Choreography;
+};
+
 export type AnimatedIconConfig = {
   trigger: Trigger;
   style: IconStyle;
+  /** Empty when the icon plays its Custom animation instead. */
   layers: AnimationLayer[];
+  /** When set, the icon plays this choreography and ignores `layers`. */
+  custom?: CustomMotion;
 };
 
-/** Overrides merged over the component's config: `style` deep-merged, `layers` replaced. */
-export type AnimatedIconConfigOverride = Partial<Omit<AnimatedIconConfig, "style">> & {
+/**
+ * Overrides merged over the component's config: `style` and `custom` merged
+ * key by key, `layers` replaced. `custom: null` turns the Custom animation
+ * off, so `layers` play instead.
+ */
+export type AnimatedIconConfigOverride = Partial<Omit<AnimatedIconConfig, "style" | "custom">> & {
   style?: Partial<IconStyle>;
+  custom?: Partial<CustomMotion> | null;
 };
 
 export type AnimatedIconHandle = {
@@ -96,7 +167,8 @@ export type AnimatedIconProps = Omit<SVGMotionProps<SVGSVGElement>, "ref" | "col
   ignoreReducedMotion?: boolean;
 };
 
-const SHAPES = "path, circle, ellipse, line, polygon, polyline, rect";
+// (A part's pivot guide is a rect, but not one of the icon's shapes.)
+const SHAPES = "path, circle, ellipse, line, polygon, polyline, rect:not([data-pivot])";
 
 type Keyframes = Record<string, number[]>;
 
@@ -138,7 +210,7 @@ const PRESETS: Record<Preset, PresetMotion> = {
   wiggle: { keyframes: { rotate: [0, -12, 0, 10, 0, -6, 0, 4, 0] } },
 };
 
-type Ease = [number, number, number, number];
+type Ease = CubicBezier;
 
 /**
  * The easing for each leg of a preset that goes out and back. A leg away
@@ -215,6 +287,19 @@ function kickVelocity(distance: number, { bounce, visualDuration }: { bounce: nu
   return (distance * frequency) / reach;
 }
 
+/**
+ * Returns a shape that has finished drawing or fading to exactly the static
+ * shape. Motion draws with a dash pattern (`pathLength`, `stroke-dasharray`)
+ * and leaves it applied at the end, so a closed shape (a rounded rect, a
+ * circle) would rest as one open dash whose two round caps meet in a bump.
+ */
+function settle(shape: Element) {
+  for (const name of ["pathLength", "stroke-dasharray", "stroke-dashoffset"]) shape.removeAttribute(name);
+  const { style } = shape as SVGElement;
+  style.removeProperty("opacity");
+  if (!style.length) shape.removeAttribute("style");
+}
+
 /** Whether a layer moves its own group(s) rather than the shapes themselves. */
 function isTransform(layer: AnimationLayer) {
   return !(PRESETS[layer.preset] ?? PRESETS.draw).shape;
@@ -226,7 +311,17 @@ function isTransform(layer: AnimationLayer) {
  * targeting parts also wraps every shape in a group of its own; the shapes
  * themselves only ever draw or fade.
  */
-export function LayerGroups({ layers, children }: { layers: AnimationLayer[]; children: ReactNode }) {
+export function LayerGroups({
+  layers,
+  choreography,
+  children,
+}: {
+  layers: AnimationLayer[];
+  /** A Custom animation's parts are grouped instead of the layers. */
+  choreography?: Choreography;
+  children: ReactNode;
+}) {
+  if (choreography) return <PartGroups choreography={choreography}>{children}</PartGroups>;
   const parts = Children.map(children, (shape) =>
     layers.reduceRight<ReactNode>(
       (inner, layer, index) =>
@@ -250,9 +345,57 @@ export function LayerGroups({ layers, children }: { layers: AnimationLayer[]; ch
   );
 }
 
+/** The part a shape belongs to: the first part that lists it, or one that takes every shape. */
+function partOf(choreography: Choreography, shape: number): string | undefined {
+  const parts = Object.entries(choreography.parts);
+  return (
+    parts.find(([, part]) => part.shapes?.includes(shape))?.[0] ?? parts.find(([, part]) => !part.shapes)?.[0]
+  );
+}
+
+/** How far a pivot guide reaches each way: past every corner of the 24×24 box from any pivot inside it. */
+const GUIDE_REACH = 48;
+
+/**
+ * Wraps each shape of a part that moves in a group of its own (shapes keep
+ * their drawing order). Motion turns and scales an SVG group about the
+ * centre of its fill box, so each group also holds a guide that paints
+ * nothing, centred on the part's pivot and larger than the icon: the centre
+ * of the box is then the pivot.
+ */
+function PartGroups({ choreography, children }: { choreography: Choreography; children: ReactNode }) {
+  const moving = new Set(choreography.steps.flat().flatMap((track) => (track.keyframes ? [track.part] : [])));
+  return Children.map(children, (shape, index) => {
+    const name = partOf(choreography, index);
+    if (!name || !moving.has(name)) return shape;
+    const [x, y] = choreography.parts[name].pivot ?? [12, 12];
+    return (
+      <g data-motion-part={name} style={PIVOT}>
+        <rect
+          data-pivot=""
+          x={x - GUIDE_REACH}
+          y={y - GUIDE_REACH}
+          width={GUIDE_REACH * 2}
+          height={GUIDE_REACH * 2}
+          fill="none"
+          stroke="none"
+        />
+        {shape}
+      </g>
+    );
+  });
+}
+
 // Groups scale and turn about their own centre. Motion leaves an SVG element's
 // origin at its top-left corner, which pushes a pulse or wiggle out past the edges.
 const PIVOT = { transformBox: "fill-box", transformOrigin: "center" } as const;
+
+/** A choreography's draw-on easing when its track names none: quick, then settling. */
+const DRAW_EASE: Ease = [0.22, 1, 0.36, 1];
+/** A choreography's easing between keyframes when its track names none: a pendulum's sine in-out. */
+const SWING_EASE: Ease = [0.37, 0, 0.63, 1];
+/** Seconds a looping choreography rests on the static frame between cycles, at speed 1. */
+const REST_BEAT = 0.6;
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -291,15 +434,16 @@ export function useAnimatedIcon(
 
   const reducedMotion = usePrefersReducedMotion() && !ignoreReducedMotion;
 
-  const config = useMemo<AnimatedIconConfig>(
-    () => ({
+  const config = useMemo<AnimatedIconConfig>(() => {
+    const custom = override?.custom === null ? undefined : { ...defaults.custom, ...override?.custom };
+    return {
       ...defaults,
       ...override,
       style: { ...defaults.style, ...override?.style },
       layers: override?.layers ?? defaults.layers,
-    }),
-    [defaults, override],
-  );
+      custom: custom?.choreography ? { speed: 1, intensity: 1, loop: false, ...custom, choreography: custom.choreography } : undefined,
+    };
+  }, [defaults, override]);
 
   const [scope, animate] = useAnimate<SVGSVGElement>();
   const running = useRef<AnimationPlaybackControls[]>([]);
@@ -329,6 +473,81 @@ export function useAnimatedIcon(
     const current = () => run.current === thisRun;
     let animated = false;
 
+    if (config.custom) {
+      const { choreography, speed, loop } = config.custom;
+      const intensity = Math.min(Math.max(config.custom.intensity, 0), choreography.maxIntensity);
+      const time = (seconds = 0) => seconds / speed;
+      const groupsOf = (part: string) =>
+        Array.from(scope.current?.querySelectorAll(`[data-motion-part="${part}"]`) ?? []);
+      const shapesOf = (part: string) => {
+        const { shapes } = choreography.parts[part] ?? {};
+        return shapes ? shapes.map((i) => parts[i]).filter(Boolean) : Array.from(parts);
+      };
+
+      // Start from the static frame, wherever an earlier run was left.
+      parts.forEach(settle);
+      for (const part of Object.keys(choreography.parts)) {
+        groupsOf(part).forEach((group) =>
+          animate(group, { rotate: 0, x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1 }, { duration: 0 }),
+        );
+      }
+
+      const play = (target: Element, keyframes: Keyframes, transition: Transition) => {
+        const controls = animate(target, keyframes, transition);
+        running.current.push(controls);
+        animated = true;
+        return controls.finished.then(() => {
+          running.current = running.current.filter((c) => c !== controls);
+        });
+      };
+
+      const playTrack = (track: ChoreographyTrack): Promise<unknown> => {
+        if (track.draw) {
+          const shapes = shapesOf(track.part);
+          // A draw has one leg, so one easing.
+          const ease = track.ease && !Array.isArray(track.ease[0]) ? (track.ease as Ease) : DRAW_EASE;
+          const transition: LayerTransition = { type: "tween", duration: time(track.duration), ease };
+          return Promise.all(
+            shapes.map((shape, i) => {
+              const [keyframes, timing] = motionFor(PRESETS.draw, transition, {
+                delay: time((track.delay ?? 0) + i * (track.stagger ?? 0)),
+              });
+              return play(shape, keyframes, timing).then(() => settle(shape));
+            }),
+          );
+        }
+        // Intensity scales how far each value strays from rest, never when.
+        const keyframes: Keyframes = {};
+        for (const [key, values = []] of Object.entries(track.keyframes)) {
+          const rest = key.startsWith("scale") ? 1 : 0;
+          keyframes[key] = values.map((value) => rest + (value - rest) * intensity);
+        }
+        const transition: Transition = {
+          type: "tween",
+          duration: time(track.duration),
+          delay: time(track.delay),
+          ease: track.ease ?? SWING_EASE,
+          ...(track.times && { times: track.times }),
+        };
+        return Promise.all(groupsOf(track.part).map((group) => play(group, keyframes, transition)));
+      };
+
+      const playSteps = async () => {
+        for (const step of choreography.steps) {
+          if (!current()) return;
+          await Promise.all(step.map(playTrack));
+        }
+      };
+
+      playSteps().then(async () => {
+        if (!(loop || config.trigger === "loop") || !animated || !current()) return;
+        // A short rest on the static frame between cycles.
+        await new Promise((resolve) => setTimeout(resolve, time(REST_BEAT) * 1000));
+        if (current()) latestStart.current();
+      });
+      return;
+    }
+
     // What a layer animates: the shapes for draw and fade, otherwise its own
     // group (whole) or its group around each shape (parts).
     const targetsOf = (layer: AnimationLayer, index: number): Element[] =>
@@ -344,8 +563,11 @@ export function useAnimatedIcon(
     // stopped partway) left mid-animation, so a layer waiting for its turn
     // never sits frozen where it was left.
     layers.forEach((layer, index) => {
+      const preset = PRESETS[layer.preset] ?? PRESETS.draw;
+      // A shape at rest is the static shape itself (see settle).
+      if (preset.shape) return parts.forEach(settle);
       const rest: Keyframes = {};
-      for (const [key, values] of Object.entries((PRESETS[layer.preset] ?? PRESETS.draw).keyframes)) {
+      for (const [key, values] of Object.entries(preset.keyframes)) {
         rest[key] = [values[values.length - 1]];
       }
       targetsOf(layer, index).forEach((target) => animate(target, rest, { duration: 0 }));
@@ -365,6 +587,7 @@ export function useAnimatedIcon(
       });
       return Promise.all(pass.map((controls) => controls.finished)).then(() => {
         running.current = running.current.filter((controls) => !pass.includes(controls));
+        if (preset.shape) targets.forEach(settle);
       });
     };
 
@@ -402,7 +625,7 @@ export function useAnimatedIcon(
       // there was something to play, or it would start over endlessly).
       if (trigger === "loop" && animated && current()) latestStart.current();
     });
-  }, [animate, config.layers, config.trigger, reducedMotion, scope, stop]);
+  }, [animate, config.custom, config.layers, config.trigger, reducedMotion, scope, stop]);
 
   useImperativeHandle(ref, () => ({ start, stop }), [start, stop]);
 
@@ -417,7 +640,8 @@ export function useAnimatedIcon(
     run.current += 1;
     running.current.forEach((controls) => controls.complete());
     running.current = [];
-  }, [reducedMotion]);
+    scope.current?.querySelectorAll(SHAPES).forEach(settle);
+  }, [reducedMotion, scope]);
 
   useEffect(() => stop, [stop]);
 
@@ -463,6 +687,6 @@ export function useAnimatedIcon(
     },
   };
 
-  return { svgProps, layers: config.layers, start, stop };
+  return { svgProps, layers: config.custom ? [] : config.layers, choreography: config.custom?.choreography, start, stop };
 }
 // #endregion

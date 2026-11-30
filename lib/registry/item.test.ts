@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { getIcon } from "@/lib/catalog";
 import { defaultConfig } from "@/lib/config";
+import { customConfig } from "@/lib/custom";
 import { generateComponent } from "@/lib/engine";
 import { registryIndex, registryItem } from "@/lib/registry/item";
 import { typecheck } from "@/test/typecheck";
 
 describe("registry item", () => {
   it("is a shadcn registry:component holding the icon's generated TypeScript component", async () => {
-    const item = await registryItem("bell", new URLSearchParams("trigger=loop&color=10B981"));
+    const item = await registryItem("bell", new URLSearchParams("mode=normal&trigger=loop&color=10B981"));
     const expected = await generateComponent({
       name: "bell",
       nodes: getIcon("bell")!.nodes,
@@ -31,18 +32,36 @@ describe("registry item", () => {
     });
   });
 
-  it("uses the default config when there are no params, and the file type-checks", async () => {
-    const item = await registryItem("alarm-clock-check", new URLSearchParams());
-    const content = item!.files[0].content!;
+  it("returns the icon's Custom component when there are no params, and the file type-checks", async () => {
+    for (const name of ["bell", "alarm-clock-check"]) {
+      const content = (await registryItem(name, new URLSearchParams()))!.files[0].content!;
+      expect(content).toBe(await generateComponent({ name, nodes: getIcon(name)!.nodes, config: customConfig(name) }));
+      expect(typecheck(content)).toEqual([]);
+    }
+  });
+
+  it("exports a tuned Custom link with its tuning", async () => {
+    const content = (await registryItem("bell", new URLSearchParams("trigger=loop&speed=2")))!.files[0].content!;
+    const bell = customConfig("bell");
     expect(content).toBe(
       await generateComponent({
-        name: "alarm-clock-check",
-        nodes: getIcon("alarm-clock-check")!.nodes,
-        config: defaultConfig,
+        name: "bell",
+        nodes: getIcon("bell")!.nodes,
+        config: { ...bell, trigger: "loop", custom: { ...bell.custom!, speed: 2 } },
       }),
     );
-    expect(content).toContain("export const AlarmClockCheck =");
-    expect(typecheck(content)).toEqual([]);
+  });
+
+  it("exports Normal links as before: mode=normal, and old links with layers", async () => {
+    const nodes = getIcon("bell")!.nodes;
+    const normal = (await registryItem("bell", new URLSearchParams("mode=normal")))!.files[0].content!;
+    expect(normal).toBe(await generateComponent({ name: "bell", nodes, config: defaultConfig }));
+
+    const layer = "pop_whole_0_together_0.25_inf_1_s_0.4_0.3";
+    const old = (await registryItem("bell", new URLSearchParams(`size=48&layer=${layer}`)))!.files[0].content!;
+    expect(old).toContain('preset: "pop"');
+    expect(old).toContain("size: 48");
+    expect(old.match(/export const BellConfig[\s\S]*?\n};/)![0]).not.toContain("choreography");
   });
 
   it("does not exist for an unknown icon", async () => {

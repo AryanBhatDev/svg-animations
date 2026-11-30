@@ -7,6 +7,10 @@ export type {
   AnimatedIconConfig,
   AnimatedIconConfigOverride,
   AnimationLayer,
+  Choreography,
+  ChoreographyPart,
+  ChoreographyTrack,
+  CustomMotion,
   IconStyle,
   LayerTransition,
   Preset,
@@ -57,6 +61,9 @@ export const RANGES = {
   duration: { min: 0.01, max: 30 },
   easeX: { min: 0, max: 1 },
   easeY: { min: -5, max: 5 },
+  /** A Custom animation's speed and intensity (1 = as designed). */
+  speed: { min: 0.25, max: 3, step: 0.05 },
+  intensity: { min: 0.25, max: 2, step: 0.05 },
 } as const satisfies Record<string, Range>;
 
 /**

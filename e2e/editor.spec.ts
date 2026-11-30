@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
 test("tuning a dial updates the URL and the code, and the code copies", async ({ page }) => {
-  await page.goto("/icons/bell");
+  await page.goto("/icons/bell?mode=normal");
   const codePanel = page.getByRole("region", { name: "Code" });
   // The generated component (not the install/usage snippets), once current.
   const code = codePanel.locator('pre[aria-busy="false"] code');
@@ -148,8 +148,15 @@ test("a link outside the panel's ranges opens as the panel shows it", async ({ p
 test("the panel's Replay action replays the playground", async ({ page }) => {
   await page.goto("/icons/bell");
   const controls = page.getByRole("complementary", { name: "Controls" });
+  const body = page.getByRole("img", { name: "bell" }).locator('[data-motion-part="body"]');
+  // Hover trigger: nothing has played yet, so the bell hasn't swung.
+  await expect(body).not.toHaveAttribute("style", /rotate\(/);
+  await controls.getByRole("button", { name: "Replay" }).click();
+  await expect(body).toHaveAttribute("style", /rotate\(/);
+
+  // Normal's panel has it too.
+  await page.goto("/icons/bell?mode=normal");
   const shape = page.getByRole("img", { name: "bell" }).locator("path").first();
-  // Hover trigger: nothing has played yet, so the draw hasn't touched the path.
   await expect(shape).not.toHaveAttribute("stroke-dasharray", /.+/);
   await controls.getByRole("button", { name: "Replay" }).click();
   await expect(shape).toHaveAttribute("stroke-dasharray", /.+/);
@@ -167,10 +174,13 @@ test("switching icon opens it with the default settings; Back restores the tuned
 
   await expect(page).toHaveURL(/\/icons\/bell-ring$/);
   await expect(page.getByRole("img", { name: "bell-ring" })).toBeVisible();
-  await expect(size).toHaveAttribute("aria-valuenow", "24");
+  // Its default: the Custom tab, untuned.
+  const modes = page.getByRole("complementary", { name: "Controls" }).getByRole("group", { name: "Animation" });
+  await expect(modes.getByRole("button", { name: "Custom" })).toHaveAttribute("aria-pressed", "true");
+  await expect(size).toHaveCount(0);
   await expect(code).toContainText("export const BellRingConfig");
   await expect(code).toContainText('trigger: "hover"');
-  await expect(code).toContainText("size: 24");
+  await expect(code).toContainText("choreography:");
   // Still default once the panel has settled: nothing is written to the URL.
   await page.waitForTimeout(300);
   await expect(page).toHaveURL(/\/icons\/bell-ring$/);
@@ -193,10 +203,14 @@ test("switching icon from the phone-width list opens it with the default setting
   await dialog.getByRole("link", { name: "bell-ring", exact: true }).click();
 
   await expect(page).toHaveURL(/\/icons\/bell-ring$/);
-  await expect(size).toHaveAttribute("aria-valuenow", "24");
+  await expect(page.getByRole("group", { name: "Animation" }).getByRole("button", { name: "Custom" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(size).toHaveCount(0);
 });
 
-test("Reset to default restores every setting and clears the URL", async ({ page }) => {
+test("Reset to default returns to the untuned Custom animation and clears the URL", async ({ page }) => {
   const draw = "draw_parts_0.2_after_0.5_2_1_t_0.8_0.22_1_0.36_1";
   const rotate = "rotate_whole_0_together_0_0_0_s_0.3_0.5";
   const errors: Error[] = [];
@@ -209,12 +223,18 @@ test("Reset to default restores every setting and clears the URL", async ({ page
   await controls.getByRole("button", { name: "Reset to default" }).click();
 
   await expect(page).toHaveURL(/\/icons\/bell$/);
-  await expect(controls.getByRole("slider", { name: "Size" })).toHaveAttribute("aria-valuenow", "24");
-  await expect(controls.getByText("Layer 2", { exact: true })).toHaveCount(0);
+  const modes = controls.getByRole("group", { name: "Animation" });
+  await expect(modes.getByRole("button", { name: "Custom" })).toHaveAttribute("aria-pressed", "true");
   await expect(code).toContainText('trigger: "hover"');
   await expect(code).toContainText('color: "currentColor"');
-  await expect(code).toContainText("stagger: 0.08");
+  await expect(code).toContainText("choreography:");
   await expect(code).not.toContainText('preset: "rotate"');
+  // Normal is back at the global default too.
+  await modes.getByRole("button", { name: "Normal" }).click();
+  await expect(page).toHaveURL(/\/icons\/bell\?mode=normal$/);
+  await expect(controls.getByRole("slider", { name: "Size" })).toHaveAttribute("aria-valuenow", "24");
+  await expect(controls.getByText("Layer 2", { exact: true })).toHaveCount(0);
+  await expect(code).toContainText("stagger: 0.08");
 
   // The playground's own button does the same.
   await page.goto("/icons/bell?size=48");
@@ -286,7 +306,7 @@ test("a shared link with several layers opens in one go, with no console error",
 test("the panel has no versions UI", async ({ page }) => {
   await page.goto("/icons/bell");
   const controls = page.getByRole("complementary", { name: "Controls" });
-  await expect(controls.getByRole("slider", { name: "Size" })).toBeVisible();
+  await expect(controls.getByRole("slider", { name: "Speed" })).toBeVisible();
   await expect(controls.getByRole("button", { name: "Copy parameters" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Save version" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^All versions/ })).toHaveCount(0);

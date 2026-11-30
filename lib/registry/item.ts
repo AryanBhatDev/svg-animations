@@ -3,6 +3,7 @@
 // is one icon's generated component for the config in the query string (the
 // same params as the editor's share link).
 import { getAllIcons, getIcon } from "@/lib/catalog";
+import { customConfig } from "@/lib/custom";
 import { componentName, generateComponent } from "@/lib/engine";
 import { site } from "@/lib/site";
 import { configFromSearchParams } from "@/lib/url-state";
@@ -73,11 +74,12 @@ function entry(name: string): RegistryItem {
   };
 }
 
-/** The registry item for `name` with the config parsed from `params`, or undefined for an unknown icon. */
+/** The registry item for `name` with the config parsed from `params` (no params: its Custom animation), or undefined for an unknown icon. */
 export async function registryItem(name: string, params: URLSearchParams): Promise<RegistryItem | undefined> {
   const icon = getIcon(name);
   if (!icon) return undefined;
-  const content = await generateComponent({ name, nodes: icon.nodes, config: configFromSearchParams(params) });
+  const config = configFromSearchParams(params, customConfig(name));
+  const content = await generateComponent({ name, nodes: icon.nodes, config });
   const item = entry(name);
   return {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",

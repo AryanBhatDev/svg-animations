@@ -164,7 +164,8 @@ export const propRows: PropRow[] = [
 export const configFields: Record<keyof typeof defaultConfig, string> = {
   trigger: "When the animation plays. One of the triggers below.",
   style: "size, strokeWidth, absoluteStrokeWidth and color, as tuned in the editor.",
-  layers: "One to three animation layers, played in order.",
+  layers: "One to three animation layers, played in order (empty when custom is set).",
+  custom: "An icon's Custom animation: its fixed choreography plus speed, intensity and loop. When set, it plays instead of the layers.",
 };
 
 export const layerFields: Record<keyof AnimationLayer, string> = {

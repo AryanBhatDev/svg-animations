@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { type AnimatedIconConfig, defaultConfig, defaultLayer } from "@/lib/config";
-import { configFromSearchParams, configToSearchParams, editorHref } from "@/lib/url-state";
+import { customConfig } from "@/lib/custom";
+import { configFromSearchParams, configToSearchParams, editorHref, modeFromSearchParams } from "@/lib/url-state";
 
 const roundTrip = (config: AnimatedIconConfig) =>
   configFromSearchParams(new URLSearchParams(configToSearchParams(config)));
 
 describe("URL state", () => {
-  it("encodes the default config as no params, and no params as the default config", () => {
-    expect(configToSearchParams(defaultConfig)).toBe("");
+  it("encodes the Normal default as just its mode; without an icon's Custom default, no params mean the Normal default", () => {
+    expect(configToSearchParams(defaultConfig)).toBe("mode=normal");
     expect(configFromSearchParams(new URLSearchParams(""))).toEqual(defaultConfig);
+    expect(configFromSearchParams(new URLSearchParams("mode=normal"))).toEqual(defaultConfig);
   });
 
   it("round-trips trigger and style through readable params", () => {
@@ -60,15 +62,16 @@ describe("URL state", () => {
 
   it("links to an icon's editor with a config, a query string, or nothing", () => {
     expect(editorHref("bell")).toBe("/icons/bell");
-    expect(editorHref("bell", defaultConfig)).toBe("/icons/bell");
-    expect(editorHref("bell", { ...defaultConfig, trigger: "loop" })).toBe("/icons/bell?trigger=loop");
+    expect(editorHref("bell", customConfig("bell"))).toBe("/icons/bell");
+    expect(editorHref("bell", defaultConfig)).toBe("/icons/bell?mode=normal");
+    expect(editorHref("bell", { ...defaultConfig, trigger: "loop" })).toBe("/icons/bell?mode=normal&trigger=loop");
     expect(editorHref("bell", "?trigger=loop&size=48")).toBe("/icons/bell?trigger=loop&size=48");
     expect(editorHref("bell", "trigger=loop")).toBe("/icons/bell?trigger=loop");
     expect(editorHref("bell", "")).toBe("/icons/bell");
   });
 
   it("omits layers that equal the default", () => {
-    expect(configToSearchParams({ ...defaultConfig, layers: [defaultLayer] })).toBe("");
+    expect(configToSearchParams({ ...defaultConfig, layers: [defaultLayer] })).toBe("mode=normal");
   });
 
   describe("falls back to defaults", () => {
@@ -131,6 +134,57 @@ describe("URL state", () => {
         ["draw", "pop", "rotate", "shake"].map((p) => `layer=${p}`).join("&"),
       ).layers;
       expect(layers.map((l) => l.preset)).toEqual(["draw", "pop", "rotate"]);
+    });
+  });
+
+  describe("Custom and Normal", () => {
+    const bell = customConfig("bell");
+    const parse = (query: string) => configFromSearchParams(new URLSearchParams(query), bell);
+
+    it("opens on the icon's Custom default when there are no params", () => {
+      expect(parse("")).toEqual(bell);
+      expect(configToSearchParams(bell)).toBe("");
+      expect(modeFromSearchParams(new URLSearchParams(""))).toBe("custom");
+    });
+
+    it("round-trips Custom's five controls: trigger, colour, speed, intensity and loop", () => {
+      const tuned = {
+        ...bell,
+        trigger: "click" as const,
+        style: { ...bell.style, color: "#ff0000" },
+        custom: { ...bell.custom!, speed: 1.5, intensity: 0.75, loop: true },
+      };
+      const query = configToSearchParams(tuned);
+      expect(query).toBe("trigger=click&color=ff0000&speed=1.5&intensity=0.75&loop=1");
+      expect(parse(query)).toEqual(tuned);
+    });
+
+    it("fits Custom's speed and intensity into the panel's ranges", () => {
+      expect(parse("speed=99&intensity=0.33").custom).toMatchObject({ speed: 3, intensity: 0.35 });
+      expect(parse("speed=fast&loop=maybe").custom).toMatchObject({ speed: 1, loop: false });
+    });
+
+    it("selects Normal with mode=normal, starting from the global default", () => {
+      expect(parse("mode=normal")).toEqual(defaultConfig);
+      expect(parse("mode=normal&trigger=loop")).toEqual({ ...defaultConfig, trigger: "loop" });
+      expect(configToSearchParams({ ...defaultConfig, trigger: "loop" })).toBe("mode=normal&trigger=loop");
+      expect(modeFromSearchParams(new URLSearchParams("mode=normal"))).toBe("normal");
+    });
+
+    it("opens old links that carry Normal's own params (layers, size, stroke) in Normal, unchanged", () => {
+      const layer = "pop_whole_0_together_0.25_inf_1_s_0.4_0.3";
+      for (const query of [`layer=${layer}`, "trigger=loop&size=48&color=ff0000", "stroke=1.5", "abs=1"]) {
+        expect(modeFromSearchParams(new URLSearchParams(query))).toBe("normal");
+        const config = parse(query);
+        expect(config.custom).toBeUndefined();
+        expect(config).toEqual(configFromSearchParams(new URLSearchParams(query)));
+        // They re-share exactly as they were: no mode param added.
+        expect(configToSearchParams(config)).toBe(query);
+      }
+    });
+
+    it("keeps an old link with only Custom's params (trigger, colour) on Custom", () => {
+      expect(parse("trigger=loop")).toEqual({ ...bell, trigger: "loop" });
     });
   });
 });

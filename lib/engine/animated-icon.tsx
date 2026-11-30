@@ -23,10 +23,10 @@ export type LiveAnimatedIconProps = AnimatedIconProps & {
  */
 export const AnimatedIcon = forwardRef<AnimatedIconHandle, LiveAnimatedIconProps>(
   function AnimatedIcon({ nodes, defaults, ...props }, ref) {
-    const { svgProps, layers } = useAnimatedIcon(defaults, props, ref);
+    const { svgProps, layers, choreography } = useAnimatedIcon(defaults, props, ref);
     return (
       <motion.svg {...svgProps}>
-        <LayerGroups layers={layers}>
+        <LayerGroups layers={layers} choreography={choreography}>
           {nodes.map(([tag, attrs], i) => createElement(tag, { key: i, ...attrs }))}
         </LayerGroups>
       </motion.svg>

@@ -2,7 +2,7 @@
 
 Quiver lets you animate any of the 2,151 Lucide icons with live dials and take the result away as one self-contained React file. You can copy the file or install it with the shadcn CLI from the `@quiver-svg` registry that the site serves itself. Production home: **https://quiver-svg.com** (not deployed yet, see [Hosting and DNS](#7-hosting-and-dns-for-quiver-svgcom)).
 
-This document is for a developer who did not write the code. Every claim in it was checked against the code on `quiver-v1`. The Vitest suite (295 tests), the Playwright suite (68 tests, including the `next dev` project) and `npm run build` were run to confirm them, after the round-3 review fixes were merged.
+This document is for a developer who did not write the code. Every claim in it was checked against the code on `quiver-v1`. The Vitest suite (324 tests), the Playwright suite (76 tests, including the `next dev` project) and `npm run build` were run to confirm them, after the Round 4 tracer (ticket #27: the draw-on seam fix, Engine choreography, the Custom | Normal switch, bell) was merged.
 
 ## Contents
 
@@ -65,8 +65,8 @@ app/
     icon-browser.tsx    Search, categories, featured row, virtualized grid, hover previews
     [name]/
       page.tsx          /icons/<name> (server): generateStaticParams for every icon, 404s unknown names
-      editor.tsx        The editor: layout, DialKit wiring, URL hydration, reset
-      panel.ts          Config <-> DialKit controls (style, trigger, layer folders, actions)
+      editor.tsx        The editor: layout, Custom | Normal tabs, DialKit wiring, URL hydration, reset
+      panel.ts          Config <-> DialKit controls (Custom's five, Normal's style, trigger, layer folders, actions)
       playground.tsx    Stage, background, zoom, real-size strip, Replay/Reset
       icon-list.tsx     Virtualized sidebar (list/grid), phone dialog
       icon-index.ts     Lazy chunk: every icon's name, tags and aliases (search data)
@@ -85,6 +85,7 @@ lib/
   engine/               The Engine: runtime.tsx (shared runtime), animated-icon.tsx (live preview),
                         generate.ts (code generator), runtime-source.generated.ts (snapshot)
   config/               Default config, value RANGES, fitToRange
+  custom/               Every icon's Custom default: hand-made choreographies (hand-made.ts), draw-on fallback
   url-state/            Config <-> query string, editorHref, useUrlState hook
   catalog/              Icon catalog (shapes, tags, aliases, categories), featured list,
                         vendored aliases.json and categories.json
@@ -157,7 +158,15 @@ The types live in the runtime (`lib/engine/runtime.tsx`), so they ship inside ev
 type AnimatedIconConfig = {
   trigger: "hover" | "click" | "loop" | "in-view" | "mount" | "manual";
   style: { size: number; strokeWidth: number; absoluteStrokeWidth: boolean; color: string };
-  layers: AnimationLayer[]; // 1 to 3
+  layers: AnimationLayer[]; // 1 to 3 (Normal); [] for a Custom config
+  custom?: CustomMotion;    // set: the icon plays this choreography instead of its layers
+};
+
+type CustomMotion = {
+  speed: number;      // 1 = as designed; scales every duration, delay and the rest beat
+  intensity: number;  // 1 = as designed; scales amplitudes, capped at choreography.maxIntensity
+  loop: boolean;      // play again after a rest beat, until stopped
+  choreography: Choreography; // fixed per icon (lib/custom), see section 4
 };
 
 type AnimationLayer = {
@@ -174,6 +183,8 @@ type AnimationLayer = {
 };
 ```
 
+**Two kinds of config.** Every icon opens on its **Custom** config: `customConfig(name)` in `lib/custom` (trigger `hover`, the default style, `layers: []`, and `custom` with speed 1, intensity 1, loop off and the icon's choreography). `customConfig` returns the same object for the same icon. A **Normal** config is the preset-and-layers config below, with no `custom`; `defaultConfig` is the Normal default (the global default every Normal tab starts from).
+
 **Defaults** (`defaultConfig`): trigger `hover`. Style: size 24, stroke 2, absolute stroke off, colour `currentColor`. One layer: `draw`, `parts`, stagger 0.08, start `after`, tween 0.5 s with ease `[0.22, 1, 0.36, 1]`, delay 0, repeat 0, repeatDelay 0. "Staggered draw" is not a separate preset. It is `draw` targeting parts.
 
 **Ranges** (`RANGES` in `lib/config`) are the single source for both the panel sliders and URL parsing:
@@ -189,14 +200,20 @@ type AnimationLayer = {
 | visualDuration, duration | 0.01 | 30 | none |
 | ease x1, x2 | 0 | 1 | none |
 | ease y1, y2 | -5 | 5 | none |
+| speed (Custom) | 0.25 | 3 | 0.05 |
+| intensity (Custom) | 0.25 | 2 | 0.05 |
 
 `fitToRange` clamps a value and then snaps it to the step, counted from `min`, exactly as DialKit's sliders do. A shared link therefore opens with the very values the panel can display. Transition fields have no step, because DialKit's transition control keeps whatever value it is given. If you add a numeric slider, add it to `RANGES` and use it in both places.
 
 ### URL encoding (`lib/url-state`)
 
-Example: `/icons/bell?trigger=loop&size=48&stroke=1.5&abs=1&color=10B981&layer=…&layer=…`
+**Which tab a link opens** (`modeFromSearchParams`). `mode=normal`, or any of Normal's own params (`layer`, `size`, `stroke`, `abs`), opens **Normal**. Anything else, including no params at all, opens **Custom**. Links from before round 4 that carry those params therefore open in Normal and look as they did, and they re-share unchanged. An old link with only `trigger` or `color` opens Custom with that trigger or colour.
 
-| Param | Value | Omitted when |
+**Custom** example: `/icons/bell?trigger=click&color=ff0000&speed=1.5&intensity=0.75&loop=1`. `trigger` and `color` are encoded as below, `speed` and `intensity` are numbers (omitted at 1, fitted into `RANGES`), and `loop` is `1` (omitted when off). The untuned Custom config serialises to `""`. The choreography itself is never in the URL: it is fixed per icon.
+
+**Normal** example: `/icons/bell?trigger=loop&size=48&stroke=1.5&abs=1&color=10B981&layer=…&layer=…`. When none of Normal's own params is needed, `mode=normal` is written first, so the Normal default serialises to `mode=normal` and a Normal config with only a trigger to `mode=normal&trigger=loop`.
+
+| Param (Normal) | Value | Omitted when |
 |---|---|---|
 | `trigger` | one of the six triggers | `hover` |
 | `size` | number | 24 |
@@ -205,9 +222,9 @@ Example: `/icons/bell?trigger=loop&size=48&stroke=1.5&abs=1&color=10B981&layer=�
 | `color` | hex without `#` (3, 4, 6 or 8 digits, case kept) or `currentColor` | `currentColor` |
 | `layer` (repeated, at most 3) | `preset_target_stagger_start_delay_repeat_repeatDelay_<transition>` | all layers equal the default layers (otherwise every layer is written) |
 
-The transition part is `s_<bounce>_<visualDuration>` or `t_<duration>_<x1>_<y1>_<x2>_<y2>`, and `repeat` Infinity is written `inf`. For example, `pop_whole_0_together_0.25_inf_1_s_0.4_0.3`. Only `[A-Za-z0-9._-]` is used, so nothing gets percent-encoded. The default config serialises to `""`.
+The transition part is `s_<bounce>_<visualDuration>` or `t_<duration>_<x1>_<y1>_<x2>_<y2>`, and `repeat` Infinity is written `inf`. For example, `pop_whole_0_together_0.25_inf_1_s_0.4_0.3`. Only `[A-Za-z0-9._-]` is used, so nothing gets percent-encoded.
 
-`configFromSearchParams` never throws:
+`configFromSearchParams(params, customDefault?)` takes the icon's Custom default: a link that opens Custom returns it with the link's tuning, and anything else is parsed as Normal. Without `customDefault` (for callers that only deal in Normal), every link is parsed as Normal and no params mean `defaultConfig`. It never throws:
 
 - unknown params are ignored
 - a bad enum falls back to the default
@@ -234,14 +251,14 @@ flowchart LR
   G -->|Prettier, lazy import| F["bell.tsx / bell.jsx<br/>header + 'use client' + imports +<br/>BellConfig + Bell + runtime body"]
 ```
 
-- **`runtime.tsx`** holds everything between `// #region runtime` and `// #endregion`: the types, the presets, `LayerGroups`, `usePrefersReducedMotion` and `useAnimatedIcon`. The region is pasted **verbatim** into every generated file, and the playground imports the same code. Preview and export cannot drift apart. The rules: import only from `react` and `motion/react` (one named import per module, above the region, with inline `type` modifiers), and write the code for the people who will read it in their own repo.
+- **`runtime.tsx`** holds everything between `// #region runtime` and `// #endregion`: the types, the presets, `LayerGroups` (and the choreography's `PartGroups`), `usePrefersReducedMotion` and `useAnimatedIcon`. The region is pasted **verbatim** into every generated file, and the playground imports the same code. Preview and export cannot drift apart. The rules: import only from `react` and `motion/react` (one named import per module, above the region, with inline `type` modifiers), and write the code for the people who will read it in their own repo.
 - **`scripts/generate-runtime-source.mjs`** snapshots the region and its imports into `runtime-source.generated.ts` (committed). The TS flavour is kept as written. For the JS flavour, top-level `type`/`interface` statements are removed together with their doc comments, then sucrase strips inline annotations while keeping JSX. Put comments that JS users should see on code, not on type declarations. The browser needs the snapshot because it cannot read files. If you run `npx vitest` directly after editing the runtime, run `npm run engine:runtime` first.
 - **`generate.ts`** builds the file in this order:
   1. a header comment (the Lucide ISC credit, usage, and how overrides work)
   2. `"use client"`
   3. merged imports
   4. `export const <Name>Config` (a literal printer that writes `Infinity`, which JSON cannot)
-  5. `export const <Name> = forwardRef(…)`, rendering `<motion.svg {...svgProps}><LayerGroups>` with the shapes as JSX
+  5. `export const <Name> = forwardRef(…)`, rendering `<motion.svg {...svgProps}><LayerGroups layers choreography>` with the shapes as JSX
   6. `export default`
   7. the runtime body
 
@@ -250,7 +267,7 @@ flowchart LR
 
 ### The component contract (exported and live)
 
-- **Props:** `config` (an override: `style` merged key by key, `layers` replaced), `size`, `color`, `strokeWidth`, `absoluteStrokeWidth` (these win over `config.style`), `ignoreReducedMotion`, and any other SVG/Motion prop, which is passed through to `<svg>`.
+- **Props:** `config` (an override: `style` and `custom` merged key by key, `layers` replaced, `custom: null` turns the Custom animation off so the layers play), `size`, `color`, `strokeWidth`, `absoluteStrokeWidth` (these win over `config.style`), `ignoreReducedMotion`, and any other SVG/Motion prop, which is passed through to `<svg>`.
 - **Ref:** `{ start(), stop() }`. `start()` always stops first, then plays from the beginning. `stop()` halts where it is and ends a loop.
 - **SVG defaults:** Lucide's `viewBox="0 0 24 24"`, `fill="none"`, round caps and joins, and `overflow="visible"`. Absolute stroke width is `strokeWidth * 24 / size`.
 
@@ -272,6 +289,8 @@ flowchart LR
 
 Distances are in viewBox units. An unknown preset falls back to `draw`.
 
+**Draw-on closes cleanly (round 4, ticket #27).** Motion draws with a dash pattern (`pathLength="1"`, `stroke-dasharray`, sometimes `stroke-dashoffset`) and used to leave it applied after the draw. A closed shape (a rounded rect, a circle, a closed path) then rested as one open dash whose two round caps met in a bump at the seam (`align-horizontal-space-around` showed it). The runtime's `settle()` now strips those attributes and the inline opacity from every shape once its draw or fade pass finishes, when a run starts (instead of snapping shapes to a dashed "rest"), and when reduced motion completes a running animation. A finished icon is attribute-for-attribute Lucide's static markup. This applies to every draw and fade layer, to the Custom draw-on fallback and to every exported component, since they all run the same runtime.
+
 **Round-3 changes (ticket #17) and why.** The owner reported that some animations "weren't working really well". All nine presets were reviewed frame by frame across the seven element types, and four were changed:
 
 - **draw.** Motion's `pathLength` writes `stroke-dasharray: p (1-p)`. The next dash then starts exactly at the stroke's far end, and a round line cap shows it as a dot at point B before the line gets there. `pathSpacing: [2, 2]` makes the gap longer than the stroke, so nothing appears at B. Opacity starts at 0, so zero-length dashes and dot paths such as `M12 17h.01` are hidden at the start. It then reaches full strength in the first quarter (`lead`, always eased out), so the line draws on rather than fading in.
@@ -292,6 +311,41 @@ Distances are in viewBox units. An unknown preset falls back to `draw`.
 - **Overflow visible** (ticket #18). The `<svg>` has `overflow="visible"`, and no site container clips an animating icon. Pop, pulse and wiggle overshoot the 24×24 box and are drawn in full.
 
 Switching a layer between transform+parts and anything else changes the tree, so the shapes remount and reset to rest. That is acceptable.
+
+### Choreographies: an icon's Custom animation (round 4, ticket #27)
+
+A `Choreography` (types in the runtime, so they ship in every Custom component) is plain data:
+
+```ts
+type Choreography = {
+  parts: Record<string, { shapes?: number[]; pivot?: [x, y] }>; // shapes by index; none = every shape
+  steps: ChoreographyTrack[][];  // in order; a step's tracks play together
+  maxIntensity: number;          // most intensity can scale before a part leaves the 24×24 box
+};
+type ChoreographyTrack = { part; duration; delay?; ease?; times? } & (
+  | { keyframes: { rotate?, x?, y?, scale?, scaleX?, scaleY?: number[] } } // each starts and ends at rest
+  | { draw: true; stagger? }                                            // draws the part's shapes on
+);
+```
+
+- **Rendering.** `LayerGroups` hands a choreography to `PartGroups`, which wraps each shape of a part that moves (one with `keyframes`) in `<g data-motion-part="<name>">`. Shapes keep Lucide's drawing order. Parts that only draw get no group.
+- **Pivots.** Motion turns and scales an SVG element about the centre of its fill box (it forces `transform-box: fill-box`, `transform-origin: 50% 50%`). So each part group also holds a guide, `<rect data-pivot fill="none" stroke="none">`, 96 units square and centred on the pivot. It paints nothing and takes no pointer events, but it makes the group's fill box centred on the pivot, which is then exactly where the part turns. The runtime's shape selector skips guides.
+- **Playback.** `start()` takes the Custom path when `config.custom` is set. It settles every shape and snaps every part group to identity, then plays the steps in order: each step's tracks start together (each after its own `delay`) and the next step waits for all of them.
+  - **Speed** divides every duration and delay.
+  - **Intensity** scales each keyframe's distance from rest (0, or 1 for scales), never the order or timing. It is clamped to `[0, maxIntensity]`.
+  - Moves are tweens with the track's easing (per leg if it gives an array), or a sine in-out per leg like a pendulum.
+  - Draw tracks reuse the draw preset (opacity lead, long dash gap) with the track's easing, or the default draw ease, and settle each shape when it finishes.
+- **Loop.** With `loop` (or the `loop` trigger) it rests on the static frame for a beat (`REST_BEAT`, 0.6 s divided by speed), then starts over, until `stop()` or a new `start()`.
+- **End frame.** Every keyframe track starts and ends at rest, so a finished run leaves every part group with `transform: none` and every shape exactly static.
+- **Reduced motion.** Same as layers: `start()` does nothing and the icon stays static.
+
+**Coverage** (`lib/custom`). `HAND_MADE` in `lib/custom/hand-made.ts` holds the hand-made choreographies, each with comments on what moves and why. In the tracer it has one, `bell`:
+
+- **What moves.** The body (shape 1) swings about its crown, `(12, 2)`, in a decaying ring: `rotate [0, 6, -5, 3.5, -2, 1, 0]` over 0.75 s, sine-eased per leg like a pendulum. The clapper (shape 0) hangs from the same point and swings free inside the body. It starts 0.06 s later and swings a little further (`[0, 7.5, -6.5, 4.5, -2.5, 1, 0]`), so it trails each swing and catches up with the rim, which reads as the strike.
+- **Why both parts.** The clapper alone would read as a wobble, not a ring, and the body alone would ring silently.
+- **The cap.** Rocked about its crown, the rim's corners reach the box's sides at about 8.5°, counting half the default stroke. So the body swings 6° as designed and at most 8.4° (`maxIntensity: 1.4`). `lib/custom/custom.test.ts` checks this against bell's real outline.
+
+Every other icon's Custom animation is `DRAW_ON`: the whole icon draws on part after part, with the default draw layer's timing (stagger 0.08, 0.5 s, ease `[0.22, 1, 0.36, 1]`). Intensity changes nothing there. `isHandMade(name)` tells the two apart.
 
 ### Sequencing and engine-owned repeat cycles (ticket #16)
 
@@ -372,7 +426,7 @@ flowchart TB
 - **Search.** `createIconSearch` (in `lib/icon-search`) ranks matches: exact name or alias, then name prefix, name contains, alias contains, exact tag, and tag contains. Ties keep alphabetical order. Case and spaces are ignored. Typing uses `useDeferredValue`. `/` focuses the search from anywhere, and a new filter scrolls back to the top of the results, just under the sticky toolbar.
 - **Categories.** A sidebar list with counts at `lg`, a `<select>` below it, and a chip for the selected category.
 - **Virtualization.** `useVirtualGrid` windows the grid against window scroll. It uses 112 px rows, a 100 px minimum tile width and an 8 px gap, and computes columns like `repeat(auto-fill, minmax())`. It renders 60 tiles before the grid has measured itself (server render). Tab traversal works thanks to overscan.
-- **Hover previews.** Tiles render `<AnimatedIcon config={{ trigger: "manual" }}>` and call `ref.start()` on pointer enter or focus, skipped under reduced motion. Links use `prefetch={false}` (prefetching hundreds of visible tiles would mean hundreds of requests) and call `router.prefetch()` on intent.
+- **Hover previews.** Tiles render `<AnimatedIcon defaults={customConfig(name)} config={{ trigger: "manual" }}>`, so each tile previews its icon's Custom animation (bell rings, the rest draw on). They call `ref.start()` on pointer enter or focus, skipped under reduced motion. Links use `prefetch={false}` (prefetching hundreds of visible tiles would mean hundreds of requests) and call `router.prefetch()` on intent.
 
 ### `/icons/[name]` (editor)
 
@@ -383,7 +437,13 @@ flowchart TB
 - **Desktop (`lg`+):** one grid, `14rem | 1fr | 20rem`. The icon list (`nav`) and the controls (`aside`) span the page height, and their content is sticky under the header, one viewport tall, each scrolling on its own. The main column holds the playground (`80svh`) with the code section below it.
 - **Below `lg`:** it stacks as playground (`70svh`), controls, then code, on the page gutter. The icon list opens from an "Icons" button as a full-screen `<dialog>`.
 
-**DialKit panel** (`panel.ts`). `PANEL` is built once: Replay, Reset to default, a trigger select and a Style folder. Style has size and stroke sliders from `RANGES`, an absolute-stroke toggle, a "use currentColor" toggle and a colour swatch, because DialKit would turn the string `currentColor` into a text field. Layer folders `Layer 1` to `Layer 3` are added from `layerFolders(panelLayers)`. Each folder has:
+**Custom | Normal** (round 4, ticket #27). A `Segmented` switch labelled "Animation" sits at the top of the controls column, above the DialKit panel, with Custom selected when an icon opens.
+
+- **Custom** shows only Replay, Reset to default, a trigger select, Speed and Intensity sliders (from `RANGES`), a Loop toggle and a Colour folder ("use currentColor" toggle plus swatch). It has no size, stroke or layers. `customPanelConfig`, `customFromPanel` and `customPanelValues` in `panel.ts` map it to and from the config. The result is always the icon's Custom default with the panel's tuning.
+- **Normal** is the panel described below, unchanged. It starts from `defaultConfig`, not from a copy of Custom.
+- **One panel per tab.** `DialRoot` shows every registered panel, so only the open tab's panel is registered. The `useDialKitController` id is `editor-<n>-<visit>-<mode>`. DialKit keeps a panel's values under its id while the panel is away, so each tab keeps its own tweaks during a visit, layer folders included (`panelLayers` is editor state). Normal-only derivations (layers, style) run only on the Normal tab.
+
+**DialKit panel, Normal tab** (`panel.ts`). `PANEL` is built once: Replay, Reset to default, a trigger select and a Style folder. Style has size and stroke sliders from `RANGES`, an absolute-stroke toggle, a "use currentColor" toggle and a colour swatch, because DialKit would turn the string `currentColor` into a text field. Layer folders `Layer 1` to `Layer 3` are added from `layerFolders(panelLayers)`. Each folder has:
 
 - a start rule (from layer 2 on)
 - preset and target
@@ -412,16 +472,16 @@ flowchart TB
 - **Replay** restarts the main icon and the strip icons. It is the same as the panel's Replay action.
 - **Icon keying.** The preview icon is keyed by trigger, so switching to mount, loop or in-view plays it the way a fresh mount would.
 
-**Reset.** "Reset to default" in the playground and in the panel both call `load(defaultConfig)`. The playground button is `aria-disabled` while the config is already the default, so focus stays put. "Reset layer N" resets one layer (layer 1 to the default layer, later layers to `NEW_LAYER`).
+**Reset.** "Reset to default" in the playground and in either tab's panel calls `reset()`. It returns the editor to how the icon opens: Custom, untuned, and the Normal tab back at `defaultConfig`. It bumps `visit`, so both tabs get fresh DialKit panel ids, and it selects Custom. The playground button is `aria-disabled` while the config is already the untuned Custom one (an empty query), so focus stays put. "Reset layer N" resets one layer (layer 1 to the default layer, later layers to `NEW_LAYER`).
 
-**No carry-over** (a round-2 owner decision that reverses the spec's original story 18). Switching icons opens the next one with `defaultConfig`. DialKit keeps a panel's values under its id after unmount, so each editor instance gets its own id (`editor-<n>`, from a module counter, not `useId`). The sidebar's `open()` pushes `editorHref(name)` with no query. Back still restores a page Next kept hidden, because that instance and its id survive.
+**No carry-over** (a round-2 owner decision that reverses the spec's original story 18). Switching icons opens the next one on its untuned Custom config. DialKit keeps a panel's values under its id after unmount, so each editor instance gets its own id (`editor-<n>`, from a module counter, not `useId`). The sidebar's `open()` pushes `editorHref(name)` with no query. Back still restores a page Next kept hidden, because that instance and its id survive.
 
-**Shared-link hydration (ticket #15).** `useUrlState(config, load)`:
+**Shared-link hydration (ticket #15).** `useUrlState(config, load, customDefault)`:
 
-1. In a **layout effect** on mount, if `location.search` has params, it parses them and calls `load(parsed)`.
-2. `load` sets `hydrating` (shown as the config meanwhile) and `panelLayers`, so the folders rebuild in the parsed layout.
-3. After DialKit registers the rebuilt controls, an editor effect calls `setValues(panelValues(parsed))`, or `resetValues()` for the default, then clears `hydrating`.
-4. From then on, every config change is mirrored with `history.replaceState`: no navigation and no history entries. The default config clears the query.
+1. In a **layout effect** on mount, if `location.search` has params, it parses them with `configFromSearchParams(params, customDefault)` and calls `load(parsed)`.
+2. `load` sets `hydrating` (shown as the config meanwhile) and selects the parsed config's tab. For a Normal config it also sets `panelLayers`, so the folders rebuild in the parsed layout.
+3. After DialKit registers that tab's panel (its registration effect runs before the editor's), an editor effect calls `setValues(customPanelValues(parsed))` or `setValues(panelValues(parsed))`. For either default it calls `resetValues()` instead. Then it clears `hydrating`.
+4. From then on, every config change is mirrored with `history.replaceState`: no navigation and no history entries. The untuned Custom config clears the query. Switching to an untouched Normal tab writes `?mode=normal`.
 
 A layout effect is used because its updates render synchronously, like a click's. Before #15 this used `flushSync`, which React rejects inside an effect. The reason for single-render loading still holds: without it DialKit briefly renders a removed control with no value and throws. `setValues` ignores controls the panel doesn't have yet, which is why the folders are rebuilt first.
 
@@ -429,7 +489,7 @@ A layout effect is used because its updates render synchronously, like a click's
 
 Installation has tabs **CLI | Manual** (an ARIA tablist with arrow keys). Both panels stay mounted, so the component keeps generating in the background. The chosen tab survives icon switches.
 
-- **CLI** (the default). For the default config, it shows step 1, add the registry once (the `registry add` command, or the `components.json` entry by hand), and step 2, `npx shadcn@latest add @quiver-svg/<name>`. For a tuned config, it shows one command with the quoted direct URL. An npm/pnpm/yarn/bun switch applies to every command on the site and is remembered in `localStorage` under `quiver:package-manager`.
+- **CLI** (the default). For the default config (untuned Custom), it shows step 1, add the registry once (the `registry add` command, or the `components.json` entry by hand), and step 2, `npx shadcn@latest add @quiver-svg/<name>`. For anything else, including Normal at its default (`?mode=normal`), it shows one command with the quoted direct URL. An npm/pnpm/yarn/bun switch applies to every command on the site and is remembered in `localStorage` under `quiver:package-manager`.
 - **Manual.** Step 1 is `npm i motion` (per package manager). Step 2 is the file `components/icons/<name>.tsx|jsx`, with a TS/JS switch. The file folds to 22 lines with "Show all N lines" and "Fold the file". A result is shown only if it matches the current inputs, so a stale one never appears. While generating, the frame is `aria-busy` and Copy is disabled.
 
 Usage is `usageSnippet(name, "@/components/icons/<name>")` plus a link to `/docs`.
@@ -464,9 +524,9 @@ They play only when the visitor acts, never leave their box, and respect reduced
 
 | URL | Handler | Content |
 |---|---|---|
-| `/r/registry.json` | `app/r/registry.json/route.ts` (prerendered) | Index: `name: "quiver"`, `homepage: https://quiver-svg.com`, every icon with the default config, no file contents |
-| `/r/<icon>.json` | `app/r/[item]/route.ts` (dynamic) | One `registry:component` item. Its single file is `generateComponent({ name, nodes, config: configFromSearchParams(query) })` in TypeScript. |
-| `/r/<icon>.json?<params>` | same | Same item, with the share-link params as the config |
+| `/r/registry.json` | `app/r/registry.json/route.ts` (prerendered) | Index: `name: "quiver"`, `homepage: https://quiver-svg.com`, every icon (by name, so installing one gets its Custom component), no file contents |
+| `/r/<icon>.json` | `app/r/[item]/route.ts` (dynamic) | One `registry:component` item. Its single file is `generateComponent({ name, nodes, config: configFromSearchParams(query, customConfig(name)) })` in TypeScript. With no query, that is the icon's **Custom** component. |
+| `/r/<icon>.json?<params>` | same | Same item, with the share-link params as the config: Custom tuning, or Normal (`mode=normal`, or old links with layer/size/stroke/abs params), which exports exactly as before round 4 |
 
 Each item has `name` (the Lucide name), `type: registry:component`, `dependencies: ["motion"]` and one file with `target: "@components/icons/<name>.tsx"`. It lands at `<your components alias>/icons/<name>.tsx`. An unknown icon, or a path without `.json`, returns a JSON 404. The index and the items were validated against `https://ui.shadcn.com/schema/registry.json` and `registry-item.json` during ticket #25 (not in the unit suite, which stays offline).
 
@@ -669,11 +729,12 @@ All of it lives in `app/globals.css`. Components use the Tailwind utilities it m
 
 The project convention is **no unit tests for UI**: unit tests sit at public seams, and UI behaviour is covered end to end. Round-2 review fixes (#24) removed the panel and landing unit tests for this reason. The seams are:
 
-- **Engine** (`lib/engine/*.test.tsx`): the generated component across all 7 element types, applied styles, JS output, the config prop and standard props, triggers, reduced motion, in-view, presets, draw-on endpoints, swing physics, timing, parts targeting, stacked transforms, together/after sequencing, repeat cycles, and **preview markup equal to export markup**. Two helpers support these tests:
+- **Engine** (`lib/engine/*.test.tsx`): the generated component across all 7 element types, applied styles, JS output, the config prop and standard props, triggers, reduced motion, in-view, presets, draw-on endpoints, the closed-shape seam (a finished draw is exactly the static markup), choreographies (`choreography.test.tsx`: part groups and pivots, step order, intensity scaling and cap, speed, loop rest beat, end frame, draw tracks, reduced motion, the `custom` override), swing physics, timing, parts targeting, stacked transforms, together/after sequencing, repeat cycles, and **preview markup equal to export markup**. Two helpers support these tests:
   - `test/compile-component.ts` compiles generated source with sucrase and evaluates it with only `react` and `motion/react` resolvable.
   - `test/typecheck.ts` type-checks it strictly against the real React and Motion types.
-- **URL state:** round-trips, fallbacks, the 3-layer cap.
-- **Registry:** install commands, item and index shape, the route handlers, the site-URL fallback.
+- **URL state:** round-trips, fallbacks, the 3-layer cap, `mode`, the per-icon Custom default and old links opening in Normal.
+- **Custom defaults** (`lib/custom/custom.test.ts`): bell's choreography (parts, pivots, the clapper lagging, hover length), bell inside the box at `maxIntensity` (checked against its Lucide outline), every track ending at rest, the draw-on fallback, and the Custom component compiling and type-checking.
+- **Registry:** install commands (Custom by name, Normal by URL), item and index shape, no params giving the Custom component, Normal links exporting as before, the route handlers, the site-URL fallback.
 - **Catalog and search:** categories, featured names, ranking.
 - **Docs:** every snippet type-checks against the generated bell.
 - **Theme tokens:** contrast. **Highlight:** text is preserved. **Site icons:** shapes match Lucide.
@@ -692,12 +753,15 @@ The specs cover:
 | Spec | Covers |
 |---|---|
 | `editor.spec.ts` | panel, copy, shared links with layers, reset, add/remove, install command, keyboard tabs and fold |
+| `custom.spec.ts` | opens on Custom with only its five controls, Normal and back keeps each tab's tweaks, `mode=normal` links and Reset, bell rings on hover in the editor and in a shadcn-installed component, no console errors |
 | `icon-sidebar.spec.ts` | list and grid views |
 | `open-icon.spec.ts` | no long tasks when opening icons |
 | `landing.spec.ts`, `docs.spec.ts` | landing demos, docs |
 | `header.spec.ts`, `nav-indicator.spec.ts` | header offset, nav indicator |
 | `site-icons.spec.ts` | the site's own icons |
 | `overflow.spec.ts` | nothing past the screen edge |
+
+The shadcn-installed check in `custom.spec.ts` fetches `/r/bell.json` from the server under test, writes its file into a throwaway app under `node_modules/.installed-*`, bundles it with `rolldown` (a dev dependency) and runs it with `page.setContent`. That is the file `npx shadcn add @quiver-svg/bell` installs, running against the real React and Motion.
 
 Locally, `reuseExistingServer` reuses any server on either port, including another checkout's. Pass unique `E2E_PORT`/`E2E_DEV_PORT` values, or set `CI=1` to force fresh servers.
 
@@ -714,6 +778,7 @@ Locally, `reuseExistingServer` reuses any server on either port, including anoth
 
 - **Updating Lucide:** follow the four steps in [How a new icon gets into the registry](#how-a-new-icon-gets-into-the-registry). If `lib/site-icons.test.ts` fails, copy the new shapes into `SITE_ICON_NODES`. The landing page throws at build time if one of its icons disappears.
 - **Editing the runtime:** keep the region rules (section 4), then run `npm run engine:runtime` (automatic before dev, build and test) and commit the regenerated snapshot.
+- **Adding a hand-made choreography:** add an entry to `HAND_MADE` in `lib/custom/hand-made.ts`. Name the parts by shape index, put pivots where the object really hinges, start and end every keyframe track at rest, and comment what moves and why. Set `maxIntensity` from the icon's outline so no part's stroke leaves the 24×24 box, and add the outline to the box test.
 - **Adding a config field:** add it to the types in the runtime, the default in `lib/config`, a URL param (omitted when default) with a parse fallback so old links still parse, and a panel control using `RANGES`.
 - **Dev-server gotcha:** after editing `globals.css`, Turbopack's persistent cache has served stale CSS. Stop the server, delete `.next/dev` and `.next/cache`, and restart.
 
@@ -729,6 +794,10 @@ Locally, `reuseExistingServer` reuses any server on either port, including anoth
 - **Registry from route handlers**, not `shadcn build` (section 6).
 - **No settings carry-over** between icons. Each icon opens at the defaults, with explicit Reset buttons.
 - **One set of ranges** (`RANGES`) for sliders and URLs, so links reproduce exactly.
+- **Custom is the default** (round 4). The editor, `/icons` previews, share links without params, Reset, copied code and `@quiver-svg/<name>` all give the icon's Custom animation. Normal at its default is a tuned config (`?mode=normal`), so it installs from its URL. That includes the landing walkthrough's "Draw on hover".
+- **Old links stay Normal** when they carry any Normal-only param (`layer`, `size`, `stroke`, `abs`), not only layer params. Custom has no size or stroke, so opening such a link in Custom would silently drop them.
+- **Reset is "as opened"**: Custom untuned and Normal back at the global default, from either tab.
+- **Pivot guides over a measured origin.** Motion forces `transform-box: fill-box` on animated SVG elements, so the pivot is set by a non-painting guide rect centred on it rather than by measuring each part (jsdom has no `getBBox`, and measuring would differ between preview and export).
 - **sugar-high over Shiki:** it is synchronous, about 10 kB, and identical on server and client, fast enough to re-highlight on every dial change.
 
 ### Known limitations and trade-offs
@@ -738,6 +807,8 @@ Locally, `reuseExistingServer` reuses any server on either port, including anoth
 - **Prettier on every editor open.** The Manual panel is mounted, hidden, from the start, so every editor open loads Prettier and generates the file even if the visitor stays on CLI.
 - **Repeat forever.** A layer that repeats forever blocks any later `after` layer.
 - **Shape remounts.** Switching a layer between transform+parts and other modes remounts the shapes, which resets them to rest.
+- **Intensity above the cap.** The Intensity slider goes to 2 for every icon, but a choreography clamps it to its own `maxIntensity` (1.4 for bell, 1 for the draw-on), so the top of the slider can do nothing.
+- **Custom and the `config` prop.** A Custom component ignores a `layers` override until `custom: null` is passed with it.
 - **Colour.** Colours are hex or `currentColor` only. Named or `rgb()` colours can't be represented in the URL.
 - **Theme.** Dark is the default regardless of the OS theme.
 - **CDN delay.** Registry caches can serve a day-old index after an icon upgrade unless the host purges.

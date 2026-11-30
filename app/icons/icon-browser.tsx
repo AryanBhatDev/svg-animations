@@ -5,7 +5,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { ChevronDown, Search, SearchX, X } from "lucide-react";
 import type { IconCategory, IconEntry } from "@/lib/catalog";
-import { defaultConfig } from "@/lib/config";
+import { customConfig } from "@/lib/custom";
 import { AnimatedIcon, type AnimatedIconConfigOverride, type AnimatedIconHandle } from "@/lib/engine";
 import { createIconSearch } from "@/lib/icon-search";
 import { editorHref } from "@/lib/url-state";
@@ -388,7 +388,7 @@ function IconTile({
       <AnimatedIcon
         ref={ref}
         nodes={icon.nodes}
-        defaults={defaultConfig}
+        defaults={customConfig(icon.name)}
         config={previewOverride}
         size={size}
         aria-hidden

@@ -314,6 +314,61 @@ function dialTransition(transition: LayerTransition): DialTransition {
     : { type: "easing", duration: transition.duration, ease: transition.ease };
 }
 
+// ---------------------------------------------------------------------------
+// The Custom tab: the icon's fixed choreography, so only trigger, speed,
+// intensity, loop and colour. No layers, no size or stroke.
+
+/** The Custom tab's controls, at a Custom config's values (every icon's Custom tuning starts the same). */
+export function customPanelConfig(config: AnimatedIconConfig) {
+  const custom = config.custom!;
+  const colour = config.style.color !== "currentColor";
+  return {
+    ...REPLAY_ACTION,
+    ...RESET_ACTION,
+    trigger: triggerControl(config.trigger),
+    speed: slider(custom.speed, RANGES.speed),
+    intensity: slider(custom.intensity, RANGES.intensity),
+    loop: custom.loop,
+    Colour: {
+      useCurrentColor: !colour,
+      color: colour ? config.style.color : FALLBACK_SWATCH,
+    },
+  };
+}
+
+export type CustomPanelValues = {
+  trigger: string;
+  speed: number;
+  intensity: number;
+  loop: boolean;
+  Colour: { useCurrentColor: boolean; color: string };
+};
+
+/** The Custom tab's config: the icon's Custom default with the panel's tuning. */
+export function customFromPanel(values: CustomPanelValues, customDefault: AnimatedIconConfig): AnimatedIconConfig {
+  return {
+    ...customDefault,
+    trigger: triggerFromPanel(values.trigger),
+    style: {
+      ...customDefault.style,
+      color: values.Colour.useCurrentColor ? "currentColor" : values.Colour.color,
+    },
+    custom: { ...customDefault.custom!, speed: values.speed, intensity: values.intensity, loop: values.loop },
+  };
+}
+
+/** The inverse of customFromPanel: values to hand DialKit's `setValues`. */
+export function customPanelValues({ trigger, style, custom }: AnimatedIconConfig) {
+  const colour = style.color !== "currentColor";
+  return {
+    trigger,
+    speed: custom!.speed,
+    intensity: custom!.intensity,
+    loop: custom!.loop,
+    Colour: { useCurrentColor: !colour, ...(colour && { color: style.color }) },
+  };
+}
+
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
 function layerTransition(value: DialTransition, previous: LayerTransition): LayerTransition {

@@ -36,7 +36,8 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("the controls panel's own header sticks below the site header", async ({ page }) => {
-    await page.goto("/icons/bell");
+    // Normal's panel: long enough to scroll.
+    await page.goto("/icons/bell?mode=normal");
     const controls = page.getByRole("complementary", { name: "Controls" });
     await expect(controls.getByRole("button", { name: "Copy parameters" })).toBeVisible();
     // Scroll well into the panel, past its header's starting place.

@@ -1,7 +1,10 @@
 // URL state: the editor's animation config as query params, so a tuned
-// animation is a shareable link. Readable keys (`trigger`, `size`, `stroke`,
-// `abs`, `color`) plus one `layer` param per layer; values equal to the default
-// are omitted. Parsing is lossless for valid configs and never throws.
+// animation is a shareable link. An icon opens on its Custom animation: no
+// params at all, or Custom's own (`trigger`, `color`, `speed`, `intensity`,
+// `loop`). Normal is `mode=normal` or any of its own params (`size`, `stroke`,
+// `abs`, one `layer` per layer), so links from before Custom open in Normal
+// as they were. Values equal to the default are omitted. Parsing is lossless
+// for valid configs and never throws.
 import {
   type AnimatedIconConfig,
   type AnimationLayer,
@@ -49,14 +52,36 @@ export function editorHref(name: string, state?: AnimatedIconConfig | string): s
   return `/icons/${name}${query && `?${query}`}`;
 }
 
-/** Serialises a config to a query string (no leading `?`; "" for the default config). */
+/** The editor's two tabs: the icon's own Custom animation, or Normal (presets and layers). */
+export type EditorMode = "custom" | "normal";
+
+/** Params only Normal has: a link carrying any of them opens in Normal. */
+const NORMAL_PARAMS = ["layer", "size", "stroke", "abs"];
+
+/** Which tab a link opens: Normal for `mode=normal` or Normal's own params, otherwise Custom. */
+export function modeFromSearchParams(params: URLSearchParams): EditorMode {
+  return params.get("mode") === "normal" || NORMAL_PARAMS.some((key) => params.has(key)) ? "normal" : "custom";
+}
+
+/**
+ * Serialises a config to a query string (no leading `?`). An untuned Custom
+ * animation is "", the Normal default is "mode=normal".
+ */
 export function configToSearchParams(config: AnimatedIconConfig): string {
   const params = new URLSearchParams();
   const set = (key: string, value: string, fallback: string) => {
     if (value !== fallback) params.set(key, value);
   };
-  const { style } = config;
+  const { style, custom } = config;
   const d = defaultConfig.style;
+  if (custom) {
+    set("trigger", config.trigger, defaultConfig.trigger);
+    set("color", encodeColor(style.color), encodeColor(d.color));
+    set("speed", num(custom.speed), "1");
+    set("intensity", num(custom.intensity), "1");
+    set("loop", custom.loop ? "1" : "0", "0");
+    return params.toString();
+  }
   set("trigger", config.trigger, defaultConfig.trigger);
   set("size", String(style.size), String(d.size));
   set("stroke", String(style.strokeWidth), String(d.strokeWidth));
@@ -66,6 +91,8 @@ export function configToSearchParams(config: AnimatedIconConfig): string {
   if (layers.join() !== defaultConfig.layers.map(encodeLayer).join()) {
     for (const layer of layers) params.append("layer", layer);
   }
+  // Say it's Normal unless Normal's own params already do.
+  if (modeFromSearchParams(params) === "custom") return new URLSearchParams([["mode", "normal"], ...params]).toString();
   return params.toString();
 }
 
@@ -137,12 +164,30 @@ function decodeColor(raw: string | null, fallback: string) {
 }
 
 /**
- * Parses editor state from query params. Never throws: unknown params are
- * ignored, malformed or outdated values fall back to the defaults, numbers are
- * fitted into the config's RANGES (the editor panel's) and only the first
- * three layers are kept.
+ * Parses editor state from query params. Given the icon's Custom default
+ * (lib/custom), a link that opens in Custom (see modeFromSearchParams) is
+ * that default with the link's tuning; anything else, or with no Custom
+ * default given, is a Normal config.
+ *
+ * Never throws: unknown params are ignored, malformed or outdated values fall
+ * back to the defaults, numbers are fitted into the config's RANGES (the
+ * editor panel's) and only the first three layers are kept.
  */
-export function configFromSearchParams(params: URLSearchParams): AnimatedIconConfig {
+export function configFromSearchParams(params: URLSearchParams, customDefault?: AnimatedIconConfig): AnimatedIconConfig {
+  if (customDefault?.custom && modeFromSearchParams(params) === "custom") {
+    const { custom, style } = customDefault;
+    return {
+      ...customDefault,
+      trigger: oneOf(TRIGGERS, params.get("trigger"), customDefault.trigger),
+      style: { ...style, color: decodeColor(params.get("color"), style.color) },
+      custom: {
+        ...custom,
+        speed: parseNum(params.get("speed"), RANGES.speed, custom.speed),
+        intensity: parseNum(params.get("intensity"), RANGES.intensity, custom.intensity),
+        loop: params.get("loop") === "1" ? true : params.get("loop") === "0" ? false : custom.loop,
+      },
+    };
+  }
   const d = defaultConfig.style;
   const abs = params.get("abs");
   const layers = params.getAll("layer").slice(0, MAX_LAYERS).map(decodeLayer);

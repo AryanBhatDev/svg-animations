@@ -7,8 +7,9 @@ test("the walkthrough's install command follows the icon and motion you pick", a
   await page.goto("/");
   const walkthrough = page.locator("#how-it-works");
   const command = walkthrough.getByLabel("Install command");
-  // Draw on hover is the default config, so it installs by its namespaced name.
-  await expect(command).toContainText(/shadcn@latest add @quiver-svg\/bell-ring$/);
+  // Draw on hover is Normal's default, not the icon's own (Custom) default,
+  // so it installs from its direct URL rather than by its namespaced name.
+  await expect(command).toContainText(/shadcn@latest add "\S+\/r\/bell-ring\.json\?mode=normal"$/);
 
   await walkthrough.getByRole("button", { name: "rocket" }).click();
   await walkthrough.getByRole("group", { name: "Trigger" }).getByRole("button", { name: "Loop" }).click();

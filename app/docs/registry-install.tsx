@@ -1,7 +1,8 @@
 "use client";
 import type { ReactNode } from "react";
 import { CodeBlock as Frame } from "@/components/site/code-block";
-import { type AnimatedIconConfig, defaultConfig } from "@/lib/config";
+import type { AnimatedIconConfig } from "@/lib/config";
+import { customConfig } from "@/lib/custom";
 import {
   addCommand,
   componentsJsonRegistries,
@@ -12,7 +13,8 @@ import {
 import { useSiteUrl } from "@/lib/registry/use-site-url";
 
 const EXAMPLE_ICONS = ["sparkles", "bell-ring"];
-const TUNED: AnimatedIconConfig = { ...defaultConfig, trigger: "loop" };
+// bell-ring's Custom animation, tuned to loop.
+const TUNED: AnimatedIconConfig = { ...customConfig("bell-ring"), trigger: "loop" };
 
 /**
  * The shadcn install steps for /docs: register the namespace once, add icons
@@ -24,8 +26,8 @@ export function RegistryInstall() {
   return (
     <>
       <P>
-        Quiver is a shadcn registry. Every Lucide icon is in it, under its Lucide name, as the generated component with
-        the default settings. In a project set up for shadcn (one with a <Code>components.json</Code>; run{" "}
+        Quiver is a shadcn registry. Every Lucide icon is in it, under its Lucide name, as the generated component playing its
+        own Custom animation. In a project set up for shadcn (one with a <Code>components.json</Code>; run{" "}
         <Code>npx shadcn@latest init</Code> first if not), register the <Code>{REGISTRY_NAMESPACE}</Code> namespace
         once:
       </P>
