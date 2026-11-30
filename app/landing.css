@@ -798,10 +798,14 @@
   min-height: calc(100lvh - var(--footer-h, 0px));
 }
 
+/* From 640 the close is one screen less the footer, and grows instead of
+   overflowing into the footer when a short screen can't hold it. The word
+   ends the section, so there is no bottom padding under it. */
 @media (min-width: 640px) {
   .l-close {
-    height: calc(100svh - var(--footer-h, 0px));
-    min-height: 520px;
+    height: auto;
+    min-height: max(520px, calc(100svh - var(--footer-h, 0px)));
+    padding-bottom: 0;
   }
 }
 
@@ -845,7 +849,7 @@
   margin-top: auto;
   padding-top: 32px;
   color: var(--surface-2);
-  font-size: clamp(72px, min(16vw, 24svh), 232px);
+  font-size: clamp(72px, min(16vw, 20svh), 232px);
   font-weight: 600;
   line-height: 0.92;
   padding-bottom: 0.04em;
