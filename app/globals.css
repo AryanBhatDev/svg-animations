@@ -436,7 +436,8 @@
     color: var(--muted);
     transition:
       background-color 150ms var(--ease-out-quint),
-      color 150ms var(--ease-out-quint);
+      color 150ms var(--ease-out-quint),
+      box-shadow 150ms var(--ease-out-quint);
   }
 
   .segmented > button:hover {

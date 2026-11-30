@@ -191,7 +191,8 @@
   transition:
     background-color 150ms var(--ease-out-quint),
     border-color 150ms var(--ease-out-quint),
-    color 150ms var(--ease-out-quint);
+    color 150ms var(--ease-out-quint),
+    box-shadow 150ms var(--ease-out-quint);
 }
 
 .hero-pick:hover {
@@ -247,6 +248,9 @@
 .hero-icon {
   width: clamp(104px, 10vw + 40px, 144px);
   height: auto;
+  /* A new pick arrives in 120ms (opacity only, so reduced motion keeps it),
+     just before it plays. */
+  animation: l-appear 120ms var(--ease-out-quint) both;
 }
 
 /* The catalog's own line for the motion on show. */
@@ -376,17 +380,17 @@
     animation-delay: 200ms;
   }
 
-  html.m-enter .hero[data-enter] .hero-rise,
-  html.m-enter .hero[data-enter] .hero-media {
-    animation: l-fade 900ms var(--ease-enter) 260ms both;
+  html.m-enter .hero[data-enter] .hero-rise {
+    animation: l-fade 560ms var(--ease-enter) 260ms both;
   }
 
+  /* The frame is large: it rises without the blur. */
   html.m-enter .hero[data-enter] .hero-media {
-    animation-delay: 380ms;
+    animation: l-lift 560ms var(--ease-enter) 360ms both;
   }
 
   html.m-enter .hero[data-enter] .hero-specs {
-    animation-delay: 520ms;
+    animation-delay: 460ms;
   }
 }
 
@@ -408,6 +412,13 @@
 @keyframes l-rise {
   from {
     transform: translateY(105%);
+  }
+}
+
+@keyframes l-lift {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
 }
 
@@ -486,12 +497,14 @@
   place-items: center;
   background: var(--bg);
   color: var(--ink);
-  transition: background-color 200ms var(--ease-out-quint);
+  transition: background-color 120ms var(--ease-out-quint);
 }
 
+/* Arrive in 200ms, leave in 120ms. */
 .wall-tile:hover,
 .wall-tile:focus-visible {
   background: var(--surface);
+  transition-duration: 200ms;
 }
 
 .wall-tile:focus-visible {
@@ -510,13 +523,14 @@
   opacity: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: opacity 200ms var(--ease-out-quint);
+  transition: opacity 120ms var(--ease-out-quint);
 }
 
 .wall-tile:hover .wall-name,
 .wall-tile:focus-visible .wall-name,
 .wall-tile[data-current] .wall-name {
   opacity: 1;
+  transition-duration: 200ms;
 }
 
 /* The tile the wall last played wears the accent dot. */

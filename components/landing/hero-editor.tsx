@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { CopyButton } from "@/components/site/copy-button";
 import { StaticIcon } from "@/components/site/static-icon";
 import { RANGES, type Range } from "@/lib/config";
-import { AnimatedIcon, type AnimatedIconHandle, type IconNode } from "@/lib/engine";
+import { AnimatedIcon, type AnimatedIconHandle, type IconNode, usePrefersReducedMotion } from "@/lib/engine";
 import { HERO_DIALS, HERO_ICONS, heroConfig, type HeroIconName } from "@/lib/landing";
 import { installCommand } from "@/lib/registry";
 import { usePackageManager } from "@/lib/registry/use-package-manager";
@@ -52,17 +52,26 @@ export function HeroEditor({
   const command = installCommand({ name, config, siteUrl }, pm);
 
   // Under reduced motion the icon only moves once the visitor asks for it
-  // (a dial change, another icon, Replay); the first play on load is decorative.
+  // (a dial change or Replay); the first play on load and a new pick are
+  // decorative, so they show the icon at rest.
+  const reduced = usePrefersReducedMotion();
   const [asked, setAsked] = useState(false);
 
   // Play once the hero has entered, then again shortly after each change.
   const first = useRef(true);
+  const lastName = useRef(name);
   useEffect(() => {
+    const picked = lastName.current !== name;
+    lastName.current = name;
     const wait = first.current ? 900 : 120;
-    if (!first.current) setAsked(true);
+    const dialed = !first.current && !picked;
+    if (dialed) setAsked(true);
     first.current = false;
+    if (reduced && !dialed && !asked) return;
     const timer = setTimeout(() => icon.current?.start(), wait);
     return () => clearTimeout(timer);
+    // `asked` and `reduced` are read, not reacted to: only a new config plays.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);
 
   return (

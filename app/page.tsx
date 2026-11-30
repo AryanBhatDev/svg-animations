@@ -75,7 +75,7 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <div className="hero-media">
+          <div className="hero-media" id="try-it">
             <HeroEditor nodes={nodesOf(heroNames)} motions={motionsOf(heroNames)} />
           </div>
           <ul className="hero-specs hero-rise" aria-label="What you get">

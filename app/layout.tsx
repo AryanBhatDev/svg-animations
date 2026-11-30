@@ -49,8 +49,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        {/* Marks that script runs, so the landing hero can enter on load (app/landing.css). */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('m-enter')" }} />
+        {/* Marks that script runs, so the landing hero enters on load (app/landing.css), once: the mark is gone before any client-side return to /. */}
+        <script dangerouslySetInnerHTML={{ __html: "var d=document.documentElement;d.classList.add('m-enter');setTimeout(function(){d.classList.remove('m-enter')},2500)" }} />
       </head>
       <body className="flex min-h-full flex-col overflow-x-clip bg-bg font-sans text-ink">
         <SiteHeader />
