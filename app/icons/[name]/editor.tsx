@@ -61,7 +61,7 @@ const PANEL = {
 // its id while it is away, so each tab keeps its tweaks during a visit.
 export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
   const panelId = usePanelId();
-  const customDefault = useMemo(() => customConfig(name), [name]);
+  const customDefault = useMemo(() => customConfig(name, nodes), [name, nodes]);
   const [mode, setMode] = useState<EditorMode>("custom");
   // Bumped by Reset to default: both tabs get fresh panels, as on a new visit.
   const [visit, setVisit] = useState(0);

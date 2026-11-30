@@ -207,7 +207,6 @@ export function shapePoints([tag, attrs]: IconNode[number]): Point[] {
         [x + w, y],
         [x + w, y + h],
         [x, y + h],
-        [x, y],
       ];
     }
     case "polyline":

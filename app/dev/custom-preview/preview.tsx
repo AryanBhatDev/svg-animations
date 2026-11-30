@@ -33,13 +33,13 @@ function Live({
   intensity,
 }: PreviewIcon & { trigger: Trigger; speed: number; intensity: number }) {
   const config = useMemo<AnimatedIconConfig>(() => {
-    const base = customConfig(name);
+    const base = customConfig(name, nodes);
     return {
       ...base,
       trigger,
       custom: { ...base.custom!, speed, intensity, choreography: choreography ?? base.custom!.choreography },
     };
-  }, [name, choreography, trigger, speed, intensity]);
+  }, [name, nodes, choreography, trigger, speed, intensity]);
   return (
     <AnimatedIcon
       nodes={nodes}
@@ -107,7 +107,10 @@ function Cards({ icons, speed, intensity }: { icons: PreviewIcon[]; speed: numbe
   );
 }
 
-export function CustomPreview({ icons, demos = [] }: { icons: PreviewIcon[]; demos?: PreviewIcon[] }) {
+/** A titled group of cards: a family rule's icons, or the fallbacks. */
+export type PreviewSection = { id: string; title: string; blurb: string; icons: PreviewIcon[] };
+
+export function CustomPreview({ icons, sections = [] }: { icons: PreviewIcon[]; sections?: PreviewSection[] }) {
   const [speed, setSpeed] = useState(1);
   const [intensity, setIntensity] = useState(1);
   return (
@@ -115,11 +118,21 @@ export function CustomPreview({ icons, demos = [] }: { icons: PreviewIcon[]; dem
       <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <p className="text-label font-medium text-muted">Development only</p>
-          <h1 className="mt-2 text-h1 text-balance">Custom animations: first batch</h1>
+          <h1 className="mt-2 text-h1 text-balance">Custom animations</h1>
           <p className="mt-4 text-lead text-pretty text-ink-2">
-            {icons.length} hand-made choreographies. Hover the first icon of each card, watch the loop, click the
-            third. Intensity is capped per icon where a part would leave the box.
+            {icons.length} hand-made choreographies, then every family rule on the icons that show it best, then
+            the whole-icon fallbacks. Hover the first icon of each card, watch the loop, click the third.
+            Intensity is capped per icon where a part would leave the box or reach its stage.
           </p>
+          {sections.length > 0 && (
+            <nav aria-label="Families" className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+              {sections.map((section) => (
+                <a key={section.id} href={`#${section.id}`} className="font-mono text-muted hover:text-ink">
+                  {section.id}
+                </a>
+              ))}
+            </nav>
+          )}
         </div>
         <div className="flex flex-col gap-2">
           <Slider label="Speed" value={speed} onChange={setSpeed} range={RANGES.speed} />
@@ -129,16 +142,13 @@ export function CustomPreview({ icons, demos = [] }: { icons: PreviewIcon[]; dem
 
       <Cards icons={icons} speed={speed} intensity={intensity} />
 
-      {demos.length > 0 && (
-        <section className="mt-16">
-          <h2 className="text-h2">Engine demos</h2>
-          <p className="mt-2 max-w-2xl text-pretty text-ink-2">
-            What the Engine can do for the next batches: a symmetry step, turn and scale on one track, a draw
-            from the end, and the whole-icon fallbacks.
-          </p>
-          <Cards icons={demos} speed={speed} intensity={intensity} />
+      {sections.map((section) => (
+        <section key={section.id} id={section.id} className="mt-16 scroll-mt-24" data-section={section.id}>
+          <h2 className="text-h2">{section.title}</h2>
+          <p className="mt-2 max-w-2xl text-pretty text-ink-2">{section.blurb}</p>
+          <Cards icons={section.icons} speed={speed} intensity={intensity} />
         </section>
-      )}
+      ))}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getAllIcons, getIcon } from "@/lib/catalog";
 import { type Choreography, RANGES } from "@/lib/config";
-import { CUSTOM_TUNING, customConfig, DRAW_ON, isHandMade, WHOLE_ICON } from "@/lib/custom";
+import { CUSTOM_TUNING, customConfig, fallbackFor, isHandMade, WHOLE_ICON } from "@/lib/custom";
 import { EASE, HAND_MADE } from "@/lib/custom/hand-made";
 import { ENGINE_DEFAULTS } from "@/lib/engine/runtime";
 import { type CubicBezier, generateComponent } from "@/lib/engine";
@@ -30,17 +30,25 @@ describe("Custom defaults", () => {
     expect(reach(clapper.keyframes?.rotate)).toBeGreaterThan(reach(body.keyframes?.rotate));
   });
 
-  it.each(["align-horizontal-space-around", "rocket", "a-arrow-down"])(
-    "falls back to the fixed draw-on for %s",
-    (name) => {
-      expect(isHandMade(name)).toBe(false);
-      const { choreography } = customConfig(name).custom!;
-      expect(choreography.steps).toEqual([
-        [{ part: "icon", draw: true, stagger: 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] satisfies CubicBezier }],
-      ]);
-      expect(choreography.parts).toEqual({ icon: {} });
-    },
-  );
+  it.each([
+    ["align-horizontal-space-around", "press"],
+    ["letter-a", "press"],
+    ["anchor", "tilt"],
+    ["cake", "tilt"],
+  ] as const)("falls back to the whole-icon %s for %s, drawing nothing", (name, kind) => {
+    expect(isHandMade(name)).toBe(false);
+    expect(fallbackFor(name)).toBe(kind);
+    const { choreography } = customConfig(name, getIcon(name)!.nodes).custom!;
+    expect(choreography).toBe(WHOLE_ICON[kind]);
+  });
+
+  it("gives a family icon its family's motion once it has the icon's shapes", () => {
+    const { nodes } = getIcon("arrow-right-to-line")!;
+    const { choreography } = customConfig("arrow-right-to-line", nodes).custom!;
+    expect(choreography.parts.actor.shapes).toEqual([0, 1]);
+    // Without its shapes, a family icon can only take its fallback.
+    expect(customConfig("arrow-right-to-line").custom!.choreography).toBe(WHOLE_ICON.tilt);
+  });
 
   it.each(["ts", "js"] as const)("exports bell's Custom component as valid code (%s)", async (language) => {
     const icon = getIcon("bell")!;
@@ -64,7 +72,6 @@ describe("Custom defaults", () => {
 
   it("restates exactly the Engine runtime's own defaults (the runtime ships self-contained)", () => {
     expect(ENGINE_DEFAULTS.DRAW_EASE).toEqual(EASE.OUT);
-    expect(DRAW_ON.steps[0][0].ease).toBe(EASE.OUT);
     expect(ENGINE_DEFAULTS.SWING_EASE).toEqual(EASE.SWING);
     expect(ENGINE_DEFAULTS.CUSTOM_TUNING).toEqual(CUSTOM_TUNING);
     expect(ENGINE_DEFAULTS.CUSTOM_RANGES).toEqual({

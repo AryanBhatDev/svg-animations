@@ -78,7 +78,7 @@ function entry(name: string): RegistryItem {
 export async function registryItem(name: string, params: URLSearchParams): Promise<RegistryItem | undefined> {
   const icon = getIcon(name);
   if (!icon) return undefined;
-  const config = configFromSearchParams(params, customConfig(name));
+  const config = configFromSearchParams(params, customConfig(name, icon.nodes));
   const content = await generateComponent({ name, nodes: icon.nodes, config });
   const item = entry(name);
   return {

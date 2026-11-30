@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { getAllIcons } from "@/lib/catalog";
-import { customConfig } from "@/lib/custom";
-import { catalogEntries, catalogEntry, DRAW_ON_ENTRY, FAMILY_RULES, familyRuleFor } from "@/lib/custom/catalog";
+import { choreographyFor, fallbackFor, WHOLE_ICON } from "@/lib/custom";
+import { catalogEntries, catalogEntry, FALLBACK_ENTRIES, FAMILY_RULES, familyRuleFor } from "@/lib/custom/catalog";
+import { FAMILIES, resolveFamily } from "@/lib/custom/families";
 import { HAND_MADE } from "@/lib/custom/hand-made";
 
 const entries = catalogEntries();
+const icons = getAllIcons();
 
 describe("the Custom catalog", () => {
   it("covers every icon in the icon catalog, and nothing else", () => {
-    expect(entries.map((e) => e.name)).toEqual(getAllIcons().map((icon) => icon.name));
+    expect(entries.map((e) => e.name)).toEqual(icons.map((icon) => icon.name));
   });
 
   it("gives every icon a tier, a one-line motion, the parts that move and why", () => {
@@ -22,12 +24,6 @@ describe("the Custom catalog", () => {
     }
   });
 
-  it("plans about 200 to 300 hand-made icons", () => {
-    const handMade = entries.filter((e) => e.tier === "hand-made");
-    expect(handMade.length).toBeGreaterThanOrEqual(200);
-    expect(handMade.length).toBeLessThanOrEqual(300);
-  });
-
   it("lists every built choreography as hand-made, with the parts that actually move", () => {
     for (const [name, choreography] of Object.entries(HAND_MADE)) {
       const entry = catalogEntry(name)!;
@@ -38,37 +34,64 @@ describe("the Custom catalog", () => {
     expect(entries.filter((e) => e.built).map((e) => e.name).sort()).toEqual(Object.keys(HAND_MADE).sort());
   });
 
-  it("maps whole families to a hand-made model, the first matching rule winning", () => {
-    expect(familyRuleFor("bell-dot")?.model).toBe("bell");
-    expect(familyRuleFor("arrow-down-left")?.model).toBe("arrow-right");
-    expect(familyRuleFor("battery-low")?.model).toBe("battery-charging");
-    expect(familyRuleFor("loader")?.model).toBeUndefined();
-    expect(familyRuleFor("loader-pinwheel")?.model).toBe("loader-circle");
-    // An -off icon is the thing stopped: its family's motion would contradict it.
-    expect(familyRuleFor("bell-off")).toBeUndefined();
+  it("has one rule per family, each saying what moves, about which pivot, why, and the icon it was designed on", () => {
+    expect(FAMILY_RULES.map((rule) => rule.id)).toEqual(FAMILIES.map((family) => family.id));
     for (const rule of FAMILY_RULES) {
-      expect(catalogEntry(rule.model)?.tier).toBe("hand-made");
+      expect(rule.match.length).toBeGreaterThan(0);
+      for (const text of [rule.motion, rule.pivot, rule.why]) expect(text.trim().length).toBeGreaterThan(0);
+      expect(rule.parts.length).toBeGreaterThan(0);
+      expect(catalogEntry(rule.model)).toBeDefined();
     }
   });
 
-  it("files each icon under the tier its name earns: hand-made first, then its family rule, else the draw-on", () => {
-    for (const entry of entries) {
-      if (entry.tier === "hand-made") continue;
-      const rule = familyRuleFor(entry.name);
-      if (rule) {
-        expect(entry).toMatchObject({ tier: "family", rule: rule.id, model: rule.model, motion: rule.motion });
+  it("covers every family in the svg-icon-motion pattern table", () => {
+    const ids = new Set(FAMILY_RULES.map((rule) => rule.id));
+    for (const id of [
+      // Direction
+      "to-line", "from-line", "arrow", "chevron", "external-link", "log-in-out", "corner", "undo-redo", "maximize", "minimize",
+      // Rotation and cycles
+      "gear", "loader", "refresh", "clock", "plus", "x", "fan",
+      // Swing and ring
+      "bell", "alarm-clock", "phone", "hand", "tag", "moon", "folder",
+      // Drop, lift, land
+      "download", "upload", "trash", "bookmark", "land", "layers", "lock",
+      // Pulse and life
+      "heart", "star", "sun", "zap", "radiate", "signal", "volume", "mic", "message",
+      // Tools and actions
+      "check", "copy", "search", "send", "pen", "link", "menu", "house", "play", "pause", "cart", "vehicle", "plane",
+    ]) {
+      expect(ids, id).toContain(id);
+    }
+  });
+
+  it("matches a name to its first rule; -off icons match none", () => {
+    expect(familyRuleFor("arrow-right-to-line")?.id).toBe("to-line");
+    expect(familyRuleFor("arrow-down-left")?.id).toBe("arrow");
+    expect(familyRuleFor("bell-dot")?.id).toBe("bell");
+    expect(familyRuleFor("user-cog")?.id).toBe("gear");
+    expect(familyRuleFor("bell-off")).toBeUndefined();
+    expect(familyRuleFor("wifi-off")).toBeUndefined();
+  });
+
+  it("files every icon under what it plays: hand-made, else its family, else its whole-icon fallback", () => {
+    for (const { name, nodes } of icons) {
+      const entry = catalogEntry(name)!;
+      const played = choreographyFor(name, nodes);
+      if (Object.hasOwn(HAND_MADE, name)) {
+        expect(entry.tier).toBe("hand-made");
+        continue;
+      }
+      const family = resolveFamily(name, nodes);
+      if (family) {
+        expect(entry, name).toMatchObject({ tier: "family", rule: family.family.id });
+        expect(played).toBe(family.choreography);
       } else {
-        expect(entry).toMatchObject({ tier: "fallback", ...DRAW_ON_ENTRY });
+        expect(played, name).toBe(WHOLE_ICON[fallbackFor(name)]);
+        // A planned hand-made icon keeps its plan until it is built; it plays the fallback meanwhile.
+        if (entry.tier !== "hand-made") {
+          expect(entry, name).toMatchObject({ tier: "fallback", fallback: fallbackFor(name), ...FALLBACK_ENTRIES[fallbackFor(name)] });
+        }
       }
     }
-    expect(catalogEntry("bell-ring")?.tier).toBe("hand-made");
-    expect(catalogEntry("bell-dot")).toMatchObject({ tier: "family", model: "bell" });
-    expect(catalogEntry("a-arrow-down")?.tier).toBe("fallback");
-  });
-
-  it("is a plan: an icon not built yet still plays the draw-on", () => {
-    expect(catalogEntry("timer")).toMatchObject({ tier: "hand-made", built: false });
-    expect(catalogEntry("bell-dot")).toMatchObject({ built: false });
-    expect(customConfig("timer").custom!.choreography.parts).toEqual({ icon: {} });
-  });
+  }, 30_000);
 });

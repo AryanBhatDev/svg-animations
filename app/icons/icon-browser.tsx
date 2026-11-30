@@ -388,7 +388,7 @@ function IconTile({
       <AnimatedIcon
         ref={ref}
         nodes={icon.nodes}
-        defaults={customConfig(icon.name)}
+        defaults={customConfig(icon.name, icon.nodes)}
         config={previewOverride}
         size={size}
         aria-hidden

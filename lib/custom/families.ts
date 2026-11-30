@@ -16,7 +16,7 @@
 // Client-safe and cheap: an icon is resolved once, when it is first shown.
 import type { Choreography, ChoreographyPart, ChoreographyTrack } from "@/lib/config";
 import type { CubicBezier, IconNode } from "@/lib/engine";
-import { overflow, pathSubpaths, type Point, shapePoints, type Subpath } from "./geometry";
+import { pathSubpaths, type Point, posesOf, shapePoints, shapesByPart, type Subpath } from "./geometry";
 import { EASE } from "./hand-made";
 
 const { OUT, SNAP, IN_OUT, SWING } = EASE;
@@ -88,7 +88,8 @@ function readShape([tag, attrs]: IconNode[number], index: number): Shape {
   let subpaths: Subpath[];
   if (tag === "path") subpaths = pathSubpaths(String(attrs.d));
   else if (tag === "line" || tag === "polyline" || tag === "polygon" || tag === "rect") {
-    subpaths = [{ points: tag === "polygon" ? [...points, points[0]] : points, straight: tag !== "rect" }];
+    const loop = tag === "polygon" || tag === "rect";
+    subpaths = [{ points: loop ? [...points, points[0]] : points, straight: tag !== "rect" }];
   } else subpaths = [{ points, straight: false }];
   const dense = subpaths.flatMap((s) => densify(s.points));
   const closed =
@@ -113,20 +114,44 @@ function isDot(shape: Shape) {
   return (shape.tag === "circle" && r <= 1.5) || (shape.box.maxX - shape.box.minX <= 0.1 && shape.box.maxY - shape.box.minY <= 0.1);
 }
 
-/** An arrowhead: a straight subpath of two equal legs at about a right angle. Its tip, and the way it points. */
-export function headOf(shape: Shape): { tip: Point; dir: Point } | undefined {
-  for (const subpath of shape.subpaths) {
-    if (!subpath.straight) continue;
-    const v = vertices(subpath);
-    if (v.length !== 3) continue;
-    const [a, b] = [sub(v[0], v[1]), sub(v[2], v[1])];
-    const [la, lb] = [len(a), len(b)];
-    if (la < 1.2 || lb < 1.2 || la / lb > 1.45 || lb / la > 1.45) continue;
-    const cos = dot(a, b) / (la * lb);
-    if (Math.abs(cos) > 0.5) continue;
-    return { tip: v[1], dir: unit(sub(v[1], [(v[0][0] + v[2][0]) / 2, (v[0][1] + v[2][1]) / 2])) };
+/** An arrowhead: its tip, the way it points, and the shapes its two wings are drawn in. */
+export type Head = { tip: Point; dir: Point; shapes: Shape[] };
+
+/**
+ * The arrowheads among some shapes: two straight wings of about equal
+ * length meeting at the tip at about a right angle, each wing's other end
+ * free (where its stroke starts or stops). The wings may be one stroke (a
+ * chevron) or two (a wing drawn with the shaft).
+ */
+export function headsOf(shapes: Shape[]): Head[] {
+  type Wing = { s: Shape; a: Point; b: Point; bFree: boolean };
+  const wings: Wing[] = [];
+  for (const s of shapes) {
+    for (const p of s.subpaths) {
+      if (!p.straight) continue;
+      const v = vertices(p);
+      for (let i = 1; i < v.length; i += 1) {
+        // Each segment, both ways round: `a` the tip end, `b` the wing's other end.
+        wings.push({ s, a: v[i - 1], b: v[i], bFree: i === v.length - 1 });
+        wings.push({ s, a: v[i], b: v[i - 1], bFree: i === 1 });
+      }
+    }
   }
-  return undefined;
+  const heads: Head[] = [];
+  for (let i = 0; i < wings.length; i += 1) {
+    for (let j = i + 1; j < wings.length; j += 1) {
+      const [p, q] = [wings[i], wings[j]];
+      if (!p.bFree || !q.bFree || !near(p.a, q.a) || near(p.b, q.b)) continue;
+      const [u, w] = [sub(p.b, p.a), sub(q.b, q.a)];
+      const [lu, lw] = [len(u), len(w)];
+      if (lu < 1.2 || lw < 1.2 || lu > 10.5 || lw > 10.5 || lu / lw > 1.45 || lw / lu > 1.45) continue;
+      if (Math.abs(dot(u, w) / (lu * lw)) > 0.5) continue;
+      const dir = unit(sub(p.a, [(p.b[0] + q.b[0]) / 2, (p.b[1] + q.b[1]) / 2]));
+      if (heads.some((h) => near(h.tip, p.a) && dot(h.dir, dir) > 0.99)) continue;
+      heads.push({ tip: p.a, dir, shapes: [...new Set([p.s, q.s])] });
+    }
+  }
+  return heads;
 }
 
 /**
@@ -140,7 +165,7 @@ export function checkOf(shape: Shape): { from: "start" | "end" } | undefined {
   const [a, b] = [sub(v[0], v[1]), sub(v[2], v[1])];
   const [la, lb] = [len(a), len(b)];
   const ratio = Math.max(la, lb) / Math.min(la, lb);
-  if (ratio < 1.6 || ratio > 3.2 || Math.abs(dot(a, b) / (la * lb)) > 0.35) return undefined;
+  if (ratio < 1.6 || ratio > 3.6 || Math.abs(dot(a, b) / (la * lb)) > 0.35) return undefined;
   // The long leg rises to the right of the corner.
   const long = la > lb ? v[0] : v[2];
   if (long[1] > v[1][1] || long[0] < v[1][0]) return undefined;
@@ -269,11 +294,13 @@ function room(actor: Shape[], stage: Shape[], dir: Point, max = 6): number {
 }
 
 /** Keyframes along a direction: x and y, each value a distance along it. */
-function along(dir: Point, values: number[]): ChoreographyTrack["keyframes"] {
+type Keyframes = Exclude<ChoreographyTrack["keyframes"], undefined>;
+
+function along(dir: Point, values: number[]): Keyframes {
   const keyframes: Record<string, number[]> = {};
   if (Math.abs(dir[0]) > 1e-6) keyframes.x = values.map((v) => round(v * dir[0]));
   if (Math.abs(dir[1]) > 1e-6) keyframes.y = values.map((v) => round(v * dir[1]));
-  return keyframes as ChoreographyTrack["keyframes"];
+  return keyframes as Keyframes;
 }
 
 /** A moving group of shapes and the way it goes. */
@@ -356,13 +383,17 @@ function single(shapes: Shape[], pivot: Point, track: Omit<ChoreographyTrack, "p
 function pointers(shapes: Shape[], dir?: Point): Mover[] {
   const movers: Mover[] = [];
   for (const piece of components(shapes)) {
-    const heads = piece.map((s) => ({ s, head: headOf(s) })).filter((h) => h.head);
+    const heads = headsOf(piece);
     if (!heads.length) continue;
-    const first = heads[0].head!.dir;
-    if (heads.every((h) => dot(h.head!.dir, first) > 0.95)) {
+    const first = heads[0].dir;
+    if (heads.every((h) => dot(h.dir, first) > 0.95)) {
       movers.push({ shapes: piece, dir: dir && dot(dir, first) > 0.6 ? dir : first });
     } else {
-      for (const { s, head } of heads) movers.push({ shapes: [s], dir: head!.dir });
+      // Each head alone; a head's wing drawn with the shaft takes the shaft along, so it only moves if its own.
+      for (const head of heads) {
+        if (head.shapes.some((s) => heads.some((other) => other !== head && other.shapes.includes(s)))) continue;
+        movers.push({ shapes: head.shapes, dir: head.dir });
+      }
     }
   }
   return movers;
@@ -406,7 +437,7 @@ function crossOf(icon: Icon, kind: "plus" | "x"): Shape[] | undefined {
   const fits = ({ seg }: { seg: [Point, Point] }) => {
     const d = unit(sub(seg[1], seg[0]));
     const l = len(sub(seg[1], seg[0]));
-    return l >= 3 && l <= 14 && (diagonal ? Math.abs(Math.abs(d[0]) - Math.abs(d[1])) < 0.05 : Math.abs(d[0] * d[1]) < 0.01);
+    return l >= 3 && l <= 18 && (diagonal ? Math.abs(Math.abs(d[0]) - Math.abs(d[1])) < 0.05 : Math.abs(d[0] * d[1]) < 0.01);
   };
   const candidates = strokes.filter(fits);
   const mid = ({ seg }: { seg: [Point, Point] }): Point => [(seg[0][0] + seg[1][0]) / 2, (seg[0][1] + seg[1][1]) / 2];
@@ -512,10 +543,10 @@ function lineRule(kind: "reach" | "leave") {
 }
 
 /** An arrow in a frame (a circle, a square, a door, a box): the frame holds, the arrow goes its way. */
-function framedRule(kind: Travel, want: number) {
+function framedRule(kind: Travel, want: number, anyFrame = false) {
   return (icon: Icon): Design | undefined => {
     const dir = headingOf(icon.name);
-    const frame = frameOf(icon);
+    const frame = anyFrame ? icon.largest() : frameOf(icon);
     if (!dir || !frame) return undefined;
     return travel(icon, [{ shapes: icon.others([frame]), dir }], kind, want);
   };
@@ -585,7 +616,7 @@ function circleFit(points: Point[]): Point {
 /** Undo and redo: the arrow swings back along its own arc, about the arc's centre, the way its head points. */
 function undoRule(icon: Icon): Design | undefined {
   const arc = icon.shapes.find((s) => s.subpaths.some((p) => !p.straight));
-  const head = icon.shapes.map((s) => headOf(s)).find(Boolean);
+  const [head] = headsOf(icon.shapes);
   if (!arc || !head) return undefined;
   const curve = arc.subpaths.filter((p) => !p.straight).flatMap((p) => p.points);
   const pivot = circleFit(curve);
@@ -638,7 +669,7 @@ function turn(shapes: Shape[], pivot: Point, turns: number, options: { symmetry?
     shapes,
     pivot,
     {
-      keyframes: { turn: [0, round(t * 0.15), round(t * 0.85), t], scale: [1, scale, scale, 1] },
+      keyframes: { turn: [0, round(t * 0.05), round(t * 0.95), t], scale: [1, scale, scale, 1] },
       times: [0, 0.22, 0.78, 1],
       ease: [IN_OUT, LINEAR, OUT],
       duration,
@@ -841,6 +872,7 @@ const POP = {
 /** Plus and x: alone or framed, a quarter turn (they look the same each quarter); as a corner badge, a pop. */
 function crossRule(kind: "plus" | "x") {
   return (icon: Icon): Design | undefined => {
+    if (icon.name.includes("letter-")) return undefined;
     const cross = crossOf(icon, kind);
     if (!cross) return undefined;
     const centre = centreOf(boxOf(cross.flatMap((s) => s.points)));
@@ -919,18 +951,18 @@ export const FAMILIES: readonly Family[] = [
     match: ["external-link", "circle-arrow-*-exit", "square-arrow-*-exit", "square-arrow-*-enter"],
     resolve: framedRule("dart", 1.75),
   },
-  { id: "log-in-out", match: ["log-in", "log-out"], resolve: framedRule("dart", 2) },
+  { id: "log-in-out", match: ["log-in", "log-out"], resolve: framedRule("dart", 2, true) },
   { id: "framed-arrow", match: ["circle-arrow-*", "square-arrow-*"], resolve: framedRule("nudge", 2) },
   {
     id: "chevron",
-    match: ["chevron-*", "chevrons-*", "circle-chevron-*", "circle-chevrons-*", "square-chevron-*", "square-chevrons-*"],
+    match: ["chevron-*", "chevrons-*", "circle-chevron-*", "circle-chevrons-*", "square-chevron-*", "square-chevrons-*", "list-chevrons-*"],
     resolve: chevronRule,
   },
   { id: "corner", match: ["corner-*", "reply", "reply-all", "forward"], resolve: cornerRule },
   { id: "undo-redo", match: ["undo", "undo-*", "redo", "redo-*"], resolve: undoRule },
   { id: "maximize", match: ["maximize", "maximize-*", "expand", "fullscreen"], resolve: cornersRule(true) },
   { id: "minimize", match: ["minimize", "minimize-*", "shrink"], resolve: cornersRule(false) },
-  { id: "arrow", match: ["arrow-*", "arrows-*", "move", "move-*"], resolve: arrowRule },
+  { id: "arrow", match: ["arrow-*", "arrows-*", "move", "move-*", "trending-up-down"], resolve: arrowRule },
   // Rotation
   { id: "gear", match: ["cog", "*-cog"], resolve: gearRule },
   { id: "loader", match: ["loader", "loader-*"], resolve: loaderRule },
@@ -1155,6 +1187,11 @@ export const FAMILIES: readonly Family[] = [
   { id: "minus", match: ["*-minus", "*-minus-*"], resolve: minusRule },
   // Arrows on objects: download, upload, and the rest
   {
+    id: "arrow-badge",
+    match: ["*-arrow-left", "*-arrow-right", "*-input", "*-output", "trending-up", "trending-down"],
+    resolve: (icon) => badgeArrow(icon, undefined, "nudge"),
+  },
+  {
     id: "download",
     match: ["download-*", "*-download", "import", "*-arrow-down", "*-down", "sunset"],
     resolve: (icon) => badgeArrow(icon, [0, 1], "drop"),
@@ -1163,11 +1200,6 @@ export const FAMILIES: readonly Family[] = [
     id: "upload",
     match: ["upload", "upload-*", "*-upload", "share", "*-arrow-up", "*-up", "sunrise"],
     resolve: (icon) => badgeArrow(icon, [0, -1], "lift"),
-  },
-  {
-    id: "arrow-badge",
-    match: ["*-arrow-left", "*-arrow-right", "*-input", "*-output", "trending-up", "trending-down"],
-    resolve: (icon) => badgeArrow(icon, undefined, "nudge"),
   },
   // More objects
   {
@@ -1268,7 +1300,7 @@ export const FAMILIES: readonly Family[] = [
   {
     id: "volume",
     match: ["volume", "volume-1"],
-    resolve: (icon) => {
+    resolve: (icon): Design | undefined => {
       const speaker = icon.largest();
       const waves = icon.others([speaker]);
       const pump: ChoreographyTrack = {
@@ -1366,7 +1398,7 @@ export const FAMILIES: readonly Family[] = [
     id: "pen",
     match: ["pen", "pencil", "pen-line", "pencil-line", "square-pen"],
     resolve: (icon) => {
-      const stage = icon.shapes.filter((s) => (segmentOf(s) && s.box.minY >= 20) || (s.box.maxX - s.box.minX >= 15 && s.box.maxY - s.box.minY >= 15 && !/^(pen|pencil)$/.test(icon.name)));
+      const stage = icon.shapes.filter((s) => (segmentOf(s) && s.box.minY >= 20) || (icon.name === "square-pen" && s === icon.largest()));
       const pen = icon.others(stage);
       return single(pen, centreOf(boxOf(pen.flatMap((s) => s.points))), {
         keyframes: { x: [0, -0.8, 0.9, -0.4, 0], y: [0, 0.5, -0.3, 0.3, 0] },
@@ -1451,19 +1483,65 @@ export function familiesMatching(name: string): Family[] {
   return FAMILIES.filter((family) => family.match.some((glob) => globMatches(glob, name)));
 }
 
-/** The most amplitude may grow (to 2, in 0.05 steps) before a stroke leaves the box or an actor reaches its stage. */
+/** The convex hull of some points (Andrew's monotone chain): the only points that can reach the box first. */
+function hull(points: Point[]): Point[] {
+  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (sorted.length < 3) return sorted;
+  const cross = (o: Point, a: Point, b: Point) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list: Point[]) => {
+    const out: Point[] = [];
+    for (const p of list) {
+      while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], p) <= 0) out.pop();
+      out.push(p);
+    }
+    out.pop();
+    return out;
+  };
+  return [...half(sorted), ...half([...sorted].reverse())];
+}
+
+/**
+ * The most amplitude may grow (to 2, in 0.05 steps) before a stroke leaves
+ * the box or an actor reaches its stage. The same measure as overflow() in
+ * ./geometry.ts (which the tests use), on each part's hull, so it is quick.
+ */
 function maxIntensityOf(choreography: Choreography, nodes: IconNode, cap: number): number {
-  const rest = Math.max(
-    0,
-    ...nodes.flatMap((node) => shapePoints(node).map(([x, y]) => Math.max(1 - x, x - 23, 1 - y, y - 23))),
-  );
-  const fits = (k: number) => k <= cap + 1e-9 && overflow(choreography, nodes, k) <= rest + 1e-9;
-  let best = 0;
-  for (let k = 0.05; k <= 2 + 1e-9; k += 0.05) {
-    if (!fits(Number(k.toFixed(2)))) break;
-    best = Number(k.toFixed(2));
+  const points = nodes.map((node) => shapePoints(node));
+  const rest = Math.max(0, ...points.flat().map(([x, y]) => Math.max(1 - x, x - 23, 1 - y, y - 23)));
+  const byPart = shapesByPart(choreography, nodes.length);
+  const tracks = choreography.steps.flat().map((track) => ({
+    track,
+    pivot: choreography.parts[track.part].pivot ?? ([12, 12] as Point),
+    outline: hull(byPart[track.part].flatMap((i) => points[i])),
+  }));
+  const over = (k: number) => {
+    let worst = -Infinity;
+    for (const { track, pivot, outline } of tracks) {
+      const [px, py] = pivot;
+      for (const pose of posesOf(track, k)) {
+        const half = Math.max(Math.abs(pose.scaleX), Math.abs(pose.scaleY));
+        const angle = (pose.rotate * Math.PI) / 180;
+        const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+        for (const [x, y] of outline) {
+          const [dx, dy] = [x - px, y - py];
+          const qx = px + pose.x + pose.scaleX * (dx * cos - dy * sin);
+          const qy = py + pose.y + pose.scaleY * (dx * sin + dy * cos);
+          worst = Math.max(worst, half - qx, qx + half - 24, half - qy, qy + half - 24);
+        }
+      }
+    }
+    return worst;
+  };
+  const fits = (k: number) => k <= cap + 1e-9 && over(k) <= rest + 1e-9;
+  // The motion grows with intensity, so the fit is a threshold: search the 0.05 steps for it.
+  let [lo, hi] = [0, 40];
+  if (fits(2)) return 2;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (fits(mid / 20)) lo = mid;
+    else hi = mid;
   }
-  return best;
+  return lo / 20;
 }
 
 /** Scales a choreography's amplitudes (not its turns) by `k`. */
@@ -1474,7 +1552,7 @@ function scaled(steps: ChoreographyTrack[][], k: number): ChoreographyTrack[][] 
       const keyframes = Object.fromEntries(
         Object.entries(track.keyframes).map(([key, values]) => {
           const rest = key.startsWith("scale") ? 1 : 0;
-          return [key, values!.map((v) => round(rest + (v - rest) * k))];
+          return [key, (values as number[]).map((v) => round(rest + (v - rest) * k))];
         }),
       );
       return { ...track, keyframes } as ChoreographyTrack;
@@ -1489,6 +1567,10 @@ function scaled(steps: ChoreographyTrack[][], k: number): ChoreographyTrack[][] 
  * would have to shrink below half its size says nothing, and is dropped.
  */
 function fit(design: Design, nodes: IconNode): Choreography | undefined {
+  // Every part moves something, and no shape is in two parts.
+  const named = Object.values(design.parts).flatMap((part) => part.shapes ?? []);
+  if (Object.values(design.parts).some((part) => part.shapes && !part.shapes.length)) return undefined;
+  if (new Set(named).size !== named.length) return undefined;
   const cap = design.cap ?? Infinity;
   let choreography: Choreography = { parts: design.parts, steps: design.steps, maxIntensity: 2 };
   let max = maxIntensityOf(choreography, nodes, cap);
