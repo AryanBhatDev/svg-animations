@@ -53,7 +53,7 @@ export default async function DocsPage() {
           </p>
         </header>
 
-        <nav aria-label="On this page" className="-mx-(--gut) mt-8 overflow-x-auto px-(--gut) [scrollbar-width:none] lg:hidden">
+        <nav aria-label="On this page" className="-mx-(--gut) mt-8 overflow-x-auto px-(--gut) scrollbar-none lg:hidden">
           <ul className="flex w-max gap-2 py-1">
             {SECTIONS.map(({ id, label }) => (
               <li key={id}>

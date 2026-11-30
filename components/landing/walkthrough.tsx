@@ -52,7 +52,7 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
   const siteUrl = useSiteUrl();
   const command = installCommand({ name, config, siteUrl }, pm);
   // The default config installs by name, which needs the namespace once.
-  const setup = installsByName(config) ? namespaceCommand(pm, siteUrl) : undefined;
+  const setup = installsByName(config) ? namespaceCommand(siteUrl, pm) : undefined;
   const fileName = `${componentName(name)}.tsx`;
 
   // The generated file for the current picks, kept per pick.

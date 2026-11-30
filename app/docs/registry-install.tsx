@@ -30,7 +30,7 @@ export function RegistryInstall() {
         once:
       </P>
       <CodeBlock label="Terminal" aria="Registry setup command">
-        {namespaceCommand("npm", siteUrl)}
+        {namespaceCommand(siteUrl)}
       </CodeBlock>
       <P spaced>
         That writes this entry into <Code>components.json</Code>. You can add it by hand instead:

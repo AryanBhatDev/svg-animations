@@ -10,7 +10,7 @@ import { useSiteUrl } from "@/lib/registry/use-site-url";
  */
 export function CloseInstall({ name, label }: { name: string; label: string }) {
   const siteUrl = useSiteUrl();
-  const commands = `${namespaceCommand("npm", siteUrl)}\n${addCommand([name])}`;
+  const commands = `${namespaceCommand(siteUrl)}\n${addCommand([name])}`;
   return (
     <div data-ui className="code-block close-install">
       <div className="code-block__bar">
