@@ -1,11 +1,14 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+type Section = { id: string; label: string };
 
 /**
- * "On this page": marks the section being read. A section counts as current
- * once its top has passed the upper third of the viewport.
+ * The section being read. A section counts as current once its top has
+ * passed the upper third of the viewport; at the very bottom of the page the
+ * last section is current.
  */
-export function DocsNav({ sections }: { sections: readonly { id: string; label: string }[] }) {
+function useCurrentSection(sections: readonly Section[]) {
   const [current, setCurrent] = useState<string>(sections[0]?.id ?? "");
 
   useEffect(() => {
@@ -39,24 +42,62 @@ export function DocsNav({ sections }: { sections: readonly { id: string; label: 
     };
   }, [sections]);
 
+  return current;
+}
+
+/** "On this page": the sticky rail beside the article, from `lg`. */
+export function DocsNav({ sections }: { sections: readonly Section[] }) {
+  const current = useCurrentSection(sections);
+
   return (
-    <nav aria-labelledby="docs-nav-heading" className="sticky top-[calc(var(--header-h)+3rem)]">
-      <p id="docs-nav-heading" className="mb-3 text-label font-medium text-muted">
+    <nav aria-labelledby="docs-nav-heading" className="docs-rail">
+      <p id="docs-nav-heading" className="docs-rail__title">
         On this page
       </p>
-      <ul className="flex flex-col border-l border-line">
+      <ul>
         {sections.map(({ id, label }) => (
           <li key={id}>
-            <a
-              href={`#${id}`}
-              aria-current={current === id ? "true" : undefined}
-              className="-ml-px flex h-9 items-center border-l-2 border-transparent pl-4 text-sm text-muted transition-colors hover:text-ink aria-[current=true]:border-accent aria-[current=true]:font-medium aria-[current=true]:text-ink"
-            >
+            <a href={`#${id}`} aria-current={current === id ? "true" : undefined}>
               {label}
             </a>
           </li>
         ))}
       </ul>
+    </nav>
+  );
+}
+
+/**
+ * "On this page" under `lg`: a row of chips that sticks under the header and
+ * keeps the current section's chip in view.
+ */
+export function DocsChips({ sections }: { sections: readonly Section[] }) {
+  const current = useCurrentSection(sections);
+  const row = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const scroller = row.current;
+    const chip = scroller?.querySelector<HTMLElement>(`[href="#${current}"]`);
+    if (!scroller || !chip) return;
+    // Scroll the row only (never the page): centre the chip where it can be.
+    const left = chip.offsetLeft - (scroller.clientWidth - chip.offsetWidth) / 2;
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scroller.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
+  }, [current]);
+
+  return (
+    <nav aria-label="On this page" className="docs-chips lg:hidden">
+      <div ref={row} className="docs-chips__row scrollbar-none">
+        <ul>
+          {sections.map(({ id, label }) => (
+            <li key={id}>
+              <a href={`#${id}`} className="chip" aria-current={current === id ? "true" : undefined}>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   );
 }

@@ -1,6 +1,4 @@
 "use client";
-import type { ReactNode } from "react";
-import { CodeBlock as Frame } from "@/components/site/code-block";
 import type { AnimatedIconConfig } from "@/lib/config";
 import { customConfig } from "@/lib/custom";
 import {
@@ -11,6 +9,7 @@ import {
   REGISTRY_NAMESPACE,
 } from "@/lib/registry";
 import { useSiteUrl } from "@/lib/registry/use-site-url";
+import { Code, CodeBlock, P } from "./prose";
 
 const EXAMPLE_ICONS = ["sparkles", "bell-ring"];
 // bell-ring's Custom animation, tuned to loop.
@@ -34,13 +33,13 @@ export function RegistryInstall() {
       <CodeBlock label="Terminal" aria="Registry setup command">
         {namespaceCommand(siteUrl)}
       </CodeBlock>
-      <P spaced>
+      <P>
         That writes this entry into <Code>components.json</Code>. You can add it by hand instead:
       </P>
       <CodeBlock label="components.json" aria="components.json registries entry">
         {componentsJsonRegistries(siteUrl)}
       </CodeBlock>
-      <P spaced>
+      <P>
         Then add one icon or several by name. Each lands in <Code>components/icons/&lt;name&gt;.tsx</Code> (your{" "}
         <Code>components</Code> alias), and the CLI installs <Code>motion</Code>, the only dependency.
       </P>
@@ -50,7 +49,7 @@ export function RegistryInstall() {
       <CodeBlock label="Example.tsx" aria="Using installed icons">
         {`import { Sparkles } from "@/components/icons/sparkles";\nimport { BellRing } from "@/components/icons/bell-ring";\n\nexport function Example() {\n  return (\n    <>\n      <Sparkles size={32} />\n      <BellRing size={32} />\n    </>\n  );\n}`}
       </CodeBlock>
-      <P spaced>
+      <P>
         A namespace name can&apos;t carry settings, so an icon you tuned in the editor installs from its own URL (the
         editor&apos;s CLI tab shows it). It needs no namespace. For example, the bell ring on loop:
       </P>
@@ -58,21 +57,5 @@ export function RegistryInstall() {
         {installCommand({ name: "bell-ring", config: TUNED, siteUrl })}
       </CodeBlock>
     </>
-  );
-}
-
-function P({ children, spaced = false }: { children: ReactNode; spaced?: boolean }) {
-  return <p className={`${spaced ? "mt-6 " : ""}mb-4 leading-7 text-pretty text-ink-2`}>{children}</p>;
-}
-
-function Code({ children }: { children: ReactNode }) {
-  return <code className="code-inline">{children}</code>;
-}
-
-function CodeBlock({ label, aria, children }: { label: string; aria: string; children: string }) {
-  return (
-    <Frame className="mt-6" bar={label} copy={children} copyLabel={aria.toLowerCase()} label={aria}>
-      {children}
-    </Frame>
   );
 }

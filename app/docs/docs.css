@@ -1,0 +1,506 @@
+/*
+ * /docs: a reference page in the site's world. The frame (rail, title,
+ * section openers, code frames, reference tables) carries the world's type
+ * and hairlines; the reading column stays calm at about 70 characters.
+ * Every rule is scoped to docs-only classes, so nothing leaks into other
+ * pages after a client-side navigation. Colours, buttons, chips and code
+ * frames come from globals.css.
+ */
+
+/* ------------------------------------------------------------ layout */
+.docs {
+  --docs-top: calc(var(--header-h) + 2.5rem);
+  --docs-measure: 40rem;
+  --docs-name-col: 12.5rem;
+  display: grid;
+  column-gap: 3rem;
+  padding-block: clamp(2.5rem, 1.5rem + 3vw, 4.5rem) clamp(5rem, 3rem + 5vw, 8rem);
+}
+
+.docs__article {
+  min-width: 0;
+  max-width: 44rem;
+}
+
+@media (min-width: 64rem) {
+  .docs {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 80rem) {
+  .docs {
+    grid-template-columns: 11rem minmax(0, 1fr) 15rem;
+  }
+
+  .docs__article {
+    max-width: var(--docs-measure);
+  }
+}
+
+/* --------------------------------------------------------------- head */
+.docs-head {
+  max-width: var(--docs-measure);
+}
+
+.docs-h1 {
+  font-size: clamp(2.25rem, 1.7rem + 2.2vw, 3.125rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+/* The page's one accent phrase: Instrument Serif italic, never body or UI. */
+.docs-h1__accent {
+  font-family: var(--font-serif), ui-serif, Georgia, serif;
+  font-size: 1.1em;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.docs-lead {
+  margin-top: 1.25rem;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* ----------------------------------------------------------- sections */
+.docs-section {
+  margin-top: clamp(3.5rem, 2.75rem + 2vw, 4.5rem);
+  border-top: 1px solid var(--line);
+  padding-top: 2.5rem;
+  /* Below lg the chip row sticks under the header too. */
+  scroll-margin-top: 3.25rem;
+}
+
+@media (min-width: 64rem) {
+  .docs-section {
+    scroll-margin-top: 1.5rem;
+  }
+}
+
+.docs-h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.5rem, 1.35rem + 0.5vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.docs-h2__anchor {
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease-out-quint),
+    color 150ms var(--ease-out-quint);
+}
+
+.docs-h2:hover .docs-h2__anchor {
+  opacity: 1;
+}
+
+.docs-h2__anchor:focus-visible {
+  opacity: 1;
+}
+
+.docs-h2__anchor:hover {
+  color: var(--accent);
+}
+
+.docs-h3 {
+  margin-top: 3rem;
+  margin-bottom: 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------- body */
+.docs-p {
+  max-width: var(--docs-measure);
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* Prose that picks up after a frame, table or note gets room to breathe. */
+:is(.docs-frame, .docs-table, .docs-note, .docs-triggers) + .docs-p {
+  margin-top: 2rem;
+}
+
+.docs-list {
+  max-width: var(--docs-measure);
+  margin-bottom: 1.25rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+
+.docs-list > li + li {
+  margin-top: 0.5rem;
+}
+
+.docs-list > li::marker {
+  color: var(--muted);
+}
+
+.docs-code {
+  border-radius: 5px;
+  background: var(--surface-2);
+  padding: 0.125em 0.375em;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.84em;
+  color: var(--ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* A note: a full hairline frame, its label leading. */
+.docs-note {
+  max-width: var(--docs-measure);
+  margin-block: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--elev-card);
+  padding: 0.875rem 1.125rem;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.docs-note__label {
+  margin-right: 0.5rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* -------------------------------------------------------- code frames */
+.docs-frame {
+  margin-top: 1.5rem;
+}
+
+.docs-frame + .docs-frame {
+  margin-top: 1rem;
+}
+
+.docs-frame pre {
+  font-size: 0.8125rem;
+}
+
+/* Commands: the shell's prompt, unselectable (Copy copies the command only). */
+.docs-frame--shell pre {
+  --sh-identifier: var(--ink);
+}
+
+.docs-frame--shell .sh__line::before {
+  content: "$ ";
+  color: var(--muted);
+  user-select: none;
+}
+
+/* --------------------------------------------------- reference tables */
+.docs-table {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+.docs-table__head {
+  display: none;
+}
+
+.docs-table__row {
+  display: grid;
+  gap: 0.375rem;
+  border-bottom: 1px solid var(--line);
+  padding-block: 1rem;
+}
+
+.docs-table__row dt {
+  min-width: 0;
+}
+
+.docs-table__name {
+  display: block;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.docs-table__type {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.docs-table__row dd {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+@media (min-width: 40rem) {
+  .docs-table__head,
+  .docs-table__row {
+    grid-template-columns: var(--docs-name-col) minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+
+  .docs-table__head {
+    display: grid;
+    border-bottom: 1px solid var(--line);
+    padding-block: 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+}
+
+/* ------------------------------------------------------------ triggers */
+.docs-triggers {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+.docs-triggers > li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  padding-block: 1rem;
+}
+
+.docs-triggers__text {
+  min-width: 0;
+  flex: 1;
+}
+
+.docs-triggers__text > code {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.docs-triggers__text > p {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+@media (min-width: 40rem) {
+  .docs-triggers > li {
+    gap: 2rem;
+  }
+}
+
+/* A live demo: the icon on its tile, then its control (or a hint). */
+.docs-demo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.docs-triggers .docs-demo {
+  width: 9rem;
+}
+
+@media (min-width: 40rem) {
+  .docs-triggers .docs-demo {
+    width: 9.5rem;
+  }
+}
+
+.docs-demo__tile {
+  display: flex;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.docs-demo__btn {
+  min-width: 4.75rem;
+}
+
+.docs-demo__hint {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* Hints only where there is room, and never on the try-it card (its text says it). */
+@media (max-width: 39.99rem) {
+  .docs-demo__hint {
+    display: none;
+  }
+}
+
+.docs-try .docs-demo__hint {
+  display: none;
+}
+
+/* -------------------------------------------------------- try-it card */
+.docs-try__card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--elev-card);
+  padding: 1.25rem;
+}
+
+.docs-try__body {
+  margin-top: 1rem;
+}
+
+.docs-try__title {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.docs-try__text {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.docs-try__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 1.25rem;
+}
+
+.docs-try--side {
+  align-self: start;
+  position: sticky;
+  top: var(--docs-top);
+}
+
+.docs-try--end {
+  margin-top: clamp(3.5rem, 2.75rem + 2vw, 4.5rem);
+}
+
+@media (min-width: 40rem) {
+  .docs-try--end .docs-try__card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1.25rem;
+  }
+
+  .docs-try--end .docs-try__body,
+  .docs-try--end .docs-try__actions {
+    margin-top: 0;
+  }
+}
+
+/* ---------------------------------------------------- "On this page" */
+.docs-rail {
+  position: sticky;
+  top: var(--docs-top);
+}
+
+.docs-rail__title {
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.docs-rail ul {
+  border-left: 1px solid var(--line);
+}
+
+.docs-rail a {
+  display: flex;
+  min-height: 2rem;
+  align-items: center;
+  margin-left: -1px;
+  border-left: 1px solid transparent;
+  padding-left: 0.875rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+  transition:
+    color 150ms var(--ease-out-quint),
+    border-color 150ms var(--ease-out-quint);
+}
+
+.docs-rail a:hover {
+  color: var(--ink);
+}
+
+.docs-rail a[aria-current="true"] {
+  border-left-color: var(--accent);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* Under lg: a chip row that sticks under the header, edge to edge. */
+.docs-chips {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 30;
+  margin: 2rem calc(-1 * var(--gut)) 0;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in oklch, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+}
+
+.docs-chips__row {
+  position: relative;
+  overflow-x: auto;
+  padding: 0.625rem var(--gut);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--gut),
+    #000 calc(100% - var(--gut)),
+    transparent
+  );
+}
+
+.docs-chips ul {
+  display: flex;
+  width: max-content;
+  gap: 0.5rem;
+}
+
+.docs-chips + .docs-section {
+  margin-top: 2.5rem;
+  border-top: 0;
+  padding-top: 0;
+}
