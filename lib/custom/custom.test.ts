@@ -1,46 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { getIcon } from "@/lib/catalog";
 import { customConfig, isHandMade } from "@/lib/custom";
+import { HAND_MADE } from "@/lib/custom/hand-made";
 import { type CubicBezier, generateComponent } from "@/lib/engine";
 import { compileComponent } from "@/test/compile-component";
+import { overflow, shapesByPart } from "@/test/outline";
 import { typecheck } from "@/test/typecheck";
-
-type Point = [number, number];
-
-/** Points on a circle (or the part of it between two angles, in degrees). */
-function arc([cx, cy]: Point, r: number, from = 0, to = 360): Point[] {
-  return Array.from({ length: 37 }, (_, i) => {
-    const a = ((from + ((to - from) * i) / 36) * Math.PI) / 180;
-    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
-  });
-}
-
-/**
- * Bell's outline from Lucide's path data, as points a stroke passes through
- * or bounds: the body's rim corners (radius-1 arcs about (4, 16) and (20, 16)),
- * its flat lip at y = 17, its dome (radius 6 about (12, 8)) and the side
- * curves' control points; the clapper's arc (radius 2 about (12, 20)).
- */
-const BELL_OUTLINE: Record<string, Point[]> = {
-  body: [
-    ...arc([4, 16], 1),
-    ...arc([20, 16], 1),
-    ...arc([12, 8], 6, 180, 360),
-    [3.262, 15.326],
-    [4.589, 13.956],
-    [6, 12.499],
-    [20.74, 15.327],
-    [19.41, 13.956],
-    [18, 12.499],
-  ],
-  clapper: arc([12, 20], 2, 0, 180),
-};
-
-const rotate = ([x, y]: Point, [px, py]: Point, degrees: number): Point => {
-  const a = (degrees * Math.PI) / 180;
-  const [dx, dy] = [x - px, y - py];
-  return [px + dx * Math.cos(a) - dy * Math.sin(a), py + dx * Math.sin(a) + dy * Math.cos(a)];
-};
 
 describe("Custom defaults", () => {
   it("gives bell a hand-made ring: the body swings from its crown and the clapper lags behind it", () => {
@@ -61,37 +26,6 @@ describe("Custom defaults", () => {
     expect(clapper.delay ?? 0).toBeGreaterThan(body.delay ?? 0);
     const reach = (values: number[] = []) => Math.max(...values.map(Math.abs));
     expect(reach(clapper.keyframes?.rotate)).toBeGreaterThan(reach(body.keyframes?.rotate));
-    // A hover animation is short.
-    const longest = Math.max(...tracks.map((t) => (t.delay ?? 0) + t.duration));
-    expect(longest).toBeGreaterThanOrEqual(0.4);
-    expect(longest).toBeLessThanOrEqual(0.9);
-  });
-
-  it("keeps every part of the ringing bell inside the 24×24 box at the highest intensity", () => {
-    const { choreography } = customConfig("bell").custom!;
-    const half = 1; // half of the default 2-unit stroke
-    for (const track of choreography.steps.flat()) {
-      const { pivot } = choreography.parts[track.part];
-      for (const angle of track.keyframes?.rotate ?? []) {
-        for (const point of BELL_OUTLINE[track.part]) {
-          const [x, y] = rotate(point, pivot!, angle * choreography.maxIntensity);
-          expect(x - half).toBeGreaterThanOrEqual(0);
-          expect(x + half).toBeLessThanOrEqual(24);
-          expect(y - half).toBeGreaterThanOrEqual(0);
-          expect(y + half).toBeLessThanOrEqual(24);
-        }
-      }
-    }
-  });
-
-  it("ends every track at rest, the exact static frame", () => {
-    for (const track of customConfig("bell").custom!.choreography.steps.flat()) {
-      for (const [key, values] of Object.entries(track.keyframes ?? {})) {
-        const rest = key.startsWith("scale") ? 1 : 0;
-        expect(values![0]).toBe(rest);
-        expect(values!.at(-1)).toBe(rest);
-      }
-    }
   });
 
   it.each(["align-horizontal-space-around", "rocket", "a-arrow-down"])(
@@ -112,5 +46,81 @@ describe("Custom defaults", () => {
     expect(source).toContain("choreography:");
     expect(() => compileComponent(source, { language })).not.toThrow();
     if (language === "ts") expect(typecheck(source, "bell.tsx")).toEqual([]);
+  });
+});
+
+/** The first hand-made batch, the owner's taste check (see docs/motion-brief.md). */
+const BATCH = Object.keys(HAND_MADE);
+
+describe("the first hand-made batch", () => {
+  it("spans the motions the brief asks for, in about thirty icons", () => {
+    // accessibility is Lucide's wheelchair.
+    for (const name of ["bell", "clock", "alarm-clock", "basketball", "accessibility", "heart", "play", "pause"]) {
+      expect(BATCH).toContain(name);
+    }
+    expect(BATCH.length).toBeGreaterThanOrEqual(28);
+    expect(BATCH.length).toBeLessThanOrEqual(34);
+  });
+
+  describe.each(BATCH)("%s", (name) => {
+    const icon = getIcon(name)!;
+    const { choreography } = customConfig(name).custom!;
+    const tracks = choreography.steps.flat();
+
+    it("is a real icon whose parts name real shapes, each moved by one track at a time", () => {
+      expect(icon).toBeDefined();
+      expect(isHandMade(name)).toBe(true);
+      for (const part of Object.values(choreography.parts)) {
+        for (const shape of part.shapes ?? []) expect(shape).toBeLessThan(icon.nodes.length);
+      }
+      const byPart = shapesByPart(choreography, icon.nodes.length);
+      for (const step of choreography.steps) {
+        const parts = step.map((t) => t.part);
+        expect(new Set(parts).size).toBe(parts.length);
+        for (const part of parts) expect(byPart[part]?.length).toBeGreaterThan(0);
+      }
+    });
+
+    it("ends every track at rest, the exact static frame", () => {
+      for (const track of tracks) {
+        const all = Object.entries(track.keyframes ?? {});
+        for (const [key, values] of all) {
+          // One keyframe per pose: every transform of a track moves in step.
+          expect(values!.length).toBe(all[0][1]!.length);
+          if (key === "turn") {
+            expect(values![0]).toBe(0);
+            expect(Number.isInteger(values!.at(-1))).toBe(true);
+            expect(all).toHaveLength(1);
+            continue;
+          }
+          const rest = key.startsWith("scale") ? 1 : 0;
+          expect(values![0]).toBe(rest);
+          expect(values!.at(-1)).toBe(rest);
+        }
+      }
+    });
+
+    it("is a short hover animation: about 400 to 900 ms", () => {
+      const byPart = shapesByPart(choreography, icon.nodes.length);
+      // A draw's shapes start one stagger apart, so its last one ends latest.
+      const end = (t: (typeof tracks)[number]) =>
+        (t.delay ?? 0) + t.duration + (t.draw ? (t.stagger ?? 0) * (byPart[t.part].length - 1) : 0);
+      const length = choreography.steps.reduce((total, step) => total + Math.max(...step.map(end)), 0);
+      expect(length).toBeGreaterThanOrEqual(0.4);
+      expect(length).toBeLessThanOrEqual(0.9);
+    });
+
+    it("stays inside the 24×24 box at its highest intensity, and fits as designed", () => {
+      expect(choreography.maxIntensity).toBeGreaterThanOrEqual(1);
+      expect(choreography.maxIntensity).toBeLessThanOrEqual(2);
+      expect(overflow(choreography, icon.nodes, choreography.maxIntensity)).toBeLessThanOrEqual(1e-9);
+      // Nor does a squash ever pass through nothing and flip the shape over.
+      for (const track of tracks) {
+        for (const [key, values] of Object.entries(track.keyframes ?? {})) {
+          if (!key.startsWith("scale")) continue;
+          for (const value of values!) expect(1 + (value - 1) * choreography.maxIntensity).toBeGreaterThan(0);
+        }
+      }
+    });
   });
 });

@@ -168,6 +168,23 @@ describe("Engine: choreography", () => {
     });
   });
 
+  it("spins a part whole turns, whatever the intensity, then rests on the static frame", async () => {
+    const spin: Choreography = {
+      parts: { body: { shapes: [1], pivot: [12, 12] } },
+      steps: [[{ part: "body", keyframes: { turn: [0, 1] }, duration: 0.3, ease: [0, 0, 1, 1] }]],
+      maxIntensity: 1,
+    };
+    const { part, start } = await renderBell(customConfig({ choreography: spin, intensity: 0.5 }));
+
+    start();
+    const readings = await sample(() => rotation(part("body")), 600);
+
+    // A turn is a turn: intensity scales amplitudes, not how far a wheel goes round.
+    expect(Math.max(...readings.map((r) => r.v))).toBeGreaterThan(300);
+    expect(Math.max(...readings.map((r) => r.v))).toBeLessThanOrEqual(360);
+    expect(["", "none"]).toContain(part("body").style.transform);
+  });
+
   it("loops with a rest beat between cycles", async () => {
     const { part, start } = await renderBell(customConfig({ loop: true, speed: 2 }));
 

@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { getIcon } from "@/lib/catalog";
 import { defaultConfig } from "@/lib/config";
 import { customConfig } from "@/lib/custom";
+import { HAND_MADE } from "@/lib/custom/hand-made";
 import { generateComponent } from "@/lib/engine";
 import { registryIndex, registryItem } from "@/lib/registry/item";
+import { compileComponent } from "@/test/compile-component";
 import { typecheck } from "@/test/typecheck";
 
 describe("registry item", () => {
@@ -67,6 +69,25 @@ describe("registry item", () => {
   it("does not exist for an unknown icon", async () => {
     expect(await registryItem("not-an-icon", new URLSearchParams())).toBeUndefined();
   });
+
+  it("installs every hand-made icon with its Custom choreography, and every file type-checks", async () => {
+    const files: Record<string, string> = {};
+    for (const [name, choreography] of Object.entries(HAND_MADE)) {
+      const item = (await registryItem(name, new URLSearchParams()))!;
+      const content = item.files[0].content!;
+      expect(item.files[0].path).toBe(`components/icons/${name}.tsx`);
+      expect(content).toBe(await generateComponent({ name, nodes: getIcon(name)!.nodes, config: customConfig(name) }));
+      expect(content).toContain("choreography:");
+      for (const part of Object.keys(choreography.parts)) expect(content).toContain(`${part}:`);
+      expect(() => compileComponent(content)).not.toThrow();
+      files[`${name}.tsx`] = content;
+    }
+    // One program for the batch: each installed file, imported side by side.
+    const index = Object.keys(files)
+      .map((file, i) => `export * as I${i} from "./${file.replace(".tsx", "")}";`)
+      .join("\n");
+    expect(typecheck(index, "index.ts", files)).toEqual([]);
+  }, 60_000);
 });
 
 describe("registry index", () => {

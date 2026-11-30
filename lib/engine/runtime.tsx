@@ -95,8 +95,13 @@ type TrackTiming = {
 export type ChoreographyTrack = TrackTiming &
   (
     | {
-        /** Keyframes per transform. Each starts and ends at rest (0, or 1 for a scale). */
-        keyframes: Partial<Record<"rotate" | "x" | "y" | "scale" | "scaleX" | "scaleY", number[]>>;
+        /**
+         * Keyframes per transform. Each starts and ends at rest (0, or 1 for a
+         * scale). `turn` spins the part in whole turns (it ends on a whole
+         * number): intensity never scales it, and once done the part is put
+         * back at 0°, the same frame.
+         */
+        keyframes: Partial<Record<"rotate" | "turn" | "x" | "y" | "scale" | "scaleX" | "scaleY", number[]>>;
         draw?: undefined;
       }
     | {
@@ -519,9 +524,14 @@ export function useAnimatedIcon(
         // Intensity scales how far each value strays from rest, never when.
         const keyframes: Keyframes = {};
         for (const [key, values = []] of Object.entries(track.keyframes)) {
+          if (key === "turn") {
+            keyframes.rotate = values.map((turns) => turns * 360);
+            continue;
+          }
           const rest = key.startsWith("scale") ? 1 : 0;
           keyframes[key] = values.map((value) => rest + (value - rest) * intensity);
         }
+        const spins = "turn" in track.keyframes;
         const transition: Transition = {
           type: "tween",
           duration: time(track.duration),
@@ -529,7 +539,14 @@ export function useAnimatedIcon(
           ease: track.ease ?? SWING_EASE,
           ...(track.times && { times: track.times }),
         };
-        return Promise.all(groupsOf(track.part).map((group) => play(group, keyframes, transition)));
+        return Promise.all(
+          groupsOf(track.part).map((group) =>
+            play(group, keyframes, transition).then(() => {
+              // Whole turns end where they began: show it as 0°, the static frame.
+              if (spins && current()) animate(group, { rotate: 0 }, { duration: 0 });
+            }),
+          ),
+        );
       };
 
       const playSteps = async () => {

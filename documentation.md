@@ -73,6 +73,7 @@ app/
       icon-glyphs.ts    Lazy chunk: every icon's shapes (sidebar glyphs)
       code-section.tsx  Installation (CLI | Manual) and Usage
   docs/                 /docs page, scroll-spy nav, registry install block, live trigger demos
+  dev/custom-preview/   Dev-only taste check for the hand-made batch (a 404 in production builds)
   r/
     [item]/route.ts     GET /r/<icon>.json?<params>: one registry item, generated per request
     registry.json/route.ts  GET /r/registry.json: the index, prerendered
@@ -85,7 +86,9 @@ lib/
   engine/               The Engine: runtime.tsx (shared runtime), animated-icon.tsx (live preview),
                         generate.ts (code generator), runtime-source.generated.ts (snapshot)
   config/               Default config, value RANGES, fitToRange
-  custom/               Every icon's Custom default: hand-made choreographies (hand-made.ts), draw-on fallback
+  custom/               Every icon's Custom default: hand-made choreographies (hand-made.ts), draw-on
+                        fallback; the Custom catalog (catalog.ts over custom-catalog.json: tier, motion,
+                        parts and why for every icon, plus family rules)
   url-state/            Config <-> query string, editorHref, useUrlState hook
   catalog/              Icon catalog (shapes, tags, aliases, categories), featured list,
                         vendored aliases.json and categories.json
@@ -101,7 +104,8 @@ lib/
   site-icons.ts         Shapes and configs for the site's own animated icons
   theme.ts              Theme get/set/subscribe, the pre-paint theme script
 scripts/                generate-runtime-source.mjs, generate-icon-aliases.mjs, generate-icon-categories.mjs
-test/                   Vitest setup, compileComponent, typecheck, theme contrast test
+docs/motion-brief.md    The rules every Custom choreography follows
+test/                   Vitest setup, compileComponent, typecheck, outline (box check), theme contrast test
 e2e/                    Playwright specs
 public/assets/moments/  Vendored landing "moment" loader (letters-assemble)
 ```
@@ -323,7 +327,7 @@ type Choreography = {
   maxIntensity: number;          // most intensity can scale before a part leaves the 24×24 box
 };
 type ChoreographyTrack = { part; duration; delay?; ease?; times? } & (
-  | { keyframes: { rotate?, x?, y?, scale?, scaleX?, scaleY?: number[] } } // each starts and ends at rest
+  | { keyframes: { rotate?, turn?, x?, y?, scale?, scaleX?, scaleY?: number[] } } // each starts and ends at rest
   | { draw: true; stagger? }                                            // draws the part's shapes on
 );
 ```
@@ -333,17 +337,19 @@ type ChoreographyTrack = { part; duration; delay?; ease?; times? } & (
 - **Playback.** `start()` takes the Custom path when `config.custom` is set. It settles every shape and snaps every part group to identity, then plays the steps in order: each step's tracks start together (each after its own `delay`) and the next step waits for all of them.
   - **Speed** divides every duration and delay.
   - **Intensity** scales each keyframe's distance from rest (0, or 1 for scales), never the order or timing. It is clamped to `[0, maxIntensity]`.
+  - **Turns** (`turn`, ticket #28) spin a part in whole turns (`[0, 1]`, or `[0, 1.03, 1]` for an overshoot). Intensity never scales them (a wheel goes round once at any intensity). The last value must be a whole number, and once the track finishes the part is snapped back to 0°, the same frame, so the end-frame rule holds.
   - Moves are tweens with the track's easing (per leg if it gives an array), or a sine in-out per leg like a pendulum.
   - Draw tracks reuse the draw preset (opacity lead, long dash gap) with the track's easing, or the default draw ease, and settle each shape when it finishes.
 - **Loop.** With `loop` (or the `loop` trigger) it rests on the static frame for a beat (`REST_BEAT`, 0.6 s divided by speed), then starts over, until `stop()` or a new `start()`.
 - **End frame.** Every keyframe track starts and ends at rest, so a finished run leaves every part group with `transform: none` and every shape exactly static.
 - **Reduced motion.** Same as layers: `start()` does nothing and the icon stays static.
 
-**Coverage** (`lib/custom`). `HAND_MADE` in `lib/custom/hand-made.ts` holds the hand-made choreographies, each with comments on what moves and why. In the tracer it has one, `bell`:
+**Coverage** (`lib/custom`). Held to the motion brief (`docs/motion-brief.md`: physics first, cause before effect, 400–900 ms, the exact static frame at the end, reduced motion static, intensity capped by the box).
 
-- **What moves.** The body (shape 1) swings about its crown, `(12, 2)`, in a decaying ring: `rotate [0, 6, -5, 3.5, -2, 1, 0]` over 0.75 s, sine-eased per leg like a pendulum. The clapper (shape 0) hangs from the same point and swings free inside the body. It starts 0.06 s later and swings a little further (`[0, 7.5, -6.5, 4.5, -2.5, 1, 0]`), so it trails each swing and catches up with the rim, which reads as the strike.
-- **Why both parts.** The clapper alone would read as a wobble, not a ring, and the body alone would ring silently.
-- **The cap.** Rocked about its crown, the rim's corners reach the box's sides at about 8.5°, counting half the default stroke. So the body swings 6° as designed and at most 8.4° (`maxIntensity: 1.4`). `lib/custom/custom.test.ts` checks this against bell's real outline.
+- **Hand-made, built.** `HAND_MADE` in `lib/custom/hand-made.ts` holds 30 choreographies (ticket #28), each commented with what moves and why: bell, clock, alarm-clock, basketball, accessibility (Lucide's wheelchair), heart, play, pause, sun, cloud-rain, cloud-lightning, wind, snowflake, car, plane, sailboat, arrow-right, arrow-up, download, eye, star, thumbs-up, wifi, volume-2, flame, droplet, loader-circle, settings, moon, search. They span swings (bell, alarm-clock, sailboat, moon), squash and stretch (basketball, droplet, pause, flame), anticipation and follow-through (play, arrows, download, thumbs-up, star), cause then effect (accessibility, sun, cloud-lightning, volume-2), turns (clock, wheel, loader-circle, settings), draws (cloud-rain, wifi) and a blink (eye).
+- **Bell, in detail.** The body (shape 1) swings about its crown, `(12, 2)`, in a decaying ring: `rotate [0, 6, -5, 3.5, -2, 1, 0]` over 0.75 s, sine-eased per leg. The clapper (shape 0) starts 0.06 s later and swings further, so it trails each swing and strikes the rim. The clapper alone would read as a wobble; the body alone would ring silently. `maxIntensity: 1.4` (8.4°) is where the rim's corners reach the box.
+- **Caps.** Each `maxIntensity` is the highest intensity at which no part's stroke (default width, scaled with its part) leaves the 24×24 box, capped at the slider's top (2) and below the point where a squash would flip a shape. `test/outline.ts` samples every shape's real outline (paths with curves and arcs, circles, rects…) and moves it through every pose its tracks pass through (the eases' overshoot included), the way Motion composes translate, scale and rotate about the pivot. Icons that fill the box (basketball, heart, star, play) get little room; a choreography with only turns or draws takes 2.
+- **The catalog.** `lib/custom/custom-catalog.json` is the one data file covering every icon (2,151): a row per icon with its tier and, for hand-made icons, a one-line motion, the moving parts and why. It also holds the family rules (`bell-*` ring like bell, `arrow-*`/`chevron-*`/`move-*` nudge like arrow-right, `battery-*` fill, `loader-*` spin like loader-circle, …), each with a hand-made model, name globs, motion, parts and why. A family row names its rule and a fallback row takes the shared draw-on text, so nothing is written twice. `lib/custom/catalog.ts` resolves rows (`catalogEntries`, `catalogEntry`, `familyRuleFor`); the first matching rule wins, hand-made rows win over rules, and `*-off` icons never match a rule (the thing is stopped). About 260 icons are planned hand-made, about 390 fall in a family and the rest draw on. It is a plan: only the 30 built icons play their own choreography (`built: true`); applying family rules is a later ticket. It is server-side in practice (about 130 kB).
 
 Every other icon's Custom animation is `DRAW_ON`: the whole icon draws on part after part, with the default draw layer's timing (stagger 0.08, 0.5 s, ease `[0.22, 1, 0.36, 1]`). Intensity changes nothing there. `isHandMade(name)` tells the two apart.
 
@@ -501,6 +507,10 @@ Usage is `usageSnippet(name, "@/components/icons/<name>")` plus a link to `/docs
 A static page with sections: Install with shadcn, Copy and use, Props, The config object, Overrides, Triggers, Ref control, Reduced motion. Every example is written against `bell` as generated by the Engine at build time. `lib/docs/docs.test.ts` type-checks every snippet against that generated file, so the docs can't drift from the export. The trigger list has live `TriggerDemo`s running the same Engine. `RegistryInstall` is a client component, so its commands use `useSiteUrl()`.
 
 Layout: three columns at `xl` (a sticky "On this page" scroll-spy, a 46 rem article, a sticky "Try it on bell" card), two at `lg`, and a chip row under `lg`.
+
+### `/dev/custom-preview` (development only, ticket #28)
+
+The owner's taste check for the hand-made batch. Not linked and not in any sitemap. The page calls `notFound()` when `NODE_ENV` is `production`, before anything streams, so the build prerenders it as a 404 (verified by e2e against `next start`); under `next dev` it renders every `HAND_MADE` icon as a card with three live previews (hover, loop, click), its one-line motion, why, its parts and its intensity cap, plus Speed and Intensity sliders shared by all cards. It also carries `robots: noindex`.
 
 ### `/r/*` registry routes
 
@@ -733,8 +743,10 @@ The project convention is **no unit tests for UI**: unit tests sit at public sea
   - `test/compile-component.ts` compiles generated source with sucrase and evaluates it with only `react` and `motion/react` resolvable.
   - `test/typecheck.ts` type-checks it strictly against the real React and Motion types.
 - **URL state:** round-trips, fallbacks, the 3-layer cap, `mode`, the per-icon Custom default and old links opening in Normal.
-- **Custom defaults** (`lib/custom/custom.test.ts`): bell's choreography (parts, pivots, the clapper lagging, hover length), bell inside the box at `maxIntensity` (checked against its Lucide outline), every track ending at rest, the draw-on fallback, and the Custom component compiling and type-checking.
-- **Registry:** install commands (Custom by name, Normal by URL), item and index shape, no params giving the Custom component, Normal links exporting as before, the route handlers, the site-URL fallback.
+- **Custom defaults** (`lib/custom/custom.test.ts`): bell's design (the clapper lagging), the draw-on fallback, the Custom component compiling and type-checking; and for every hand-made icon: parts naming real shapes, every track ending at rest (turns on a whole turn), a 400–900 ms hover length, and staying inside the box at `maxIntensity` without a squash flipping a shape (`test/outline.ts`). The batch must include bell, clock, alarm-clock, basketball, accessibility, heart, play and pause, about 30 icons in all.
+- **Hand-made, played** (`lib/custom/hand-made.test.tsx`): each icon's generated component moves when started, then rests on the exact static markup, and stays static under reduced motion.
+- **Custom catalog** (`lib/custom/catalog.test.ts`): one row for every icon in the icon catalog and nothing else, each with tier, motion, parts and why; 200–300 hand-made; every built choreography listed with the parts that actually move; every family rule's model hand-made; each icon filed under the tier its name earns.
+- **Registry:** install commands (Custom by name, Normal by URL), item and index shape, no params giving the Custom component, every hand-made icon installing with its choreography (compiled, and type-checked together in one program), Normal links exporting as before, the route handlers, the site-URL fallback.
 - **Catalog and search:** categories, featured names, ranking.
 - **Docs:** every snippet type-checks against the generated bell.
 - **Theme tokens:** contrast. **Highlight:** text is preserved. **Site icons:** shapes match Lucide.
@@ -754,6 +766,7 @@ The specs cover:
 |---|---|
 | `editor.spec.ts` | panel, copy, shared links with layers, reset, add/remove, install command, keyboard tabs and fold |
 | `custom.spec.ts` | opens on Custom with only its five controls, Normal and back keeps each tab's tweaks, `mode=normal` links and Reset, bell rings on hover in the editor and in a shadcn-installed component, no console errors |
+| `custom-preview.spec.ts` | `/dev/custom-preview` in dev: the batch's cards, hover/loop/click previews moving and coming back to rest, no console errors; a 404 in the production build |
 | `icon-sidebar.spec.ts` | list and grid views |
 | `open-icon.spec.ts` | no long tasks when opening icons |
 | `landing.spec.ts`, `docs.spec.ts` | landing demos, docs |
@@ -778,7 +791,8 @@ Locally, `reuseExistingServer` reuses any server on either port, including anoth
 
 - **Updating Lucide:** follow the four steps in [How a new icon gets into the registry](#how-a-new-icon-gets-into-the-registry). If `lib/site-icons.test.ts` fails, copy the new shapes into `SITE_ICON_NODES`. The landing page throws at build time if one of its icons disappears.
 - **Editing the runtime:** keep the region rules (section 4), then run `npm run engine:runtime` (automatic before dev, build and test) and commit the regenerated snapshot.
-- **Adding a hand-made choreography:** add an entry to `HAND_MADE` in `lib/custom/hand-made.ts`. Name the parts by shape index, put pivots where the object really hinges, start and end every keyframe track at rest, and comment what moves and why. Set `maxIntensity` from the icon's outline so no part's stroke leaves the 24×24 box, and add the outline to the box test.
+- **Adding a hand-made choreography:** follow `docs/motion-brief.md`. Add an entry to `HAND_MADE` in `lib/custom/hand-made.ts`: name the parts by shape index, put pivots where the object really hinges, start and end every keyframe track at rest, and comment what moves and why. Set its catalog row to `hand-made` with the same part names. Set `maxIntensity` to the highest value `highestIntensity(choreography, nodes)` in `test/outline.ts` reports (capped at 2); the batch tests then hold it to the box, the end frame, the hover length and reduced motion, and the preview page picks it up.
+- **Lucide adds or renames icons:** `lib/custom/catalog.test.ts` fails until `custom-catalog.json` has a row for each new name (`{"tier": "fallback"}`, or the family the name earns).
 - **Adding a config field:** add it to the types in the runtime, the default in `lib/config`, a URL param (omitted when default) with a parse fallback so old links still parse, and a panel control using `RANGES`.
 - **Dev-server gotcha:** after editing `globals.css`, Turbopack's persistent cache has served stale CSS. Stop the server, delete `.next/dev` and `.next/cache`, and restart.
 
@@ -807,7 +821,9 @@ Locally, `reuseExistingServer` reuses any server on either port, including anoth
 - **Prettier on every editor open.** The Manual panel is mounted, hidden, from the start, so every editor open loads Prettier and generates the file even if the visitor stays on CLI.
 - **Repeat forever.** A layer that repeats forever blocks any later `after` layer.
 - **Shape remounts.** Switching a layer between transform+parts and other modes remounts the shapes, which resets them to rest.
-- **Intensity above the cap.** The Intensity slider goes to 2 for every icon, but a choreography clamps it to its own `maxIntensity` (1.4 for bell, 1 for the draw-on), so the top of the slider can do nothing.
+- **Intensity above the cap.** The Intensity slider goes to 2 for every icon, but a choreography clamps it to its own `maxIntensity` (1 for basketball, 1.4 for bell, 1 for the draw-on), so the top of the slider can do nothing.
+- **Icons that fill the box** can't travel: the rocket can't fly and the trash lid can't lift without leaving the box, so they wait for a later batch (rocket still draws on). Spinning icons with far corners (refresh-cw) would need a shrink while they turn.
+- **Family rules are planned, not applied.** The catalog lists them; their icons still draw on until a later ticket wires them to their models.
 - **Custom and the `config` prop.** A Custom component ignores a `layers` override until `custom: null` is passed with it.
 - **Colour.** Colours are hex or `currentColor` only. Named or `rgb()` colours can't be represented in the URL.
 - **Theme.** Dark is the default regardless of the OS theme.
