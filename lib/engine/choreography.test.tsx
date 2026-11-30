@@ -239,6 +239,48 @@ describe("Engine: choreography", () => {
     });
   });
 
+  describe("a consumer's out-of-range tuning, through the config prop", () => {
+    async function renderOverridden(custom: Partial<CustomMotion>) {
+      const icon = getIcon("bell")!;
+      const { exports } = compileComponent(
+        await generateComponent({ name: "bell", nodes: icon.nodes, config: customConfig() }),
+      );
+      const Bell = exports.Bell as ComponentType<{ ref?: Ref<AnimatedIconHandle>; config?: object }>;
+      const ref = createRef<AnimatedIconHandle>();
+      const { container } = render(<Bell ref={ref} config={{ custom }} />);
+      const part = (name: string) => container.querySelector<SVGGElement>(`[data-motion-part="${name}"]`)!;
+      return { part, start: () => act(() => ref.current!.start()) };
+    }
+
+    it("plays speed 0 at the slowest speed (0.25), not forever", async () => {
+      const { part, start } = await renderOverridden({ speed: 0 });
+      start();
+      const readings = await sample(() => rotation(part("body")), 400);
+
+      // At 0.25 the body's 0.3 s swing takes 1.2 s: linear, so about 6.7° after 400 ms.
+      const last = readings.at(-1)!.v;
+      expect(last).toBeGreaterThan(4);
+      expect(last).toBeLessThan(9);
+    });
+
+    it("plays a huge speed at the fastest speed (3)", async () => {
+      const { part, start } = await renderOverridden({ speed: 1000 });
+      start();
+      const readings = await sample(() => rotation(part("clapper")), 500);
+
+      // Two 0.3 s steps at speed 3: the clapper is still swinging after 150 ms.
+      expect(readings.filter((r) => r.v !== 0).at(-1)!.t).toBeGreaterThan(150);
+    });
+
+    it("plays intensity 0 at the lowest intensity (0.25)", async () => {
+      const { part, start } = await renderOverridden({ intensity: 0 });
+      start();
+      const readings = await sample(() => rotation(part("body")), 400);
+
+      expectPeak(readings.map((r) => r.v), 2.5);
+    });
+  });
+
   it("is overridden key by key through the config prop, like style", async () => {
     const icon = getIcon("bell")!;
     const { exports } = compileComponent(

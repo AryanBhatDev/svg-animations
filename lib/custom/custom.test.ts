@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { getIcon } from "@/lib/catalog";
-import { customConfig, isHandMade } from "@/lib/custom";
-import { HAND_MADE } from "@/lib/custom/hand-made";
+import { RANGES } from "@/lib/config";
+import { CUSTOM_TUNING, customConfig, DRAW_ON, isHandMade } from "@/lib/custom";
+import { EASE, HAND_MADE } from "@/lib/custom/hand-made";
+import { ENGINE_DEFAULTS } from "@/lib/engine/runtime";
 import { type CubicBezier, generateComponent } from "@/lib/engine";
 import { compileComponent } from "@/test/compile-component";
 import { overflow, shapesByPart } from "@/test/outline";
@@ -47,6 +49,29 @@ describe("Custom defaults", () => {
     expect(() => compileComponent(source, { language })).not.toThrow();
     if (language === "ts") expect(typecheck(source, "bell.tsx")).toEqual([]);
   });
+
+  it("rejects a track that both turns and rotates a part (one would be lost)", async () => {
+    const icon = getIcon("bell")!;
+    const source = await generateComponent({ name: "bell", nodes: icon.nodes, config: customConfig("bell") });
+    const track = (keyframes: string) =>
+      `import type { Choreography } from "./bell";\n` +
+      `export const c: Choreography = { parts: { a: {} }, maxIntensity: 1, steps: [[{ part: "a", duration: 1, keyframes: ${keyframes} }]] };\n`;
+
+    expect(typecheck(track("{ turn: [0, 1] }"), "turn.ts", { "bell.tsx": source })).toEqual([]);
+    expect(typecheck(track("{ rotate: [0, 10, 0], x: [0, 1, 0] }"), "rotate.ts", { "bell.tsx": source })).toEqual([]);
+    expect(typecheck(track("{ turn: [0, 1], rotate: [0, 10, 0] }"), "both.ts", { "bell.tsx": source })).not.toEqual([]);
+  });
+
+  it("restates exactly the Engine runtime's own defaults (the runtime ships self-contained)", () => {
+    expect(ENGINE_DEFAULTS.DRAW_EASE).toEqual(EASE.OUT);
+    expect(DRAW_ON.steps[0][0].ease).toBe(EASE.OUT);
+    expect(ENGINE_DEFAULTS.SWING_EASE).toEqual(EASE.SWING);
+    expect(ENGINE_DEFAULTS.CUSTOM_TUNING).toEqual(CUSTOM_TUNING);
+    expect(ENGINE_DEFAULTS.CUSTOM_RANGES).toEqual({
+      speed: { min: RANGES.speed.min, max: RANGES.speed.max },
+      intensity: { min: RANGES.intensity.min, max: RANGES.intensity.max },
+    });
+  });
 });
 
 /** The first hand-made batch, the owner's taste check (see docs/motion-brief.md). */
@@ -73,6 +98,7 @@ describe("the first hand-made batch", () => {
       for (const part of Object.values(choreography.parts)) {
         for (const shape of part.shapes ?? []) expect(shape).toBeLessThan(icon.nodes.length);
       }
+      for (const track of tracks) expect(Object.keys(choreography.parts)).toContain(track.part);
       const byPart = shapesByPart(choreography, icon.nodes.length);
       for (const step of choreography.steps) {
         const parts = step.map((t) => t.part);
@@ -101,6 +127,7 @@ describe("the first hand-made batch", () => {
     });
 
     it("is a short hover animation: about 400 to 900 ms", () => {
+      for (const track of tracks) expect(Object.keys(choreography.parts)).toContain(track.part);
       const byPart = shapesByPart(choreography, icon.nodes.length);
       // A draw's shapes start one stagger apart, so its last one ends latest.
       const end = (t: (typeof tracks)[number]) =>

@@ -101,7 +101,9 @@ export type ChoreographyTrack = TrackTiming &
          * number): intensity never scales it, and once done the part is put
          * back at 0°, the same frame.
          */
-        keyframes: Partial<Record<"rotate" | "turn" | "x" | "y" | "scale" | "scaleX" | "scaleY", number[]>>;
+        keyframes: Partial<Record<"x" | "y" | "scale" | "scaleX" | "scaleY", number[]>> &
+          // A turn is written as a rotation, so a track either turns or rotates.
+          ({ rotate?: number[]; turn?: undefined } | { turn: number[]; rotate?: undefined });
         draw?: undefined;
       }
     | {
@@ -395,10 +397,18 @@ function PartGroups({ choreography, children }: { choreography: Choreography; ch
 // origin at its top-left corner, which pushes a pulse or wiggle out past the edges.
 const PIVOT = { transformBox: "fill-box", transformOrigin: "center" } as const;
 
+// lib/custom restates the next four for the editor (this file ships on its
+// own, so it cannot import them); a test keeps the two copies equal.
 /** A choreography's draw-on easing when its track names none: quick, then settling. */
 const DRAW_EASE: Ease = [0.22, 1, 0.36, 1];
 /** A choreography's easing between keyframes when its track names none: a pendulum's sine in-out. */
 const SWING_EASE: Ease = [0.37, 0, 0.63, 1];
+/** A Custom animation's tuning when the config leaves it out: as designed, once. */
+const CUSTOM_TUNING = { speed: 1, intensity: 1, loop: false };
+/** How far a Custom animation's speed and intensity may be tuned (intensity is also capped per choreography). */
+const CUSTOM_RANGES = { speed: { min: 0.25, max: 3 }, intensity: { min: 0.25, max: 2 } };
+/** Every transform's value at rest: the static frame. */
+const REST = { rotate: 0, x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1 };
 /** Seconds a looping choreography rests on the static frame between cycles, at speed 1. */
 const REST_BEAT = 0.6;
 
@@ -446,7 +456,7 @@ export function useAnimatedIcon(
       ...override,
       style: { ...defaults.style, ...override?.style },
       layers: override?.layers ?? defaults.layers,
-      custom: custom?.choreography ? { speed: 1, intensity: 1, loop: false, ...custom, choreography: custom.choreography } : undefined,
+      custom: custom?.choreography ? { ...CUSTOM_TUNING, ...custom, choreography: custom.choreography } : undefined,
     };
   }, [defaults, override]);
 
@@ -479,8 +489,15 @@ export function useAnimatedIcon(
     let animated = false;
 
     if (config.custom) {
-      const { choreography, speed, loop } = config.custom;
-      const intensity = Math.min(Math.max(config.custom.intensity, 0), choreography.maxIntensity);
+      const { choreography, loop } = config.custom;
+      // A consumer's config prop can hold anything: keep it to what the sliders allow.
+      const fit = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+      const speed = fit(config.custom.speed, CUSTOM_RANGES.speed.min, CUSTOM_RANGES.speed.max);
+      const intensity = fit(
+        config.custom.intensity,
+        CUSTOM_RANGES.intensity.min,
+        Math.min(CUSTOM_RANGES.intensity.max, choreography.maxIntensity),
+      );
       const time = (seconds = 0) => seconds / speed;
       const groupsOf = (part: string) =>
         Array.from(scope.current?.querySelectorAll(`[data-motion-part="${part}"]`) ?? []);
@@ -493,7 +510,7 @@ export function useAnimatedIcon(
       parts.forEach(settle);
       for (const part of Object.keys(choreography.parts)) {
         groupsOf(part).forEach((group) =>
-          animate(group, { rotate: 0, x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1 }, { duration: 0 }),
+          animate(group, REST, { duration: 0 }),
         );
       }
 
@@ -523,12 +540,12 @@ export function useAnimatedIcon(
         }
         // Intensity scales how far each value strays from rest, never when.
         const keyframes: Keyframes = {};
-        for (const [key, values = []] of Object.entries(track.keyframes)) {
+        for (const [key, values = []] of Object.entries<number[] | undefined>(track.keyframes)) {
           if (key === "turn") {
             keyframes.rotate = values.map((turns) => turns * 360);
             continue;
           }
-          const rest = key.startsWith("scale") ? 1 : 0;
+          const rest = REST[key as keyof typeof REST];
           keyframes[key] = values.map((value) => rest + (value - rest) * intensity);
         }
         const spins = "turn" in track.keyframes;
@@ -707,3 +724,10 @@ export function useAnimatedIcon(
   return { svgProps, layers: config.custom ? [] : config.layers, choreography: config.custom?.choreography, start, stop };
 }
 // #endregion
+
+/**
+ * The runtime's own defaults, for the test that keeps lib/custom and
+ * lib/config in step with them. Not for app code: this is a client module,
+ * so a server import would get references, not values.
+ */
+export const ENGINE_DEFAULTS = { DRAW_EASE, SWING_EASE, CUSTOM_TUNING, CUSTOM_RANGES };

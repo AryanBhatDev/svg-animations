@@ -29,16 +29,29 @@ const FALLBACK_SWATCH = "#10b981";
 /**
  * DialKit treats only real colour strings as colour controls (`currentColor`
  * would become a text field), so `currentColor` is a toggle beside a swatch.
+ * Both tabs map a config colour to that pair, and back, through these.
  */
+function colourToPanel(color: string) {
+  const hasCustomColour = color !== "currentColor";
+  return {
+    /** For the controls: the swatch needs a real colour even while it is off. */
+    controls: { useCurrentColor: !hasCustomColour, color: hasCustomColour ? color : FALLBACK_SWATCH },
+    /** For `setValues`: the swatch keeps its last pick while the colour is `currentColor`. */
+    values: { useCurrentColor: !hasCustomColour, ...(hasCustomColour && { color }) },
+  };
+}
+
+function colourFromPanel({ useCurrentColor, color }: { useCurrentColor: boolean; color: string }): string {
+  return useCurrentColor ? "currentColor" : color;
+}
+
 export function panelConfig(style: IconStyle) {
-  const custom = style.color !== "currentColor";
   return {
     Style: {
       size: slider(style.size, RANGES.size),
       strokeWidth: slider(style.strokeWidth, RANGES.strokeWidth),
       absoluteStrokeWidth: style.absoluteStrokeWidth,
-      useCurrentColor: !custom,
-      color: custom ? style.color : FALLBACK_SWATCH,
+      ...colourToPanel(style.color).controls,
     },
   };
 }
@@ -58,7 +71,7 @@ export function styleFromPanel({ Style }: PanelValues): IconStyle {
     size: Style.size,
     strokeWidth: Style.strokeWidth,
     absoluteStrokeWidth: Style.absoluteStrokeWidth,
-    color: Style.useCurrentColor ? "currentColor" : Style.color,
+    color: colourFromPanel(Style),
   };
 }
 
@@ -91,15 +104,13 @@ export function panelValues({
   style: IconStyle;
   layers: AnimationLayer[];
 }) {
-  const custom = style.color !== "currentColor";
   return {
     trigger,
     Style: {
       size: style.size,
       strokeWidth: style.strokeWidth,
       absoluteStrokeWidth: style.absoluteStrokeWidth,
-      useCurrentColor: !custom,
-      ...(custom && { color: style.color }),
+      ...colourToPanel(style.color).values,
     },
     ...Object.fromEntries(layers.map((layer, index) => [layerKey(index), layerPanelValues(layer, index)])),
   };
@@ -321,7 +332,6 @@ function dialTransition(transition: LayerTransition): DialTransition {
 /** The Custom tab's controls, at a Custom config's values (every icon's Custom tuning starts the same). */
 export function customPanelConfig(config: AnimatedIconConfig) {
   const custom = config.custom!;
-  const colour = config.style.color !== "currentColor";
   return {
     ...REPLAY_ACTION,
     ...RESET_ACTION,
@@ -329,15 +339,12 @@ export function customPanelConfig(config: AnimatedIconConfig) {
     speed: slider(custom.speed, RANGES.speed),
     intensity: slider(custom.intensity, RANGES.intensity),
     loop: custom.loop,
-    Colour: {
-      useCurrentColor: !colour,
-      color: colour ? config.style.color : FALLBACK_SWATCH,
-    },
+    Colour: colourToPanel(config.style.color).controls,
   };
 }
 
 export type CustomPanelValues = {
-  trigger: string;
+  trigger: Trigger;
   speed: number;
   intensity: number;
   loop: boolean;
@@ -351,7 +358,7 @@ export function customFromPanel(values: CustomPanelValues, customDefault: Animat
     trigger: triggerFromPanel(values.trigger),
     style: {
       ...customDefault.style,
-      color: values.Colour.useCurrentColor ? "currentColor" : values.Colour.color,
+      color: colourFromPanel(values.Colour),
     },
     custom: { ...customDefault.custom!, speed: values.speed, intensity: values.intensity, loop: values.loop },
   };
@@ -359,13 +366,12 @@ export function customFromPanel(values: CustomPanelValues, customDefault: Animat
 
 /** The inverse of customFromPanel: values to hand DialKit's `setValues`. */
 export function customPanelValues({ trigger, style, custom }: AnimatedIconConfig) {
-  const colour = style.color !== "currentColor";
   return {
     trigger,
     speed: custom!.speed,
     intensity: custom!.intensity,
     loop: custom!.loop,
-    Colour: { useCurrentColor: !colour, ...(colour && { color: style.color }) },
+    Colour: colourToPanel(style.color).values,
   };
 }
 

@@ -65,14 +65,14 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
   const [mode, setMode] = useState<EditorMode>("custom");
   // Bumped by Reset to default: both tabs get fresh panels, as on a new visit.
   const [visit, setVisit] = useState(0);
-  const custom = mode === "custom";
+  const isCustomTab = mode === "custom";
   // The layers the layer folders were last built from. DialKit has no
   // conditional controls, so the folders are rebuilt when a layer's layout
   // (which controls apply) changes; their values become the new defaults.
   const [panelLayers, setPanelLayers] = useState<AnimationLayer[]>(defaultConfig.layers);
   const normalPanel = useMemo(() => ({ ...PANEL, ...layerFolders(panelLayers) }), [panelLayers]);
   const customPanel = useMemo(() => customPanelConfig(customDefault), [customDefault]);
-  const panel = custom ? customPanel : normalPanel;
+  const panel = isCustomTab ? customPanel : normalPanel;
   // (DialKit calls the latest `onAction` it was rendered with.)
   const dial = useDialKitController("Icon", panel, {
     id: `${panelId}-${visit}-${mode}`,
@@ -86,10 +86,10 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
   const [hydrating, setHydrating] = useState<AnimatedIconConfig | null>(null);
   const values = dial.values as Record<string, unknown>;
   const panelledLayers = useMemo(
-    () => (custom ? panelLayers : layersFromPanel(values, panelLayers)),
-    [custom, values, panelLayers],
+    () => (isCustomTab ? panelLayers : layersFromPanel(values, panelLayers)),
+    [isCustomTab, values, panelLayers],
   );
-  if (!custom && !hydrating && layersLayout(panelledLayers) !== layersLayout(panelLayers)) {
+  if (!isCustomTab && !hydrating && layersLayout(panelledLayers) !== layersLayout(panelLayers)) {
     setPanelLayers(panelledLayers);
   }
 
@@ -107,14 +107,14 @@ export function Editor({ name, nodes }: { name: string; nodes: IconNode }) {
   }, [hydrating, panel, setValues, resetValues, customDefault]);
 
   const paneled = useMemo<AnimatedIconConfig>(() => {
-    if (custom) return customFromPanel(values as CustomPanelValues, customDefault);
+    if (isCustomTab) return customFromPanel(values as CustomPanelValues, customDefault);
     const { size, strokeWidth, absoluteStrokeWidth, color } = styleFromPanel(values as PanelValues);
     return {
       trigger: triggerFromPanel(values.trigger as string),
       style: { size, strokeWidth, absoluteStrokeWidth, color },
       layers: panelledLayers,
     };
-  }, [custom, values, customDefault, panelledLayers]);
+  }, [isCustomTab, values, customDefault, panelledLayers]);
   const config = hydrating ?? paneled;
 
   /**

@@ -10,7 +10,7 @@
 import type { Choreography } from "@/lib/config";
 import type { CubicBezier } from "@/lib/engine";
 
-/** Quick, then settling: an impulse that coasts to a stop. */
+/** Quick, then settling: an impulse that coasts to a stop (the Engine's draw-on default). */
 const OUT: CubicBezier = [0.22, 1, 0.36, 1];
 /** A sharp impulse: almost all of the travel in the first frames. */
 const SNAP: CubicBezier = [0.16, 1, 0.3, 1];
@@ -18,6 +18,13 @@ const SNAP: CubicBezier = [0.16, 1, 0.3, 1];
 const IN_OUT: CubicBezier = [0.65, 0, 0.35, 1];
 /** A pendulum's sine in-out (the Engine's default between keyframes). */
 const SWING: CubicBezier = [0.37, 0, 0.63, 1];
+
+/**
+ * The easings choreographies share. OUT is also the Engine's draw-on default
+ * and SWING its default between keyframes; the runtime restates both (it ships
+ * self-contained) and lib/custom/custom.test.ts keeps them equal.
+ */
+export const EASE = { OUT, SNAP, IN_OUT, SWING } as const;
 
 export const HAND_MADE: Record<string, Choreography> = {
   // bell: it rings. Shapes: 0 the clapper, 1 the body.

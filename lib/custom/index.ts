@@ -3,9 +3,9 @@
 // (see ./hand-made.ts); every other icon draws on. Client-safe: it does not
 // load the icon catalog.
 import { type AnimatedIconConfig, type Choreography, type CustomMotion, defaultConfig } from "@/lib/config";
-import { HAND_MADE } from "./hand-made";
+import { EASE, HAND_MADE } from "./hand-made";
 
-/** The tunable values of every Custom animation, as it opens. */
+/** The tunable values of every Custom animation, as it opens (the Engine's defaults too). */
 export const CUSTOM_TUNING: Omit<CustomMotion, "choreography"> = { speed: 1, intensity: 1, loop: false };
 
 /**
@@ -14,7 +14,7 @@ export const CUSTOM_TUNING: Omit<CustomMotion, "choreography"> = { speed: 1, int
  */
 export const DRAW_ON: Choreography = {
   parts: { icon: {} },
-  steps: [[{ part: "icon", draw: true, stagger: 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }]],
+  steps: [[{ part: "icon", draw: true, stagger: 0.08, duration: 0.5, ease: EASE.OUT }]],
   maxIntensity: 1,
 };
 

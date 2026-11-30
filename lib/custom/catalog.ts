@@ -6,7 +6,7 @@
 // plays its own choreography only once it is built; until then, the draw-on.
 // Server-side in practice (the data is ~130 KB).
 import data from "./custom-catalog.json";
-import { HAND_MADE } from "./hand-made";
+import { isHandMade } from "./index";
 
 export type Tier = "hand-made" | "family" | "fallback";
 
@@ -68,7 +68,7 @@ export function familyRuleFor(name: string): FamilyRule | undefined {
 }
 
 function entryOf(name: string, row: Row): CatalogEntry {
-  const built = Object.hasOwn(HAND_MADE, name);
+  const built = isHandMade(name);
   if (row.tier === "hand-made") return { name, ...row, built };
   if (row.tier === "family") {
     const { id, model, motion, parts, why } = rulesById.get(row.rule)!;
