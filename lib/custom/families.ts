@@ -1094,6 +1094,51 @@ export const FAMILIES: readonly Family[] = [
     match: ["star-*", "sparkle", "sparkles"],
     resolve: (icon) => {
       const star = icon.largest();
+      const accents = icon.others([star]);
+      if (accents.length && /^sparkle/.test(icon.name)) {
+        // The big star twinkles about its own centre; each small accent (a
+        // plus, a dot) twinkles about its own centre a beat later. Turning the
+        // whole icon would swing the corner accents around the star in an arc.
+        // Shapes whose centres sit close together (a plus's two strokes) are one accent.
+        const clusters: Shape[][] = [];
+        for (const shape of accents) {
+          const [cx, cy] = centreOf(shape.box);
+          const group = clusters.find((g) =>
+            g.some((other) => {
+              const [ox, oy] = centreOf(other.box);
+              return Math.hypot(cx - ox, cy - oy) < 3;
+            }),
+          );
+          if (group) group.push(shape);
+          else clusters.push([shape]);
+        }
+        const parts: Design["parts"] = { star: { shapes: [star.index], pivot: pivotOf([star]) } };
+        clusters.forEach((group, i) => {
+          parts[`accent${i}`] = { shapes: ids(group), pivot: pivotOf(group) };
+        });
+        return {
+          parts,
+          steps: [
+            [
+              {
+                part: "star",
+                keyframes: { scale: [1, 0.85, 1.06, 1], rotate: [0, -10, 8, 0] },
+                times: [0, 0.3, 0.65, 1],
+                ease: [SWING, SNAP, SWING],
+                duration: 0.7,
+              },
+              ...clusters.map((_, i): ChoreographyTrack => ({
+                part: `accent${i}`,
+                keyframes: { scale: [1, 0.6, 1.15, 1] },
+                times: [0, 0.35, 0.7, 1],
+                ease: [SWING, SNAP, SWING],
+                duration: 0.55,
+                delay: 0.12 + i * 0.08,
+              })),
+            ],
+          ],
+        };
+      }
       return single(whole(icon), centreOf(star.box), {
         keyframes: { scale: [1, 0.85, 1.05, 1], rotate: [0, -10, 8, 0] },
         times: [0, 0.3, 0.65, 1],
