@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
-import { ChevronDown, Search, SearchX, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Search, SearchX, X } from "lucide-react";
 import type { IconCategory, IconEntry } from "@/lib/catalog";
 import { customConfig } from "@/lib/custom";
 import { AnimatedIcon, type AnimatedIconConfigOverride, type AnimatedIconHandle } from "@/lib/engine";
@@ -15,18 +15,27 @@ import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 // icon's own trigger is switched off.
 const previewOverride: AnimatedIconConfigOverride = { trigger: "manual" };
 
-const TILE_HEIGHT = 112;
-const TILE_MIN_WIDTH = 100;
-const TILE_GAP = 8;
+/** Grid cell height in px; cells draw their own hairlines, so there is no gap. */
+const TILE_HEIGHT = 116;
+const TILE_MIN_WIDTH = 112;
 /** Tiles rendered before the grid has measured itself (server render, first paint). */
 const FALLBACK_COUNT = 60;
+/**
+ * A pointer passing over the grid on its way somewhere else should not set
+ * every tile it crosses moving: the preview waits for it to settle this long.
+ */
+const HOVER_INTENT_MS = 60;
+/** Words to try when nothing matches; each is a broad, well-populated search. */
+const SUGGESTIONS = ["arrow", "user", "file", "chart", "message"];
 
 const numberFormat = new Intl.NumberFormat("en");
+
+type FeaturedIcon = { icon: IconEntry; caption: string };
 
 type IconBrowserProps = {
   icons: readonly IconEntry[];
   categories: readonly IconCategory[];
-  featured: readonly IconEntry[];
+  featured: readonly FeaturedIcon[];
 };
 
 export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
@@ -41,6 +50,11 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
     () => search({ query: deferredQuery, category }),
     [search, deferredQuery, category],
   );
+  // When a category hides every match, say how many the other categories hold.
+  const elsewhere = useMemo(
+    () => (results.length === 0 && category ? search({ query: deferredQuery, category: "" }).length : 0),
+    [search, results.length, deferredQuery, category],
+  );
   const counts = useMemo(() => {
     const byCategory = new Map<string, number>();
     for (const icon of icons) {
@@ -49,6 +63,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
     return byCategory;
   }, [icons]);
   const categoryTitle = categories.find((c) => c.id === category)?.title;
+  const trimmedQuery = deferredQuery.trim();
 
   // A new filter shows its first results: if the grid was scrolled past, go
   // back to its top, just under the sticky toolbar. The page's
@@ -73,42 +88,43 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
     showResultsTop();
   }
 
-  const summary = describeResults(results.length, deferredQuery.trim(), categoryTitle);
+  const summary = describeResults(results.length, trimmedQuery, categoryTitle);
 
   return (
-    <div className="page-wrap pt-12 pb-20 sm:pt-16">
-      <header className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-2xl">
-          <h1 className="text-h1 text-balance">Every Lucide icon, ready to animate</h1>
-          <p className="mt-4 text-lead text-pretty text-ink-2">
-            Hover or focus an icon to preview the default draw-on, then open it to tune the motion
-            and copy the component.
-          </p>
-        </div>
-        <dl className="flex gap-10 lg:pb-1">
-          <Stat label="Icons" value={numberFormat.format(icons.length)} />
-          <Stat label="Categories" value={numberFormat.format(categories.length)} />
-        </dl>
+    <div className="page-wrap pt-12 pb-24 sm:pt-16 lg:pt-20">
+      <header className="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-10">
+        <h1 className="text-h1 text-balance lg:col-span-7">
+          Every Lucide icon, <em className="ib-serif">in motion</em>
+        </h1>
+        <p className="max-w-[36rem] text-lead text-pretty text-ink-2 lg:col-span-5 lg:pb-1">
+          {numberFormat.format(icons.length)} icons, each with one motion designed for what it shows.
+          Preview any of them here, then open one to tune it and install the component.
+        </p>
       </header>
 
-      <section aria-labelledby="featured-heading" className="card mt-10 overflow-hidden sm:mt-12">
-        <div className="flex h-12 items-center justify-between gap-4 border-b border-line px-4 sm:px-5">
+      <section aria-labelledby="featured-heading" className="mt-12 sm:mt-16">
+        <div className="mb-4 flex items-baseline justify-between gap-4">
           <h2 id="featured-heading" className="text-h3">
             Featured
           </h2>
-          <p className="hidden truncate text-label text-muted sm:block">Multi-part icons that draw on well</p>
+          <p className="text-label text-muted">
+            <span className="[@media(pointer:coarse)]:hidden">Hover one to see it move</span>
+            <span className="hidden [@media(pointer:coarse)]:inline">Tap one to open it</span>
+          </p>
         </div>
-        {/* One row: it scrolls sideways on narrow screens, 6 or 12 across on wider ones. */}
-        <ul
-          className="grid snap-x auto-cols-[6.75rem] grid-flow-col gap-px overflow-x-auto bg-line scrollbar-none md:auto-cols-auto md:grid-flow-row md:grid-cols-6 md:overflow-visible xl:grid-cols-12"
-          aria-label="Featured icons"
-        >
-          {featured.map((icon) => (
-            <li key={icon.name} className="snap-start bg-surface">
-              <IconTile icon={icon} size={32} reduceMotion={reduceMotion} featured />
-            </li>
-          ))}
-        </ul>
+        {/* One row that scrolls sideways on phones; two rows of six from md, one of twelve from xl. */}
+        <div className="ib-frame">
+          <ul
+            aria-label="Featured"
+            className="ib-cells grid snap-x auto-cols-[8.5rem] grid-flow-col overflow-x-auto scrollbar-none md:grid-flow-row md:grid-cols-6 md:overflow-visible xl:grid-cols-12"
+          >
+            {featured.map(({ icon, caption }) => (
+              <li key={icon.name} className="h-36 snap-start">
+                <IconTile icon={icon} size={32} reduceMotion={reduceMotion} caption={caption} />
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section aria-labelledby="all-heading" className="mt-12 sm:mt-16">
@@ -117,7 +133,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
         </h2>
         <div className="sticky top-(--header-h) z-10 -mx-(--gut) flex flex-wrap items-center gap-x-3 gap-y-2 bg-bg px-(--gut) py-3 after:absolute after:inset-x-(--gut) after:bottom-0 after:h-px after:bg-line sm:flex-nowrap">
           <SearchField value={query} onChange={changeQuery} />
-          <div className="relative min-w-0 flex-1 sm:w-60 sm:flex-none lg:hidden">
+          <div className="relative min-w-0 flex-1 sm:w-56 sm:flex-none lg:hidden">
             <label className="sr-only" htmlFor="category-select">
               Category
             </label>
@@ -125,7 +141,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
               id="category-select"
               value={category}
               onChange={(event) => changeCategory(event.target.value)}
-              className="field text-sm"
+              className="field h-11 text-sm"
             >
               <option value="">All categories</option>
               {categories.map((c) => (
@@ -151,20 +167,29 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
               <span className="sr-only">, show all categories</span>
             </button>
           )}
-          <p aria-live="polite" className="shrink-0 text-sm text-muted tabular-nums sm:ml-auto">
+          <p
+            aria-live="polite"
+            className="shrink-0 font-mono text-xs text-muted tabular-nums sm:ml-auto"
+          >
             {summary}
           </p>
         </div>
 
-        <div className="mt-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8">
+        <div className="mt-6 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
           <nav
             aria-labelledby="categories-heading"
-            className="sticky top-[calc(var(--header-h)+5rem)] hidden max-h-[calc(100dvh-var(--header-h)-6.5rem)] self-start overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] lg:block"
+            className="sticky top-[calc(var(--header-h)+5.75rem)] hidden max-h-[calc(100dvh-var(--header-h)-7rem)] self-start overflow-y-auto overscroll-contain [scrollbar-width:thin] lg:block"
           >
-            <h3 id="categories-heading" className="mb-2 px-3 text-label font-medium text-muted">
+            <h3
+              id="categories-heading"
+              className="mb-2 flex items-baseline justify-between px-2.5 text-label font-medium text-ink"
+            >
               Categories
+              <span className="font-mono text-xs font-normal text-muted tabular-nums">
+                {categories.length}
+              </span>
             </h3>
-            <ul className="flex flex-col gap-0.5">
+            <ul className="flex flex-col gap-px">
               <CategoryButton
                 title="All icons"
                 count={icons.length}
@@ -187,37 +212,21 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
             {results.length > 0 ? (
               <IconGrid icons={results} reduceMotion={reduceMotion} />
             ) : (
-              <div className="card flex flex-col items-center gap-4 px-6 py-16 text-center">
-                <span className="flex size-12 items-center justify-center rounded-full bg-surface-2 text-muted">
-                  <SearchX aria-hidden className="size-5" />
-                </span>
-                <p className="max-w-sm text-pretty text-ink-2">
-                  {summary}. Try a shorter word or another category.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    changeQuery("");
-                    changeCategory("");
-                  }}
-                  className="btn btn-secondary"
-                >
-                  Clear filters
-                </button>
-              </div>
+              <EmptyState
+                query={trimmedQuery}
+                categoryTitle={categoryTitle}
+                elsewhere={elsewhere}
+                onSearchEverywhere={() => changeCategory("")}
+                onSuggest={changeQuery}
+                onClear={() => {
+                  changeQuery("");
+                  changeCategory("");
+                }}
+              />
             )}
           </div>
         </div>
       </section>
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col-reverse gap-0.5">
-      <dt className="text-label text-muted">{label}</dt>
-      <dd className="text-h3 tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -228,6 +237,64 @@ function describeResults(count: number, query: string, categoryTitle?: string) {
   if (!query) return `${icons}${where}`;
   if (count === 0) return `No icons match “${query}”${where}`;
   return `${icons} match “${query}”${where}`;
+}
+
+function EmptyState({
+  query,
+  categoryTitle,
+  elsewhere,
+  onSearchEverywhere,
+  onSuggest,
+  onClear,
+}: {
+  query: string;
+  categoryTitle?: string;
+  elsewhere: number;
+  onSearchEverywhere: () => void;
+  onSuggest: (word: string) => void;
+  onClear: () => void;
+}) {
+  return (
+    <div className="ib-frame flex flex-col items-center px-6 py-16 text-center sm:py-24">
+      <span className="flex size-11 items-center justify-center rounded-lg border border-line bg-surface text-muted shadow-card">
+        <SearchX aria-hidden className="size-5" />
+      </span>
+      <h3 className="mt-5 text-h3 text-balance">
+        {query ? <>No icon matches “{query}”</> : "No icons here"}
+        {categoryTitle && <span className="text-muted"> in {categoryTitle}</span>}
+      </h3>
+      <p className="mt-2 max-w-sm text-sm text-pretty text-ink-2">
+        {elsewhere > 0
+          ? `${numberFormat.format(elsewhere)} ${elsewhere === 1 ? "icon matches" : "icons match"} in other categories.`
+          : "Try a shorter word, a synonym, or one of these."}
+      </p>
+      {elsewhere > 0 ? (
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <button type="button" onClick={onSearchEverywhere} className="btn btn-secondary">
+            Search all categories
+          </button>
+          <button type="button" onClick={onClear} className="btn btn-quiet">
+            Clear filters
+          </button>
+        </div>
+      ) : (
+        <>
+          <ul className="mt-6 flex flex-wrap justify-center gap-2" aria-label="Suggestions">
+            {SUGGESTIONS.map((word) => (
+              <li key={word}>
+                <button type="button" onClick={() => onSuggest(word)} className="chip font-mono">
+                  {word}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={onClear} className="btn btn-quiet mt-4">
+            Clear filters
+          </button>
+        </>
+      )}
+    </div>
+  );
 }
 
 function SearchField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
@@ -261,11 +328,17 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && value) {
+            event.preventDefault();
+            onChange("");
+          }
+        }}
         placeholder="Search by name, tag or alias"
         autoComplete="off"
         spellCheck={false}
         aria-keyshortcuts="/"
-        className="field pr-11 pl-10"
+        className="field h-11 pr-11 pl-10 text-[0.9375rem]"
       />
       {value ? (
         <button
@@ -275,7 +348,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
             input.current?.focus();
           }}
           aria-label="Clear search"
-          className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-md text-muted transition-colors hover:text-ink"
+          className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-md text-muted transition-colors duration-150 ease-out-quint hover:text-ink"
         >
           <X aria-hidden className="size-4" />
         </button>
@@ -304,14 +377,9 @@ function CategoryButton({
 }) {
   return (
     <li>
-      <button
-        type="button"
-        aria-pressed={selected}
-        onClick={onSelect}
-        className="group/cat flex h-9 w-full items-center justify-between gap-3 rounded-md px-3 text-left text-sm text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink aria-pressed:bg-accent-soft aria-pressed:font-medium aria-pressed:text-ink"
-      >
+      <button type="button" aria-pressed={selected} onClick={onSelect} className="ib-cat">
         <span className="truncate">{title}</span>
-        <span className="text-label font-normal text-muted tabular-nums group-aria-pressed/cat:text-ink-2">{count}</span>
+        <span className="ib-cat__count">{count}</span>
       </button>
     </li>
   );
@@ -322,18 +390,22 @@ function IconGrid({ icons, reduceMotion }: { icons: readonly IconEntry[]; reduce
     count: icons.length,
     rowHeight: TILE_HEIGHT,
     minItemWidth: TILE_MIN_WIDTH,
-    gap: TILE_GAP,
   });
   const measured = columns > 0;
   const visible = measured ? icons.slice(start, end) : icons.slice(0, FALLBACK_COUNT);
 
+  // The frame's border adds 2px; the last row's own bottom line hides under
+  // it (.ib-cells), so the frame is the rows' height plus one.
   return (
-    <div ref={containerRef} style={measured ? { height: totalHeight } : undefined}>
+    <div
+      ref={containerRef}
+      className="ib-frame"
+      style={measured ? { height: totalHeight + 1 } : undefined}
+    >
       <ul
         aria-label="Icons"
-        className="grid"
+        className="ib-cells grid"
         style={{
-          gap: TILE_GAP,
           gridAutoRows: TILE_HEIGHT,
           gridTemplateColumns: measured
             ? `repeat(${columns}, minmax(0, 1fr))`
@@ -355,48 +427,64 @@ function IconTile({
   icon,
   size,
   reduceMotion,
-  featured = false,
+  caption,
 }: {
   icon: IconEntry;
   size: number;
   reduceMotion: boolean;
-  featured?: boolean;
+  /** A featured tile's one-word motion caption. */
+  caption?: string;
 }) {
   const ref = useRef<AnimatedIconHandle>(null);
+  const intent = useRef<ReturnType<typeof setTimeout>>(undefined);
   const router = useRouter();
   const href = editorHref(icon.name);
+
+  useEffect(() => () => clearTimeout(intent.current), []);
 
   // Prefetching every tile in view would fetch hundreds of pages; fetch the
   // one the visitor is about to open instead.
   function preview() {
+    clearTimeout(intent.current);
     router.prefetch(href);
     if (!reduceMotion) ref.current?.start();
+  }
+  function settle() {
+    clearTimeout(intent.current);
+    intent.current = setTimeout(preview, HOVER_INTENT_MS);
   }
 
   return (
     <Link
       href={href}
       prefetch={false}
-      onPointerEnter={preview}
+      onPointerEnter={(event) => (event.pointerType === "mouse" ? settle() : preview())}
+      onPointerLeave={() => clearTimeout(intent.current)}
       onFocus={preview}
-      className={
-        featured
-          ? "group flex h-32 flex-col items-center justify-center gap-3.5 px-2 text-ink transition-colors duration-150 hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:-outline-offset-2"
-          : "card card-link group flex h-full flex-col items-center justify-center gap-3 px-2 text-ink"
-      }
+      className="ib-tile group px-2"
     >
-      <AnimatedIcon
-        ref={ref}
-        nodes={icon.nodes}
-        defaults={customConfig(icon.name, icon.nodes)}
-        config={previewOverride}
-        size={size}
-        aria-hidden
-        focusable="false"
-      />
-      <span className="w-full truncate text-center text-label text-muted transition-colors group-hover:text-ink group-focus-visible:text-ink">
-        {icon.name}
+      <span className="ib-glyph">
+        <AnimatedIcon
+          ref={ref}
+          nodes={icon.nodes}
+          defaults={customConfig(icon.name, icon.nodes)}
+          config={previewOverride}
+          size={size}
+          aria-hidden
+          focusable="false"
+        />
       </span>
+      {caption ? (
+        <>
+          <span className="ib-name mt-4 font-mono text-xs">{icon.name}</span>
+          <span className="mt-1 text-sm text-ink-2" aria-hidden>
+            {caption}
+          </span>
+        </>
+      ) : (
+        <span className="ib-name mt-3.5 min-h-8 font-mono text-xs">{icon.name}</span>
+      )}
+      <ArrowUpRight aria-hidden className="ib-open size-3.5" />
     </Link>
   );
 }

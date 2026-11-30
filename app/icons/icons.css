@@ -1,0 +1,157 @@
+/* The icon browser (/icons): its hairline grids and tiles. Site tokens and
+   atoms live in app/globals.css; this sheet only adds what the browser draws. */
+
+/* The accent voice: one phrase in the page heading. */
+.ib-serif {
+  font-family: var(--font-serif), ui-serif, Georgia, serif;
+  font-size: 1.08em;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* A grid drawn with hairlines: a framed box whose cells each draw their own
+   right and bottom line. The list runs 1px past the frame on both sides, so
+   the last column's and last row's lines tuck under the frame's border. */
+.ib-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+
+.ib-cells {
+  margin-right: -1px;
+  margin-bottom: -1px;
+}
+
+.ib-cells > li {
+  box-shadow:
+    inset -1px 0 0 var(--line),
+    inset 0 -1px 0 var(--line);
+}
+
+/* A tile: the surface changes colour, its children carry any motion. */
+.ib-tile {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  outline-offset: -2px;
+  transition: background-color 120ms var(--ease-out-quint);
+}
+
+.ib-tile:focus-visible {
+  background: var(--surface);
+}
+
+/* The icon wrapper takes the press, so the tile itself never moves. */
+.ib-glyph {
+  display: grid;
+  place-items: center;
+  transition: transform 150ms var(--ease-out-quint);
+}
+
+.ib-tile:active .ib-glyph {
+  transform: scale(0.94);
+  transition-duration: 80ms;
+}
+
+.ib-name {
+  /* Long names wrap at their hyphens onto a second line before they clip. */
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1rem;
+  overflow-wrap: normal;
+  text-align: center;
+  color: var(--muted);
+  transition: color 120ms var(--ease-out-quint);
+}
+
+.ib-tile:focus-visible .ib-name {
+  color: var(--ink);
+}
+
+/* "Opens in the editor": a corner arrow that shows with the hover. */
+.ib-open {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 120ms var(--ease-out-quint);
+}
+
+.ib-tile:focus-visible .ib-open {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ib-tile:hover {
+    background: var(--surface);
+    transition-duration: 200ms;
+  }
+
+  .ib-tile:hover .ib-name {
+    color: var(--ink);
+    transition-duration: 200ms;
+  }
+
+  .ib-tile:hover .ib-open {
+    opacity: 1;
+    transition-duration: 200ms;
+  }
+}
+
+/* Categories: the current one carries the accent mark. */
+.ib-cat {
+  display: flex;
+  height: 2rem;
+  width: 100%;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: var(--radius-sm);
+  padding-inline: 0.625rem;
+  text-align: left;
+  font-size: 0.875rem;
+  color: var(--muted);
+  transition:
+    background-color 150ms var(--ease-out-quint),
+    color 150ms var(--ease-out-quint);
+}
+
+.ib-cat:hover {
+  color: var(--ink);
+}
+
+.ib-cat[aria-pressed="true"] {
+  background: var(--surface-2);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.ib-cat__count {
+  margin-left: auto;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.ib-cat[aria-pressed="true"] .ib-cat__count {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ib-tile:active .ib-glyph {
+    transform: none;
+  }
+}
