@@ -157,9 +157,11 @@ export function pathPoints(d: string): Point[] {
   return points;
 }
 
+// 96 samples: a multiple of 2, 3, 4, 6, 8 and 12, so a circle turned one
+// step of any symmetry an icon has lands on its own samples.
 function ellipsePoints(cx: number, cy: number, rx: number, ry: number): Point[] {
-  return Array.from({ length: 65 }, (_, i) => {
-    const a = (i / 64) * 2 * Math.PI;
+  return Array.from({ length: 97 }, (_, i) => {
+    const a = (i / 96) * 2 * Math.PI;
     return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
   });
 }
