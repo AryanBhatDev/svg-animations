@@ -59,16 +59,24 @@ export function HeroEditor({
 
   // Play once the hero has entered, then again shortly after each change.
   const first = useRef(true);
-  const lastName = useRef(name);
+  // A dial change is a change of the dials' values (compared by value, so a
+  // re-run of the effect alone never counts as the visitor asking).
+  const dials = `${speed}|${intensity}|${loop}`;
+  const lastDials = useRef(dials);
   useEffect(() => {
-    const picked = lastName.current !== name;
-    lastName.current = name;
+    const dialed = lastDials.current !== dials;
+    lastDials.current = dials;
     const wait = first.current ? 900 : 120;
-    const dialed = !first.current && !picked;
     if (dialed) setAsked(true);
     first.current = false;
     if (reduced && !dialed && !asked) return;
-    const timer = setTimeout(() => icon.current?.start(), wait);
+    const timer = setTimeout(() => {
+      // Read the preference when the play is due: on the first run the hook
+      // may still hold its hydration default.
+      const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (prefersReduced && !dialed && !asked) return;
+      icon.current?.start();
+    }, wait);
     return () => clearTimeout(timer);
     // `asked` and `reduced` are read, not reacted to: only a new config plays.
     // eslint-disable-next-line react-hooks/exhaustive-deps

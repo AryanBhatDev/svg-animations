@@ -250,7 +250,14 @@
   height: auto;
   /* A new pick arrives in 120ms (opacity only, so reduced motion keeps it),
      just before it plays. */
-  animation: l-appear 120ms var(--ease-out-quint) both;
+  animation: l-swap 120ms var(--ease-out-quint) both;
+}
+
+/* From half opacity, so no frame shows an empty stage. */
+@keyframes l-swap {
+  from {
+    opacity: 0.5;
+  }
 }
 
 /* The catalog's own line for the motion on show. */

@@ -50,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* Marks that script runs, so the landing hero enters on load (app/landing.css), once: the mark is gone before any client-side return to /. */}
-        <script dangerouslySetInnerHTML={{ __html: "var d=document.documentElement;d.classList.add('m-enter');setTimeout(function(){d.classList.remove('m-enter')},2500)" }} />
+        <script dangerouslySetInnerHTML={{ __html: "var d=document.documentElement,o=function(){d.classList.remove('m-enter');removeEventListener('animationend',e,true)},e=function(v){v.target.classList&&v.target.classList.contains('hero-specs')&&o()};d.classList.add('m-enter');addEventListener('animationend',e,true);setTimeout(o,6000)" }} />
       </head>
       <body className="flex min-h-full flex-col overflow-x-clip bg-bg font-sans text-ink">
         <SiteHeader />
