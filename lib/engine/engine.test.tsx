@@ -338,7 +338,8 @@ describe("Engine: triggers", () => {
   it("mount: draws on as soon as it mounts", async () => {
     const { first } = await renderWith({ trigger: "mount" });
     await waitFor(() => expect(drawn(first)).toBeGreaterThan(0));
-    await waitFor(() => expect(drawn(first)).toBe(1), { timeout: 2000 });
+    // Fully drawn is the static shape itself: no dash pattern, not a full-length dash.
+    await waitFor(() => expect(first).not.toHaveAttribute("stroke-dasharray"), { timeout: 2000 });
   });
 
   it("loop: starts on its own and plays again each time it finishes", async () => {
@@ -374,11 +375,12 @@ describe("Engine: triggers", () => {
 
   it("ref.start() replays a one-shot trigger from the beginning", async () => {
     const { first, ref } = await renderWith({ trigger: "mount" });
-    await waitFor(() => expect(drawn(first)).toBe(1), { timeout: 2000 });
+    await waitFor(() => expect(drawn(first)).toBeGreaterThan(0));
+    await waitFor(() => expect(first).not.toHaveAttribute("stroke-dasharray"), { timeout: 2000 });
 
     act(() => ref.current!.start());
-    await waitFor(() => expect(drawn(first)).toBeLessThan(1));
-    await waitFor(() => expect(drawn(first)).toBe(1), { timeout: 2000 });
+    await waitFor(() => expect(first).toHaveAttribute("stroke-dasharray"));
+    await waitFor(() => expect(first).not.toHaveAttribute("stroke-dasharray"), { timeout: 2000 });
   });
 
   it("ref.stop() ends a loop", async () => {

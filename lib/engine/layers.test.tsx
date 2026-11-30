@@ -217,7 +217,8 @@ describe("Engine: ordering 'after' layers", () => {
     ["3 repeating layers", [{ ...turn, repeat: 1 }, { ...pop, repeat: 2 }, { ...float, repeat: 1 }]],
   ])("plays %s strictly one after the other, every loop", async (_, layers) => {
     const { shapes, start, stop } = await renderIcon("bell", { trigger: "loop", layers });
-    const cycle = layers.reduce((total, l) => total + 0.1 * (l.repeat + 1), 0);
+    // Each pass of the pop (an entrance) after the first scales out before it pops in again.
+    const cycle = layers.reduce((total, l) => total + 0.1 * (l.repeat + 1) * (l.preset === "pop" ? 2 : 1), 0);
 
     start();
     const readings = await sample(() => playing(pose(shapes[0])), cycle * 2.5 * 1000);
@@ -262,21 +263,36 @@ describe("Engine: repeat cycles", () => {
   }
 
   /**
-   * Counts the times the icon started drawing again, checking each one: the
-   * whole icon had just finished (every part fully drawn in the reading
-   * before) and every part starts over together (no part snaps back alone).
+   * Counts the passes that drew the icon on, checking each one: a pass only
+   * starts from an empty icon, and the icon only starts to empty once every
+   * part is fully drawn (no part starts over while the others are still
+   * drawing). Between passes it undraws, so it never jumps from drawn to empty.
    */
-  function cycleStarts(readings: number[][]) {
-    let starts = 0;
+  function drawPasses(readings: number[][]) {
+    const all = (parts: number[], value: number) => parts.every((v) => v === value);
+    // A pass starts from nothing, at once: start() hides every stroke.
+    expect(all(readings[0], 0)).toBe(true);
+    let phase: "drawing" | "undrawing" = "undrawing";
+    let passes = 0;
     readings.forEach((parts, i) => {
       if (i === 0) return;
-      const dropped = parts.map((value, part) => value < readings[i - 1][part] - 0.05);
-      if (!dropped.some(Boolean)) return;
-      expect(readings[i - 1]).toEqual(parts.map(() => 1));
-      expect(dropped).toEqual(parts.map(() => true));
-      starts += 1;
+      const before = readings[i - 1];
+      const down = parts.some((v, p) => v < before[p]);
+      const up = parts.some((v, p) => v > before[p]);
+      expect(down && up).toBe(false);
+      if (up && phase === "undrawing") {
+        expect(all(before, 0)).toBe(true);
+        phase = "drawing";
+        passes += 1;
+      }
+      if (down) {
+        // Every part falls a little at a time: an undraw, never a jump to empty.
+        parts.forEach((v, p) => expect(before[p] - v).toBeLessThan(0.5));
+        if (phase === "drawing") expect(all(before, 1)).toBe(true);
+        phase = "undrawing";
+      }
     });
-    return starts;
+    return passes;
   }
 
   // A staggered draw of database's three parts: the last part starts 0.2s
@@ -295,13 +311,13 @@ describe("Engine: repeat cycles", () => {
       expect(shapes).toHaveLength(3);
 
       start();
-      const readings = await sample(() => shapes.map(drawn), 1100);
+      // A pass draws for 0.35s; each one after the first undraws for 0.35s first.
+      const readings = await sample(() => shapes.map(drawn), 2200);
       stop();
 
-      // The first pass starts from the drawn icon at rest, then each repeat.
       // A repeat count of 2 plays exactly three passes; the others keep going.
-      if (config.layers[0].repeat === 2) expect(cycleStarts(readings)).toBe(3);
-      else expect(cycleStarts(readings)).toBeGreaterThanOrEqual(3);
+      if (config.layers[0].repeat === 2) expect(drawPasses(readings)).toBe(3);
+      else expect(drawPasses(readings)).toBeGreaterThanOrEqual(3);
     },
   );
 });

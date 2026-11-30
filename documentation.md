@@ -281,7 +281,7 @@ flowchart LR
 
 | Preset | Acts on | Keyframes |
 |---|---|---|
-| draw | shapes | `pathLength [0,1]`, `pathSpacing [2,2]`, `opacity [0,1]` with `lead: { opacity: 0.25 }` |
+| draw | shapes | `progress [0,1]` (drawn by the runtime, see below), `opacity [0,1]` with `lead: { opacity: 0.25 }` |
 | fade | shapes | `opacity [0,1]` |
 | rotate | group | `rotate [0,360]` |
 | pop | group | `scale [0,1]` |
@@ -295,9 +295,15 @@ Distances are in viewBox units. An unknown preset falls back to `draw`.
 
 **Draw-on closes cleanly (round 4, ticket #27).** Motion draws with a dash pattern (`pathLength="1"`, `stroke-dasharray`, sometimes `stroke-dashoffset`) and used to leave it applied after the draw. A closed shape (a rounded rect, a circle, a closed path) then rested as one open dash whose two round caps met in a bump at the seam (`align-horizontal-space-around` showed it). The runtime's `settle()` now strips those attributes and the inline opacity from every shape once its draw or fade pass finishes, when a run starts (instead of snapping shapes to a dashed "rest"), and when reduced motion completes a running animation. A finished icon is attribute-for-attribute Lucide's static markup. This applies to every draw and fade layer, to the Custom draw-on fallback and to every exported component, since they all run the same runtime.
 
+**Draw-on is one stroke on every play, and lands on the static frame (round 5).** The owner saw icons break into "very small beads" on hover and then snap back whole. Frame sampling on the live editor showed why: Motion's SVG effect writes `pathLength="1"` only when a path value is first registered on an element, and `settle()` removed that attribute after the first play, so from the second play on Motion wrote `stroke-dasharray: 0.3 2` in user units. That is a dash 0.3 units long every 2.3 units, round-capped: beads, which then snapped to the whole stroke when `settle()` ran. Chromium also starts the dash pattern over at every subpath, so a path of several subpaths (`bitcoin`, `captions`, `banknote`…) drew them all at once. The runtime now draws the stroke itself (`drawStroke`, `trace`):
+
+- Motion animates a plain number, the drawn share `progress`, and the shape's opacity lead. The dash is written every frame from scratch in the stroke's own units (`getTotalLength()`): one dash, a gap longer than the stroke, the stroke hidden while nothing is drawn. Nothing an earlier play leaves on the element can change the next play, and `pathLength` is never set.
+- A path of several subpaths is hidden while it draws, and two stand-ins (`data-stroke-piece`, skipped by the shape selector) draw it as one pen stroke: one holds the subpaths already drawn, written exactly as in the path, the other the subpath being drawn. At progress 1 the first stand-in is the path itself, pixel for pixel, and `settle()` swaps the path back.
+- At progress 1 the dash comes off in that same frame, so the last frame of a draw is the static icon (measured: 0 px different). Springs end within `restDelta: 0.0005` of rest (Motion's default, 0.005, made a pulse jump from 0.4% large to rest in its last frame).
+
 **Round-3 changes (ticket #17) and why.** The owner reported that some animations "weren't working really well". All nine presets were reviewed frame by frame across the seven element types, and four were changed:
 
-- **draw.** Motion's `pathLength` writes `stroke-dasharray: p (1-p)`. The next dash then starts exactly at the stroke's far end, and a round line cap shows it as a dot at point B before the line gets there. `pathSpacing: [2, 2]` makes the gap longer than the stroke, so nothing appears at B. Opacity starts at 0, so zero-length dashes and dot paths such as `M12 17h.01` are hidden at the start. It then reaches full strength in the first quarter (`lead`, always eased out), so the line draws on rather than fading in.
+- **draw.** Motion's `pathLength` writes `stroke-dasharray: p (1-p)`. The next dash then starts exactly at the stroke's far end, and a round line cap shows it as a dot at point B before the line gets there. The gap is now longer than the stroke (round 5's own dash pattern keeps this), so nothing appears at B. Opacity starts at 0, so zero-length dashes and dot paths such as `M12 17h.01` are hidden at the start. It then reaches full strength in the first quarter (`lead`, always eased out), so the line draws on rather than fading in.
 - **shake and wiggle** now pass through rest between swings. On tweens, `swingEase()` gives each leg its own easing: legs back to rest play the layer's curve reversed (`[1-x2, 1-y2, 1-x1, 1-y1]`), so the motion is fastest through the middle, like a pendulum.
 - **bounce** keeps its keyframes. Only its tween return leg changed: the fall now speeds up into the floor instead of easing into it.
 - **rotate, pop, pulse, float and fade** were unchanged.
@@ -308,7 +314,7 @@ Distances are in viewBox units. An unknown preset falls back to `draw`.
 
 `LayerGroups` wraps the shapes in **one `<g data-layer={i}>` per layer**, layer 0 outermost. Every layer gets a group, not only transform layers, so shapes don't remount when a preset changes. A transform layer that targets parts also wraps each shape in `<g data-part={i}>`.
 
-- `draw` and `fade` animate the shape elements themselves (pathLength and opacity).
+- `draw` and `fade` animate the shape elements themselves (the dash pattern and opacity).
 - Transform presets **never** animate a shape. With `whole` they move `[data-layer=i]`. With `parts` they move every `[data-part=i]`, staggered by `delay + i * stagger`.
 - Because each layer has its own element, stacked transforms compose. A parts-rotate on top of a whole-pulse works.
 - **Centred pivot.** Every group has `transformBox: fill-box; transformOrigin: center`. Motion otherwise leaves an SVG element's origin at its top-left corner, which pushes pulses and wiggles out past the edges.
@@ -340,7 +346,11 @@ type ChoreographyTrack = { part; duration; delay?; ease?; times? } & (
   - **Turns** (`turn`, ticket #28; a track either turns or rotates a part, never both, which the type enforces) spin a part in whole turns (`[0, 1]`, or `[0, 1.03, 1]` for an overshoot). Intensity never scales them (a wheel goes round once at any intensity). The last value must be a whole number, and once the track finishes the part is snapped back to 0°, the same frame, so the end-frame rule holds.
   - Moves are tweens with the track's easing (per leg if it gives an array), or a sine in-out per leg like a pendulum.
   - Draw tracks reuse the draw preset (opacity lead, long dash gap) with the track's easing, or the default draw ease, and settle each shape when it finishes.
-- **Loop.** With `loop` (or the `loop` trigger) it rests on the static frame for a beat (`REST_BEAT`, 0.6 s divided by speed), then starts over, until `stop()` or a new `start()`.
+- **Loop.** A loop is seamless: each cycle's last frame is the next one's first (round 5).
+  - With `loop` (or the `loop` trigger) it rests on the static frame for a beat (`REST_BEAT`, 0.6 s divided by speed), then plays again, until `stop()` or a new `start()`. Every cycle ends on the static frame, so the rest is a hold, not a jump.
+  - A choreography that only turns its parts (one step of `turn: [0, n]` tracks, like `settings`) spins on instead: linear, `repeat: Infinity`, no rest, whole turns, so it never stops or winds up again. A new `start()` (a re-hover, a new speed) turns on from the current angle.
+  - Draw tracks don't wipe the drawn icon at the start of the next cycle: their shapes undraw first, the draw played backwards (last shape first), then draw again.
+- **Entrances in Normal loops and repeats.** The same rule in the layer player: an entrance preset (`draw`, `fade`, `pop`, marked `enters`) leaves the way it came in, played backwards (`playPass(…, exit)`), before each pass after the first and before every pass of a looping cycle after the first, instead of jumping from shown to hidden.
 - **End frame.** Every keyframe track starts and ends at rest, so a finished run leaves every part group with `transform: none` and every shape exactly static.
 - **Reduced motion.** Same as layers: `start()` does nothing and the icon stays static.
 

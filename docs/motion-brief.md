@@ -33,8 +33,10 @@ open to the owner's taste check at `/dev/custom-preview`.
    a press. Volume reads as kept: wider when shorter.
 3. **Anticipation and follow-through** for anything that goes somewhere: draw
    back, go, overshoot a little, settle.
-4. **Short.** 400–900 ms at speed 1 (tested). Loops rest on the static frame
-   between cycles (the Engine's rest beat, 0.6 s at speed 1).
+4. **Short.** 400–900 ms at speed 1 (tested). Loops are seamless: they rest
+   on the static frame between cycles (the Engine's rest beat, 0.6 s at
+   speed 1); a choreography that only turns spins on at an even speed with
+   no rest; a draw undraws before it draws again, never wiping to empty.
 5. **Ends on the static frame.** Every track's keyframes start and end at
    rest (0, or 1 for a scale). A `turn` ends on a whole turn, and the part is
    put back at 0° (the same frame). Draws strip their dash pattern (tested on
