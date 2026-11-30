@@ -409,6 +409,14 @@
     }
   }
 
+  /* Square, icon-only buttons (the editor sidebar's list/grid switch). */
+  .segmented-icon > button {
+    display: grid;
+    width: 2.25rem;
+    place-items: center;
+    padding-inline: 0;
+  }
+
   /* ------------------------------------------------------------- fields */
   .field {
     height: 2.75rem;

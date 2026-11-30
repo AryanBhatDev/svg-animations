@@ -11,8 +11,9 @@ export type SegmentedOption<T extends string> = {
 /**
  * The site's switch group (`.segmented`): a labelled group of toggle buttons,
  * the chosen one `aria-pressed`. `plain` drops the frame, for a switch that
- * sits in a bar (`.segmented-plain`, e.g. a code frame's package managers);
- * `compact` tightens the buttons for a toolbar (`.segmented-compact`).
+ * sits in a bar (`.segmented-plain`, e.g. a code frame's package managers).
+ * `size` picks the buttons: "compact" for a toolbar (`.segmented-compact`),
+ * "icon" for square icon-only buttons (`.segmented-icon`; give each a `name`).
  */
 export function Segmented<T extends string>({
   label,
@@ -20,7 +21,7 @@ export function Segmented<T extends string>({
   value,
   onChange,
   plain = false,
-  compact = false,
+  size = "default",
   className = "",
 }: {
   label: string;
@@ -28,11 +29,11 @@ export function Segmented<T extends string>({
   value: T;
   onChange: (value: T) => void;
   plain?: boolean;
-  compact?: boolean;
+  size?: "default" | "compact" | "icon";
   className?: string;
 }) {
   return (
-    <div role="group" aria-label={label} className={`segmented ${plain ? "segmented-plain" : ""} ${compact ? "segmented-compact" : ""} ${className}`}>
+    <div role="group" aria-label={label} className={`segmented ${plain ? "segmented-plain" : ""} ${size === "default" ? "" : `segmented-${size}`} ${className}`}>
       {options.map((option) => (
         <button
           key={option.value}

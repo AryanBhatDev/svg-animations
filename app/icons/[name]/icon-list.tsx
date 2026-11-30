@@ -10,11 +10,12 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
+import { Segmented, type SegmentedOption } from "@/components/site/segmented";
 import { StaticIcon } from "@/components/site/static-icon";
 import type { IconNode } from "@/lib/engine";
 import { createIconSearch, type SearchableIcon } from "@/lib/icon-search";
+import { createStoredPreference } from "@/lib/stored-preference";
 import { editorHref } from "@/lib/url-state";
 import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 
@@ -26,38 +27,15 @@ type View = "list" | "grid";
 let savedQuery = "";
 const savedScrollTop: Record<View, number | null> = { list: null, grid: null };
 
-// The view is a visitor preference, remembered across visits. Storage can be
-// missing or throw (a private window, blocked site data): memory then.
-const VIEW_KEY = "quiver:icon-list-view";
-let view: View | null = null;
-const viewListeners = new Set<() => void>();
+// The view is a visitor preference, remembered across visits.
+const viewPreference = createStoredPreference<View>("quiver:icon-list-view", ["list", "grid"], "list");
+const setView = viewPreference.set;
+const useView = viewPreference.use;
 
-function getView(): View {
-  if (view) return view;
-  try {
-    view = localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "list";
-  } catch {
-    view = "list";
-  }
-  return view;
-}
-
-function setView(next: View) {
-  view = next;
-  try {
-    localStorage.setItem(VIEW_KEY, next);
-  } catch {}
-  viewListeners.forEach((listener) => listener());
-}
-
-function subscribeView(listener: () => void) {
-  viewListeners.add(listener);
-  return () => viewListeners.delete(listener);
-}
-
-function useView() {
-  return useSyncExternalStore(subscribeView, getView, () => "list" as const);
-}
+const VIEW_OPTIONS: SegmentedOption<View>[] = [
+  { value: "list", name: "List view", label: <List aria-hidden="true" className="size-4" /> },
+  { value: "grid", name: "Grid view", label: <LayoutGrid aria-hidden="true" className="size-4" /> },
+];
 
 /** Loads a client chunk once per visit and hands its value to every mount. */
 function lazyChunk<T>(load: () => Promise<T>) {
@@ -292,28 +270,16 @@ export function IconList({
                 ? `${results.length.toLocaleString("en")} found`
                 : `${icons.length.toLocaleString("en")} icons`}
           </p>
-          <div role="group" aria-label="View" className="segmented">
-            {(
-              [
-                ["list", "List view", List],
-                ["grid", "Grid view", LayoutGrid],
-              ] as const
-            ).map(([value, label, Icon]) => (
-              <button
-                key={value}
-                type="button"
-                aria-label={label}
-                aria-pressed={view === value}
-                onClick={() => {
-                  hideTip();
-                  setView(value);
-                }}
-                className="grid w-9 place-items-center px-0"
-              >
-                <Icon aria-hidden="true" className="size-4" />
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="View"
+            size="icon"
+            options={VIEW_OPTIONS}
+            value={view}
+            onChange={(value) => {
+              hideTip();
+              setView(value);
+            }}
+          />
         </div>
         <label className="relative block">
           <span className="sr-only">Search icons</span>
