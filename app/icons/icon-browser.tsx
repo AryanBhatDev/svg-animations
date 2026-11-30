@@ -217,7 +217,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col-reverse gap-0.5">
       <dt className="text-label text-muted">{label}</dt>
-      <dd className="text-2xl font-semibold tracking-tight tabular-nums">{value}</dd>
+      <dd className="text-h3 tabular-nums">{value}</dd>
     </div>
   );
 }
