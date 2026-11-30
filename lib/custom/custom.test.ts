@@ -4,7 +4,7 @@ import { type Choreography, RANGES } from "@/lib/config";
 import { CUSTOM_TUNING, customConfig, fallbackFor, isHandMade, WHOLE_ICON } from "@/lib/custom";
 import { EASE, HAND_MADE } from "@/lib/custom/hand-made";
 import { ENGINE_DEFAULTS } from "@/lib/engine/runtime";
-import { type CubicBezier, generateComponent } from "@/lib/engine";
+import { generateComponent } from "@/lib/engine";
 import { compileComponent } from "@/test/compile-component";
 import { overflow, shapePoints, shapesByPart } from "@/test/outline";
 import { typecheck } from "@/test/typecheck";

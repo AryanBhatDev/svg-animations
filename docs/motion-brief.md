@@ -66,21 +66,24 @@ open to the owner's taste check at `/dev/custom-preview`.
    the corner, a trash lid at the top edge) doesn't fly or lift; it gets a
    motion that fits, or waits for a later batch.
 9. **Off icons** (`*-off`) are the thing stopped: they never take their
-   family's motion; they draw on.
+   family's motion; they take the whole-icon fallback.
 
 ## Tiers
 
 1. **Hand-made**: designed part by part, with its reasoning written down
    (`lib/custom/hand-made.ts` for the built ones; the catalog for every
    planned one).
-2. **Family rules**: name globs that reuse a hand-made model (`bell-*` ring,
-   `arrow-*` nudge their own way, `battery-*` fill, `loader-*` spin, …).
-   Applying them is a later ticket; the catalog lists them now.
-3. **Fallback**: the draw-on (the fixed one, with no seam on closed shapes).
-   The Engine also has two whole-icon fallbacks that draw nothing
-   (`WHOLE_ICON` in `lib/custom`): `press` (pressed in a little and let go)
-   and `tilt` (tipped a few degrees and settled). Both fit every Lucide icon;
-   which one replaces the draw-on is the catalog's call.
+2. **Family rules** (`lib/custom/families.ts`): name globs, each with one
+   motion designed on a model icon, that read every matching icon's own
+   shapes to find the actor, the stage, the pivot and the direction
+   (`*-to-line` travels to its line and stops short, `arrow-*` nudge their own
+   way, `*-cog` turn one tooth, `*-check` write the mark, `*-plus` pop, …).
+   A rule that cannot read an icon passes it to the next rule or the fallback.
+3. **Fallback**: a whole-icon motion that draws nothing (`WHOLE_ICON` in
+   `lib/custom`): `press` (pressed in a little and let go) for flat things (a
+   frame, a panel, a glyph), `tilt` (tipped a few degrees and settled) for
+   objects. `fallbackFor(name)` picks. No icon draws its parts on one after
+   another; a draw is only ever a mark being made (a check).
 
 The catalog (`lib/custom/custom-catalog.json`) lists every icon with its
 tier, one-line motion, moving parts and why.

@@ -304,7 +304,8 @@ function along(dir: Point, values: number[]): Keyframes {
 }
 
 /** A moving group of shapes and the way it goes. */
-type Mover = { shapes: Shape[]; dir: Point };
+/** `alone`: a head moving off its shaft (move, move-horizontal); it must never draw back into the shaft. */
+type Mover = { shapes: Shape[]; dir: Point; alone?: boolean };
 
 type Travel = "nudge" | "dart" | "reach" | "leave" | "drop" | "lift";
 
@@ -392,7 +393,7 @@ function pointers(shapes: Shape[], dir?: Point): Mover[] {
       // Each head alone; a head's wing drawn with the shaft takes the shaft along, so it only moves if its own.
       for (const head of heads) {
         if (head.shapes.some((s) => heads.some((other) => other !== head && other.shapes.includes(s)))) continue;
-        movers.push({ shapes: head.shapes, dir: head.dir });
+        movers.push({ shapes: head.shapes, dir: head.dir, alone: true });
       }
     }
   }
@@ -561,7 +562,8 @@ function arrowRule(icon: Icon): Design | undefined {
     // A block arrow (one outline, no separate head): the largest shape is the arrow; a dash behind it holds.
     movers = [{ shapes: [icon.largest()], dir }];
   }
-  return travel(icon, movers, "nudge", 2);
+  // Heads pushing out off a shaft only go out (a draw-back would pull them into it).
+  return travel(icon, movers, movers.some((m) => m.alone) ? "dart" : "nudge", 2);
 }
 
 /** Chevrons: each chevron nudges its own way, the front one first; a frame or dots hold. */
@@ -880,7 +882,7 @@ function crossRule(kind: "plus" | "x") {
     const alone = cross.length === icon.shapes.length;
     const framed = centred && frameOf(icon) && icon.shapes.length === cross.length + 1;
     if (alone || framed) {
-      return single(cross, centre, { keyframes: { turn: [0, 0.25] }, duration: 0.5, ease: OUT }, { symmetry: 4 });
+      return single(cross, centre, { keyframes: { turn: [0, 0.25] }, duration: 0.5, ease: IN_OUT }, { symmetry: 4 });
     }
     return single(cross, centre, POP);
   };

@@ -37,9 +37,12 @@ describe("registry item", () => {
   it("returns the icon's Custom component when there are no params, and the file type-checks", async () => {
     for (const name of ["bell", "alarm-clock-check"]) {
       const content = (await registryItem(name, new URLSearchParams()))!.files[0].content!;
-      expect(content).toBe(await generateComponent({ name, nodes: getIcon(name)!.nodes, config: customConfig(name) }));
+      const { nodes } = getIcon(name)!;
+      expect(content).toBe(await generateComponent({ name, nodes, config: customConfig(name, nodes) }));
       expect(typecheck(content)).toEqual([]);
     }
+    // A family icon ships its family's motion (alarm-clock-check rattles like the alarm clock).
+    expect((await registryItem("alarm-clock-check", new URLSearchParams()))!.files[0].content).toContain("rotate:");
   });
 
   it("exports a tuned Custom link with its tuning", async () => {

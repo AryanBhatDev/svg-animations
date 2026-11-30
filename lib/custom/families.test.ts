@@ -237,7 +237,7 @@ describe.each(family.map((icon) => [icon.name, icon.resolved!.family.id] as cons
   const symmetric = Object.entries(choreography.parts).filter(([, part]) => part.symmetry);
   if (symmetric.length) {
     it("turns by a step it looks the same after (its symmetry), so a loop never jumps", () => {
-      for (const [part, { pivot = [12, 12], symmetry }] of symmetric) {
+      for (const [part, { pivot = [12, 12] as [number, number], symmetry }] of symmetric) {
         const points = byPart[part].flatMap((i) => shapePoints(nodes[i]));
         expect(asymmetry(points, pivot, symmetry!)).toBeLessThan(0.15);
       }
