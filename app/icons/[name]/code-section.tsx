@@ -76,7 +76,7 @@ export function CodeSection({ name, nodes, config }: { name: string; nodes: Icon
   }
 
   return (
-    <section aria-label="Code" className="flex flex-col gap-14 px-3 pt-10 pb-16 sm:px-4 lg:pt-12">
+    <section aria-label="Code" className="flex flex-col gap-14 px-(--gut) pt-10 pb-16 lg:px-4 lg:pt-12">
       <div>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-line">
           <h2 className="pb-3 text-h2">Installation</h2>

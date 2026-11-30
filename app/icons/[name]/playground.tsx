@@ -100,7 +100,7 @@ export function Playground({
   const shownScale = Math.round(scale * 10) / 10;
 
   return (
-    <section aria-label="Playground" className="flex min-w-0 flex-1 flex-col gap-3 p-3 sm:p-4">
+    <section aria-label="Playground" className="flex min-w-0 flex-1 flex-col gap-3 px-(--gut) py-4 lg:p-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h1 className="mr-auto truncate font-mono text-sm text-ink">{name}</h1>
         {tools}
