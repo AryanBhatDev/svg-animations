@@ -293,3 +293,39 @@ test("the panel has no versions UI", async ({ page }) => {
   await expect(page.getByRole("listbox", { name: "Versions" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Versions" })).toHaveCount(0);
 });
+
+test("at the largest zoom a big icon is never cropped, even as pop and pulse overshoot", async ({ page }) => {
+  // Looping on a full-bounce spring: the most a pop or pulse carries the icon past its box.
+  const pop = "pop_whole_0_together_0_inf_0_s_1_0.6";
+  const pulse = "pulse_whole_0_together_0_inf_0_s_1_0.6";
+  await page.goto(`/icons/bell?trigger=loop&size=256&layer=${pop}&layer=${pulse}`);
+  await page.getByRole("group", { name: "Preview zoom" }).getByRole("button", { name: "4×" }).click();
+  const icon = page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell" });
+  await expect(icon).toBeVisible();
+
+  // Every frame for a second and a half, the drawn shapes stay inside the
+  // stage that clips them (the zoom wrapper's parent).
+  const overflow = await icon.evaluate(async (svg) => {
+    const stage = svg.parentElement!.parentElement!.getBoundingClientRect();
+    let worst = -Infinity;
+    const until = performance.now() + 1500;
+    while (performance.now() < until) {
+      await new Promise(requestAnimationFrame);
+      for (const shape of svg.querySelectorAll("path, circle, rect, line, polyline, polygon, ellipse")) {
+        const box = shape.getBoundingClientRect();
+        if (!box.width && !box.height) continue;
+        worst = Math.max(
+          worst,
+          stage.left - box.left,
+          stage.top - box.top,
+          box.right - stage.right,
+          box.bottom - stage.bottom,
+        );
+      }
+    }
+    return worst;
+  });
+  expect(overflow).toBeLessThanOrEqual(0);
+  // The caption says the zoom was held back rather than claiming 4×.
+  await expect(page.getByText(/4× would crop/)).toBeVisible();
+});
