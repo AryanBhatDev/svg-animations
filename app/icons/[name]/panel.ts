@@ -23,26 +23,27 @@ type Slider = [number, number, number, number];
  */
 const slider = (value: number, { min, max, step }: Required<Range>): Slider => [value, min, max, step];
 
-/** The swatch shown when the colour is `currentColor`, until one is picked. */
+/** The swatch shown while "Use Custom Color" is off, until one is picked. */
 const FALLBACK_SWATCH = "#10b981";
 
 /**
  * DialKit treats only real colour strings as colour controls (`currentColor`
- * would become a text field), so `currentColor` is a toggle beside a swatch.
+ * would become a text field), so the colour is a "Use Custom Color" toggle
+ * beside a swatch: on uses the swatch, off uses `currentColor`.
  * Both tabs map a config colour to that pair, and back, through these.
  */
 function colourToPanel(color: string) {
   const hasCustomColour = color !== "currentColor";
   return {
     /** For the controls: the swatch needs a real colour even while it is off. */
-    controls: { useCurrentColor: !hasCustomColour, color: hasCustomColour ? color : FALLBACK_SWATCH },
+    controls: { useCustomColor: hasCustomColour, color: hasCustomColour ? color : FALLBACK_SWATCH },
     /** For `setValues`: the swatch keeps its last pick while the colour is `currentColor`. */
-    values: { useCurrentColor: !hasCustomColour, ...(hasCustomColour && { color }) },
+    values: { useCustomColor: hasCustomColour, ...(hasCustomColour && { color }) },
   };
 }
 
-function colourFromPanel({ useCurrentColor, color }: { useCurrentColor: boolean; color: string }): string {
-  return useCurrentColor ? "currentColor" : color;
+function colourFromPanel({ useCustomColor, color }: { useCustomColor: boolean; color: string }): string {
+  return useCustomColor ? color : "currentColor";
 }
 
 export function panelConfig(style: IconStyle) {
@@ -61,7 +62,7 @@ export type PanelValues = {
     size: number;
     strokeWidth: number;
     absoluteStrokeWidth: boolean;
-    useCurrentColor: boolean;
+    useCustomColor: boolean;
     color: string;
   };
 };
@@ -348,7 +349,7 @@ export type CustomPanelValues = {
   speed: number;
   intensity: number;
   loop: boolean;
-  Colour: { useCurrentColor: boolean; color: string };
+  Colour: { useCustomColor: boolean; color: string };
 };
 
 /** The Custom tab's config: the icon's Custom default with the panel's tuning. */
