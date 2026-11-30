@@ -5,15 +5,17 @@ import { act, cleanup, render } from "@testing-library/react";
 import { createRef, type ComponentType, type Ref } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getIcon } from "@/lib/catalog";
-import { customConfig } from "@/lib/custom";
+import { type Choreography } from "@/lib/config";
+import { customConfig, WHOLE_ICON } from "@/lib/custom";
 import { HAND_MADE } from "@/lib/custom/hand-made";
 import { type AnimatedIconHandle, generateComponent } from "@/lib/engine";
 import { compileComponent } from "@/test/compile-component";
 
-async function renderIcon(name: string, speed = 3) {
+async function renderIcon(name: string, speed = 3, choreography?: Choreography) {
   const icon = getIcon(name)!;
   const base = customConfig(name);
-  const config = { ...base, trigger: "manual" as const, custom: { ...base.custom!, speed } };
+  const custom = { ...base.custom!, speed, ...(choreography && { choreography }) };
+  const config = { ...base, trigger: "manual" as const, custom };
   const { exports } = compileComponent(await generateComponent({ name, nodes: icon.nodes, config }));
   // The component, beside its exported config (`<Name>Config`).
   const [, Icon] = Object.entries(exports).find(([key]) => !key.endsWith("Config")) as [
@@ -71,5 +73,24 @@ describe.each(Object.keys(HAND_MADE))("%s, played", (name) => {
       expect(moving(svg, shapes)).toBe(false);
       await wait(10);
     }
+  });
+});
+
+describe.each(Object.keys(WHOLE_ICON) as (keyof typeof WHOLE_ICON)[])("the whole-icon %s, played", (fallback) => {
+  it.each(["rocket", "a-arrow-down", "settings"])("moves %s as one piece, then rests on the exact static frame", async (name) => {
+    const { icon, svg, shapes, start } = await renderIcon(name, 1, WHOLE_ICON[fallback]);
+
+    start();
+    let moved = false;
+    for (let t = 0; t < 900; t += 10) {
+      moved ||= moving(svg, shapes);
+      // Never drawn: every shape is whole on every frame.
+      expect(shapes.some((s) => s.hasAttribute("stroke-dasharray"))).toBe(false);
+      await wait(10);
+    }
+
+    expect(moved).toBe(true);
+    expect(moving(svg, shapes)).toBe(false);
+    shapes.forEach((shape, i) => expect(attrsOf(shape)).toEqual(icon.nodes[i][1]));
   });
 });

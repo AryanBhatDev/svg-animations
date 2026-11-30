@@ -17,7 +17,7 @@ open to the owner's taste check at `/dev/custom-preview`.
 **Exit:** the exact static frame, every time: transforms back at rest, dash patterns removed.
 **Origin:** each part moves about a pivot that is physically true: a bell from its crown, a flame from its base, a hand from its wrist, a ball on the floor. Never the box's centre by default.
 **Easing · Duration:** 400–900 ms per hover play at speed 1. Swings use a pendulum's sine in-out; impulses a steep ease-out (`0.16, 1, 0.3, 1`); falls an ease-in into the impact; settles an ease-out. No linear except where speed is truly constant. **assumed**
-**Interrupt:** a new play restarts from the static frame (the Engine resets every part first), so a re-hover never jumps from a half-finished pose.
+**Interrupt:** a play under way plays on to its end: a re-hover, a click or a new `start()` never restarts it, so no part ever jumps to rest in one frame. Hovering out does nothing. A change of trigger or config lets the current play or cycle finish; a spin that should stop brakes to its next resting pose (the next step of its symmetry) and stops there.
 **Reduced motion:** the icon stays static (it is already its final frame). The motion only ever decorates meaning the static icon already shows, so nothing is lost.
 **Stack:** the Engine's choreography (Motion `animate()` on part groups and shapes); the same source for the live preview, copied code and the registry.
 
@@ -36,14 +36,24 @@ open to the owner's taste check at `/dev/custom-preview`.
 4. **Short.** 400–900 ms at speed 1 (tested). Loops are seamless: they rest
    on the static frame between cycles (the Engine's rest beat, 0.6 s at
    speed 1); a choreography that only turns spins on at an even speed with
-   no rest; a draw undraws before it draws again, never wiping to empty.
+   no rest (a symmetry step too: a gear stepping one tooth spins on, one
+   tooth per cycle's length); a draw undraws before it draws again, never
+   wiping to empty.
 5. **Ends on the static frame.** Every track's keyframes start and end at
-   rest (0, or 1 for a scale). A `turn` ends on a whole turn, and the part is
-   put back at 0° (the same frame). Draws strip their dash pattern (tested on
-   the generated component).
+   rest (0, or 1 for a scale). A `turn` ends on a whole turn, or on a step of
+   the part's declared rotational `symmetry` (a six-toothed gear: `symmetry:
+   6`, `turn: [0, 1 / 6]`; the symmetry is tested against the real outline),
+   and the part is put back at 0° (the same frame). A turn may carry `x`, `y`
+   and `scale` on the same track: shrink a part a little while it turns
+   rather than let its corners sweep out of the box. Draws strip their dash
+   pattern (tested on the generated component).
+   Draw a stroke the way a hand draws it: when the path is written the other
+   way round (`check` starts at its long arm), set `from: "end"` on the draw
+   track and it draws from its last point back to its first.
 6. **Intensity limits.** Intensity scales amplitude (angles, distances, how far
-   a scale strays from 1), never order or timing, and never a whole turn (a
-   wheel goes round once at any intensity). Each choreography's
+   a scale strays from 1), never order or timing, and never a turn (a
+   wheel goes round once at any intensity), nor anything on a track that
+   turns (its shrink is sized to the turn). Each choreography's
    `maxIntensity` is the highest value at which no part's stroke (default
    width, scaled with the part) leaves the 24×24 box, measured against the
    icon's real outline, capped at the slider's top (2), and never so high a
@@ -67,6 +77,10 @@ open to the owner's taste check at `/dev/custom-preview`.
    `arrow-*` nudge their own way, `battery-*` fill, `loader-*` spin, …).
    Applying them is a later ticket; the catalog lists them now.
 3. **Fallback**: the draw-on (the fixed one, with no seam on closed shapes).
+   The Engine also has two whole-icon fallbacks that draw nothing
+   (`WHOLE_ICON` in `lib/custom`): `press` (pressed in a little and let go)
+   and `tilt` (tipped a few degrees and settled). Both fit every Lucide icon;
+   which one replaces the draw-on is the catalog's call.
 
 The catalog (`lib/custom/custom-catalog.json`) lists every icon with its
 tier, one-line motion, moving parts and why.

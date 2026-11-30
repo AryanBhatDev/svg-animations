@@ -272,7 +272,7 @@ flowchart LR
 ### The component contract (exported and live)
 
 - **Props:** `config` (an override: `style` and `custom` merged key by key, `layers` replaced, `custom: null` turns the Custom animation off so the layers play), `size`, `color`, `strokeWidth`, `absoluteStrokeWidth` (these win over `config.style`), `ignoreReducedMotion`, and any other SVG/Motion prop, which is passed through to `<svg>`.
-- **Ref:** `{ start(), stop() }`. `start()` always stops first, then plays from the beginning. `stop()` halts where it is and ends a loop.
+- **Ref:** `{ start(), stop() }`. With layers, `start()` always stops first, then plays from the beginning. A Custom animation already playing plays on instead (round 5): `start()` never cuts it off and sends its parts back to rest. `stop()` halts where it is and ends a loop.
 - **SVG defaults:** Lucide's `viewBox="0 0 24 24"`, `fill="none"`, round caps and joins, and `overflow="visible"`. Absolute stroke width is `strokeWidth * 24 / size`.
 
 ### Presets
@@ -328,27 +328,30 @@ A `Choreography` (types in the runtime, so they ship in every Custom component) 
 
 ```ts
 type Choreography = {
-  parts: Record<string, { shapes?: number[]; pivot?: [x, y] }>; // shapes by index; none = every shape
+  parts: Record<string, { shapes?: number[]; pivot?: [x, y]; symmetry?: number }>; // shapes by index; none = every shape
   steps: ChoreographyTrack[][];  // in order; a step's tracks play together
   maxIntensity: number;          // most intensity can scale before a part leaves the 24×24 box
 };
 type ChoreographyTrack = { part; duration; delay?; ease?; times? } & (
   | { keyframes: { rotate?, turn?, x?, y?, scale?, scaleX?, scaleY?: number[] } } // each starts and ends at rest
-  | { draw: true; stagger? }                                            // draws the part's shapes on
+  | { draw: true; stagger?; from?: "start" | "end" }                    // draws the part's shapes on
 );
 ```
 
 - **Rendering.** `LayerGroups` hands a choreography to `PartGroups`, which wraps each shape of a part that moves (one with `keyframes`) in `<g data-motion-part="<name>">`. Shapes keep Lucide's drawing order. Parts that only draw get no group.
 - **Pivots.** Motion turns and scales an SVG element about the centre of its fill box (it forces `transform-box: fill-box`, `transform-origin: 50% 50%`). So each part group also holds a guide, `<rect data-pivot fill="none" stroke="none">`, 96 units square and centred on the pivot. It paints nothing and takes no pointer events, but it makes the group's fill box centred on the pivot, which is then exactly where the part turns. The runtime's shape selector skips guides.
-- **Playback.** `start()` takes the Custom path when `config.custom` is set. It settles every shape and snaps every part group to identity, then plays the steps in order: each step's tracks start together (each after its own `delay`) and the next step waits for all of them.
+- **Playback.** `start()` takes the Custom path when `config.custom` is set. It settles every shape and sets every part group to identity (they are already there: a Custom play always ends on the static frame), then plays the steps in order: each step's tracks start together (each after its own `delay`) and the next step waits for all of them.
+  - **A new start never snaps** (round 5, ticket #30). While a Custom play is under way (a spin included), a new `start()` (a re-hover, a click, a ref call, a mount or in-view trigger) is ignored: the play goes on to its end, so no part ever jumps to rest in one frame. Hovering out does nothing either. When the trigger or config changes mid-play, the play finishes as it began; whatever follows uses the new config (`latestStart`), and a loop's next cycle only starts if the config still loops. A spin that should stop (the loop turned off, the trigger no longer `loop`, a choreography that no longer only turns) brakes: it goes on at its own speed and slows evenly (`BRAKE_EASE`, a quadratic ease-out that starts at the spin's speed, at least `BRAKE_MIN` 0.25 s) to the next angle at which it looks as it does at rest (a multiple of `360 / symmetry`), then is put back at 0°. Layers keep the old rule: `start()` restarts them.
   - **Speed** divides every duration and delay. It is clamped to the slider's range (0.25 to 3), so a consumer's `config={{ custom: { speed: 0 } }}` plays at 0.25 rather than forever.
   - **Intensity** scales each keyframe's distance from rest (0, or 1 for scales; one `REST` map in the runtime), never the order or timing. It is clamped to the slider's range, `[0.25, min(2, maxIntensity)]`.
-  - **Turns** (`turn`, ticket #28; a track either turns or rotates a part, never both, which the type enforces) spin a part in whole turns (`[0, 1]`, or `[0, 1.03, 1]` for an overshoot). Intensity never scales them (a wheel goes round once at any intensity). The last value must be a whole number, and once the track finishes the part is snapped back to 0°, the same frame, so the end-frame rule holds.
+  - **Turns** (`turn`, ticket #28; a track either turns or rotates a part, never both, which the type enforces) spin a part, in turns (`[0, 1]`, or `[0, 1.03, 1]` for an overshoot). Intensity never scales them (a wheel goes round once at any intensity). The last value must be a whole number, or (round 5) a multiple of `1 / symmetry` when the part declares its rotational `symmetry` (the `settings` gear has 6 teeth: `symmetry: 6`, `turn: [0, 1 / 6]` turns it one tooth). Once the track finishes the part is put back at 0°, the same frame, so the end-frame rule holds. `lib/custom/custom.test.ts` checks each declared symmetry against the part's real outline.
+  - **Turn and scale together** (round 5). A turn combines with `x`, `y`, `scale`, `scaleX` and `scaleY` on one track, sharing its keyframe times and easing, so a part can shrink a little while it turns and keep its corners in the box (`refresh-cw`'s arrowheads leave it mid-turn otherwise). A track that turns plays as designed at any intensity: the shrink is sized to the turn, so intensity scales neither.
   - Moves are tweens with the track's easing (per leg if it gives an array), or a sine in-out per leg like a pendulum.
   - Draw tracks reuse the draw preset (opacity lead, long dash gap) with the track's easing, or the default draw ease, and settle each shape when it finishes.
+  - **Draw from the end** (`from: "end"`, round 5). The stroke draws from its last point back to its first: the dash is slid along (`stroke-dashoffset` of `drawn - length`) so it always ends where the subpath does. A path of several subpaths draws its last subpath first, and a part of several shapes its last shape first. `check` (`M20 6 9 17l-5-5`) then draws the short arm first, the way a hand writes it. The static frame is unchanged: a finished stroke has no dash pattern or offset.
 - **Loop.** A loop is seamless: each cycle's last frame is the next one's first (round 5).
   - With `loop` (or the `loop` trigger) it rests on the static frame for a beat (`REST_BEAT`, 0.6 s divided by speed), then plays again, until `stop()` or a new `start()`. Every cycle ends on the static frame, so the rest is a hold, not a jump.
-  - A choreography that only turns its parts (one step of `turn: [0, n]` tracks, like `settings`) spins on instead: linear, `repeat: Infinity`, no rest, whole turns, so it never stops or winds up again. A new `start()` (a re-hover, a new speed) turns on from the current angle.
+  - A choreography that only turns its parts (one step of `turn: [0, n]` tracks, like `settings`) spins on instead: linear at the turn's average speed (`n × 360°` per duration, so a 60° step in 0.6 s spins at 100°/s), `repeat: Infinity` over one whole turn (360° is 0°, so the repeat has no seam, whatever the symmetry), no rest, so it never stops or winds up again. A config change (a new speed) turns on from the current angle; one that ends the spin brakes it (above).
   - Draw tracks don't wipe the drawn icon at the start of the next cycle: their shapes undraw first, the draw played backwards (last shape first), then draw again.
 - **Entrances in Normal loops and repeats.** The same rule in the layer player: an entrance preset (`draw`, `fade`, `pop`, marked `enters`) leaves the way it came in, played backwards (`playPass(…, exit)`), before each pass after the first and before every pass of a looping cycle after the first, instead of jumping from shown to hidden.
 - **End frame.** Every keyframe track starts and ends at rest, so a finished run leaves every part group with `transform: none` and every shape exactly static.
@@ -362,6 +365,13 @@ type ChoreographyTrack = { part; duration; delay?; ease?; times? } & (
 - **The catalog.** `lib/custom/custom-catalog.json` is the one data file covering every icon (2,151): a row per icon with its tier and, for hand-made icons, a one-line motion, the moving parts and why. It also holds the family rules (`bell-*` ring like bell, `arrow-*`/`chevron-*`/`move-*` nudge like arrow-right, `battery-*` fill, `loader-*` spin like loader-circle, …), each with a hand-made model, name globs, motion, parts and why. A family row names its rule and a fallback row takes the shared draw-on text, so nothing is written twice. `lib/custom/catalog.ts` resolves rows (`catalogEntries`, `catalogEntry`, `familyRuleFor`); the first matching rule wins, hand-made rows win over rules, and `*-off` icons never match a rule (the thing is stopped). About 260 icons are planned hand-made, about 390 fall in a family and the rest draw on. It is a plan: only the 30 built icons play their own choreography (`built: true`); applying family rules is a later ticket. It is server-side in practice (about 130 kB).
 
 Every other icon's Custom animation is `DRAW_ON`: the whole icon draws on part after part, with the default draw layer's timing (stagger 0.08, 0.5 s, ease `[0.22, 1, 0.36, 1]`). Intensity changes nothing there. `isHandMade(name)` tells the two apart.
+
+**Whole-icon fallbacks** (round 5, ticket #30). `WHOLE_ICON` in `lib/custom` holds two choreographies that move the whole icon as one piece about its centre and draw nothing, so every shape is whole on every frame. Either can replace `DRAW_ON` as the fallback (choosing is a later ticket; `choreographyFor` still returns `DRAW_ON`):
+
+- `press`: `scale [1, 0.9, 1]`, times `[0, 0.3, 1]`, ease out both legs, 0.5 s; `maxIntensity` 2 (shrinking about the centre only draws strokes in).
+- `tilt`: `rotate [0, -5, 2, 0]`, times `[0, 0.35, 0.7, 1]`, 0.6 s; `maxIntensity` 1.2.
+
+`lib/custom/custom.test.ts` checks both against every Lucide icon's outline, at the slider's lowest intensity and at the cap: none leaves the box (or goes further out than it already is at rest). `hand-made.test.tsx` plays them and checks the exact static frame at the end.
 
 ### Sequencing and engine-owned repeat cycles (ticket #16)
 
@@ -486,7 +496,7 @@ flowchart TB
 - **Zoom.** Magnification uses CSS `zoom`, so the icon renders exactly as configured (absolute stroke included) and stays crisp. The zoom is capped so an animating icon is never cropped: the icon times `OVERSHOOT` (2, which covers a pop on a full-bounce spring peaking near 1.9×) must fit the stage's shorter side. "Fit" is that largest safe zoom (at most 16×). A fixed zoom that would crop is held back to it, and the caption says so ("Preview 2.3× (4× would crop)"). An e2e test checks 4× on a 256 px looping pop and pulse frame by frame.
 - **Stage.** A caption ("Preview N× · exports at S px") and a strip at the real sizes 16, 24 and 48.
 - **Replay** restarts the main icon and the strip icons. It is the same as the panel's Replay action.
-- **Icon keying.** The preview icon is keyed by trigger, so switching to mount, loop or in-view plays it the way a fresh mount would.
+- **Icon keying.** The preview icons are not keyed by trigger (they were until round 5): remounting snapped a looping icon to rest. The Engine's trigger effect plays a switch to mount, loop or in-view itself, and a play under way finishes (a spin brakes to its next resting pose).
 
 **Reset.** "Reset to default" in the playground and in either tab's panel calls `reset()`. It returns the editor to how the icon opens: Custom, untuned, and the Normal tab back at `defaultConfig`. It bumps `visit`, so both tabs get fresh DialKit panel ids, and it selects Custom. The playground button is `aria-disabled` while the config is already the untuned Custom one (an empty query), so focus stays put. "Reset layer N" resets one layer (layer 1 to the default layer, later layers to `NEW_LAYER`).
 

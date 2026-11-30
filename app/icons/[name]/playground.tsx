@@ -174,12 +174,13 @@ export function Playground({
         <div ref={stageRef} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
           <div style={{ zoom: scale }} className="flex">
             {/*
-              Keyed by trigger so switching to mount, loop or in-view plays it
-              as a fresh mount would. It animates under reduced motion too:
-              here the animation is the thing being tuned, and Replay is explicit.
+              Not remounted when the trigger changes: the Engine plays a switch
+              to mount, loop or in-view itself, and lets a play under way
+              finish (a spin brakes to rest) rather than snapping it to rest.
+              It animates under reduced motion too: here the animation is the
+              thing being tuned, and Replay is explicit.
             */}
             <AnimatedIcon
-              key={config.trigger}
               ref={mainIcon}
               nodes={nodes}
               defaults={config}
@@ -197,7 +198,6 @@ export function Playground({
             <li key={stripSize} className="flex flex-col items-center gap-2">
               <div className="flex size-12 items-center justify-center">
                 <AnimatedIcon
-                  key={config.trigger}
                   ref={stripIcons[i]}
                   nodes={nodes}
                   defaults={config}

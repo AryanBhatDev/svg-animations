@@ -160,7 +160,8 @@ export default async function DocsPage() {
           </P>
           <ul className="mb-6 flex list-disc flex-col gap-2 pl-5 leading-7 text-ink-2 marker:text-muted">
             <li>
-              <Code>start()</Code> plays from the beginning, cutting off a run in progress.
+              <Code>start()</Code> plays from the beginning. An icon&apos;s own (Custom) animation already
+              playing plays on to its end instead, so nothing snaps back; layered animations start over.
             </li>
             <li>
               <Code>stop()</Code> halts the animation where it is and ends a loop.

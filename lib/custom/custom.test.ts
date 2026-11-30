@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { getIcon } from "@/lib/catalog";
-import { RANGES } from "@/lib/config";
-import { CUSTOM_TUNING, customConfig, DRAW_ON, isHandMade } from "@/lib/custom";
+import { getAllIcons, getIcon } from "@/lib/catalog";
+import { type Choreography, RANGES } from "@/lib/config";
+import { CUSTOM_TUNING, customConfig, DRAW_ON, isHandMade, WHOLE_ICON } from "@/lib/custom";
 import { EASE, HAND_MADE } from "@/lib/custom/hand-made";
 import { ENGINE_DEFAULTS } from "@/lib/engine/runtime";
 import { type CubicBezier, generateComponent } from "@/lib/engine";
 import { compileComponent } from "@/test/compile-component";
-import { overflow, shapesByPart } from "@/test/outline";
+import { overflow, shapePoints, shapesByPart } from "@/test/outline";
 import { typecheck } from "@/test/typecheck";
 
 describe("Custom defaults", () => {
@@ -114,9 +114,10 @@ describe("the first hand-made batch", () => {
           // One keyframe per pose: every transform of a track moves in step.
           expect(values!.length).toBe(all[0][1]!.length);
           if (key === "turn") {
+            // A whole turn, or a step of the part's symmetry: the same frame.
+            const steps = values!.at(-1)! * (choreography.parts[track.part].symmetry ?? 1);
             expect(values![0]).toBe(0);
-            expect(Number.isInteger(values!.at(-1))).toBe(true);
-            expect(all).toHaveLength(1);
+            expect(Math.abs(steps - Math.round(steps))).toBeLessThan(1e-9);
             continue;
           }
           const rest = key.startsWith("scale") ? 1 : 0;
@@ -141,6 +142,8 @@ describe("the first hand-made batch", () => {
       expect(choreography.maxIntensity).toBeGreaterThanOrEqual(1);
       expect(choreography.maxIntensity).toBeLessThanOrEqual(2);
       expect(overflow(choreography, icon.nodes, choreography.maxIntensity)).toBeLessThanOrEqual(1e-9);
+      // And at the slider's lowest (a turn's shrink is not scaled down with it).
+      expect(overflow(choreography, icon.nodes, RANGES.intensity.min)).toBeLessThanOrEqual(1e-9);
       // Nor does a squash ever pass through nothing and flip the shape over.
       for (const track of tracks) {
         for (const [key, values] of Object.entries(track.keyframes ?? {})) {
@@ -149,5 +152,101 @@ describe("the first hand-made batch", () => {
         }
       }
     });
+  });
+});
+
+/** How far a part's outline is from itself turned one step of its symmetry (0: identical). */
+function asymmetry(points: [number, number][], [px, py]: [number, number], symmetry: number) {
+  const a = (2 * Math.PI) / symmetry;
+  let worst = 0;
+  for (const [x, y] of points) {
+    const [dx, dy] = [x - px, y - py];
+    const [qx, qy] = [px + dx * Math.cos(a) - dy * Math.sin(a), py + dx * Math.sin(a) + dy * Math.cos(a)];
+    worst = Math.max(worst, Math.min(...points.map(([u, v]) => Math.hypot(u - qx, v - qy))));
+  }
+  return worst;
+}
+
+describe("partial turns", () => {
+  it.each(
+    Object.entries(HAND_MADE).flatMap(([name, choreography]) =>
+      Object.entries(choreography.parts)
+        .filter(([, part]) => part.symmetry)
+        .map(([part]) => [name, part] as const),
+    ),
+  )("%s's %s looks the same turned one step of its symmetry", (name, part) => {
+    const { nodes } = getIcon(name)!;
+    const choreography = HAND_MADE[name];
+    const { pivot = [12, 12], symmetry } = choreography.parts[part];
+    const points = shapesByPart(choreography, nodes.length)[part].flatMap((i) => shapePoints(nodes[i]));
+    // Within a tenth of a unit or so (the outline is sampled, and Lucide's curves are drawn by hand).
+    expect(asymmetry(points, pivot, symmetry!)).toBeLessThan(0.15);
+  });
+
+  it("lets a turning part shrink on the same track, so its corners stay in the box (refresh-cw)", () => {
+    const { nodes } = getIcon("refresh-cw")!;
+    // Two-fold: half a turn is the same frame.
+    const arrows = { pivot: [12, 12] as [number, number], symmetry: 2 };
+    expect(asymmetry(nodes.flatMap(shapePoints), arrows.pivot, arrows.symmetry)).toBeLessThan(1e-6);
+    const turnOnly: Choreography = {
+      parts: { arrows },
+      steps: [[{ part: "arrows", keyframes: { turn: [0, 0.5] }, duration: 0.7, ease: EASE.IN_OUT }]],
+      maxIntensity: 2,
+    };
+    const turnAndShrink: Choreography = {
+      parts: { arrows },
+      steps: [
+        [
+          {
+            part: "arrows",
+            keyframes: { turn: [0, 0.1, 0.4, 0.5], scale: [1, 0.86, 0.86, 1] },
+            times: [0, 0.25, 0.75, 1],
+            ease: [EASE.IN_OUT, [0, 0, 1, 1], EASE.OUT],
+            duration: 0.7,
+          },
+        ],
+      ],
+      maxIntensity: 2,
+    };
+    // The arrowheads' corners sweep past the box mid-turn, unless the arrows shrink as they turn.
+    expect(overflow(turnOnly, nodes, 1)).toBeGreaterThan(1);
+    for (const intensity of [RANGES.intensity.min, 1, 2]) {
+      expect(overflow(turnAndShrink, nodes, intensity)).toBeLessThanOrEqual(1e-9);
+    }
+  });
+});
+
+describe("whole-icon fallbacks", () => {
+  const icons = getAllIcons();
+
+  describe.each(Object.entries(WHOLE_ICON))("%s", (_, choreography) => {
+    const [track] = choreography.steps.flat();
+
+    it("moves the whole icon, draws nothing, and ends on the static frame", () => {
+      expect(choreography.steps.flat()).toHaveLength(1);
+      expect(choreography.parts[track.part].shapes).toBeUndefined();
+      expect(track.draw).toBeUndefined();
+      for (const [key, values] of Object.entries(track.keyframes!)) {
+        const rest = key.startsWith("scale") ? 1 : 0;
+        expect(values![0]).toBe(rest);
+        expect(values!.at(-1)).toBe(rest);
+      }
+      expect(track.duration).toBeGreaterThanOrEqual(0.4);
+      expect(track.duration).toBeLessThanOrEqual(0.9);
+    });
+
+    it("keeps every Lucide icon inside the box (or no further out than it already is), at every intensity", () => {
+      expect(icons.length).toBeGreaterThan(1000);
+      // The icon at rest: one pose, no move.
+      const still: Choreography = { ...choreography, steps: [[{ part: track.part, keyframes: { x: [0, 0] }, duration: 1 }]] };
+      const outside = icons.filter(({ nodes }) => {
+        const atRest = Math.max(0, overflow(still, nodes, 1));
+        return [RANGES.intensity.min, choreography.maxIntensity].some(
+          (intensity) => overflow(choreography, nodes, intensity) > atRest + 1e-9,
+        );
+      });
+      expect(outside.map((icon) => icon.name)).toEqual([]);
+      // Every icon's outline, three times over: seconds, more on a busy machine.
+    }, 60_000);
   });
 });

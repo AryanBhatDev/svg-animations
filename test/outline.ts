@@ -226,6 +226,8 @@ function progressOf([, y1, , y2]: CubicBezier): number[] {
 export function posesOf(track: ChoreographyTrack, intensity: number): Pose[] {
   if (!track.keyframes) return [];
   const entries = Object.entries(track.keyframes);
+  // A track that turns plays as designed at any intensity (see the runtime).
+  const amplitude = track.keyframes.turn ? 1 : intensity;
   const legs = Math.max(...entries.map(([, v]) => v!.length)) - 1;
   const value = (key: string, leg: number, p: number) => {
     const values = track.keyframes![key as keyof typeof track.keyframes];
@@ -235,7 +237,7 @@ export function posesOf(track: ChoreographyTrack, intensity: number): Pose[] {
     const v = a + (b - a) * p;
     if (key === "turn") return v * 360;
     const rest = key.startsWith("scale") ? 1 : 0;
-    return rest + (v - rest) * intensity;
+    return rest + (v - rest) * amplitude;
   };
   const poses: Pose[] = [];
   for (let leg = 0; leg < legs; leg += 1) {

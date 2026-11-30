@@ -480,11 +480,13 @@ export const HAND_MADE: Record<string, Choreography> = {
     maxIntensity: 2,
   },
 
-  // settings: it turns. Shapes: 0 the gear, 1 the hub. The gear turns once,
-  // winding up and braking like a driven part; the hub turns with it.
+  // settings: it turns. Shapes: 0 the gear, 1 the hub. The gear turns one
+  // tooth (60°: its six teeth make it look the same every sixth of a turn),
+  // winding up and braking like a driven part; the hub turns with it. Looped,
+  // the steps run on as one even spin, with no reset between them.
   settings: {
-    parts: { gear: { pivot: [12, 12] } },
-    steps: [[{ part: "gear", keyframes: { turn: [0, 1] }, duration: 0.9, ease: IN_OUT }]],
+    parts: { gear: { pivot: [12, 12], symmetry: 6 } },
+    steps: [[{ part: "gear", keyframes: { turn: [0, 1 / 6] }, duration: 0.6, ease: IN_OUT }]],
     maxIntensity: 2,
   },
 
