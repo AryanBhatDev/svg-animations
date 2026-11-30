@@ -31,6 +31,13 @@ const SUGGESTIONS = ["arrow", "user", "file", "chart", "message"];
 
 const numberFormat = new Intl.NumberFormat("en");
 
+/**
+ * When the page last scrolled. Tiles sliding under a still pointer during a
+ * scroll are not being pointed at, so they do not preview.
+ */
+let lastScroll = -Infinity;
+const SCROLL_QUIET_MS = 150;
+
 type FeaturedIcon = { icon: IconEntry; caption: string };
 
 type IconBrowserProps = {
@@ -45,6 +52,12 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
   const deferredQuery = useDeferredValue(query);
   const reduceMotion = useReducedMotion() ?? false;
   const resultsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => (lastScroll = performance.now());
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const search = useMemo(() => createIconSearch(icons), [icons]);
   const results = useMemo(
@@ -456,7 +469,10 @@ function IconTile({
   function settle() {
     if (previewed.current) return;
     clearTimeout(intent.current);
-    intent.current = setTimeout(preview, HOVER_INTENT_MS);
+    intent.current = setTimeout(() => {
+      // Still scrolling: wait for the pointer's next move instead.
+      if (performance.now() - lastScroll >= SCROLL_QUIET_MS) preview();
+    }, HOVER_INTENT_MS);
   }
   function leave() {
     clearTimeout(intent.current);
@@ -470,7 +486,8 @@ function IconTile({
       onPointerEnter={(event) => (event.pointerType === "mouse" ? settle() : preview())}
       onPointerMove={(event) => event.pointerType === "mouse" && settle()}
       onPointerLeave={leave}
-      onFocus={preview}
+      // A click focuses the link too: do not restart a preview already playing.
+      onFocus={() => previewed.current || preview()}
       className="ib-tile group px-2"
     >
       <span className="ib-glyph">
