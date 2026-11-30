@@ -4,36 +4,52 @@ import { DialRoot, useDialKit } from "dialkit";
 import { ArrowUpRight, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { CopyButton } from "@/components/site/copy-button";
 import { StaticIcon } from "@/components/site/static-icon";
+import { RANGES, type Range } from "@/lib/config";
 import { AnimatedIcon, type AnimatedIconHandle, type IconNode } from "@/lib/engine";
 import { HERO_DIALS, HERO_ICONS, heroConfig, type HeroIconName } from "@/lib/landing";
-import { editorHref } from "@/lib/url-state";
+import { installCommand } from "@/lib/registry";
+import { usePackageManager } from "@/lib/registry/use-package-manager";
+import { useSiteUrl } from "@/lib/registry/use-site-url";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
+import { editorHref } from "@/lib/url-state";
 
-// Slider ranges and steps stay inside the config's RANGES (stroke width on its
-// 0.25 step), so "Open in editor" is lossless.
+// The Custom tab's own dials, on the config's RANGES, so "Open in editor" is lossless.
+const dial = (value: number, { min, max, step = 0.05 }: Range) => [value, min, max, step] as [number, number, number, number];
 const DIALS = {
-  bounce: [HERO_DIALS.bounce, 0, 1, 0.05] as [number, number, number, number],
-  duration: [HERO_DIALS.duration, 0.1, 1.5, 0.05] as [number, number, number, number],
-  strokeWidth: [HERO_DIALS.strokeWidth, 0.5, 3, 0.25] as [number, number, number, number],
+  speed: dial(HERO_DIALS.speed, RANGES.speed),
+  intensity: dial(HERO_DIALS.intensity, RANGES.intensity),
+  loop: HERO_DIALS.loop,
 };
 
 /**
- * The hero's mini-editor: four icons from the real Engine and three real
- * DialKit dials. Every change replays the icon; the link opens the same
- * values in the full editor.
+ * The hero's mini-editor: six icons on their designed (Custom) motion through
+ * the real Engine, the editor's real Custom dials, and the install command for
+ * exactly what is on screen. Every change replays the icon; "Open in editor"
+ * opens the same values in the full editor.
  */
-export function HeroEditor({ nodes }: { nodes: Record<HeroIconName, IconNode> }) {
-  const values = useDialKit("Spring", DIALS, { id: "landing-hero" });
+export function HeroEditor({
+  nodes,
+  motions,
+}: {
+  nodes: Record<HeroIconName, IconNode>;
+  /** Each icon's one-line motion, from the Custom catalog. */
+  motions: Record<HeroIconName, string>;
+}) {
+  const values = useDialKit("Motion", DIALS, { id: "landing-hero" });
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
   const icon = useRef<AnimatedIconHandle>(null);
   const [name, setName] = useState<HeroIconName>(HERO_ICONS[0].name);
-  const { bounce, duration, strokeWidth } = values;
+  const { speed, intensity, loop } = values;
   const config = useMemo(
-    () => heroConfig(name, { bounce, duration, strokeWidth }),
-    [name, bounce, duration, strokeWidth],
+    () => heroConfig(name, nodes[name], { speed, intensity, loop }),
+    [name, nodes, speed, intensity, loop],
   );
   const label = HERO_ICONS.find((item) => item.name === name)!.label;
+  const pm = usePackageManager();
+  const siteUrl = useSiteUrl();
+  const command = installCommand({ name, config, siteUrl }, pm);
 
   // Under reduced motion the icon only moves once the visitor asks for it
   // (a dial change, another icon, Replay); the first play on load is decorative.
@@ -42,7 +58,7 @@ export function HeroEditor({ nodes }: { nodes: Record<HeroIconName, IconNode> })
   // Play once the hero has entered, then again shortly after each change.
   const first = useRef(true);
   useEffect(() => {
-    const wait = first.current ? 700 : 120;
+    const wait = first.current ? 900 : 120;
     if (!first.current) setAsked(true);
     first.current = false;
     const timer = setTimeout(() => icon.current?.start(), wait);
@@ -50,9 +66,9 @@ export function HeroEditor({ nodes }: { nodes: Record<HeroIconName, IconNode> })
   }, [config]);
 
   return (
-    <div className="hero-window card flex h-full min-h-0 flex-col overflow-hidden rounded-xl">
-      <div className="flex h-12 shrink-0 items-center gap-1 border-b border-line pr-1 pl-1.5">
-        <div role="group" aria-label="Icon" className="flex">
+    <div className="hero-frame">
+      <div className="hero-frame__bar">
+        <div role="group" aria-label="Icon" className="hero-picks">
           {HERO_ICONS.map((item) => (
             <button
               key={item.name}
@@ -61,7 +77,7 @@ export function HeroEditor({ nodes }: { nodes: Record<HeroIconName, IconNode> })
               aria-label={item.label}
               title={item.label}
               onClick={() => setName(item.name)}
-              className="btn btn-quiet btn-icon size-11 rounded-md"
+              className="hero-pick"
             >
               <StaticIcon nodes={nodes[item.name]} size={18} />
             </button>
@@ -76,35 +92,50 @@ export function HeroEditor({ nodes }: { nodes: Record<HeroIconName, IconNode> })
           }}
           aria-label={`Replay the ${label.toLowerCase()}`}
           title="Replay"
-          className="btn btn-quiet btn-icon ml-auto"
+          className="btn btn-quiet btn-icon ml-auto size-9"
         >
           <RotateCcw aria-hidden="true" className="size-4" />
         </button>
         <Link
           href={editorHref(name, config)}
           prefetch={false}
-          className="btn btn-quiet gap-1.5 px-3 max-sm:w-11 max-sm:px-0"
+          className="btn btn-quiet h-9 gap-1.5 px-3 max-sm:w-9 max-sm:px-0"
           aria-label={`Open the ${label.toLowerCase()} in the editor`}
         >
           <span className="max-sm:hidden">Open in editor</span>
           <ArrowUpRight aria-hidden="true" className="size-4" />
         </Link>
       </div>
-      <div className="hero-stage stage relative flex min-h-0 flex-1 items-center justify-center" data-bg="checker">
-        <AnimatedIcon
-          key={name}
-          ref={icon}
-          nodes={nodes[name]}
-          defaults={config}
-          size={160}
-          ignoreReducedMotion={asked}
-          className="hero-icon"
-          role="img"
-          aria-label={`${label} icon`}
-        />
+      <div className="hero-frame__body">
+        <div className="hero-stage stage" data-bg="dots">
+          <AnimatedIcon
+            key={name}
+            ref={icon}
+            nodes={nodes[name]}
+            defaults={config}
+            size={144}
+            ignoreReducedMotion={asked}
+            className="hero-icon"
+            role="img"
+            aria-label={`${label} icon`}
+          />
+          <p className="hero-motion">
+            <span className="font-mono">{name}</span>
+            {motions[name]}
+          </p>
+        </div>
+        <div className="hero-dials">
+          <DialRoot mode="inline" theme={theme} versions="menu" productionEnabled />
+        </div>
       </div>
-      <div className="hero-dials shrink-0 border-t border-line">
-        <DialRoot mode="inline" theme={theme} versions="menu" productionEnabled />
+      <div className="hero-frame__cmd">
+        <span aria-hidden="true" className="hero-cmd__prompt">
+          $
+        </span>
+        <code aria-label="Install command for this icon" className="hero-cmd">
+          {command}
+        </code>
+        <CopyButton text={command} label="install command" />
       </div>
     </div>
   );

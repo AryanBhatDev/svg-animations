@@ -73,12 +73,10 @@ export function StackShowcase({ nodes, name, children }: { nodes: IconNode; name
               }}
             >
               <div className="stack-card__head">
-                <h3 className="l-h3">
-                  <span className="step-n">{i + 1}</span> {stage.title}
-                </h3>
+                <h3 className="l-h3">{stage.title}</h3>
                 <p>{stage.detail}</p>
               </div>
-              <div className="stack-stage stage" data-bg="checker">
+              <div className="stack-stage stage" data-bg="dots">
                 <AnimatedIcon
                   key={String(running)}
                   ref={(handle) => {

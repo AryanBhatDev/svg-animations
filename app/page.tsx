@@ -1,24 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
+import { CloseInstall } from "@/components/landing/close-install";
 import { HeroEditor } from "@/components/landing/hero-editor";
 import { IconWall } from "@/components/landing/icon-wall";
-import { Moments } from "@/components/landing/moments";
 import { StackShowcase } from "@/components/landing/stack-showcase";
-import { StatementIcon } from "@/components/landing/statement-icon";
 import { Walkthrough } from "@/components/landing/walkthrough";
-import { CloseInstall } from "@/components/landing/close-install";
 import { ArrowLink } from "@/components/site/arrow-link";
 import { getIcon } from "@/lib/catalog";
+import { catalogEntry } from "@/lib/custom/catalog";
 import type { IconNode } from "@/lib/engine";
-import {
-  HERO_ICONS,
-  STACK_CONFIG,
-  STACK_ICON,
-  STATEMENT_ICON,
-  WALKTHROUGH,
-  WALL,
-} from "@/lib/landing";
+import { HERO_ICONS, STACK_CONFIG, STACK_ICON, WALKTHROUGH, WALL } from "@/lib/landing";
 import { editorHref } from "@/lib/url-state";
 import { site } from "@/lib/site";
 import "./landing.css";
@@ -36,7 +28,7 @@ export const metadata: Metadata = {
   other: { "page-type": "software", "site-kind": "software" },
 };
 
-export const viewport: Viewport = { themeColor: "#0c0d0f" };
+export const viewport: Viewport = { themeColor: "#0b0c0e" };
 
 function nodes(name: string): IconNode {
   const icon = getIcon(name);
@@ -48,31 +40,30 @@ function nodesOf<T extends string>(names: readonly T[]) {
   return Object.fromEntries(names.map((name) => [name, nodes(name)])) as Record<T, IconNode>;
 }
 
-/*
-  Landing page, built with tasteskill 2.5 (design-taste-frontend).
-  Kind: software (developer tool). Deal: hero split (the mini-editor on the right), moment
-  letters-assemble (the statement after the hero), rhythm surface-pairs (walkthrough + layers),
-  close-word, buttons solid. The site's own header, footer, tokens (warm graphite, one lime
-  accent) and Geist stay: the spec fixes them, so the nav, footer, mark and type deals do not apply.
-*/
+/** Each icon's one-line Custom motion, from the catalog (server side, so the catalog stays off the client). */
+function motionsOf<T extends string>(names: readonly T[]) {
+  return Object.fromEntries(names.map((name) => [name, catalogEntry(name)?.motion ?? ""])) as Record<T, string>;
+}
+
 export default function Home() {
-  // Client components get only the icons' shapes; their configs live in
-  // lib/landing on the client side.
-  const wallNodes = nodesOf(WALL.map((tile) => tile.name));
+  // Client components get only the icons' shapes and motion lines; their
+  // configs live in lib/landing on the client side.
+  const wallNames = WALL.map((tile) => tile.name);
+  const heroNames = HERO_ICONS.map((icon) => icon.name);
   const [firstIcon] = WALKTHROUGH.icons;
 
   return (
     <>
-      <section className="l-sec hero" data-enter aria-labelledby="hero-h">
+      <section className="hero" data-enter aria-labelledby="hero-h">
         <div className="wrap">
-          <div className="hero-text hero-grid">
-            <div className="hero__text">
-              <h1 id="hero-h" className="l-h1">
-                <Words text="Animated Lucide icons for React" />
-              </h1>
+          <div className="hero-intro">
+            <h1 id="hero-h" className="l-display">
+              <Words text="Lucide icons that move" /> <Words text="like they mean it" serif />
+            </h1>
+            <div className="hero-side">
               <p className="l-lead hero-rise">
-                Pick any of the 2,151 Lucide icons, tune its motion with dials, and add it to your app with one
-                command.
+                Every one of the 2,151 Lucide icons opens on one motion designed for what it is. Tune it with dials,
+                then add it to your React app with one command.
               </p>
               <div className="l-btn-row hero-rise">
                 <ArrowLink href="/icons" className="btn btn-primary">
@@ -82,77 +73,67 @@ export default function Home() {
                   Read the docs
                 </Link>
               </div>
-              <dl className="hero-facts hero-rise">
-                <div>
-                  <dt>Motion presets</dt>
-                  <dd>9</dd>
-                </div>
-                <div>
-                  <dt>Layers per icon</dt>
-                  <dd>3</dd>
-                </div>
-                <div>
-                  <dt>Dependency</dt>
-                  <dd>motion</dd>
-                </div>
-              </dl>
-            </div>
-            <div className="hero__media">
-              <HeroEditor nodes={nodesOf(HERO_ICONS.map((icon) => icon.name))} />
             </div>
           </div>
+          <div className="hero-media">
+            <HeroEditor nodes={nodesOf(heroNames)} motions={motionsOf(heroNames)} />
+          </div>
+          <ul className="hero-specs hero-rise" aria-label="What you get">
+            <li>
+              <strong>2,151</strong> Lucide icons
+            </li>
+            <li>
+              <strong>One file</strong> per icon, yours to edit
+            </li>
+            <li>
+              Depends on <strong>react</strong> and <strong>motion</strong>
+            </li>
+            <li>
+              Installs with the <strong>shadcn</strong> CLI
+            </li>
+          </ul>
         </div>
       </section>
 
-      <section className="l-sec l-statement" id="every-icon" aria-labelledby="statement-h" data-moment="letters-assemble">
-        <div className="wrap statement-grid">
-          <div>
-            <h2 id="statement-h" className="mo-la__type">
-              Every icon can move
-            </h2>
-            <p className="mo-la__sub">
-              Draw it on, pop it, spin it or shake it, and start it on hover, on click, on a loop or when it
-              scrolls into view.
-            </p>
-          </div>
-          <div className="statement-art">
-            <StatementIcon nodes={nodes(STATEMENT_ICON)} />
-          </div>
-        </div>
-      </section>
-
-      <section className="l-sec" id="presets" aria-labelledby="presets-h">
+      <section className="l-sec" id="motion" aria-labelledby="motion-h">
         <div className="wrap">
-          <IconWall nodes={wallNodes}>
-            <h2 id="presets-h" className="l-h2">
-              Nine motion presets for any icon
+          <IconWall nodes={nodesOf(wallNames)} motions={motionsOf(wallNames)}>
+            <h2 id="motion-h" className="l-title">
+              A bell rings. A gear turns. <em className="l-serif">An arrow travels.</em>
             </h2>
             <p className="l-sub">
-              Choose a preset and the whole wall plays it. Each tile runs the code you copy; open one to tune it.
+              Each icon moves the way it is used: hand-made for the icons you reach for most, a family rule for
+              arrows, bells, gears and the rest. Hover a tile, or open it in the editor.
             </p>
           </IconWall>
         </div>
       </section>
 
-      <section className="l-sec l-sec--surface" id="how-it-works" aria-labelledby="how-h">
+      <section className="l-sec l-sec--band" id="how-it-works" aria-labelledby="how-h">
         <div className="wrap">
-          <h2 id="how-h" className="l-h2">
-            Pick an icon, tune it, install it
-          </h2>
+          <div className="l-head">
+            <h2 id="how-h" className="l-title">
+              From pick to install in <em className="l-serif">one command</em>
+            </h2>
+            <p className="l-sub">
+              The shadcn CLI writes the component into your project and adds motion, its one dependency. Or copy
+              the file.
+            </p>
+          </div>
           <Walkthrough nodes={nodesOf(WALKTHROUGH.icons)} />
         </div>
       </section>
 
-      <section className="l-sec l-sec--surface" id="layers" aria-labelledby="layers-h">
+      <section className="l-sec" id="layers" aria-labelledby="layers-h">
         <div className="wrap">
           <StackShowcase nodes={nodes(STACK_ICON)} name={STACK_ICON}>
             <div>
-              <h2 id="layers-h" className="l-h2">
-                Three animation layers per icon
+              <h2 id="layers-h" className="l-title">
+                Want more? Stack three layers.
               </h2>
               <p className="l-sub">
-                Each layer starts with the one before it or after it. This rocket draws on, then pops, then
-                wiggles, from one trigger.{" "}
+                Normal mode in the editor gives any icon up to three preset layers, each starting with or after the
+                one before. This rocket fades in, then pops, then wiggles, from one trigger.{" "}
                 <Link href={editorHref(STACK_ICON, STACK_CONFIG)} prefetch={false} className="link">
                   Open the rocket in the editor
                 </Link>
@@ -163,10 +144,10 @@ export default function Home() {
       </section>
 
       <section className="l-sec l-close" id="get-started" aria-labelledby="close-h">
-        <div className="wrap">
+        <div className="wrap close-grid">
           <div>
-            <h2 id="close-h" className="l-h2">
-              Add an animated icon to your app
+            <h2 id="close-h" className="l-title">
+              Add an animated icon <em className="l-serif">to your app</em>
             </h2>
             <p className="l-sub">
               No account and nothing to sign. Install from the shadcn registry, or copy the file from the editor.
@@ -182,23 +163,17 @@ export default function Home() {
               </Link>
             </p>
           </div>
-          <p className="close-word" aria-hidden="true">
-            {site.name}
-          </p>
         </div>
       </section>
-      <Moments />
     </>
   );
 }
 
-/** The h1's words, each in a mask it rises out of on load (landing.css). */
-function Words({ text }: { text: string }) {
+/** The h1's words, each in a mask it rises out of on load (landing.css); `serif` sets them in the accent voice. */
+function Words({ text, serif = false }: { text: string; serif?: boolean }) {
   return text.split(" ").map((word, i, all) => (
     <Fragment key={i}>
-      <span className="l-word">
-        <span>{word}</span>
-      </span>
+      <span className="l-word">{serif ? <em className="l-serif">{word}</em> : <span>{word}</span>}</span>
       {i < all.length - 1 && " "}
     </Fragment>
   ));

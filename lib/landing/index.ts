@@ -2,6 +2,8 @@
 // the page renders it through the Engine and links it into the editor, so a
 // visitor who opens a tile gets exactly what they saw (links: `editorHref`
 // from lib/url-state).
+import { CUSTOM_TUNING, customConfig } from "@/lib/custom";
+import type { IconNode } from "@/lib/engine";
 import {
   type AnimatedIconConfig,
   type AnimationLayer,
@@ -31,65 +33,38 @@ function tween(duration: number, ease: Ease = EASE_OUT) {
 
 // ---------------------------------------------------------------- hero
 
-/** The icons the hero's mini-editor switches between, each with its own second move. */
+/** The icons the hero's mini-editor switches between: each opens on its own designed (Custom) motion. */
 export const HERO_ICONS = [
-  { name: "bell-ring", label: "Bell ring", then: "wiggle" },
-  { name: "heart", label: "Heart", then: "pop" },
-  { name: "rocket", label: "Rocket", then: "bounce" },
-  { name: "settings", label: "Settings", then: "rotate" },
-] as const satisfies readonly { name: string; label: string; then: Preset }[];
+  { name: "bell", label: "Bell" },
+  { name: "heart", label: "Heart" },
+  { name: "settings", label: "Settings" },
+  { name: "download", label: "Download" },
+  { name: "search", label: "Search" },
+  { name: "send", label: "Send" },
+] as const satisfies readonly { name: string; label: string }[];
 
 export type HeroIconName = (typeof HERO_ICONS)[number]["name"];
 
 export const HERO_ICON: HeroIconName = HERO_ICONS[0].name;
 
-/** The values the hero's three dials start at. */
-export const HERO_DIALS = { bounce: 0.6, duration: 0.5, strokeWidth: 2 };
+/** The values the hero's dials start at: the Custom tab's, untuned. */
+export const HERO_DIALS = { speed: CUSTOM_TUNING.speed, intensity: CUSTOM_TUNING.intensity, loop: CUSTOM_TUNING.loop };
 
-/** A hero icon: draws on, then makes its own move on a spring the dials tune. */
-export function heroConfig(name: string, { bounce, duration, strokeWidth }: typeof HERO_DIALS): AnimatedIconConfig {
-  const then = HERO_ICONS.find((icon) => icon.name === name)?.then ?? "wiggle";
-  return {
-    trigger: "hover",
-    style: { ...defaultConfig.style, strokeWidth },
-    layers: [
-      demoLayer({ preset: "draw", target: "parts", stagger: 0.08 }),
-      demoLayer({
-        preset: then,
-        target: "whole",
-        stagger: 0,
-        start: "after",
-        transition: { type: "spring", bounce, visualDuration: duration },
-      }),
-    ],
-  };
+/**
+ * A hero icon: its Custom animation (what the editor opens on), tuned by the
+ * hero's dials exactly as the editor's Custom tab tunes it.
+ */
+export function heroConfig(name: string, nodes: IconNode, { speed, intensity, loop }: typeof HERO_DIALS): AnimatedIconConfig {
+  const base = customConfig(name, nodes);
+  return { ...base, custom: { ...base.custom!, speed, intensity, loop } };
 }
-
-// ----------------------------------------------------------- statement
-
-export const STATEMENT_ICON = "sparkles";
-
-/** The statement's icon: draws on part by part, then pops, once, as it scrolls into view. */
-export const STATEMENT_CONFIG = demoConfig(
-  [
-    demoLayer({ preset: "draw", target: "parts", stagger: 0.18, transition: tween(0.9) }),
-    demoLayer({
-      preset: "pop",
-      target: "whole",
-      stagger: 0,
-      start: "after",
-      transition: { type: "spring", bounce: 0.55, visualDuration: 0.45 },
-    }),
-  ],
-  "in-view",
-);
 
 // ---------------------------------------------------------------- wall
 
 export type WallTile = { name: string; config: AnimatedIconConfig };
 
 const WALL_TILES: [string, Partial<AnimationLayer>][] = [
-  ["signature", { preset: "draw", target: "parts", stagger: 0.3, transition: tween(1.1), repeatDelay: 1.6 }],
+  ["plane", { preset: "float", target: "whole", transition: tween(1.6, EASE_IN_OUT), repeatDelay: 0.4 }],
   ["settings", { preset: "rotate", target: "whole", transition: tween(2.4, EASE_IN_OUT), repeatDelay: 0.6 }],
   ["heart", { preset: "pulse", target: "whole", transition: tween(0.7, EASE_IN_OUT), repeatDelay: 0.9 }],
   ["map-pin", { preset: "bounce", target: "whole", transition: tween(0.9), repeatDelay: 1.4 }],
@@ -101,7 +76,7 @@ const WALL_TILES: [string, Partial<AnimationLayer>][] = [
   ["star", { preset: "pop", target: "whole", transition: tween(0.5, EASE_OUT), repeatDelay: 2 }],
   ["refresh-cw", { preset: "rotate", target: "whole", transition: tween(1.2, EASE_IN_OUT), repeatDelay: 1.2 }],
   ["download", { preset: "bounce", target: "parts", stagger: 0.08, transition: tween(0.9), repeatDelay: 1.6 }],
-  ["git-branch", { preset: "draw", target: "parts", stagger: 0.2, transition: tween(0.7), repeatDelay: 1.8 }],
+  ["eye", { preset: "draw", target: "parts", stagger: 0.2, transition: tween(0.7), repeatDelay: 1.8 }],
   ["hand", { preset: "wiggle", target: "whole", transition: tween(1, EASE_IN_OUT), repeatDelay: 1.3 }],
   ["sun", { preset: "pulse", target: "parts", stagger: 0.06, transition: tween(0.6, EASE_IN_OUT), repeatDelay: 1.6 }],
   ["feather", { preset: "float", target: "whole", transition: tween(1.8, EASE_IN_OUT), repeatDelay: 0.4 }],
@@ -111,7 +86,7 @@ const WALL_TILES: [string, Partial<AnimationLayer>][] = [
   ["thumbs-up", { preset: "pop", target: "whole", transition: tween(0.45, EASE_OUT), repeatDelay: 2.3 }],
   ["leaf", { preset: "float", target: "parts", stagger: 0.2, transition: tween(1.6, EASE_IN_OUT), repeatDelay: 0.6 }],
   ["anchor", { preset: "wiggle", target: "whole", transition: tween(1.2, EASE_IN_OUT), repeatDelay: 1.4 }],
-  ["audio-lines", { preset: "pulse", target: "parts", stagger: 0.08, transition: tween(0.5, EASE_IN_OUT), repeatDelay: 0.7 }],
+  ["volume-2", { preset: "pulse", target: "parts", stagger: 0.08, transition: tween(0.5, EASE_IN_OUT), repeatDelay: 0.7 }],
   ["send", { preset: "fade", target: "whole", transition: tween(0.8), repeatDelay: 1.9 }],
   ["rocket", { preset: "bounce", target: "whole", transition: tween(0.8), repeatDelay: 1.7 }],
   ["badge-check", { preset: "draw", target: "parts", stagger: 0.2, transition: tween(0.6), repeatDelay: 1.6 }],
@@ -150,12 +125,19 @@ export const WALL_PRESETS: Record<Preset, Partial<AnimationLayer>> = {
 const SWEEP = 0.06;
 
 /**
- * A tile's config: its own preset ("mix"), or the chosen preset on every
- * tile, started in a sweep from the top-left corner (the tiles on one
- * diagonal of a `columns`-wide grid start together).
+ * A tile's config: its own designed motion ("own", the icon's Custom default,
+ * played when the wall asks), or the chosen preset on every tile, looping and
+ * started in a sweep from the top-left corner (the tiles on one diagonal of a
+ * `columns`-wide grid start together).
  */
-export function wallConfig(tile: WallTile, index: number, columns: number, preset: Preset | "mix"): AnimatedIconConfig {
-  if (preset === "mix") return tile.config;
+export function wallConfig(
+  tile: WallTile,
+  index: number,
+  columns: number,
+  preset: Preset | "own",
+  nodes?: IconNode,
+): AnimatedIconConfig {
+  if (preset === "own") return customConfig(tile.name, nodes);
   const diagonal = Math.floor(index / columns) + (index % columns);
   const delay = Number((diagonal * SWEEP).toFixed(2));
   return demoConfig([demoLayer({ stagger: 0, ...WALL_PRESETS[preset], preset, delay, repeat: Infinity })]);
@@ -166,16 +148,29 @@ export function wallConfig(tile: WallTile, index: number, columns: number, prese
 /** The walkthrough's choices: an icon to pick, then a preset and a trigger to tune. */
 export const WALKTHROUGH = {
   icons: ["bell-ring", "rocket", "heart", "sparkles", "mail", "wifi"],
-  presets: ["draw", "pop", "rotate", "wiggle"],
+  presets: ["own", "pop", "rotate", "wiggle"],
   triggers: ["hover", "loop", "click"],
-} as const satisfies { icons: readonly string[]; presets: readonly Preset[]; triggers: readonly Trigger[] };
+} as const satisfies {
+  icons: readonly string[];
+  presets: readonly (Preset | "own")[];
+  triggers: readonly Trigger[];
+};
 
 /**
- * The walkthrough's config: one layer of the tuned preset, started by the
- * tuned trigger. Draw on hover is exactly the editor's default config.
+ * The walkthrough's config: the icon's own designed motion ("own", exactly
+ * what the editor opens on), or one layer of a Normal preset, started by the
+ * chosen trigger.
  */
-export function walkthroughConfig(preset: Preset, trigger: Trigger): AnimatedIconConfig {
-  if (preset === "draw") return { ...defaultConfig, trigger };
+export function walkthroughConfig(
+  preset: Preset | "own",
+  trigger: Trigger,
+  name: string,
+  nodes: IconNode,
+): AnimatedIconConfig {
+  if (preset === "own") {
+    const base = customConfig(name, nodes);
+    return trigger === base.trigger ? base : { ...base, trigger };
+  }
   // The wall's loop for this preset, played once (the trigger decides when).
   return demoConfig([demoLayer({ stagger: 0, ...WALL_PRESETS[preset], repeatDelay: 0, preset })], trigger);
 }
@@ -184,15 +179,15 @@ export function walkthroughConfig(preset: Preset, trigger: Trigger): AnimatedIco
 
 export const STACK_ICON = "rocket";
 
-/** The stacking showcase: draw on, then pop, then wiggle, each after the last. */
+/** The stacking showcase: fade in, then pop, then wiggle, each after the last. */
 export const STACK_LAYERS: AnimationLayer[] = [
-  demoLayer({ preset: "draw", target: "parts", stagger: 0.12, transition: tween(0.6) }),
+  demoLayer({ preset: "fade", target: "whole", stagger: 0, transition: tween(0.5) }),
   demoLayer({ preset: "pop", target: "whole", stagger: 0, start: "after", transition: { type: "spring", bounce: 0.5, visualDuration: 0.4 } }),
   demoLayer({ preset: "wiggle", target: "whole", stagger: 0, start: "after", transition: { type: "spring", bounce: 0.6, visualDuration: 0.5 } }),
 ];
 
 export const STACK_STEPS = [
-  { title: "Draw", detail: "All parts, tween 0.6 s" },
+  { title: "Fade in", detail: "Whole icon, tween 0.5 s" },
   { title: "Then pop", detail: "Whole icon, spring" },
   { title: "Then wiggle", detail: "Whole icon, spring" },
 ] as const;

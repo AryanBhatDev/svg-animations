@@ -27,7 +27,7 @@ const cap = (word: string) => word[0].toUpperCase() + word.slice(1);
 const options = <T extends string>(values: readonly T[], label: (value: T) => string = cap) =>
   values.map((value) => ({ value, label: label(value) }));
 
-const PRESET_OPTIONS = options(WALKTHROUGH.presets);
+const PRESET_OPTIONS = options(WALKTHROUGH.presets, (preset) => (preset === "own" ? "Its own" : cap(preset)));
 const TRIGGER_OPTIONS = options(WALKTHROUGH.triggers);
 const WAY_OPTIONS = [
   { value: "cli", label: "CLI" },
@@ -43,12 +43,12 @@ const PACKAGE_MANAGER_OPTIONS = options(PACKAGE_MANAGERS, (pm) => pm);
  */
 export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
   const [name, setName] = useState<IconName>(WALKTHROUGH.icons[0]);
-  const [preset, setPreset] = useState<Preset>(WALKTHROUGH.presets[0]);
+  const [preset, setPreset] = useState<Preset | "own">(WALKTHROUGH.presets[0]);
   const [trigger, setTrigger] = useState<Trigger>(WALKTHROUGH.triggers[0]);
   const [way, setWay] = useState<Way>("cli");
   // The same choice as the editor's install tabs, remembered across visits.
   const pm = usePackageManager();
-  const config = useMemo(() => walkthroughConfig(preset, trigger), [preset, trigger]);
+  const config = useMemo(() => walkthroughConfig(preset, trigger, name, nodes[name]), [preset, trigger, name, nodes]);
   const siteUrl = useSiteUrl();
   const command = installCommand({ name, config, siteUrl }, pm);
   // The default config installs by name, which needs the namespace once.
@@ -87,10 +87,8 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
     <div className="fill split">
       <ol className="steps">
         <li>
-          <h3 className="l-h3">
-            <span className="step-n">1</span> Pick an icon
-          </h3>
-          <p>Search every Lucide icon by name, tag or alias, or try one of these six.</p>
+          <h3 className="l-h3">Pick an icon</h3>
+          <p>Search all 2,151 by name, tag or alias, or try one of these six.</p>
           <div role="group" aria-label="Icon" className="step-row">
             {WALKTHROUGH.icons.map((item) => (
               <button
@@ -100,7 +98,7 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
                 aria-label={item}
                 title={item}
                 onClick={() => change(setName)(item)}
-                className="btn btn-secondary btn-icon pick"
+                className="hero-pick pick"
               >
                 <StaticIcon nodes={nodes[item]} size={20} />
               </button>
@@ -108,19 +106,15 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
           </div>
         </li>
         <li>
-          <h3 className="l-h3">
-            <span className="step-n">2</span> Tune its motion
-          </h3>
-          <p>A preset and what starts it. The editor adds springs, easing and two more layers.</p>
+          <h3 className="l-h3">Tune its motion</h3>
+          <p>Keep its own motion or pick a preset, and choose what starts it. The editor adds speed, intensity and layers.</p>
           <div className="step-row">
             <Segmented label="Preset" options={PRESET_OPTIONS} value={preset} onChange={change(setPreset)} />
             <Segmented label="Trigger" options={TRIGGER_OPTIONS} value={trigger} onChange={change(setTrigger)} />
           </div>
         </li>
         <li>
-          <h3 className="l-h3">
-            <span className="step-n">3</span> Install it
-          </h3>
+          <h3 className="l-h3">Install it</h3>
           <p>
             The shadcn CLI writes the component into your project and adds motion, its one dependency. Or
             copy the file.
@@ -129,7 +123,7 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
       </ol>
 
       <div data-ui className="walk-panel card">
-        <div className="walk-preview stage" data-bg="checker">
+        <div className="walk-preview stage" data-bg="dots">
           <AnimatedIcon
             key={key}
             ref={icon}
@@ -138,7 +132,7 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
             size={72}
             className="walk-icon"
             role="img"
-            aria-label={`${name} icon, ${preset} on ${trigger}`}
+            aria-label={`${name} icon, ${preset === "own" ? "its own motion" : preset} on ${trigger}`}
           />
           <Link href={editorHref(name, config)} prefetch={false} className="link walk-open text-label">
             Open in editor
