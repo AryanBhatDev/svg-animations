@@ -25,7 +25,16 @@ OWN-WORLD:
 
 STORY: In one viewport the visitor sees a real icon do its meaningful move and turns real dials on it (understands). Scrolling, a hairline grid of icons each moving the way it is used, with the catalog's own one-line motion description, convinces them the motion is designed, not generic (believes). The walkthrough shows the exact command and file for their pick; the close hands them the install snippet (does).
 
-FIRST VIEWPORT: Left column (5/12): headline at display size, two lines, with one Instrument Serif italic phrase; 1-line lead (max 34rem); primary "Browse icons" (accent) + secondary "Read the docs"; under them a mono one-liner install command with copy. Right column (7/12): the product frame (radius 16, raised shadow) holding the mini-editor: icon switcher bar, 160px live icon on a dotted stage, real DialKit dials (Speed, Intensity) and "Open in editor". On phones the frame stacks below the CTAs, still above the fold's lower edge where possible.
+FIRST VIEWPORT: Two-column intro on desktop: left (7/12) the display headline "Lucide icons that move *like they mean it*" (serif italic on the last phrase); right (5/12), bottom-aligned, the lead, primary "Browse icons" (accent) and secondary "Read the docs". Below, full column width, the product frame (radius 16, the only raised shadow): icon switcher bar with Replay and Open in editor; a dotted stage with the live icon at ~144px and the catalog's motion line under it; a right rail (18rem) of real DialKit dials (Speed, Intensity, Loop); a mono footer row with the exact install command for what is on screen and Copy. Then a four-fact hairline row. On phones everything stacks; the frame starts within the first screen.
+
+MOTION (site grammar, for every page):
+- Icons move only through the Engine's existing configs (Custom by default); one meaning per icon, seamless loops, no part-by-part draw-on, no snap-back.
+- Easing: ease-out-quint cubic-bezier(.22,1,.36,1) for everything the site itself moves; no bounce or elastic on chrome.
+- Durations: 80ms press (scale .98), 150ms control colour/border, 200ms tile/hover surfaces and reveal of labels, 300-500ms layout/indicator (nav layoutId spring, bounce 0), 900ms for the one authored entrance.
+- Focal moment (landing only): on load, h1 words rise out of clip masks (40ms stagger, capped at 200ms total), then lead/CTAs/frame fade up 12px with a 4px blur clearing (260-520ms delays), then the hero icon plays its designed motion at ~900ms. Never repeated per section; no scroll reveals.
+- Ambient: the icon wall plays one designed motion per 1.1s beat; it stops off screen, on Pause, and under reduced motion.
+- Hover never moves the hovered element: surfaces change colour, children carry motion. Exits faster than entrances.
+- Reduced motion: no travel, no blur, no autoplay. Entrance becomes a 300ms opacity fade; icons rest until the visitor acts (Replay, a dial); nav indicator jumps; colour/state feedback stays.
 
 FORM: seed: none (pinned) — "something much better in ui, sleek design, great to look at, amazing typography in either of Instrument Serif, General Sans, Geist, Satoshi, Cal Sans, Inter. Spacing to be like the marketing pages of linear, stripe etc"
 

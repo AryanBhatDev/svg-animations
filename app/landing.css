@@ -390,6 +390,21 @@
   }
 }
 
+/* Reduced motion: nothing travels or blurs; the lead, buttons and frame
+   only fade in, quickly, so the page still arrives rather than pops. */
+@media (prefers-reduced-motion: reduce) {
+  html.m-enter .hero[data-enter] .hero-rise,
+  html.m-enter .hero[data-enter] .hero-media {
+    animation: l-appear 300ms ease-out both;
+  }
+}
+
+@keyframes l-appear {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes l-rise {
   from {
     transform: translateY(105%);
