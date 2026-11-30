@@ -33,8 +33,9 @@ export type Registry = {
 };
 
 /**
- * Response headers for every registry document: public JSON that any client
- * (the shadcn CLI, a browser) may read. Contents change only with a deploy (a
+ * Response headers for a registry document with the default config (the index
+ * and `/r/<icon>.json` without a query): public JSON that any client (the
+ * shadcn CLI, a browser) may read. Contents change only with a deploy (a
  * Lucide or Engine upgrade), so a CDN keeps them a day and serves a stale copy
  * for up to a week while it refetches. The CLI never caches, so browsers get
  * a short max-age.
@@ -43,6 +44,22 @@ export const REGISTRY_HEADERS = {
   "Cache-Control": "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800",
   "Access-Control-Allow-Origin": "*",
 } as const;
+
+/**
+ * Headers for a tuned item (`/r/<icon>.json?<params>`). Some CDNs key their
+ * cache on the pathname alone (see Next's CDN caching guide), so a shared copy
+ * could hand every tuned install the default component: keep these out of
+ * shared caches and let only the client hold them briefly.
+ */
+export const TUNED_REGISTRY_HEADERS = {
+  "Cache-Control": "private, max-age=300",
+  "Access-Control-Allow-Origin": "*",
+} as const;
+
+/** The headers for a registry item requested with `params`. */
+export function registryHeaders(params: URLSearchParams) {
+  return params.size > 0 ? TUNED_REGISTRY_HEADERS : REGISTRY_HEADERS;
+}
 
 function entry(name: string): RegistryItem {
   const title = componentName(name);
