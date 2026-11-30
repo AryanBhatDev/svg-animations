@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useSyncExternalStore } from "react";
+import { type MouseEvent, useRef, useSyncExternalStore } from "react";
 import { AnimatedIcon, type AnimatedIconHandle } from "@/lib/engine";
 import { THEME_ICON_CONFIG, SITE_ICON_NODES } from "@/lib/site-icons";
 import { DEFAULT_THEME, getTheme, setTheme, subscribeTheme } from "@/lib/theme";
@@ -11,8 +11,13 @@ export function ThemeToggle() {
   const sun = useRef<AnimatedIconHandle>(null);
   const moon = useRef<AnimatedIconHandle>(null);
 
-  function toggle() {
+  function toggle(event: MouseEvent<HTMLButtonElement>) {
+    // The page flips instantly, so the button flips with it: no colour
+    // transition on the swap frame (it would leave the icon on its old tile).
+    const button = event.currentTarget;
+    button.style.transition = "none";
     setTheme(next);
+    requestAnimationFrame(() => requestAnimationFrame(() => (button.style.transition = "")));
     // The icon you switched to makes its one move (the Engine skips it under reduced motion).
     (next === "dark" ? sun : moon).current?.start();
   }

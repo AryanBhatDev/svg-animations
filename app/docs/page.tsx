@@ -127,6 +127,16 @@ export default async function DocsPage() {
             One trigger starts the whole animation, every layer in sequence. Starting again always plays from
             the beginning. Try each one here: these icons run the same code you copy.
           </P>
+          {/* Shown only under reduced motion (docs.css), when the demos rest as the export does. */}
+          <div className="docs-reduced-only">
+            <Note label="Reduced motion is on">
+              Your system asks for reduced motion, so these icons stay still, as your users&apos; would. See{" "}
+              <a href="#reduced-motion" className="link">
+                Reduced motion
+              </a>
+              .
+            </Note>
+          </div>
           <ul className="docs-triggers">
             {(Object.entries(triggerDetails) as [Trigger, string][]).map(([trigger, detail]) => (
               <li key={trigger}>

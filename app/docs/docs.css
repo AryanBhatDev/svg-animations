@@ -19,6 +19,10 @@
 
 .docs__article {
   min-width: 0;
+}
+
+/* Below xl the column caps its content, not itself, so the chip row can run edge to edge. */
+.docs__article > :not(.docs-chips) {
   max-width: 44rem;
 }
 
@@ -347,6 +351,30 @@
   border-radius: var(--radius-lg);
   background: var(--surface-2);
   color: var(--ink);
+  transition:
+    background-color 150ms var(--ease-out-quint),
+    border-color 150ms var(--ease-out-quint);
+}
+
+/* The tile is the control for hover and click: its surface answers the
+   pointer, so the action reads even when reduced motion keeps the icon still. */
+.docs-demo__tile:hover {
+  border-color: var(--line-strong);
+}
+
+.docs-demo__tile:active {
+  background: var(--surface-3);
+  transition-duration: 80ms;
+}
+
+.docs-reduced-only {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-reduced-only {
+    display: block;
+  }
 }
 
 .docs-demo__btn {
