@@ -6,7 +6,13 @@
 // Restraint: these play only when the visitor acts (switching the theme,
 // hovering a call to action, copying), once, quickly, and they never move
 // the icon outside its box.
-import { type AnimatedIconConfig, type AnimationLayer, defaultConfig, defaultLayer } from "@/lib/config";
+import {
+  type AnimatedIconConfig,
+  type AnimationLayer,
+  type Choreography,
+  defaultConfig,
+  defaultLayer,
+} from "@/lib/config";
 import type { IconNode } from "@/lib/engine";
 
 export const SITE_ICON_NODES = {
@@ -39,6 +45,8 @@ export const SITE_ICON_NODES = {
 export type SiteIconName = keyof typeof SITE_ICON_NODES;
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+/** A pendulum's sine in-out, as the choreographies use it between keyframes. */
+const SWING: [number, number, number, number] = [0.37, 0, 0.63, 1];
 
 function drawOn(duration: number, stagger = 0): AnimationLayer {
   return {
@@ -54,14 +62,39 @@ function siteIconConfig(trigger: AnimatedIconConfig["trigger"], layers: Animatio
   return { ...defaultConfig, trigger, layers };
 }
 
+/** A designed motion for a chrome icon, played once as designed. */
+function siteChoreography(trigger: AnimatedIconConfig["trigger"], choreography: Choreography): AnimatedIconConfig {
+  return { ...defaultConfig, trigger, layers: [], custom: { speed: 1, intensity: 1, loop: false, choreography } };
+}
+
 /**
- * The theme toggle: the icon you switch to draws on. The sun's core comes
- * first and its rays follow around it; the moon is one stroke.
- * `manual`: it plays on a switch, never on page load.
+ * The theme toggle: the icon you switch to makes one move, whole. The sun
+ * turns one ray's notch (an eighth of a turn) and lands on its own static
+ * frame, so nothing snaps back. The moon rocks once about its middle, like a
+ * cradle, and settles. `manual`: it plays on a switch, never on page load;
+ * under reduced motion the Engine leaves it at rest.
  */
 export const THEME_ICON_CONFIG = {
-  sun: siteIconConfig("manual", [drawOn(0.32, 0.025)]),
-  moon: siteIconConfig("manual", [drawOn(0.4)]),
+  sun: siteChoreography("manual", {
+    parts: { sun: { pivot: [12, 12], symmetry: 8 } },
+    steps: [[{ part: "sun", keyframes: { turn: [0, 1 / 8] }, duration: 0.6, ease: EASE_OUT }]],
+    maxIntensity: 1,
+  }),
+  moon: siteChoreography("manual", {
+    parts: { moon: { pivot: [12, 12] } },
+    steps: [
+      [
+        {
+          part: "moon",
+          keyframes: { rotate: [0, -16, 5, 0] },
+          times: [0, 0.35, 0.72, 1],
+          ease: [EASE_OUT, SWING, SWING],
+          duration: 0.7,
+        },
+      ],
+    ],
+    maxIntensity: 1,
+  }),
 } satisfies Record<"sun" | "moon", AnimatedIconConfig>;
 
 /** A call to action's arrow: shaft then head redraw while the link is hovered or focused. */

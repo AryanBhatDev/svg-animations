@@ -13,7 +13,7 @@ export function ThemeToggle() {
 
   function toggle() {
     setTheme(next);
-    // The icon you switched to draws on (the Engine skips it under reduced motion).
+    // The icon you switched to makes its one move (the Engine skips it under reduced motion).
     (next === "dark" ? sun : moon).current?.start();
   }
 
