@@ -182,10 +182,14 @@ export default async function DocsPage() {
         </Section>
       </article>
 
-      <aside className="hidden xl:block">
+      {/* A side card, named for landmark navigation; its title is not one of
+          the article's section headings, so it is not an h2 either. */}
+      <aside aria-labelledby="try-it-title" className="hidden xl:block">
         <div className="card sticky top-[calc(var(--header-h)+3rem)] p-5">
           <TriggerDemo trigger="hover" nodes={nodes} name={DOCS_ICON} />
-          <h2 className="mt-4 text-h3">Try it on {DOCS_ICON}</h2>
+          <p id="try-it-title" className="mt-4 text-h3">
+            Try it on {DOCS_ICON}
+          </p>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
             Hover the icon above, then tune the same component in the editor.
           </p>
