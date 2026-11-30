@@ -22,9 +22,10 @@ const TILE_MIN_WIDTH = 112;
 const FALLBACK_COUNT = 60;
 /**
  * A pointer passing over the grid on its way somewhere else should not set
- * every tile it crosses moving: the preview waits for it to settle this long.
+ * every tile it crosses moving: the preview waits until the pointer has rested
+ * on a tile this long (any movement restarts the wait).
  */
-const HOVER_INTENT_MS = 60;
+const HOVER_INTENT_MS = 80;
 /** Words to try when nothing matches; each is a broad, well-populated search. */
 const SUGGESTIONS = ["arrow", "user", "file", "chart", "message"];
 
@@ -437,6 +438,8 @@ function IconTile({
 }) {
   const ref = useRef<AnimatedIconHandle>(null);
   const intent = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** Whether this hover has already started the preview (it plays once per visit). */
+  const previewed = useRef(false);
   const router = useRouter();
   const href = editorHref(icon.name);
 
@@ -446,12 +449,18 @@ function IconTile({
   // one the visitor is about to open instead.
   function preview() {
     clearTimeout(intent.current);
+    previewed.current = true;
     router.prefetch(href);
     if (!reduceMotion) ref.current?.start();
   }
   function settle() {
+    if (previewed.current) return;
     clearTimeout(intent.current);
     intent.current = setTimeout(preview, HOVER_INTENT_MS);
+  }
+  function leave() {
+    clearTimeout(intent.current);
+    previewed.current = false;
   }
 
   return (
@@ -459,7 +468,8 @@ function IconTile({
       href={href}
       prefetch={false}
       onPointerEnter={(event) => (event.pointerType === "mouse" ? settle() : preview())}
-      onPointerLeave={() => clearTimeout(intent.current)}
+      onPointerMove={(event) => event.pointerType === "mouse" && settle()}
+      onPointerLeave={leave}
       onFocus={preview}
       className="ib-tile group px-2"
     >

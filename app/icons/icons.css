@@ -57,7 +57,7 @@
 }
 
 .ib-tile:active .ib-glyph {
-  transform: scale(0.94);
+  transform: scale(0.98);
   transition-duration: 80ms;
 }
 
