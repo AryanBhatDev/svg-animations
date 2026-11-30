@@ -16,7 +16,7 @@ import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 const previewOverride: AnimatedIconConfigOverride = { trigger: "manual" };
 
 const TILE_HEIGHT = 112;
-const TILE_MIN_WIDTH = 104;
+const TILE_MIN_WIDTH = 100;
 const TILE_GAP = 8;
 /** Tiles rendered before the grid has measured itself (server render, first paint). */
 const FALLBACK_COUNT = 60;
@@ -115,7 +115,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
         <h2 id="all-heading" className="sr-only">
           All icons
         </h2>
-        <div className="sticky top-(--header-h) z-10 -mx-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-bg px-4 py-3 sm:-mx-6 sm:flex-nowrap sm:px-6">
+        <div className="sticky top-(--header-h) z-10 -mx-(--gut) flex flex-wrap items-center gap-x-3 gap-y-2 bg-bg px-(--gut) py-3 after:absolute after:inset-x-(--gut) after:bottom-0 after:h-px after:bg-line sm:flex-nowrap">
           <SearchField value={query} onChange={changeQuery} />
           <div className="relative min-w-0 flex-1 sm:w-60 sm:flex-none lg:hidden">
             <label className="sr-only" htmlFor="category-select">
