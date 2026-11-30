@@ -36,14 +36,14 @@ export function registryTemplate(siteUrl: string = SITE_URL): string {
   return `${origin(siteUrl)}/r/{name}.json`;
 }
 
-/** The one-time setup: `npx shadcn@latest registry add @quiver-svg=<template>`. */
-export function namespaceCommand(packageManager: PackageManager = "npm", siteUrl: string = SITE_URL): string {
+/** The one-time setup: `npx shadcn@latest registry add @quiver-svg=<template>`. Like every command builder here, the package manager is the last argument and defaults to npm. */
+export function namespaceCommand(siteUrl: string = SITE_URL, packageManager: PackageManager = "npm"): string {
   return shadcn(packageManager, `registry add ${REGISTRY_NAMESPACE}=${registryTemplate(siteUrl)}`);
 }
 
 /** namespaceCommand for every package manager. */
 export function namespaceCommands(siteUrl: string = SITE_URL): Record<PackageManager, string> {
-  return perPackageManager((pm) => namespaceCommand(pm, siteUrl));
+  return perPackageManager((pm) => namespaceCommand(siteUrl, pm));
 }
 
 /** The same setup by hand: the `registries` entry for components.json, as formatted JSON. */

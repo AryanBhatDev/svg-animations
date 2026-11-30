@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { CopyButton } from "@/components/site/copy-button";
+import { CodeBlock as Frame } from "@/components/site/code-block";
 import { type AnimatedIconConfig, defaultConfig } from "@/lib/config";
 import {
   addCommand,
@@ -30,7 +30,7 @@ export function RegistryInstall() {
         once:
       </P>
       <CodeBlock label="Terminal" aria="Registry setup command">
-        {namespaceCommand("npm", siteUrl)}
+        {namespaceCommand(siteUrl)}
       </CodeBlock>
       <P spaced>
         That writes this entry into <Code>components.json</Code>. You can add it by hand instead:
@@ -69,14 +69,8 @@ function Code({ children }: { children: ReactNode }) {
 
 function CodeBlock({ label, aria, children }: { label: string; aria: string; children: string }) {
   return (
-    <div className="code-block mt-6">
-      <div className="code-block__bar">
-        <span className="font-mono">{label}</span>
-        <CopyButton text={children} label={aria.toLowerCase()} />
-      </div>
-      <pre tabIndex={0} aria-label={aria}>
-        <code>{children}</code>
-      </pre>
-    </div>
+    <Frame className="mt-6" bar={label} copy={children} copyLabel={aria.toLowerCase()} label={aria}>
+      {children}
+    </Frame>
   );
 }

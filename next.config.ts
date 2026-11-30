@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { site } from "./lib/site";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -25,7 +26,7 @@ export default function config(phase: string): NextConfig {
   if (phase === PHASE_PRODUCTION_BUILD && !process.env.NEXT_PUBLIC_SITE_URL) {
     console.warn(
       "\n⚠ NEXT_PUBLIC_SITE_URL is not set. Install commands will fall back to the page's origin in the browser " +
-        "and to http://localhost:3000 in server-rendered HTML. Set NEXT_PUBLIC_SITE_URL=https://quiver-svg.com " +
+        `and to http://localhost:3000 in server-rendered HTML. Set NEXT_PUBLIC_SITE_URL=${site.url} ` +
         "for production builds (see .env.example).\n",
     );
   }

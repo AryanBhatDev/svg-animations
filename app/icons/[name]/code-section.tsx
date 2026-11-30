@@ -10,7 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { CopyButton } from "@/components/site/copy-button";
+import { CodeBlock } from "@/components/site/code-block";
 import { Segmented } from "@/components/site/segmented";
 import { type CodeLang, highlight } from "@/lib/code";
 import type { AnimatedIconConfig } from "@/lib/config";
@@ -383,24 +383,23 @@ function CodeFrame({
   }
 
   return (
-    <div ref={frame} className={`code-block ${className}`}>
-      <div className="code-block__bar">
-        <div className="-mx-1 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto p-1">{bar}</div>
-        <CopyButton text={code} label={copyLabel} />
-      </div>
-      <div className="relative">
-        <pre
-          id={preId}
-          aria-label={label}
-          aria-busy={foldable ? code === undefined : undefined}
-          tabIndex={0}
-          className={folded ? "overflow-y-hidden" : undefined}
-          // The lines at the pre's own line height (--code-line, globals.css), plus its padding.
-          style={folded ? { maxHeight: `calc(${FOLDED_LINES} * var(--code-line) * 1em + 2em)` } : undefined}
-        >
-          <code dangerouslySetInnerHTML={{ __html: html }} />
-        </pre>
-        {folds && (
+    <CodeBlock
+      ref={frame}
+      className={className}
+      bar={<div className="-mx-1 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto p-1">{bar}</div>}
+      copy={code}
+      copyLabel={copyLabel}
+      label={label}
+      html={html}
+      pre={{
+        id: preId,
+        "aria-busy": foldable ? code === undefined : undefined,
+        className: folded ? "overflow-y-hidden" : undefined,
+        // The lines at the pre's own line height (--code-line, globals.css), plus its padding.
+        style: folded ? { maxHeight: `calc(${FOLDED_LINES} * var(--code-line) * 1em + 2em)` } : undefined,
+      }}
+      after={
+        folds && (
           <div
             className={
               folded
@@ -418,8 +417,8 @@ function CodeFrame({
               {open ? "Fold the file" : `Show all ${lines} lines`}
             </button>
           </div>
-        )}
-      </div>
-    </div>
+        )
+      }
+    />
   );
 }
