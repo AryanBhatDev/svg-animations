@@ -41,7 +41,7 @@ export default async function DocsPage() {
         <DocsNav sections={SECTIONS} />
       </aside>
 
-      <article className="min-w-0 max-w-[46rem]">
+      <article className="min-w-0 max-w-[46rem] [--docs-name-col:13.5rem]">
         <header>
           <p className="text-label font-medium text-accent">Reference</p>
           <h1 className="mt-3 text-h1 text-balance">Using the generated component</h1>
@@ -53,7 +53,7 @@ export default async function DocsPage() {
           </p>
         </header>
 
-        <nav aria-label="On this page" className="-mx-4 mt-8 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:hidden">
+        <nav aria-label="On this page" className="-mx-(--gut) mt-8 overflow-x-auto px-(--gut) [scrollbar-width:none] lg:hidden">
           <ul className="flex w-max gap-2 py-1">
             {SECTIONS.map(({ id, label }) => (
               <li key={id}>
@@ -85,9 +85,9 @@ export default async function DocsPage() {
             The component takes the props you know from <Code>lucide-react</Code>, plus <Code>config</Code>{" "}
             and <Code>ignoreReducedMotion</Code>.
           </P>
-          <dl className="card divide-y divide-line">
+          <dl className="card mt-6 divide-y divide-line">
             {propRows.map((row) => (
-              <div key={row.name} className="grid gap-1.5 px-4 py-3.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4 sm:px-5">
+              <div key={row.name} className="grid gap-1.5 px-4 py-3.5 sm:grid-cols-[var(--docs-name-col)_minmax(0,1fr)] sm:gap-4 sm:px-5">
                 <dt className="min-w-0">
                   <Code>{row.name}</Code>
                   <div className="mt-1.5 font-mono text-label break-words text-muted">{row.type}</div>
@@ -106,8 +106,8 @@ export default async function DocsPage() {
           </P>
           <FieldList fields={configFields} />
           <CodeBlock label={`${Name}.tsx`}>{config}</CodeBlock>
-          <h3 className="mt-10 mb-3 text-h3">Each layer</h3>
-          <FieldList fields={layerFields} />
+          <h3 className="mt-10 text-h3">Each layer</h3>
+          <FieldList fields={layerFields} className="mt-3" />
         </Section>
 
         <Section id="overrides" title="Overrides">
@@ -138,7 +138,7 @@ export default async function DocsPage() {
             One trigger starts the whole animation, every layer in sequence. Starting again always plays from
             the beginning. Try each one here: these icons run the same code you copy.
           </P>
-          <ul className="card divide-y divide-line">
+          <ul className="card mt-6 divide-y divide-line">
             {(Object.entries(triggerDetails) as [Trigger, string][]).map(([trigger, detail]) => (
               <li key={trigger} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-6 sm:px-5">
                 <div className="min-w-0 flex-1">
@@ -240,11 +240,11 @@ function CodeBlock({ label, children }: { label: string; children: string }) {
   );
 }
 
-function FieldList({ fields }: { fields: Record<string, string> }) {
+function FieldList({ fields, className = "mt-6" }: { fields: Record<string, string>; className?: string }) {
   return (
-    <dl className="card divide-y divide-line">
+    <dl className={`card divide-y divide-line ${className}`}>
       {Object.entries(fields).map(([field, detail]) => (
-        <div key={field} className="grid gap-1.5 px-4 py-3.5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4 sm:px-5">
+        <div key={field} className="grid gap-1.5 px-4 py-3.5 sm:grid-cols-[var(--docs-name-col)_minmax(0,1fr)] sm:gap-4 sm:px-5">
           <dt>
             <Code>{field}</Code>
           </dt>
