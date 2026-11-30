@@ -112,7 +112,7 @@ export function Playground({
             savedBackground = value;
             setBackground(value);
           }}
-          className="[&>button]:h-11 [&>button]:px-2.5 lg:[&>button]:h-8"
+          compact
         />
         <Segmented
           label="Preview zoom"
@@ -122,7 +122,7 @@ export function Playground({
             savedZoom = value;
             setZoom(value);
           }}
-          className="[&>button]:h-11 [&>button]:px-2.5 lg:[&>button]:h-8"
+          compact
         />
       </div>
 

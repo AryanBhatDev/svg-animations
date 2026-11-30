@@ -396,6 +396,19 @@
     padding-inline: 0.625rem;
   }
 
+  /* Tighter, for a toolbar of switches (the playground's): a 44px hit area
+     on touch layouts, 32px from lg where a pointer is the norm. */
+  .segmented-compact > button {
+    height: 2.75rem;
+    padding-inline: 0.625rem;
+  }
+
+  @media (min-width: 64rem) {
+    .segmented-compact > button {
+      height: 2rem;
+    }
+  }
+
   /* ------------------------------------------------------------- fields */
   .field {
     height: 2.75rem;
