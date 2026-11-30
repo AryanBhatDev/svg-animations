@@ -100,7 +100,7 @@ export function Playground({
   const shownScale = Math.round(scale * 10) / 10;
 
   return (
-    <section aria-label="Playground" className="flex min-w-0 flex-1 flex-col gap-3 p-3 sm:p-4">
+    <section aria-label="Playground" className="flex min-w-0 flex-1 flex-col gap-3 px-(--gut) py-4 lg:p-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h1 className="mr-auto truncate font-mono text-sm text-ink">{name}</h1>
         {tools}
@@ -130,34 +130,39 @@ export function Playground({
         data-bg={background ?? theme}
         className="stage relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line"
       >
-        <p className="absolute top-3 left-3 text-xs text-(--stage-muted)">
-          Preview {shownScale}× · exports at {size} px
-        </p>
-        <div className="absolute top-2 right-2 z-10 flex gap-2">
-          {/*
-            aria-disabled rather than disabled, so focus stays on the button
-            after a reset instead of falling back to the page.
-          */}
-          <button
-            type="button"
-            onClick={onReset}
-            aria-disabled={!onReset}
-            title={onReset ? "Reset to default" : "Already at the default settings"}
-            className="btn btn-secondary max-sm:w-11 max-sm:px-0"
-          >
-            <Undo2 aria-hidden="true" className="size-4" />
-            {/* Icon-only on phones, where the preview caption needs the room. */}
-            <span className="max-sm:sr-only">Reset</span>
-            <span className="sr-only"> to default</span>
-          </button>
-          <button
-            type="button"
-            onClick={replay}
-            className="btn btn-secondary"
-          >
-            <RotateCcw aria-hidden="true" className="size-4" />
-            Replay
-          </button>
+        {/* The caption and the actions share the stage's top row. On phones the
+            row takes its own height, so the icon never runs under the buttons and
+            the caption wraps beside them; from sm it floats over the stage. */}
+        <div className="pointer-events-none z-10 flex shrink-0 items-start justify-between gap-2 p-2 sm:absolute sm:inset-x-0 sm:top-0">
+          <p className="min-w-0 pt-1 pl-1 text-xs text-balance text-(--stage-muted)">
+            Preview {shownScale}× · exports at {size} px
+          </p>
+          <div className="pointer-events-auto flex shrink-0 gap-2">
+            {/*
+              aria-disabled rather than disabled, so focus stays on the button
+              after a reset instead of falling back to the page.
+            */}
+            <button
+              type="button"
+              onClick={onReset}
+              aria-disabled={!onReset}
+              title={onReset ? "Reset to default" : "Already at the default settings"}
+              className="btn btn-secondary max-sm:w-11 max-sm:px-0"
+            >
+              <Undo2 aria-hidden="true" className="size-4" />
+              {/* Icon-only on phones, where the preview caption needs the room. */}
+              <span className="max-sm:sr-only">Reset</span>
+              <span className="sr-only"> to default</span>
+            </button>
+            <button
+              type="button"
+              onClick={replay}
+              className="btn btn-secondary"
+            >
+              <RotateCcw aria-hidden="true" className="size-4" />
+              Replay
+            </button>
+          </div>
         </div>
         <div ref={stageRef} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
           <div style={{ zoom: scale }} className="flex">

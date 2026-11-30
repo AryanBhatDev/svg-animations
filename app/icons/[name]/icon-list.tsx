@@ -283,7 +283,7 @@ export function IconList({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-col gap-2 px-2 pt-2">
+      <div className="flex flex-col gap-2 px-2 pt-3.5">
         <div className="flex items-center justify-between gap-2 pl-1">
           <p aria-hidden="true" className="text-label text-muted tabular-nums">
             {!icons

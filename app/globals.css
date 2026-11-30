@@ -252,6 +252,18 @@
   .editor-controls .dialkit-panel .dialkit-folder.dialkit-folder-section > .dialkit-folder-header {
     top: calc(var(--header-h) + var(--dial-panel-header-height, 0px));
   }
+
+  /* Stacked, the panel is a full-width band: its controls start on the page
+     gutter like the playground and the code above and below it. The sticky
+     headers' backdrops reach the band's edges again. */
+  .editor-controls .dialkit-panel-inner {
+    padding-inline: var(--gut);
+  }
+
+  .editor-controls .dialkit-panel-inner:not([data-collapsed="true"]) > .dialkit-folder-root > .dialkit-panel-header::before,
+  .editor-controls .dialkit-folder-section > .dialkit-folder-header::before {
+    inset-inline: calc(-1 * var(--gut));
+  }
 }
 
 /*
