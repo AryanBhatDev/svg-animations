@@ -50,7 +50,7 @@ function drawOn(duration: number, stagger = 0): AnimationLayer {
   };
 }
 
-function site(trigger: AnimatedIconConfig["trigger"], layers: AnimationLayer[]): AnimatedIconConfig {
+function siteIconConfig(trigger: AnimatedIconConfig["trigger"], layers: AnimationLayer[]): AnimatedIconConfig {
   return { ...defaultConfig, trigger, layers };
 }
 
@@ -60,12 +60,12 @@ function site(trigger: AnimatedIconConfig["trigger"], layers: AnimationLayer[]):
  * `manual`: it plays on a switch, never on page load.
  */
 export const THEME_ICON_CONFIG = {
-  sun: site("manual", [drawOn(0.32, 0.025)]),
-  moon: site("manual", [drawOn(0.4)]),
+  sun: siteIconConfig("manual", [drawOn(0.32, 0.025)]),
+  moon: siteIconConfig("manual", [drawOn(0.4)]),
 } satisfies Record<"sun" | "moon", AnimatedIconConfig>;
 
 /** A call to action's arrow: shaft then head redraw while the link is hovered or focused. */
-export const ARROW_ICON_CONFIG = site("manual", [drawOn(0.28, 0.06)]);
+export const ARROW_ICON_CONFIG = siteIconConfig("manual", [drawOn(0.28, 0.06)]);
 
 /** The copy button's check: draws on when the copy lands. */
-export const CHECK_ICON_CONFIG = site("mount", [drawOn(0.3)]);
+export const CHECK_ICON_CONFIG = siteIconConfig("mount", [drawOn(0.3)]);

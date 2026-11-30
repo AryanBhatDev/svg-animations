@@ -100,7 +100,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
         </div>
         {/* One row: it scrolls sideways on narrow screens, 6 or 12 across on wider ones. */}
         <ul
-          className="grid snap-x auto-cols-[6.75rem] grid-flow-col gap-px overflow-x-auto bg-line [scrollbar-width:none] md:auto-cols-auto md:grid-flow-row md:grid-cols-6 md:overflow-visible xl:grid-cols-12"
+          className="grid snap-x auto-cols-[6.75rem] grid-flow-col gap-px overflow-x-auto bg-line scrollbar-none md:auto-cols-auto md:grid-flow-row md:grid-cols-6 md:overflow-visible xl:grid-cols-12"
           aria-label="Featured icons"
         >
           {featured.map((icon) => (

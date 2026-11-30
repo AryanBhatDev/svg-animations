@@ -23,7 +23,7 @@ describe("namespace setup", () => {
   });
 
   it("is one `shadcn registry add` command, per package manager", () => {
-    expect(namespaceCommand("npm", site)).toBe(
+    expect(namespaceCommand(site)).toBe(
       "npx shadcn@latest registry add @quiver-svg=https://quiver-svg.com/r/{name}.json",
     );
     expect(namespaceCommands(site)).toEqual({

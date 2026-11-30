@@ -32,8 +32,12 @@ const ZOOMS: { value: Zoom; label: string }[] = [
 
 const STRIP_SIZES = [16, 24, 48];
 
-/** "Fit" magnifies the icon to about half the stage's shorter side. */
-const FIT_SHARE = 0.5;
+/**
+ * How far past its box a preset can carry the icon, as a multiple of its
+ * size: a pop on a full-bounce spring peaks near 1.9×. The magnified icon
+ * times this always fits the stage's shorter side, so it is never cropped.
+ */
+const OVERSHOOT = 2;
 
 // View-only choices (not part of the exported config, so not in the URL).
 // Module level, so they survive switching icons (each icon is its own route).
@@ -95,8 +99,11 @@ export function Playground({
   }, []);
 
   const size = config.style.size;
-  const fit = Math.min(16, Math.max(0.25, ((stageSide ?? 384) * FIT_SHARE) / size));
-  const scale = zoom === "fit" ? fit : Number(zoom);
+  // "Fit" is the largest zoom that leaves room for the overshoot; a fixed zoom
+  // that would crop is held back to it.
+  const fit = Math.min(16, (stageSide ?? 384) / (size * OVERSHOOT));
+  const capped = zoom !== "fit" && Number(zoom) > fit;
+  const scale = zoom === "fit" ? fit : Math.min(Number(zoom), fit);
   const shownScale = Math.round(scale * 10) / 10;
 
   return (
@@ -112,7 +119,7 @@ export function Playground({
             savedBackground = value;
             setBackground(value);
           }}
-          className="[&>button]:h-11 [&>button]:px-2.5 lg:[&>button]:h-8"
+          size="compact"
         />
         <Segmented
           label="Preview zoom"
@@ -122,7 +129,7 @@ export function Playground({
             savedZoom = value;
             setZoom(value);
           }}
-          className="[&>button]:h-11 [&>button]:px-2.5 lg:[&>button]:h-8"
+          size="compact"
         />
       </div>
 
@@ -135,7 +142,7 @@ export function Playground({
             the caption wraps beside them; from sm it floats over the stage. */}
         <div className="pointer-events-none z-10 flex shrink-0 items-start justify-between gap-2 p-2 sm:absolute sm:inset-x-0 sm:top-0">
           <p className="min-w-0 pt-1 pl-1 text-xs text-balance text-(--stage-muted)">
-            Preview {shownScale}× · exports at {size} px
+            Preview {shownScale}×{capped && ` (${zoom}× would crop)`} · exports at {size} px
           </p>
           <div className="pointer-events-auto flex shrink-0 gap-2">
             {/*

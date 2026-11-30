@@ -1,40 +1,12 @@
 "use client";
-import { useSyncExternalStore } from "react";
+import { createStoredPreference } from "@/lib/stored-preference";
 import { PACKAGE_MANAGERS, type PackageManager } from "./index";
 
 // The package manager is a visitor preference shared by every command on the
-// site (the editor's install tabs and the landing walkthrough), remembered
-// across visits. Storage can be missing or throw (a private window, blocked
-// site data), so it falls back to memory.
-const KEY = "quiver:package-manager";
-let current: PackageManager | null = null;
-const listeners = new Set<() => void>();
+// site (the editor's install tabs and the landing walkthrough).
+const packageManager = createStoredPreference<PackageManager>("quiver:package-manager", PACKAGE_MANAGERS, "npm");
 
-function get(): PackageManager {
-  if (current) return current;
-  try {
-    const stored = localStorage.getItem(KEY);
-    current = PACKAGE_MANAGERS.find((pm) => pm === stored) ?? "npm";
-  } catch {
-    current = "npm";
-  }
-  return current;
-}
-
-export function setPackageManager(next: PackageManager) {
-  current = next;
-  try {
-    localStorage.setItem(KEY, next);
-  } catch {}
-  listeners.forEach((listener) => listener());
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+export const setPackageManager = packageManager.set;
 
 /** The visitor's package manager (npm in the server render, until hydration). */
-export function usePackageManager(): PackageManager {
-  return useSyncExternalStore(subscribe, get, () => "npm" as const);
-}
+export const usePackageManager = packageManager.use;
