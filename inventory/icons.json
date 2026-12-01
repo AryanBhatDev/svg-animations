@@ -997,7 +997,7 @@
       ],
       "motion": "The crescent rocks gently back and forth, a cradle at night",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "search-x",
@@ -1016,7 +1016,7 @@
       ],
       "motion": "The glass shakes side to side, a search that found nothing",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "rotate-ccw",
@@ -1037,7 +1037,7 @@
       ],
       "motion": "The arc turns a quarter turn counter-clockwise and eases back, a reset",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "undo",
@@ -1057,7 +1057,7 @@
       ],
       "motion": "The hooked arrow swings back along its curve and returns, stepping back",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "file-code",
@@ -1077,7 +1077,7 @@
       ],
       "motion": "The brackets inside the page spread apart and close back, code being opened",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "check-circle",
@@ -1097,7 +1097,7 @@
       ],
       "motion": "The check draws in one continuous stroke inside the ring",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "x-circle",

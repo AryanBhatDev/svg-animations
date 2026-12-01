@@ -1,0 +1,7 @@
+{
+  "name": "check-circle",
+  "title": "Check Circle",
+  "tags": ["success", "complete", "done", "ok"],
+  "aliases": ["success", "circle-check"],
+  "categories": ["Interface"]
+}

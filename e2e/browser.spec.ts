@@ -38,7 +38,7 @@ test("lists bell, featured and in the grid, linking to its editor", async ({ pag
   await expect(featured.getByRole("link", { name: "bell" })).toHaveAttribute("href", "/icons/bell");
   await expect(featured).toContainText("Bell");
   await expect(grid(page).getByRole("link", { name: "bell" })).toHaveAttribute("href", "/icons/bell");
-  await expect(page.getByText("47 icons", { exact: true })).toBeVisible();
+  await expect(page.getByText("53 icons", { exact: true })).toBeVisible();
 
   // The grid is windowed (only rows near the viewport render): scroll it end
   // to end, collecting every tile that renders, so the count is the whole
@@ -57,7 +57,7 @@ test("lists bell, featured and in the grid, linking to its editor", async ({ pag
     if (bottom) break;
     y += step;
   }
-  expect(seen.size).toBe(47);
+  expect(seen.size).toBe(53);
 });
 
 test("search finds bell by name, tag and alias, and offers a way out when nothing matches", async ({ page }) => {
@@ -84,7 +84,7 @@ test("categories filter the grid, with their counts", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/icons");
   const categories = page.getByRole("navigation", { name: /^Categories/ });
-  await expect(categories.getByRole("button")).toHaveText(["All icons47", "Arrows11", "Interface39", "Communication4", "Files4", "Media3", "Commerce1", "Devices1", "Weather1", "Security3", "People1", "Maps1", "Time2", "Development1"]);
+  await expect(categories.getByRole("button")).toHaveText(["All icons53", "Arrows13", "Interface44", "Communication4", "Files5", "Media3", "Commerce1", "Devices1", "Weather2", "Security3", "People1", "Maps1", "Time2", "Development2"]);
   const all = categories.getByRole("button", { name: /^All icons/ });
   await expect(all).toHaveAttribute("aria-pressed", "true");
 
@@ -104,7 +104,7 @@ test("on a narrow screen, the category select filters the grid", async ({ page }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/icons");
   const select = page.getByLabel("Category");
-  await expect(select.locator("option")).toHaveText(["All categories", "Arrows (11)", "Interface (39)", "Communication (4)", "Files (4)", "Media (3)", "Commerce (1)", "Devices (1)", "Weather (1)", "Security (3)", "People (1)", "Maps (1)", "Time (2)", "Development (1)"]);
+  await expect(select.locator("option")).toHaveText(["All categories", "Arrows (13)", "Interface (44)", "Communication (4)", "Files (5)", "Media (3)", "Commerce (1)", "Devices (1)", "Weather (2)", "Security (3)", "People (1)", "Maps (1)", "Time (2)", "Development (2)"]);
   await select.selectOption("Interface");
   await expect(grid(page).getByRole("link", { name: "bell" })).toBeVisible();
   await select.selectOption("");
