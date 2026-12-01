@@ -54,6 +54,18 @@ describe("frameAt", () => {
     expect(frameAt(icon, 1, 2).b.rotate).toBeCloseTo(360);
   });
 
+  it("leaves a track's fixed keys as designed at any intensity, scaling the rest", () => {
+    const motion: IconMotion = {
+      parts: { a: {} },
+      steps: [[{ part: "a", keyframes: { y: [0, -1, 0], scaleY: [1, 2, 1] }, fixed: ["y"], duration: 1, ease: [0, 0, 1, 1] }]],
+      intensity: { min: 0.5, max: 2 },
+      seamless: true,
+    };
+    const icon = { motion, art: [] };
+    expect(frameAt(icon, 0.5, 2).a.y).toBeCloseTo(-1);
+    expect(frameAt(icon, 0.5, 2).a.scaleY).toBeCloseTo(3);
+  });
+
   it("draws a part's shapes on one after another", () => {
     const motion: IconMotion = {
       parts: { a: {} },

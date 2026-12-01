@@ -87,6 +87,11 @@ export type MotionTrack = TrackTiming &
          */
         keyframes: Partial<Record<"x" | "y" | "scale" | "scaleX" | "scaleY", number[]>> &
           ({ rotate?: number[]; turn?: undefined } | { turn: number[]; rotate?: undefined });
+        /**
+         * Keys intensity leaves as designed: a part that rides along with
+         * another's fixed move (a flame on its rocket) while its own keys scale.
+         */
+        fixed?: ("x" | "y" | "scale" | "scaleX" | "scaleY" | "rotate")[];
         draw?: undefined;
       }
     | {
@@ -569,7 +574,8 @@ export function useIcon(
             continue;
           }
           const restValue = REST[key as keyof typeof REST];
-          keyframes[key] = values.map((value) => restValue + (value - restValue) * amplitude);
+          const scaled = track.fixed?.includes(key as "x") ? 1 : amplitude;
+          keyframes[key] = values.map((value) => restValue + (value - restValue) * scaled);
         }
         const transition: Transition = {
           type: "tween",

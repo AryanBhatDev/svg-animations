@@ -54,7 +54,9 @@ owner's taste check in the editor.
 6. **Intensity limits.** Intensity scales amplitude (angles, distances, how far
    a scale strays from 1), never order or timing, and never a turn (a
    wheel goes round once at any intensity), nor anything on a track that
-   turns (its shrink is sized to the turn). Each motion's
+   turns (its shrink is sized to the turn). A track's `fixed` keys stay as
+   designed too, so the dial drives only what it means (the rocket's flames
+   burn longer; its hop stays the same). Each motion's
    `intensity.max` is the highest value at which no part's stroke (default
    width, scaled with the part) leaves the 24×24 box, measured against the
    icon's real outline (the source check in `lib/icons/source.ts` enforces

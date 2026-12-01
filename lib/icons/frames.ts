@@ -82,7 +82,7 @@ function valuesAt(track: Extract<MotionTrack, { keyframes: object }>, share: num
     if (key === "turn") out.rotate = value * 360;
     else {
       const rest = key.startsWith("scale") ? 1 : 0;
-      out[key] = rest + (value - rest) * amplitude;
+      out[key] = rest + (value - rest) * (track.fixed?.includes(key as "x") ? 1 : amplitude);
     }
   }
   return out;

@@ -193,6 +193,23 @@ describe("Engine: parts and steps", () => {
   });
 });
 
+describe("Engine: intensity", () => {
+  it("scales how far a track strays from rest, except its fixed keys", async () => {
+    const motion = (fixed?: "rotate"[]): IconMotion => ({
+      ...SWING,
+      steps: [[{ ...SWING.steps[0][0], fixed } as never]],
+      intensity: { min: 0.5, max: 1.5 },
+    });
+    for (const [fixed, peak] of [[undefined, 45], [["rotate" as const], 30]] as const) {
+      const { angle, play } = await renderIcon(motion(fixed as "rotate"[] | undefined), { intensity: 1.5 });
+      play();
+      const readings = await sample(() => angle("a"), 600);
+      expect(Math.max(...readings.map((r) => r.v))).toBeGreaterThan(peak - 5);
+      expect(Math.max(...readings.map((r) => r.v))).toBeLessThanOrEqual(peak + 0.01);
+    }
+  });
+});
+
 describe("Engine: turns", () => {
   it("turns a part 1/symmetry of a turn, at any intensity, then shows it at 0°: the same frame", async () => {
     const { angle, play } = await renderIcon(gear([0, 1 / 6], 0.3), { intensity: 0.5 });
