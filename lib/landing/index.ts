@@ -1,7 +1,6 @@
 // The landing page's demo data. Every demo plays an icon's own authored
 // motion through the Engine with a real IconConfig, and links into the editor
 // with the same config, so a visitor who opens it gets exactly what they saw.
-// (The page's content is rewritten for the new catalog in a later ticket.)
 import { clampToRange, type IconConfig, type IconTuning, type Trigger } from "@/lib/config";
 import type { ArtNode, IconMotion } from "@/lib/engine";
 import { configToSearchParams, editorHref } from "@/lib/url-state";
@@ -9,12 +8,33 @@ import { configToSearchParams, editorHref } from "@/lib/url-state";
 /** What a landing demo needs of an icon (passed down from the server page). */
 export type LandingIcon = IconTuning & { name: string; title: string; art: ArtNode[]; motion: IconMotion };
 
-/** The icon the hero, the walkthrough and the closing install feature. */
+/** The icon the closing install features (and the hero and walkthrough open on). */
 export const LANDING_ICON = "bell";
 
-/** One line on what each featured icon's motion does. */
+/** The icons the hero and the walkthrough let you pick, in order (the first is picked). */
+export const PICK_ICONS = ["bell", "settings", "heart", "download", "mail", "rocket"] as const;
+
+/** The icon the motion-tuning section plays at three intensities. */
+export const SHOWCASE_ICON = "heart";
+
+/**
+ * One sentence per icon on what its authored motion does, shown on the
+ * landing and in the docs. Every catalog icon needs one (the landing's wall
+ * and the docs list them all).
+ */
 export const MOTION_LINES: Record<string, string> = {
+  "arrow-right": "Draws back, then darts ahead along its own line and settles.",
   bell: "Rings from its crown, the clapper trailing each swing.",
+  camera: "The shutter fires: the button presses and the aperture snaps shut and open.",
+  check: "Runs back into the pen, then is written out again in one stroke.",
+  download: "The arrow drops into the tray, and the tray gives as it lands.",
+  eye: "Blinks: the lid shuts over the pupil and lifts open again.",
+  heart: "Beats twice, lub then dub.",
+  mail: "The flap folds open on the envelope's top edge, then closes.",
+  rocket: "The engine fires: it squats, lifts off on its flames and lands.",
+  search: "The glass lifts and scans left, then right, then sets down.",
+  "shopping-cart": "Rolls forward on its wheels and back.",
+  settings: "Turns a quarter, gathering speed and braking to a stop.",
 };
 
 /** The editor link for an icon at a config (the query leaves out its defaults). */

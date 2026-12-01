@@ -4,11 +4,11 @@ import { Fragment } from "react";
 import { CloseInstall } from "@/components/landing/close-install";
 import { HeroEditor } from "@/components/landing/hero-editor";
 import { IconWall } from "@/components/landing/icon-wall";
-import { StackShowcase } from "@/components/landing/stack-showcase";
+import { TuningShowcase } from "@/components/landing/tuning-showcase";
 import { Walkthrough } from "@/components/landing/walkthrough";
 import { ArrowLink } from "@/components/site/arrow-link";
-import { getAllIcons, getFeaturedIcons, getIcon, type IconEntry } from "@/lib/catalog";
-import { LANDING_ICON, type LandingIcon } from "@/lib/landing";
+import { getAllIcons, getIcon, type IconEntry } from "@/lib/catalog";
+import { LANDING_ICON, type LandingIcon, PICK_ICONS, SHOWCASE_ICON } from "@/lib/landing";
 import { editorHref } from "@/lib/url-state";
 import { site } from "@/lib/site";
 import "./landing.css";
@@ -35,9 +35,10 @@ function landingIcon({ name, title, art, motion, defaults, ranges, dials }: Icon
 
 export default function Home() {
   // Client components get only the icons they show.
-  const featured = getFeaturedIcons().map(landingIcon);
+  const picks = PICK_ICONS.map((name) => landingIcon(getIcon(name)!));
   const wall = getAllIcons().map(landingIcon);
   const main = landingIcon(getIcon(LANDING_ICON)!);
+  const showcase = landingIcon(getIcon(SHOWCASE_ICON)!);
 
   return (
     <>
@@ -63,7 +64,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-media" id="try-it">
-            <HeroEditor icons={featured} />
+            <HeroEditor icons={picks} />
           </div>
           <ul className="hero-specs hero-rise" aria-label="What you get">
             <li>
@@ -107,26 +108,27 @@ export default function Home() {
               the file.
             </p>
           </div>
-          <Walkthrough icons={featured} />
+          <Walkthrough icons={picks} />
         </div>
       </section>
 
       <section className="l-sec" id="motion-tuning" aria-labelledby="tuning-h">
         <div className="wrap">
-          <StackShowcase icon={main}>
+          <TuningShowcase icon={showcase}>
             <div>
               <h2 id="tuning-h" className="l-title">
                 One motion, tuned to taste.
               </h2>
               <p className="l-sub">
-                The {main.name} rings the same way at every setting: intensity only changes how far it swings, and
-                it always comes to rest on its static frame.{" "}
-                <Link href={editorHref(main.name)} prefetch={false} className="link">
-                  Open the {main.name} in the editor
+                Each motion is authored once, for its icon, and the dials only tune it. The {showcase.name} beats
+                the same lub-dub at every intensity, softer or stronger, and always comes to rest on its static
+                art.{" "}
+                <Link href={editorHref(showcase.name)} prefetch={false} className="link">
+                  Open the {showcase.name} in the editor
                 </Link>
               </p>
             </div>
-          </StackShowcase>
+          </TuningShowcase>
         </div>
       </section>
 

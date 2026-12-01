@@ -14,7 +14,7 @@ const CYCLE_MS = 2400;
  * static frame. It runs only while on screen; paused or off screen the icons
  * rest. Under reduced motion they rest too (the Engine's default).
  */
-export function StackShowcase({ icon, children }: { icon: LandingIcon; children: ReactNode }) {
+export function TuningShowcase({ icon, children }: { icon: LandingIcon; children: ReactNode }) {
   const refs = useRef<(IconHandle | null)[]>([]);
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
   const grid = useRef<HTMLDivElement>(null);

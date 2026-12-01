@@ -85,3 +85,58 @@ for (const width of [1440, 1024, 768, 390, 320]) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+/** Words from the old product that must not reach a visitor. */
+const RETIRED = /lucide|layer|preset|tier|famil|fallback|\bmodes?\b/i;
+
+test("the landing describes the product it is: no retired words", async ({ page }) => {
+  await page.goto("/");
+  expect(await page.locator("main").innerText()).not.toMatch(RETIRED);
+  expect(await page.title()).not.toMatch(RETIRED);
+});
+
+test("the hero lets you pick several icons, each captioned with its own motion", async ({ page }) => {
+  await page.goto("/");
+  const picks = page.locator(".hero-picks").getByRole("button");
+  expect(await picks.count()).toBeGreaterThanOrEqual(4);
+  const caption = page.locator(".hero-motion");
+  const first = await caption.innerText();
+  await page.locator(".hero-picks").getByRole("button", { name: "Settings" }).click();
+  await expect(caption).toContainText("settings");
+  await expect(caption).not.toHaveText(first);
+  await expect(page.getByRole("img", { name: "Settings icon" })).toBeVisible();
+});
+
+test("every wall tile names what its icon's motion does", async ({ page }) => {
+  await page.goto("/");
+  const tiles = page.locator(".icon-wall a");
+  const count = await tiles.count();
+  expect(count).toBeGreaterThanOrEqual(12);
+  for (let i = 0; i < count; i++) {
+    // "<name>: <a sentence about its motion> Open in the editor"
+    expect(await tiles.nth(i).getAttribute("aria-label")).toMatch(/^[a-z-]+: [A-Z][^]*\. Open in the editor$/);
+  }
+});
+
+test("the motion-tuning slot shows one authored motion at three intensities", async ({ page }) => {
+  await page.goto("/");
+  const slot = page.locator("#motion-tuning");
+  await expect(slot.getByRole("heading", { level: 2 })).toBeVisible();
+  await expect(slot.getByRole("img", { name: /icon, intensity/ })).toHaveCount(3);
+  await expect(slot.getByRole("link", { name: /in the editor/ })).toHaveAttribute("href", /^\/icons\/[a-z-]+$/);
+});
+
+for (const theme of ["light", "dark"] as const) {
+  test(`the landing's icons stand out from the page in the ${theme} theme`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("quiver-theme", t), theme);
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    for (const icon of [page.locator(".hero-icon"), page.locator(".wall-icon").first(), page.locator(".stack-icon").first()]) {
+      const [stroke, background] = await icon.evaluate((svg) => [
+        getComputedStyle(svg).color,
+        getComputedStyle(document.body).backgroundColor,
+      ]);
+      expect(stroke).not.toBe(background);
+    }
+  });
+}
