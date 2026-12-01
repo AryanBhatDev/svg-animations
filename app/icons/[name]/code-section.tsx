@@ -13,8 +13,9 @@ import {
 import { CodeBlock } from "@/components/site/code-block";
 import { Segmented } from "@/components/site/segmented";
 import { type CodeLang, highlight } from "@/lib/code";
-import type { AnimatedIconConfig } from "@/lib/config";
-import { type CodeLanguage, generateComponent, type IconNode, usageSnippet } from "@/lib/engine";
+import type { IconEntry } from "@/lib/catalog";
+import type { IconConfig } from "@/lib/config";
+import { type ArtNode, type CodeLanguage, generateComponent, type IconMotion, usageSnippet } from "@/lib/engine";
 import {
   componentsJsonRegistries,
   dependencyInstallCommands,
@@ -55,7 +56,8 @@ const rememberMethod = (method: Method) => {
  * Installation (CLI or manual, per package manager) and usage for the icon as
  * configured. Every command and file follows the live config.
  */
-export function CodeSection({ name, nodes, config }: { name: string; nodes: IconNode; config: AnimatedIconConfig }) {
+export function CodeSection({ icon, config }: { icon: IconEntry; config: IconConfig }) {
+  const { name, art, motion, defaults } = icon;
   const [method, setMethod] = useState<Method>(() => savedMethod);
   const tabsId = useId();
   const filePath = `components/icons/${name}`;
@@ -107,7 +109,7 @@ export function CodeSection({ name, nodes, config }: { name: string; nodes: Icon
           hidden={method !== "cli"}
           className="pt-6"
         >
-          <CliInstall name={name} config={config} filePath={filePath} />
+          <CliInstall name={name} config={config} defaults={defaults} filePath={filePath} />
         </div>
         <div
           role="tabpanel"
@@ -116,7 +118,7 @@ export function CodeSection({ name, nodes, config }: { name: string; nodes: Icon
           hidden={method !== "manual"}
           className="pt-6"
         >
-          <ManualInstall name={name} nodes={nodes} config={config} filePath={filePath} />
+          <ManualInstall name={name} art={art} motion={motion} config={config} filePath={filePath} />
         </div>
       </div>
 
@@ -141,10 +143,20 @@ export function CodeSection({ name, nodes, config }: { name: string; nodes: Icon
   );
 }
 
-function CliInstall({ name, config, filePath }: { name: string; config: AnimatedIconConfig; filePath: string }) {
+function CliInstall({
+  name,
+  config,
+  defaults,
+  filePath,
+}: {
+  name: string;
+  config: IconConfig;
+  defaults: IconConfig;
+  filePath: string;
+}) {
   const pm = usePackageManager();
   const siteUrl = useSiteUrl();
-  const command = useMemo(() => installCommands({ name, config, siteUrl }), [name, config, siteUrl])[pm];
+  const command = useMemo(() => installCommands({ name, config, defaults, siteUrl }), [name, config, defaults, siteUrl])[pm];
   const adds = (
     <>
       It adds <code className="code-inline">{filePath}.tsx</code> with your settings and installs{" "}
@@ -153,7 +165,7 @@ function CliInstall({ name, config, filePath }: { name: string; config: Animated
   );
 
   // A namespace name can't carry a config: tuned settings install from their URL.
-  if (!installsByName(config)) {
+  if (!installsByName(config, defaults)) {
     return (
       <>
         <p className="max-w-prose text-sm leading-6 text-ink-2">
@@ -216,13 +228,15 @@ function CliInstall({ name, config, filePath }: { name: string; config: Animated
 
 function ManualInstall({
   name,
-  nodes,
+  art,
+  motion,
   config,
   filePath,
 }: {
   name: string;
-  nodes: IconNode;
-  config: AnimatedIconConfig;
+  art: ArtNode[];
+  motion: IconMotion;
+  config: IconConfig;
   filePath: string;
 }) {
   const pm = usePackageManager();
@@ -230,7 +244,7 @@ function ManualInstall({
   // The last generated code, tagged with its inputs so a stale result is
   // never shown as current. Generation is async (the formatter loads lazily).
   const [generated, setGenerated] = useState<{ code: string; key: object; language: CodeLanguage }>();
-  const inputs = useMemo(() => ({ name, nodes, config }), [name, nodes, config]);
+  const inputs = useMemo(() => ({ name, art, motion, config }), [name, art, motion, config]);
 
   useEffect(() => {
     let cancelled = false;

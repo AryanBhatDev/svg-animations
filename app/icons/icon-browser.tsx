@@ -4,16 +4,14 @@ import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { ArrowUpRight, ChevronDown, Search, SearchX, X } from "lucide-react";
-import type { IconCategory, IconEntry } from "@/lib/catalog";
-import { customConfig } from "@/lib/custom";
-import { AnimatedIcon, type AnimatedIconConfigOverride, type AnimatedIconHandle } from "@/lib/engine";
+import type { Category, IconEntry } from "@/lib/catalog";
+import { AnimatedIcon, type IconHandle } from "@/lib/engine";
 import { createIconSearch } from "@/lib/icon-search";
 import { editorHref } from "@/lib/url-state";
 import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 
 // Tiles start the preview themselves (on pointer enter and on focus), so the
 // icon's own trigger is switched off.
-const previewOverride: AnimatedIconConfigOverride = { trigger: "manual" };
 
 /** Grid cell height in px; cells draw their own hairlines, so there is no gap. */
 const TILE_HEIGHT = 116;
@@ -27,7 +25,7 @@ const FALLBACK_COUNT = 60;
  */
 const HOVER_INTENT_MS = 80;
 /** Words to try when nothing matches; each is a broad, well-populated search. */
-const SUGGESTIONS = ["arrow", "user", "file", "chart", "message"];
+const SUGGESTIONS = ["bell", "notification", "alert"];
 
 const numberFormat = new Intl.NumberFormat("en");
 
@@ -38,11 +36,11 @@ const numberFormat = new Intl.NumberFormat("en");
 let lastScroll = -Infinity;
 const SCROLL_QUIET_MS = 150;
 
-type FeaturedIcon = { icon: IconEntry; caption: string };
+type FeaturedIcon = { icon: IconEntry; caption?: string };
 
 type IconBrowserProps = {
   icons: readonly IconEntry[];
-  categories: readonly IconCategory[];
+  categories: readonly Category[];
   featured: readonly FeaturedIcon[];
 };
 
@@ -76,7 +74,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
     }
     return byCategory;
   }, [icons]);
-  const categoryTitle = categories.find((c) => c.id === category)?.title;
+  const categoryTitle = categories.find((c) => c === category);
   const trimmedQuery = deferredQuery.trim();
 
   // A new filter shows its first results: if the grid was scrolled past, go
@@ -108,7 +106,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
     <div className="page-wrap pt-12 pb-24 sm:pt-16 lg:pt-20">
       <header className="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-10">
         <h1 className="text-h1 text-balance lg:col-span-7">
-          Every Lucide icon, <em className="ib-serif">in motion</em>
+          Every Quiver icon, <em className="ib-serif">in motion</em>
         </h1>
         <p className="max-w-[36rem] text-lead text-pretty text-ink-2 lg:col-span-5 lg:pb-1">
           {numberFormat.format(icons.length)} icons, each with one motion designed for what it shows.
@@ -159,8 +157,8 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
             >
               <option value="">All categories</option>
               {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.title} ({counts.get(c.id) ?? 0})
+                <option key={c} value={c}>
+                  {c} ({counts.get(c) ?? 0})
                 </option>
               ))}
             </select>
@@ -212,11 +210,11 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
               />
               {categories.map((c) => (
                 <CategoryButton
-                  key={c.id}
-                  title={c.title}
-                  count={counts.get(c.id) ?? 0}
-                  selected={category === c.id}
-                  onSelect={() => changeCategory(c.id)}
+                  key={c}
+                  title={c}
+                  count={counts.get(c) ?? 0}
+                  selected={category === c}
+                  onSelect={() => changeCategory(c)}
                 />
               ))}
             </ul>
@@ -446,10 +444,12 @@ function IconTile({
   icon: IconEntry;
   size: number;
   reduceMotion: boolean;
-  /** A featured tile's one-word motion caption. */
+  /** A featured tile's caption (the icon's title). */
   caption?: string;
 }) {
-  const ref = useRef<AnimatedIconHandle>(null);
+  const ref = useRef<IconHandle>(null);
+  // Played once by the tile's hover intent (manual), never looping.
+  const previewConfig = useMemo(() => ({ ...icon.defaults, trigger: "manual" as const, loop: false }), [icon.defaults]);
   const intent = useRef<ReturnType<typeof setTimeout>>(undefined);
   /** Whether this hover has already started the preview (it plays once per visit). */
   const previewed = useRef(false);
@@ -464,7 +464,7 @@ function IconTile({
     clearTimeout(intent.current);
     previewed.current = true;
     router.prefetch(href);
-    if (!reduceMotion) ref.current?.start();
+    if (!reduceMotion) ref.current?.play();
   }
   function settle() {
     if (previewed.current) return;
@@ -493,9 +493,9 @@ function IconTile({
       <span className="ib-glyph">
         <AnimatedIcon
           ref={ref}
-          nodes={icon.nodes}
-          defaults={customConfig(icon.name, icon.nodes)}
-          config={previewOverride}
+          art={icon.art}
+          motion={icon.motion}
+          config={previewConfig}
           size={size}
           aria-hidden
           focusable="false"

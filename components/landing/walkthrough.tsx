@@ -6,29 +6,24 @@ import { Segmented } from "@/components/site/segmented";
 import { StaticIcon } from "@/components/site/static-icon";
 import {
   AnimatedIcon,
-  type AnimatedIconHandle,
   componentName,
   generateComponent,
-  type IconNode,
+  type IconHandle,
   INSTALL_COMMAND,
-  type Preset,
   type Trigger,
 } from "@/lib/engine";
-import { WALKTHROUGH, walkthroughConfig } from "@/lib/landing";
+import { type LandingIcon, landingEditorHref, WALKTHROUGH_TRIGGERS } from "@/lib/landing";
 import { installCommand, installsByName, namespaceCommand, PACKAGE_MANAGERS } from "@/lib/registry";
 import { setPackageManager, usePackageManager } from "@/lib/registry/use-package-manager";
 import { useSiteUrl } from "@/lib/registry/use-site-url";
-import { editorHref } from "@/lib/url-state";
 
-type IconName = (typeof WALKTHROUGH.icons)[number];
 type Way = "cli" | "manual";
 
 const cap = (word: string) => word[0].toUpperCase() + word.slice(1);
 const options = <T extends string>(values: readonly T[], label: (value: T) => string = cap) =>
   values.map((value) => ({ value, label: label(value) }));
 
-const PRESET_OPTIONS = options(WALKTHROUGH.presets, (preset) => (preset === "own" ? "Its own" : cap(preset)));
-const TRIGGER_OPTIONS = options(WALKTHROUGH.triggers);
+const TRIGGER_OPTIONS = options(WALKTHROUGH_TRIGGERS);
 const WAY_OPTIONS = [
   { value: "cli", label: "CLI" },
   { value: "manual", label: "Manual" },
@@ -41,41 +36,41 @@ const PACKAGE_MANAGER_OPTIONS = options(PACKAGE_MANAGERS, (pm) => pm);
  * the file is the real generated component, generated here (Prettier loads
  * on first use) once the Manual tab is open.
  */
-export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
-  const [name, setName] = useState<IconName>(WALKTHROUGH.icons[0]);
-  const [preset, setPreset] = useState<Preset | "own">(WALKTHROUGH.presets[0]);
-  const [trigger, setTrigger] = useState<Trigger>(WALKTHROUGH.triggers[0]);
+export function Walkthrough({ icons }: { icons: readonly LandingIcon[] }) {
+  const [name, setName] = useState(icons[0].name);
+  const current = icons.find((item) => item.name === name) ?? icons[0];
+  const [trigger, setTrigger] = useState<Trigger>(WALKTHROUGH_TRIGGERS[0]);
   const [way, setWay] = useState<Way>("cli");
   // The same choice as the editor's install tabs, remembered across visits.
   const pm = usePackageManager();
-  const config = useMemo(() => walkthroughConfig(preset, trigger, name, nodes[name]), [preset, trigger, name, nodes]);
+  const config = useMemo(() => ({ ...current.defaults, trigger }), [current, trigger]);
   const siteUrl = useSiteUrl();
-  const command = installCommand({ name, config, siteUrl }, pm);
+  const command = installCommand({ name, config, defaults: current.defaults, siteUrl }, pm);
   // The default config installs by name, which needs the namespace once.
-  const setup = installsByName(config) ? namespaceCommand(siteUrl, pm) : undefined;
+  const setup = installsByName(config, current.defaults) ? namespaceCommand(siteUrl, pm) : undefined;
   const fileName = `${componentName(name)}.tsx`;
 
   // The generated file for the current picks, kept per pick.
-  const key = `${name}|${preset}|${trigger}`;
+  const key = `${name}|${trigger}`;
   const [files, setFiles] = useState<Record<string, string>>({});
   const code = files[key];
   useEffect(() => {
     if (way !== "manual" || files[key] !== undefined) return;
     let live = true;
-    generateComponent({ name, nodes: nodes[name], config, language: "ts" }).then((source) => {
+    generateComponent({ name, art: current.art, motion: current.motion, config, language: "ts" }).then((source) => {
       if (live) setFiles((all) => ({ ...all, [key]: source }));
     });
     return () => {
       live = false;
     };
-  }, [way, files, key, name, nodes, config]);
+  }, [way, files, key, name, current, config]);
 
   // Each change plays the preview once, whatever its trigger.
-  const icon = useRef<AnimatedIconHandle>(null);
+  const icon = useRef<IconHandle>(null);
   const changed = useRef(false);
   useEffect(() => {
     if (!changed.current) return;
-    const timer = setTimeout(() => icon.current?.start(), 60);
+    const timer = setTimeout(() => icon.current?.play(), 60);
     return () => clearTimeout(timer);
   }, [key]);
   const change = <T,>(set: (value: T) => void) => (value: T) => {
@@ -88,28 +83,27 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
       <ol className="steps">
         <li>
           <h3 className="l-h3">Pick an icon</h3>
-          <p>Search all 2,151 by name, tag or alias, or try one of these six.</p>
+          <p>Search them all by name, tag or alias.</p>
           <div role="group" aria-label="Icon" className="step-row">
-            {WALKTHROUGH.icons.map((item) => (
+            {icons.map((item) => (
               <button
-                key={item}
+                key={item.name}
                 type="button"
-                aria-pressed={item === name}
-                aria-label={item}
-                title={item}
-                onClick={() => change(setName)(item)}
+                aria-pressed={item.name === name}
+                aria-label={item.name}
+                title={item.name}
+                onClick={() => change(setName)(item.name)}
                 className="hero-pick pick"
               >
-                <StaticIcon nodes={nodes[item]} size={20} />
+                <StaticIcon art={item.art} size={20} />
               </button>
             ))}
           </div>
         </li>
         <li>
           <h3 className="l-h3">Tune its motion</h3>
-          <p>Keep its own motion or pick a preset, and choose what starts it. The editor adds speed, intensity and layers.</p>
+          <p>Each icon has one motion of its own. Choose what starts it; the editor adds speed, intensity and loop.</p>
           <div className="step-row">
-            <Segmented label="Preset" options={PRESET_OPTIONS} value={preset} onChange={change(setPreset)} />
             <Segmented label="Trigger" options={TRIGGER_OPTIONS} value={trigger} onChange={change(setTrigger)} />
           </div>
         </li>
@@ -127,14 +121,15 @@ export function Walkthrough({ nodes }: { nodes: Record<IconName, IconNode> }) {
           <AnimatedIcon
             key={key}
             ref={icon}
-            nodes={nodes[name]}
-            defaults={config}
+            art={current.art}
+            motion={current.motion}
+            config={config}
             size={72}
             className="walk-icon"
             role="img"
-            aria-label={`${name} icon, ${preset === "own" ? "its own motion" : preset} on ${trigger}`}
+            aria-label={`${name} icon, on ${trigger}`}
           />
-          <Link href={editorHref(name, config)} prefetch={false} className="link walk-open text-label">
+          <Link href={landingEditorHref(current, config)} prefetch={false} className="link walk-open text-label">
             Open in editor
           </Link>
         </div>

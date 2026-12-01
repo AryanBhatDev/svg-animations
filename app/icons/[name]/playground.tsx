@@ -8,10 +8,10 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { AnimatedIconConfig } from "@/lib/config";
+import type { IconConfig } from "@/lib/config";
 import { RotateCcw, Undo2 } from "lucide-react";
 import { Segmented } from "@/components/site/segmented";
-import { AnimatedIcon, type AnimatedIconHandle, componentName, type IconNode } from "@/lib/engine";
+import { AnimatedIcon, type ArtNode, componentName, type IconHandle, type IconMotion } from "@/lib/engine";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 
 type Background = "light" | "dark" | "checker";
@@ -36,9 +36,8 @@ const STRIP_SIZES = [16, 24, 48];
 const STAGE_BUTTON = "btn btn-secondary gap-1.5 px-3 text-[0.8125rem] pointer-fine:h-8";
 
 /**
- * How far past its box a preset can carry the icon, as a multiple of its
- * size: a pop on a full-bounce spring peaks near 1.9×. The magnified icon
- * times this always fits the stage's shorter side, so it is never cropped.
+ * Room left around the magnified icon, as a multiple of its size, so the
+ * stage never feels cramped and a motion is never cropped.
  */
 const OVERSHOOT = 2;
 
@@ -59,15 +58,17 @@ export type PlaygroundHandle = { replay: () => void };
 export function Playground({
   ref,
   name,
-  nodes,
+  art,
+  motion,
   config,
   onReset,
   tools,
 }: {
   ref?: Ref<PlaygroundHandle>;
   name: string;
-  nodes: IconNode;
-  config: AnimatedIconConfig;
+  art: ArtNode[];
+  motion: IconMotion;
+  config: IconConfig;
   /** Resets every setting to its default; omitted while they already are. */
   onReset?: () => void;
   /** Extra toolbar content, e.g. the phone-width icon list button. */
@@ -78,16 +79,20 @@ export function Playground({
   const [zoom, setZoom] = useState<Zoom>(() => savedZoom);
   const stageRef = useRef<HTMLDivElement>(null);
   // The main icon and the strip icons; Replay restarts them all.
-  const mainIcon = useRef<AnimatedIconHandle>(null);
+  const mainIcon = useRef<IconHandle>(null);
   const stripIcons = [
-    useRef<AnimatedIconHandle>(null),
-    useRef<AnimatedIconHandle>(null),
-    useRef<AnimatedIconHandle>(null),
+    useRef<IconHandle>(null),
+    useRef<IconHandle>(null),
+    useRef<IconHandle>(null),
   ];
   const [stageSide, setStageSide] = useState<number | null>(null);
 
   function replay() {
-    [mainIcon, ...stripIcons].forEach((icon) => icon.current?.start());
+    // From rest, so a replay never starts mid-motion.
+    [mainIcon, ...stripIcons].forEach((icon) => {
+      icon.current?.reset();
+      icon.current?.play();
+    });
   }
   useImperativeHandle(ref, () => ({ replay }));
 
@@ -101,7 +106,7 @@ export function Playground({
     return () => observer.disconnect();
   }, []);
 
-  const size = config.style.size;
+  const size = config.size;
   // "Fit" is the largest zoom that leaves room for the overshoot; a fixed zoom
   // that would crop is held back to it.
   const fit = Math.min(16, (stageSide ?? 384) / (size * OVERSHOOT));
@@ -187,15 +192,16 @@ export function Playground({
           <div style={{ zoom: scale }} className="flex">
             {/*
               Not remounted when the trigger changes: the Engine plays a switch
-              to mount, loop or in-view itself, and lets a play under way
-              finish (a spin brakes to rest) rather than snapping it to rest.
+              to mount or in-view itself, and lets a play under way finish
+              rather than snapping it to rest.
               It animates under reduced motion too: here the animation is the
               thing being tuned, and Replay is explicit.
             */}
             <AnimatedIcon
               ref={mainIcon}
-              nodes={nodes}
-              defaults={config}
+              art={art}
+              motion={motion}
+              config={config}
               ignoreReducedMotion
               aria-label={name}
               role="img"
@@ -211,8 +217,9 @@ export function Playground({
               <div className="flex size-12 items-center justify-center">
                 <AnimatedIcon
                   ref={stripIcons[i]}
-                  nodes={nodes}
-                  defaults={config}
+                  art={art}
+                  motion={motion}
+                  config={config}
                   ignoreReducedMotion
                   size={stripSize}
                   aria-label={`${stripSize} px`}

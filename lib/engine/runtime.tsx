@@ -209,6 +209,14 @@ type Stroke = {
 
 const standIns = new WeakMap<Element, Stroke>();
 
+/**
+ * The element a ref holds right now. Read through a call (not `.current` in
+ * the hook) so a callback's dependency is the ref itself, which never changes.
+ */
+function mounted<T>(scope: { current: T }): T {
+  return scope.current;
+}
+
 /** Returns a shape to exactly the static shape, however a draw left it. */
 function settle(shape: Element) {
   const stroke = standIns.get(shape);
@@ -472,7 +480,7 @@ export function useIcon(
       halt();
       if (reducedMotion) return;
       const thisRun = run.current;
-      const svg = scope.current;
+      const svg = mounted(scope);
       if (!svg) return;
       const current = () => run.current === thisRun;
       const time = (seconds = 0) => seconds / pace;
@@ -644,7 +652,7 @@ export function useIcon(
   const reset = useCallback(() => {
     wanted.current = false;
     halt();
-    const svg = scope.current;
+    const svg = mounted(scope);
     svg?.querySelectorAll(SHAPES).forEach(settle);
     svg?.querySelectorAll("[data-part]").forEach((group) => animate(group, REST, { duration: 0 }));
   }, [animate, halt, scope]);

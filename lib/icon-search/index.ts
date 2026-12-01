@@ -2,6 +2,7 @@
 // matches, then filters by category. Client-safe (no catalog import), so the
 // browser grid and the editor's icon list can run it on whatever icon data
 // they were given.
+import type { ArtNode } from "@/lib/engine";
 
 export type SearchableIcon = {
   name: string;
@@ -9,6 +10,9 @@ export type SearchableIcon = {
   aliases: readonly string[];
   categories: readonly string[];
 };
+
+/** What an icon list needs of an icon: its search terms, title and still art (no motion). */
+export type IconSummary = SearchableIcon & { title: string; art: ArtNode[] };
 
 export type IconQuery = {
   query: string;

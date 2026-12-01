@@ -7,21 +7,19 @@ import { IconWall } from "@/components/landing/icon-wall";
 import { StackShowcase } from "@/components/landing/stack-showcase";
 import { Walkthrough } from "@/components/landing/walkthrough";
 import { ArrowLink } from "@/components/site/arrow-link";
-import { getIcon } from "@/lib/catalog";
-import { catalogEntry } from "@/lib/custom/catalog";
-import type { IconNode } from "@/lib/engine";
-import { HERO_ICONS, STACK_CONFIG, STACK_ICON, WALKTHROUGH, WALL } from "@/lib/landing";
+import { getAllIcons, getFeaturedIcons, getIcon, type IconEntry } from "@/lib/catalog";
+import { LANDING_ICON, type LandingIcon } from "@/lib/landing";
 import { editorHref } from "@/lib/url-state";
 import { site } from "@/lib/site";
 import "./landing.css";
 
 export const metadata: Metadata = {
-  title: { absolute: `${site.name}: animated Lucide icons for React` },
+  title: { absolute: `${site.name}: animated icons for React` },
   description:
-    "Animate any of the 2,151 Lucide icons with live dials, then add it with one shadcn command or copy a React file that depends only on motion.",
+    "Original animated icons, each with one motion of its own. Tune it with live dials, then add it with one shadcn command or copy a React file that depends only on motion.",
   openGraph: {
-    title: `${site.name}: animated Lucide icons for React`,
-    description: "Tune any Lucide icon's motion with dials and add it to a React app with one command.",
+    title: `${site.name}: animated icons for React`,
+    description: "Tune an icon's motion with dials and add it to a React app with one command.",
     type: "website",
   },
   twitter: { card: "summary_large_image" },
@@ -30,27 +28,16 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0b0c0e" };
 
-function nodes(name: string): IconNode {
-  const icon = getIcon(name);
-  if (!icon) throw new Error(`Unknown icon on the landing page: ${name}`);
-  return icon.nodes;
-}
-
-function nodesOf<T extends string>(names: readonly T[]) {
-  return Object.fromEntries(names.map((name) => [name, nodes(name)])) as Record<T, IconNode>;
-}
-
-/** Each icon's one-line Custom motion, from the catalog (server side, so the catalog stays off the client). */
-function motionsOf<T extends string>(names: readonly T[]) {
-  return Object.fromEntries(names.map((name) => [name, catalogEntry(name)?.motion ?? ""])) as Record<T, string>;
+/** What a landing demo needs of an icon: no metadata beyond its name and title. */
+function landingIcon({ name, title, art, motion, defaults, ranges, dials }: IconEntry): LandingIcon {
+  return { name, title, art, motion, defaults, ranges, dials };
 }
 
 export default function Home() {
-  // Client components get only the icons' shapes and motion lines; their
-  // configs live in lib/landing on the client side.
-  const wallNames = WALL.map((tile) => tile.name);
-  const heroNames = HERO_ICONS.map((icon) => icon.name);
-  const [firstIcon] = WALKTHROUGH.icons;
+  // Client components get only the icons they show.
+  const featured = getFeaturedIcons().map(landingIcon);
+  const wall = getAllIcons().map(landingIcon);
+  const main = landingIcon(getIcon(LANDING_ICON)!);
 
   return (
     <>
@@ -58,12 +45,12 @@ export default function Home() {
         <div className="wrap">
           <div className="hero-intro">
             <h1 id="hero-h" className="l-display">
-              <Words text="Lucide icons that move" /> <Words text="like they mean it" serif />
+              <Words text="Icons that move" /> <Words text="like they mean it" serif />
             </h1>
             <div className="hero-side">
               <p className="l-lead hero-rise">
-                Every one of the 2,151 Lucide icons opens on one motion designed for what it is. Tune it with dials,
-                then add it to your React app with one command.
+                Every icon is drawn with one motion designed for what it is. Tune it with dials, then add it to
+                your React app with one command.
               </p>
               <div className="l-btn-row hero-rise">
                 <ArrowLink href="/icons" className="btn btn-primary">
@@ -76,11 +63,11 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-media" id="try-it">
-            <HeroEditor nodes={nodesOf(heroNames)} motions={motionsOf(heroNames)} />
+            <HeroEditor icons={featured} />
           </div>
           <ul className="hero-specs hero-rise" aria-label="What you get">
             <li>
-              <strong>2,151</strong> Lucide icons
+              <strong>Original</strong> animated icons
             </li>
             <li>
               <strong>One file</strong> per icon, yours to edit
@@ -97,13 +84,13 @@ export default function Home() {
 
       <section className="l-sec" id="motion" aria-labelledby="motion-h">
         <div className="wrap">
-          <IconWall nodes={nodesOf(wallNames)} motions={motionsOf(wallNames)}>
+          <IconWall icons={wall}>
             <h2 id="motion-h" className="l-title">
               A bell rings. A gear turns. <em className="l-serif">An arrow travels.</em>
             </h2>
             <p className="l-sub">
-              Each icon moves the way it is used: hand-made for the icons you reach for most, a family rule for
-              arrows, bells, gears and the rest. Hover a tile, or open it in the editor.
+              Each icon moves the way it is used, with one motion authored for it. Hover a tile, or open it in
+              the editor.
             </p>
           </IconWall>
         </div>
@@ -120,22 +107,22 @@ export default function Home() {
               the file.
             </p>
           </div>
-          <Walkthrough nodes={nodesOf(WALKTHROUGH.icons)} />
+          <Walkthrough icons={featured} />
         </div>
       </section>
 
-      <section className="l-sec" id="layers" aria-labelledby="layers-h">
+      <section className="l-sec" id="motion-tuning" aria-labelledby="tuning-h">
         <div className="wrap">
-          <StackShowcase nodes={nodes(STACK_ICON)} name={STACK_ICON}>
+          <StackShowcase icon={main}>
             <div>
-              <h2 id="layers-h" className="l-title">
-                Want more? Stack three layers.
+              <h2 id="tuning-h" className="l-title">
+                One motion, tuned to taste.
               </h2>
               <p className="l-sub">
-                Normal mode in the editor gives any icon up to three preset layers, each starting with or after the
-                one before. This rocket fades in, then pops, then wiggles, from one trigger.{" "}
-                <Link href={editorHref(STACK_ICON, STACK_CONFIG)} prefetch={false} className="link">
-                  Open the rocket in the editor
+                The {main.name} rings the same way at every setting: intensity only changes how far it swings, and
+                it always comes to rest on its static frame.{" "}
+                <Link href={editorHref(main.name)} prefetch={false} className="link">
+                  Open the {main.name} in the editor
                 </Link>
               </p>
             </div>
@@ -154,10 +141,9 @@ export default function Home() {
             </p>
           </div>
           <div className="close-body">
-            <CloseInstall name={firstIcon} label="Install the bell ring with npm" />
+            <CloseInstall name={main.name} label={`Install the ${main.name} with npm`} />
             <p className="close-credit">
-              Every file takes size, colour, stroke width and a config override, and keeps Lucide&apos;s credit
-              comment.{" "}
+              Every file takes trigger, loop, speed, intensity, size, colour and stroke width as props.{" "}
               <Link href="/docs" className="link">
                 Read the props
               </Link>

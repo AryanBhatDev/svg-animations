@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getAllIcons, getIcon } from "@/lib/catalog";
+import { getAllIcons, getIcon, getIconSummaries } from "@/lib/catalog";
 import { componentName } from "@/lib/engine";
 import { Editor } from "./editor";
 
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/icons/[name]">): 
   if (!getIcon(name)) return {};
   return {
     title: `${componentName(name)} animated icon`,
-    description: `Animate the Lucide ${name} icon and copy a self-contained React component.`,
+    description: `Tune the animated ${name} icon and copy a self-contained React component.`,
   };
 }
 
@@ -34,5 +34,5 @@ export default async function IconPage({ params }: PageProps<"/icons/[name]">) {
   if (!icon) notFound();
 
   // Keyed so an editor never carries one icon's state over to another.
-  return <Editor key={icon.name} name={icon.name} nodes={icon.nodes} />;
+  return <Editor key={icon.name} icon={icon} icons={getIconSummaries()} />;
 }

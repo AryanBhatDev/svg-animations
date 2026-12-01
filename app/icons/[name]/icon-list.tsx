@@ -13,8 +13,8 @@ import {
 } from "react";
 import { Segmented, type SegmentedOption } from "@/components/site/segmented";
 import { StaticIcon } from "@/components/site/static-icon";
-import type { IconNode } from "@/lib/engine";
-import { createIconSearch, type SearchableIcon } from "@/lib/icon-search";
+import type { ArtNode } from "@/lib/engine";
+import { createIconSearch, type IconSummary } from "@/lib/icon-search";
 import { createStoredPreference } from "@/lib/stored-preference";
 import { editorHref } from "@/lib/url-state";
 import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
@@ -37,39 +37,8 @@ const VIEW_OPTIONS: SegmentedOption<View>[] = [
   { value: "grid", name: "Grid view", label: <LayoutGrid aria-hidden="true" className="size-4" /> },
 ];
 
-/** Loads a client chunk once per visit and hands its value to every mount. */
-function lazyChunk<T>(load: () => Promise<T>) {
-  let promise: Promise<T> | null = null;
-  let loaded: T | null = null;
-  return function useChunk() {
-    // Already loaded on an earlier editor page: no loading frame on remount.
-    const [value, setValue] = useState<T | null>(() => loaded);
-    useEffect(() => {
-      let live = true;
-      promise ??= load().then((result) => (loaded = result));
-      promise.then((result) => {
-        if (live) setValue(result);
-      });
-      return () => {
-        live = false;
-      };
-    }, []);
-    return value;
-  };
-}
-
-const useIconIndex = lazyChunk<SearchableIcon[]>(() => import("./icon-index").then((m) => m.iconIndex));
-// The shapes come separately, once the page is idle, so names, search and the
-// editor's first code generation are not held up by parsing every icon.
-const whenIdle = () =>
-  new Promise<void>((resolve) =>
-    "requestIdleCallback" in window ? requestIdleCallback(() => resolve(), { timeout: 1500 }) : setTimeout(resolve, 200),
-  );
-const useIconGlyphs = lazyChunk<Record<string, IconNode>>(() =>
-  whenIdle()
-    .then(() => import("./icon-glyphs"))
-    .then((m) => m.iconGlyphs),
-);
+/** "1 icon", "2,151 icons". */
+const plural = (count: number, word: string) => `${count.toLocaleString("en")} ${word}${count === 1 ? "" : "s"}`;
 
 /** Rows rendered above and below the visible window. */
 const OVERSCAN = 8;
@@ -86,8 +55,8 @@ const SIZES = {
 };
 
 /** An icon's still shape. Memoized: rows re-render as the window scrolls. */
-const Glyph = memo(function Glyph({ nodes, size }: { nodes: IconNode | undefined; size: number }) {
-  return <StaticIcon nodes={nodes} size={size} className="shrink-0" />;
+const Glyph = memo(function Glyph({ art, size }: { art: ArtNode[]; size: number }) {
+  return <StaticIcon art={art} size={size} className="shrink-0" />;
 });
 
 type Tip = { name: string; rect: DOMRect };
@@ -126,10 +95,13 @@ function IconTip({ tip }: { tip: Tip | null }) {
 }
 
 export function IconList({
+  icons,
   current,
   density = "compact",
   autoFocus = false,
 }: {
+  /** Every icon, in list order (from the server page). */
+  icons: readonly IconSummary[];
   /** The icon whose editor is open. */
   current: string;
   /** `touch` gives larger rows and tiles (the phone dialog). */
@@ -137,12 +109,10 @@ export function IconList({
   autoFocus?: boolean;
 }) {
   const router = useRouter();
-  const icons = useIconIndex();
-  const glyphs = useIconGlyphs();
   const view = useView();
   const [query, setQuery] = useState(() => savedQuery);
-  const search = useMemo(() => (icons ? createIconSearch(icons) : null), [icons]);
-  const results = useMemo(() => (search ? search({ query }) : []), [search, query]);
+  const search = useMemo(() => createIconSearch(icons), [icons]);
+  const results = useMemo(() => search({ query }), [search, query]);
   const isGrid = view === "grid";
   const { rowHeight, minWidth } = SIZES[density][view];
   const gap = isGrid ? GRID_GAP : 0;
@@ -266,11 +236,9 @@ export function IconList({
       <div className={`flex flex-col gap-2 pt-4 ${inset}`}>
         <div className="flex items-center justify-between gap-2 pl-1.5">
           <p aria-hidden="true" className="font-mono text-[0.6875rem] text-muted tabular-nums">
-            {!icons
-              ? ""
-              : query
+            {query
                 ? `${results.length.toLocaleString("en")} found`
-                : `${icons.length.toLocaleString("en")} icons`}
+                : plural(icons.length, "icon")}
           </p>
           <Segmented
             label="View"
@@ -301,14 +269,14 @@ export function IconList({
               if (viewportRef.current) viewportRef.current.scrollTop = 0;
             }}
             onKeyDown={onInputKeyDown}
-            placeholder={icons ? `Search ${icons.length.toLocaleString("en")} icons` : "Search icons"}
+            placeholder={`Search ${plural(icons.length, "icon")}`}
             autoComplete="off"
             spellCheck={false}
             className="field pl-9 text-[0.8125rem] pointer-fine:h-9"
           />
         </label>
         <p aria-live="polite" className="sr-only">
-          {icons && query ? `${results.length} icons found` : ""}
+          {query ? `${plural(results.length, "icon")} found` : ""}
         </p>
       </div>
       <div
@@ -322,14 +290,12 @@ export function IconList({
         // No scrollbar: soft edges show there is more.
         className={`scrollbar-none min-h-0 flex-1 overflow-y-auto overscroll-contain py-2 ${inset} [mask-image:linear-gradient(to_bottom,transparent,#000_10px,#000_calc(100%-10px),transparent)]`}
       >
-        {!icons ? (
-          <p className="px-2.5 py-2 text-sm text-muted">Loading icons…</p>
-        ) : !results.length ? (
+        {!results.length ? (
           <p className="px-2.5 py-2 text-sm text-muted">No icons match “{query.trim()}”.</p>
         ) : (
           <ul ref={containerRef} data-columns={columns || undefined} className="relative" style={{ height: totalHeight }}>
             {items.map((i) => {
-              const { name } = results[i];
+              const { name, art } = results[i];
               const column = i % columns;
               return (
                 <li
@@ -373,7 +339,7 @@ export function IconList({
                         : "gap-2.5 px-2.5 text-[0.8125rem] tracking-[-0.003em]"
                     }`}
                   >
-                    <Glyph nodes={glyphs?.[name]} size={glyphSize} />
+                    <Glyph art={art} size={glyphSize} />
                     {!isGrid && <span className="min-w-0 truncate">{name}</span>}
                   </Link>
                 </li>
@@ -388,7 +354,7 @@ export function IconList({
 }
 
 /** Below the desktop breakpoint the list lives in a full-screen dialog behind a search button. */
-export function IconListDialog({ current }: { current: string }) {
+export function IconListDialog({ icons, current }: { icons: readonly IconSummary[]; current: string }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -429,7 +395,7 @@ export function IconListDialog({ current }: { current: string }) {
             Close
           </button>
         </div>
-        {open && <IconList current={current} density="touch" autoFocus />}
+        {open && <IconList icons={icons} current={current} density="touch" autoFocus />}
       </dialog>
     </>
   );

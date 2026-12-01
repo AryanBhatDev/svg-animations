@@ -5,6 +5,7 @@
 // then pass only the icons a client component shows down to it.
 import { type IconTuning, tuningFor } from "@/lib/config";
 import type { IconMotion } from "@/lib/engine";
+import type { IconSummary } from "@/lib/icon-search";
 import { ICON_SOURCES } from "@/lib/icons/sources.generated";
 import { CATEGORIES, type Category, type IconSource, readIcon } from "@/lib/icons/source";
 
@@ -23,6 +24,18 @@ const iconsByName = new Map(icons.map((icon) => [icon.name, icon]));
 /** Every icon, sorted by name. */
 export function getAllIcons(): readonly IconEntry[] {
   return icons;
+}
+
+/** Every icon's list data (name, title, search terms, still art), for client lists. */
+export function getIconSummaries(): IconSummary[] {
+  return icons.map(({ name, title, tags, aliases, categories, art }) => ({
+    name,
+    title,
+    tags,
+    aliases,
+    categories,
+    art,
+  }));
 }
 
 /** Looks up an icon by its name (aliases are not resolved). */
