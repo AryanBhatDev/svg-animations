@@ -2049,7 +2049,7 @@
       ],
       "motion": "The lens housing pushes forward a little and back, recording",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "mic",
@@ -2070,7 +2070,7 @@
       ],
       "motion": "The capsule bobs a little on its stand, picking up a voice",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "volume",
@@ -2090,7 +2090,7 @@
       ],
       "motion": "The sound waves push outward from the speaker and settle",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "music",
@@ -2110,7 +2110,7 @@
       ],
       "motion": "The note sways side to side to a beat; seamless",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "headphones",
@@ -2130,7 +2130,7 @@
       ],
       "motion": "The headphones bob gently on the beat; seamless",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "monitor",
@@ -2209,7 +2209,7 @@
       ],
       "motion": "The arcs swell outward from the dot and settle, a signal",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "battery",

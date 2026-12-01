@@ -1,0 +1,7 @@
+{
+  "name": "headphones",
+  "title": "Headphones",
+  "tags": ["audio", "listen", "music", "sound"],
+  "aliases": ["listen"],
+  "categories": ["Media", "Devices"]
+}
