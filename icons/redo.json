@@ -1,0 +1,7 @@
+{
+  "name": "redo",
+  "title": "Redo",
+  "tags": ["forward", "repeat", "history", "step-forward"],
+  "aliases": ["step-forward"],
+  "categories": ["Arrows", "Interface"]
+}

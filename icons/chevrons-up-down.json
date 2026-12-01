@@ -1,0 +1,7 @@
+{
+  "name": "chevrons-up-down",
+  "title": "Chevrons Up Down",
+  "tags": ["select", "combobox", "picker", "options"],
+  "aliases": ["combobox", "select-arrows"],
+  "categories": ["Arrows", "Interface"]
+}

@@ -1455,7 +1455,7 @@
       ],
       "motion": "The arrow dips, darts up and settles, travelling the way it points",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "arrow-down",
@@ -1475,7 +1475,7 @@
       ],
       "motion": "The arrow lifts, darts down and settles, travelling the way it points",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "redo",
@@ -1495,7 +1495,7 @@
       ],
       "motion": "The hooked arrow swings forward along its curve and returns",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "sliders",
@@ -1669,7 +1669,7 @@
       ],
       "motion": "The two arrows pass each other, one up and one down, and return",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "chevrons-up-down",
@@ -1690,7 +1690,7 @@
       ],
       "motion": "The two chevrons part away from each other and close back, a list about to open",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "credit-card",
@@ -2009,7 +2009,7 @@
       ],
       "motion": "The two brackets spread apart and close back",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "shield-check",
