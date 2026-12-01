@@ -7,7 +7,9 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 // sheet draws each frame from the deterministic sampler (lib/icons/frames),
 // so a frame is the motion at an exact share of its cycle. For every icon in
 // icons/:
-// - the first and last frames are the static art (the live icon at rest),
+// - the first and last frames are the static art (the live icon at rest):
+//   the same shapes in the same places, painted the same (shown, opaque,
+//   undashed), so a draw that starts empty fails,
 // - at its highest intensity no stroke leaves the 24×24 box at any of 121
 //   frames (measured along each shape, stroke width included),
 // - a looping motion ends where it starts,
@@ -19,13 +21,19 @@ const ICONS = readdirSync(join(process.cwd(), "icons"))
   .map((file) => file.slice(0, -4))
   .sort();
 
-/** One shape's extent in viewBox units, stroke included, and the stroke's half width there. */
-type Extent = { minX: number; minY: number; maxX: number; maxY: number };
+/**
+ * One shape's extent in viewBox units, stroke included, and how it is
+ * painted: whether it shows, how opaque it is (its groups included) and its
+ * dash pattern. Geometry alone would pass a stroke that is there but undrawn.
+ */
+type Extent = { minX: number; minY: number; maxX: number; maxY: number; paint: string };
 
 /**
  * Every art shape in each matched SVG, measured in that SVG's viewBox units:
  * points along the shape mapped through its transforms, padded by half the
- * stroke width (scaled with the shape). In DOM order, one list per SVG.
+ * stroke width (scaled with the shape), and its paint (visibility, opacity
+ * through its groups, stroke-dasharray, stroke-dashoffset). In DOM order,
+ * one list per SVG.
  */
 function measure(svgs: Locator): Promise<Extent[][]> {
   return svgs.evaluateAll((elements) =>
@@ -50,7 +58,13 @@ function measure(svgs: Locator): Promise<Extent[][]> {
           box.maxX = Math.max(box.maxX, p.x + half);
           box.maxY = Math.max(box.maxY, p.y + half);
         }
-        return box;
+        const style = getComputedStyle(shape);
+        let opacity = 1;
+        for (let node: Element | null = shape; node && node !== svg.parentElement; node = node.parentElement) {
+          opacity *= Number(getComputedStyle(node).opacity);
+        }
+        const paint = [style.visibility, opacity, style.strokeDasharray, style.strokeDashoffset].join(" | ");
+        return { ...box, paint };
       });
     }),
   );
@@ -63,6 +77,7 @@ function expectSameArt(actual: Extent[], expected: Extent[], what: string, toler
     for (const key of ["minX", "minY", "maxX", "maxY"] as const) {
       expect(Math.abs(box[key] - expected[i][key]), `${what}: shape ${i + 1} ${key}`).toBeLessThanOrEqual(tolerance);
     }
+    expect(box.paint, `${what}: shape ${i + 1} paint (visibility | opacity | dasharray | dashoffset)`).toBe(expected[i].paint);
   });
 }
 

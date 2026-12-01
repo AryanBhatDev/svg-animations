@@ -6,7 +6,7 @@
 // and unscaled). The dev contact sheet renders its frames from it and the
 // frame-capture e2e measures them. Plain TypeScript (no React, no Motion).
 import type { ArtNode, CubicBezier, IconMotion, MotionTrack } from "@/lib/engine";
-import { DRAW_EASE, SWING_EASE } from "@/lib/engine/runtime-constants.generated";
+import { DRAW_EASE, RETRACT_EASE, SWING_EASE } from "@/lib/engine/runtime-constants.generated";
 import type { Pose } from "./outline";
 import { shapesByPart } from "./outline";
 
@@ -44,6 +44,7 @@ export function easing([x1, y1, x2, y2]: CubicBezier): (t: number) => number {
 const span = (track: MotionTrack, shapes: Record<string, ArtNode[]>) =>
   (track.delay ?? 0) +
   track.duration +
+  (track.draw ? (track.retract?.duration ?? 0) : 0) +
   (track.draw ? Math.max(0, (shapes[track.part]?.length ?? 0) - 1) * (track.stagger ?? 0) : 0);
 
 /** Each step's start, and the cycle's length, in seconds at speed 1. */
@@ -107,11 +108,16 @@ export function frameAt({ motion, art }: Sampled, progress: number, intensity = 
       if (track.draw) {
         const count = shapes[track.part]?.length ?? 0;
         const ease = easing(track.ease && !Array.isArray(track.ease[0]) ? (track.ease as CubicBezier) : DRAW_EASE);
+        const retractEase = easing(track.retract?.ease ?? RETRACT_EASE);
         // Before its step starts the part is still the static art; from then on it draws.
         const draw = Array.from({ length: count }, (_, k) => {
           if (t < starts[i]) return 1;
           const order = track.from === "end" ? count - 1 - k : k;
-          return ease(clamp01((local - order * (track.stagger ?? 0)) / track.duration));
+          const own = local - order * (track.stagger ?? 0);
+          const back = track.retract?.duration ?? 0;
+          // A retract takes the full stroke back from its tip before the draw.
+          if (track.retract && own < back) return 1 - retractEase(clamp01(own / back));
+          return ease(clamp01((own - back) / track.duration));
         });
         part.draw = draw;
         continue;

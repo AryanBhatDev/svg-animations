@@ -66,6 +66,21 @@ describe("frameAt", () => {
     expect(frameAt({ motion, art }, 0.75).a.draw).toEqual([1, 0.5]);
     expect(frameAt({ motion, art }, 1).a.draw).toEqual([1, 1]);
   });
+
+  it("retracts a drawn stroke from its tip first, then draws it again, starting and ending full", () => {
+    const motion: IconMotion = {
+      parts: { a: {} },
+      steps: [[{ part: "a", draw: true, retract: { duration: 0.2, ease: [0, 0, 1, 1] }, duration: 0.6, ease: [0, 0, 1, 1] }]],
+      seamless: true,
+    };
+    const art = [["g", { "data-part": "a" }, [["path", { d: "M4 4h4" }]]]] as never;
+    expect(cycleDuration({ motion, art })).toBeCloseTo(0.8);
+    expect(frameAt({ motion, art }, 0).a.draw).toEqual([1]);
+    expect(frameAt({ motion, art }, 0.125).a.draw![0]).toBeCloseTo(0.5);
+    expect(frameAt({ motion, art }, 0.25).a.draw![0]).toBeCloseTo(0);
+    expect(frameAt({ motion, art }, 0.625).a.draw![0]).toBeCloseTo(0.5);
+    expect(frameAt({ motion, art }, 1).a.draw).toEqual([1]);
+  });
 });
 
 describe("partTransform", () => {

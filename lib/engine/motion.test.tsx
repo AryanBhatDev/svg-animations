@@ -275,6 +275,26 @@ describe("Engine: draw-on", () => {
     expect(attributesOf(paths[1])).toEqual({ d: "M2 18h8M14 18h12" });
   });
 
+  it("with a retract, starts on the full stroke, takes it back from its tip, then draws it again", async () => {
+    const { svg, play } = await renderIcon({
+      parts: { a: {} },
+      steps: [[{ part: "a", draw: true, retract: { duration: 0.15, ease: LINEAR }, duration: 0.25, ease: LINEAR }]],
+      seamless: true,
+    });
+    for (let round = 0; round < 2; round += 1) {
+      play();
+      const readings = (await sample(() => ink(svg)["2,6"], 500)).map((r) => r.v);
+      // Never a jump: the first frame is the full stroke, and it changes a little at a time.
+      expect(readings[0]).toBeGreaterThan(17);
+      readings.forEach((v, i) => i && expect(Math.abs(v - readings[i - 1])).toBeLessThan(8));
+      const low = readings.indexOf(Math.min(...readings));
+      expect(readings[low]).toBeLessThan(3);
+      expect(low).toBeGreaterThan(0);
+      expect(readings.at(-1)).toBe(20);
+    }
+    expect(attributesOf(svg.querySelector("path")!)).toEqual({ d: "M2 6h20" });
+  });
+
   it("draws a path's subpaths in order: the second only once the first is drawn through", async () => {
     const { svg, play } = await renderIcon(DRAW);
     play();

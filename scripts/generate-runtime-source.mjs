@@ -76,7 +76,7 @@ writeFileSync(
 // The runtime's constants that code outside it shares (the icon source check,
 // the site's own icons), copied out so they have one source: the region. A
 // plain module, safe for server code and Node (runtime.tsx is "use client").
-const SHARED = { DRAW_EASE: "CubicBezier", SWING_EASE: "CubicBezier", REST: "" };
+const SHARED = { DRAW_EASE: "CubicBezier", RETRACT_EASE: "CubicBezier", SWING_EASE: "CubicBezier", REST: "" };
 const constants = Object.entries(SHARED).map(([name, type]) => {
   const literal = runtime.body.match(new RegExp(`^const ${name}(?::[^=]+)? = (.+);$`, "m"))?.[1];
   if (!literal) throw new Error(`runtime.tsx has no one-line \`const ${name} = …;\``);

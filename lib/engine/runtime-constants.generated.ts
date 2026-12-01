@@ -2,5 +2,6 @@
 import type { CubicBezier } from "./runtime";
 
 export const DRAW_EASE: CubicBezier = [0.22, 1, 0.36, 1];
+export const RETRACT_EASE: CubicBezier = [0.55, 0, 1, 0.45];
 export const SWING_EASE: CubicBezier = [0.37, 0, 0.63, 1];
 export const REST = { rotate: 0, x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1 };

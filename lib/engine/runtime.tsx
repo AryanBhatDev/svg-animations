@@ -95,6 +95,12 @@ export type MotionTrack = TrackTiming &
         stagger?: number;
         /** Where the stroke starts: its first point (the default), or its last. */
         from?: "start" | "end";
+        /**
+         * Starts on the full stroke and first takes it back from its tip over
+         * `duration` seconds (the draw rewound), then draws it: a draw that
+         * starts on the static frame. `duration` comes before the track's own.
+         */
+        retract?: { duration: number; ease?: CubicBezier };
         keyframes?: undefined;
       }
   );
@@ -137,6 +143,8 @@ export type IconProps = Omit<SVGMotionProps<SVGSVGElement>, "ref" | "color"> &
 const SPEED = { min: 0.5, max: 2 };
 /** A draw's easing when its track names none: quick, then settling. */
 const DRAW_EASE: CubicBezier = [0.22, 1, 0.36, 1];
+/** A retract's easing when its track names none: gathering speed back to the start. */
+const RETRACT_EASE: CubicBezier = [0.55, 0, 1, 0.45];
 /** The easing between keyframes when a track names none: a pendulum's sine in-out. */
 const SWING_EASE: CubicBezier = [0.37, 0, 0.63, 1];
 /** Every transform's value at rest: the static frame. */
@@ -536,14 +544,19 @@ export function useIcon(
       const playTrack = (track: MotionTrack): Promise<unknown> => {
         if (track.draw) {
           const timing = drawTiming(track);
+          const fromEnd = track.from === "end";
+          const retract = track.retract;
           return Promise.all(
-            drawOrder(track).map((shape, i) =>
-              play(
-                drawStroke(animate, shape, timing, time((track.delay ?? 0) + i * (track.stagger ?? 0)), {
-                  fromEnd: track.from === "end",
-                }),
-              ).then(() => settle(shape)),
-            ),
+            drawOrder(track).map((shape, i) => {
+              const delay = time((track.delay ?? 0) + i * (track.stagger ?? 0));
+              const draw = (after: number) => play(drawStroke(animate, shape, timing, after, { fromEnd }));
+              if (!retract) return draw(delay).then(() => settle(shape));
+              // The retract is the draw rewound: its easing is given as it runs in time.
+              const back = { duration: time(retract.duration), ease: reverseEase(retract.ease ?? RETRACT_EASE) };
+              return play(drawStroke(animate, shape, back, delay, { off: true, fromEnd }))
+                .then(() => (current() ? draw(0) : undefined))
+                .then(() => settle(shape));
+            }),
           );
         }
         // Intensity scales how far each value strays from rest, never when. A turn is a turn at any intensity.
@@ -596,9 +609,10 @@ export function useIcon(
 
       const playSteps = async () => {
         // The next cycle of a loop undraws what it draws again, the draw rewound.
-        if (resume && draws.length) {
+        // A retracting draw rewinds itself.
+        if (resume && draws.some((track) => !track.retract)) {
           await Promise.all(
-            draws.flatMap((track) => {
+            draws.filter((track) => !track.retract).flatMap((track) => {
               const shapes = drawOrder(track);
               const timing = drawTiming(track);
               return shapes.map((shape, i) =>
