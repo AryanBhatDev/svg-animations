@@ -2721,9 +2721,9 @@
       "aliases": [
         "cash"
       ],
-      "motion": "The note flexes side to side as if being counted",
+      "motion": "The note tips side to side, as if flicked while being counted",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "store",
@@ -2744,7 +2744,7 @@
       ],
       "motion": "The awning flutters down and back",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "percent",
@@ -2762,9 +2762,9 @@
       "aliases": [
         "percentage"
       ],
-      "motion": "The slash tilts and the two circles swap ends and return",
+      "motion": "The sign turns a half turn, the two circles swapping ends, and lands as it started",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "calculator",
@@ -2784,7 +2784,7 @@
       ],
       "motion": "The keys press down together and spring back",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "user-plus",
@@ -2803,7 +2803,7 @@
       ],
       "motion": "The plus pops up in scale beside the person and settles",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "user-check",
@@ -2821,7 +2821,7 @@
       ],
       "motion": "The check draws in one continuous stroke beside the person",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "user-minus",

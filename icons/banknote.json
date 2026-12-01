@@ -1,0 +1,7 @@
+{
+  "name": "banknote",
+  "title": "Banknote",
+  "tags": ["money", "cash", "bill", "currency"],
+  "aliases": ["cash"],
+  "categories": ["Finance"]
+}
