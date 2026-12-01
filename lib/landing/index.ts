@@ -27,14 +27,20 @@ export const MOTION_LINES: Record<string, string> = {
   bell: "Rings from its crown, the clapper trailing each swing.",
   camera: "The shutter fires: the button presses and the aperture snaps shut and open.",
   check: "Runs back into the pen, then is written out again in one stroke.",
+  "chevron-down": "Dips the way it points, where the content opens, and returns.",
+  "chevron-right": "Nudges the way it points, on to the next item, and returns.",
   download: "The arrow drops into the tray, and the tray gives as it lands.",
   eye: "Blinks: the lid shuts over the pupil and lifts open again.",
   heart: "Beats twice, lub then dub.",
   mail: "The flap folds open on the envelope's top edge, then closes.",
+  menu: "The outer bars press in on the middle one and spread back apart.",
+  minus: "The bar squeezes in from both ends and springs back to length.",
+  plus: "Winds a quarter turn, as one more is added.",
   rocket: "The engine fires: it squats, lifts off on its flames and lands.",
   search: "The glass lifts and scans left, then right, then sets down.",
   "shopping-cart": "Rolls forward on its wheels and back.",
   settings: "Turns a quarter, gathering speed and braking to a stop.",
+  x: "Flicks a quarter turn away, a dismissal.",
 };
 
 /** The editor link for an icon at a config (the query leaves out its defaults). */

@@ -304,7 +304,7 @@
       ],
       "motion": "The cross turns a quarter turn and settles, a dismissal; seamless (four-fold symmetric)",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "plus",
@@ -323,7 +323,7 @@
       ],
       "motion": "The plus turns a quarter turn as something is added; seamless (four-fold symmetric)",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "minus",
@@ -342,7 +342,7 @@
       ],
       "motion": "The bar squeezes in from both ends and springs back to length, something taken away",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "menu",
@@ -361,7 +361,7 @@
       ],
       "motion": "The three bars press together and spread back apart, as if the menu is about to open",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "chevron-down",
@@ -382,7 +382,7 @@
       ],
       "motion": "The chevron dips down and returns, pointing where the content opens",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "chevron-right",
@@ -402,7 +402,7 @@
       ],
       "motion": "The chevron nudges right and returns, leading on to the next item",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "chevron-left",

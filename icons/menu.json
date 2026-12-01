@@ -1,0 +1,7 @@
+{
+  "name": "menu",
+  "title": "Menu",
+  "tags": ["hamburger", "navigation", "lines", "drawer"],
+  "aliases": ["hamburger"],
+  "categories": ["Interface"]
+}

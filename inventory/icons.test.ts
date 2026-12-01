@@ -64,7 +64,7 @@ describe("icon inventory", () => {
     }
   });
 
-  it("keeps batches to about 30, in order, with batch 0 the shipped icons", () => {
+  it("keeps batches to about 30, in order, with batch 0 all shipped", () => {
     const sizes = new Map<number, number>();
     for (const icon of icons) sizes.set(icon.batch, (sizes.get(icon.batch) ?? 0) + 1);
     for (const [batch, size] of sizes) {
@@ -72,8 +72,10 @@ describe("icon inventory", () => {
     }
     const batches = icons.map((i) => i.batch);
     expect(batches).toEqual([...batches].sort((a, b) => a - b));
-    for (const icon of icons) {
-      expect(icon.batch === 0, icon.name).toBe(icon.status === "done");
+    // Batch 0 is the shipped slice; later batches become done as they are built
+    // (which icons are done is tied to the files on disk below).
+    for (const icon of icons.filter((i) => i.batch === 0)) {
+      expect(icon.status, icon.name).toBe("done");
     }
   });
 
@@ -88,6 +90,8 @@ describe("icon inventory", () => {
     expect(done.map((i) => i.name).sort()).toEqual(onDisk);
     for (const icon of done) {
       const meta = JSON.parse(fs.readFileSync(path.join(dir, `${icon.name}.json`), "utf8"));
+      expect(icon.title, icon.name).toEqual(meta.title);
+      expect(icon.tags, icon.name).toEqual(meta.tags);
       expect(icon.categories, icon.name).toEqual(meta.categories);
       expect(icon.aliases, icon.name).toEqual(meta.aliases);
     }
