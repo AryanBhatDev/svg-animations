@@ -10,10 +10,10 @@ test("the docs show the one-time @quiver-svg setup and installing icons by name"
     `"@quiver-svg": "${baseURL}/r/{name}.json"`,
   );
   await expect(install.getByLabel("Install command", { exact: true })).toHaveText(
-    "npx shadcn@latest add @quiver-svg/sparkles @quiver-svg/bell-ring",
+    "npx shadcn@latest add @quiver-svg/bell",
   );
   await expect(install.getByLabel("Tuned install command", { exact: true })).toHaveText(
-    /^npx shadcn@latest add ".+\/r\/bell-ring\.json\?trigger=loop.*"$/,
+    /^npx shadcn@latest add ".+\/r\/bell\.json\?trigger=mount&loop=1"$/,
   );
   await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
 });

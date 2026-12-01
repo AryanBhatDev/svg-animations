@@ -4,14 +4,14 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 // only when the visitor does something, never cropped, and not at all when
 // the visitor asks for reduced motion.
 
-type Frame = { opacity: number; drawn: boolean; inside: boolean };
+type Frame = { opacity: number; drawn: boolean; still: boolean; inside: boolean };
 
 const toggle = (page: Page) => page.getByRole("button", { name: /^Switch to (light|dark) theme$/ });
 
 /**
  * Records, on every frame while `act` runs and for `ms` after, how far the
- * visible icon inside `control` is drawn (its shapes' lowest opacity, and
- * whether every stroke is fully drawn), and whether the icon stays inside
+ * visible icon inside `control` is drawn and at rest (its shapes' lowest opacity,
+ * whether every stroke is fully drawn, whether every part is unmoved), and whether the icon stays inside
  * the control (nothing cropped by it).
  */
 async function sampleWhile(page: Page, control: Locator, act: () => Promise<void>, ms = 900): Promise<Frame[]> {
@@ -29,6 +29,11 @@ async function sampleWhile(page: Page, control: Locator, act: () => Promise<void
           const dash = s.getAttribute("stroke-dasharray");
           return !dash || Number(dash.split(/[ ,]+/)[0]) >= 0.999;
         });
+        // A part turns or moves with a transform; at rest it has none.
+        const still = Array.from(svg.querySelectorAll("[data-part]")).every((part) => {
+          const transform = getComputedStyle(part).transform;
+          return transform === "none" || new DOMMatrix(transform).isIdentity;
+        });
         const box = el.getBoundingClientRect();
         const icon = svg.getBoundingClientRect();
         const inside =
@@ -36,7 +41,7 @@ async function sampleWhile(page: Page, control: Locator, act: () => Promise<void
           icon.right <= box.right + 0.5 &&
           icon.top >= box.top - 0.5 &&
           icon.bottom <= box.bottom + 0.5;
-        w.__frames.push({ opacity, drawn, inside });
+        w.__frames.push({ opacity, drawn, still, inside });
       }
       if (w.__sampling) requestAnimationFrame(tick);
     };
@@ -51,9 +56,9 @@ async function sampleWhile(page: Page, control: Locator, act: () => Promise<void
   });
 }
 
-const animated = (frames: Frame[]) => frames.some((f) => f.opacity < 0.99 || !f.drawn);
+const animated = (frames: Frame[]) => frames.some((f) => f.opacity < 0.99 || !f.drawn || !f.still);
 
-test("the theme toggle draws the incoming icon on, both ways, and ends at rest", async ({ page }) => {
+test("the theme toggle animates the incoming icon, both ways, and ends at rest", async ({ page }) => {
   await page.goto("/docs");
   await expect(page.locator("html")).toHaveAttribute("data-theme", /dark|light/);
   const start = await page.locator("html").getAttribute("data-theme");
@@ -71,10 +76,11 @@ test("the theme toggle draws the incoming icon on, both ways, and ends at rest",
     const last = frames.at(-1)!;
     expect(last.opacity).toBeGreaterThan(0.99);
     expect(last.drawn).toBe(true);
+    expect(last.still).toBe(true);
   }
 });
 
-test("the landing's Browse icons arrow redraws when the button is hovered", async ({ page }) => {
+test("the landing's Browse icons arrow moves when the button is hovered", async ({ page }) => {
   await page.goto("/");
   const cta = page.getByRole("main").getByRole("link", { name: "Browse icons" }).first();
   await expect(cta.locator("svg")).toBeVisible();

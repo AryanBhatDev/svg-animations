@@ -35,17 +35,20 @@ async function longestTaskAfterOpening(page: Page) {
   });
 }
 
-test("opening icons from the browser and the sidebar keeps the page responsive", async ({ page }) => {
+test("opening an icon from the browser, the featured row and the sidebar keeps the page responsive", async ({ page }) => {
   await page.goto("/icons");
-  await page.getByRole("searchbox", { name: "Search icons" }).fill("heart");
-  await page.getByRole("list", { name: "Icons" }).getByRole("link", { name: "heart", exact: true }).click();
-  await expect(page).toHaveURL(/\/icons\/heart$/);
+  await page.getByRole("searchbox", { name: "Search icons" }).fill("bell");
+  await page.getByRole("list", { name: "Icons" }).getByRole("link", { name: "bell", exact: true }).click();
+  await expect(page).toHaveURL(/\/icons\/bell$/);
   expect(await longestTaskAfterOpening(page)).toBeLessThan(BUDGET_MS);
 
-  const sidebar = page.getByRole("navigation", { name: "Icons" });
-  for (const name of ["heart-crack", "heart-pulse"]) {
-    await sidebar.getByRole("link", { name, exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/icons/${name}$`));
-    expect(await longestTaskAfterOpening(page)).toBeLessThan(BUDGET_MS);
-  }
+  await page.goto("/icons");
+  await page.getByRole("list", { name: "Featured" }).getByRole("link", { name: "bell" }).click();
+  await expect(page).toHaveURL(/\/icons\/bell$/);
+  expect(await longestTaskAfterOpening(page)).toBeLessThan(BUDGET_MS);
+
+  await page.goto("/icons/bell?size=48");
+  await page.getByRole("navigation", { name: "Icons" }).getByRole("link", { name: "bell", exact: true }).click();
+  await expect(page).toHaveURL(/\/icons\/bell$/);
+  expect(await longestTaskAfterOpening(page)).toBeLessThan(BUDGET_MS);
 });

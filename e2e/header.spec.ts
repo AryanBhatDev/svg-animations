@@ -21,8 +21,8 @@ test("after leaving the landing page, the header no longer covers the next page"
   await expectBelowHeader(page, page.getByRole("heading", { level: 1 }));
   await expect(page.getByRole("contentinfo")).toBeVisible();
 
-  await page.getByRole("main").getByRole("link", { name: "bell-ring" }).first().click();
-  await expect(page).toHaveURL(/\/icons\/bell-ring$/);
+  await page.getByRole("main").getByRole("list", { name: "Icons" }).getByRole("link", { name: "bell" }).click();
+  await expect(page).toHaveURL(/\/icons\/bell$/);
   await expectBelowHeader(page, page.getByRole("navigation", { name: "Icons" }).getByRole("searchbox"));
 });
 
@@ -36,12 +36,11 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("the controls panel's own header sticks below the site header", async ({ page }) => {
-    // Normal's panel: long enough to scroll.
-    await page.goto("/icons/bell?mode=normal");
+    await page.goto("/icons/bell");
     const controls = page.getByRole("complementary", { name: "Controls" });
     await expect(controls.getByRole("button", { name: "Copy parameters" })).toBeVisible();
     // Scroll well into the panel, past its header's starting place.
-    await controls.getByRole("slider", { name: "Stagger" }).scrollIntoViewIfNeeded();
+    await controls.getByRole("slider", { name: "Stroke Width" }).scrollIntoViewIfNeeded();
     await page.mouse.wheel(0, 400);
     await expectBelowHeader(page, controls.getByRole("button", { name: "Copy parameters" }));
   });

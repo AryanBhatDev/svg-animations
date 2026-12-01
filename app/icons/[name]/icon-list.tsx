@@ -176,7 +176,11 @@ export function IconList({
     else if (top + rowHeight + EDGE > viewport.scrollTop + viewport.clientHeight) {
       viewport.scrollTop = top + rowHeight + EDGE - viewport.clientHeight;
     }
-    pendingFocus.current = i;
+    // Focus it now if it is rendered: when `i` is already the active item,
+    // setActive changes nothing and no render would come to focus it.
+    const item = viewport.querySelector<HTMLAnchorElement>(`[data-index="${i}"]`);
+    if (item) item.focus({ preventScroll: true });
+    else pendingFocus.current = i;
     setActive(i);
   }
 

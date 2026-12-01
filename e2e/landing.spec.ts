@@ -3,17 +3,20 @@ import { expect, test } from "@playwright/test";
 // The landing page's live demos: the walkthrough's install command follows
 // the picks, and the page never scrolls sideways.
 
-test("the walkthrough's install command follows the icon and motion you pick", async ({ page }) => {
+test("the walkthrough's install command follows the trigger you pick", async ({ page }) => {
   await page.goto("/");
   const walkthrough = page.locator("#how-it-works");
   const command = walkthrough.getByLabel("Install command");
-  // Draw on hover is Normal's default, not the icon's own (Custom) default,
-  // so it installs from its direct URL rather than by its namespaced name.
-  await expect(command).toContainText(/shadcn@latest add "\S+\/r\/bell-ring\.json\?mode=normal"$/);
+  // The icon's own defaults install by its namespaced name.
+  await expect(walkthrough.getByRole("group", { name: "Icon" }).getByRole("button", { name: "bell" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(command).toContainText(/shadcn@latest add @quiver-svg\/bell$/);
 
-  await walkthrough.getByRole("button", { name: "rocket" }).click();
-  await walkthrough.getByRole("group", { name: "Trigger" }).getByRole("button", { name: "Loop" }).click();
-  await expect(command).toContainText(/shadcn@latest add "\S+\/r\/rocket\.json\?\S*trigger=loop\S*"/);
+  // A tuned one installs from its direct URL.
+  await walkthrough.getByRole("group", { name: "Trigger" }).getByRole("button", { name: "Click" }).click();
+  await expect(command).toContainText(/shadcn@latest add "\S+\/r\/bell\.json\?trigger=click"$/);
 
   await walkthrough.getByRole("group", { name: "Package manager" }).getByRole("button", { name: "pnpm" }).click();
   await expect(command).toContainText(/^\$?\s*pnpm dlx shadcn@latest add/);
@@ -60,8 +63,8 @@ test("the walkthrough's manual tab shows the generated component", async ({ page
   await page.goto("/");
   const walkthrough = page.locator("#how-it-works");
   await walkthrough.getByRole("group", { name: "How to install" }).getByRole("button", { name: "Manual" }).click();
-  await expect(walkthrough.getByLabel("BellRing.tsx, the generated component")).toContainText(
-    "export const BellRing = forwardRef",
+  await expect(walkthrough.getByLabel("BellIcon.tsx, the generated component")).toContainText(
+    "export const BellIcon = forwardRef",
   );
 });
 

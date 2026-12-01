@@ -1,0 +1,135 @@
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+// The /icons browser on the new catalog: featured, search, categories,
+// keyboard, and the hover preview.
+
+const grid = (page: Page) => page.getByRole("list", { name: "Icons" });
+const search = (page: Page) => page.getByRole("searchbox", { name: "Search icons" });
+
+/**
+ * Samples the rotation of bell's body inside `tile` on every frame while
+ * `act` runs and for `ms` after: the largest swing, and the last reading.
+ */
+async function ringWhile(tile: Locator, act: () => Promise<void>, ms = 1500) {
+  await tile.evaluate((el, ms) => {
+    const w = window as unknown as { __ring: Promise<{ peak: number; last: number }> };
+    w.__ring = new Promise((resolve) => {
+      let peak = 0;
+      let last = 0;
+      const until = performance.now() + ms;
+      const tick = () => {
+        const transform = getComputedStyle(el.querySelector('[data-part="body"]')!).transform;
+        const m = transform === "none" ? new DOMMatrix() : new DOMMatrix(transform);
+        last = (Math.atan2(m.b, m.a) * 180) / Math.PI;
+        peak = Math.max(peak, Math.abs(last));
+        if (performance.now() < until) requestAnimationFrame(tick);
+        else resolve({ peak, last });
+      };
+      requestAnimationFrame(tick);
+    });
+  }, ms);
+  await act();
+  return tile.page().evaluate(() => (window as unknown as { __ring: Promise<{ peak: number; last: number }> }).__ring);
+}
+
+test("lists bell, featured and in the grid, linking to its editor", async ({ page }) => {
+  await page.goto("/icons");
+  const featured = page.getByRole("list", { name: "Featured" });
+  await expect(featured.getByRole("link", { name: "bell" })).toHaveAttribute("href", "/icons/bell");
+  await expect(featured).toContainText("Bell");
+  await expect(grid(page).getByRole("link")).toHaveCount(1);
+  await expect(grid(page).getByRole("link", { name: "bell" })).toHaveAttribute("href", "/icons/bell");
+  await expect(page.getByText("1 icon", { exact: true })).toBeVisible();
+});
+
+test("search finds bell by name, tag and alias, and offers a way out when nothing matches", async ({ page }) => {
+  await page.goto("/icons");
+  const bell = grid(page).getByRole("link", { name: "bell" });
+  for (const query of ["bel", "ring", "notifications"]) {
+    await search(page).fill(query);
+    await expect(bell).toBeVisible();
+  }
+  await search(page).fill("zzzz");
+  await expect(bell).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(search(page)).toHaveValue("");
+  await expect(bell).toBeVisible();
+
+  // Escape clears the field.
+  await search(page).fill("zzzz");
+  await search(page).press("Escape");
+  await expect(search(page)).toHaveValue("");
+  await expect(bell).toBeVisible();
+});
+
+test("categories filter the grid, with their counts", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/icons");
+  const categories = page.getByRole("navigation", { name: /^Categories/ });
+  await expect(categories.getByRole("button")).toHaveText(["All icons1", "Interface1", "Communication1"]);
+  const all = categories.getByRole("button", { name: /^All icons/ });
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+
+  await categories.getByRole("button", { name: /^Communication/ }).click();
+  await expect(categories.getByRole("button", { name: /^Communication/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(grid(page).getByRole("link", { name: "bell" })).toBeVisible();
+
+  // A query that misses in a category shows the empty state, not the grid.
+  await search(page).fill("zzzz");
+  await expect(grid(page)).toHaveCount(0);
+  await search(page).fill("");
+  await all.click();
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+});
+
+test("on a narrow screen, the category select filters the grid", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/icons");
+  const select = page.getByLabel("Category");
+  await expect(select.locator("option")).toHaveText(["All categories", "Interface (1)", "Communication (1)"]);
+  await select.selectOption("Interface");
+  await expect(grid(page).getByRole("link", { name: "bell" })).toBeVisible();
+  await select.selectOption("");
+  await expect(grid(page).getByRole("link", { name: "bell" })).toBeVisible();
+});
+
+test("the keyboard: / jumps to the search, Tab reaches bell and plays its preview, Enter opens it", async ({ page }) => {
+  await page.goto("/icons");
+  await page.locator("body").click({ position: { x: 5, y: 300 } });
+  await page.keyboard.press("/");
+  await expect(search(page)).toBeFocused();
+  await page.keyboard.type("bell");
+  const bell = grid(page).getByRole("link", { name: "bell" });
+  await expect(bell).toBeVisible();
+
+  // Tab through the toolbar and categories to the tile: focus plays its preview.
+  const ring = await ringWhile(
+    bell,
+    async () => {
+      for (let i = 0; i < 10 && !(await bell.evaluate((el) => el === document.activeElement)); i++) {
+        await page.keyboard.press("Tab");
+      }
+    },
+    2500,
+  );
+  await expect(bell).toBeFocused();
+  expect(ring.peak).toBeGreaterThan(5);
+  expect(ring.last).toBeCloseTo(0, 5);
+
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/icons\/bell$/);
+  await expect(page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell" })).toBeVisible();
+});
+
+test("hovering a tile rings its bell, which comes to rest", async ({ page }) => {
+  await page.goto("/icons");
+  const tile = grid(page).getByRole("link", { name: "bell" });
+  await expect(tile.locator('[data-part="body"]')).toHaveCount(1);
+  // In view and done scrolling: a hover mid-scroll waits for the pointer's next move.
+  await tile.scrollIntoViewIfNeeded();
+  const idle = await ringWhile(tile, async () => {}, 300);
+  expect(idle.peak).toBe(0);
+  const ring = await ringWhile(tile, () => tile.hover());
+  expect(ring.peak).toBeGreaterThan(5);
+  expect(ring.last).toBeCloseTo(0, 5);
+});
