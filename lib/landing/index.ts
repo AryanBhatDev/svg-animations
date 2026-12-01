@@ -23,14 +23,19 @@ export const SHOWCASE_ICON = "heart";
  * and the docs list them all).
  */
 export const MOTION_LINES: Record<string, string> = {
+  "arrow-left": "Draws back, then darts back along its own line and settles.",
   "arrow-right": "Draws back, then darts ahead along its own line and settles.",
+  "arrow-up-right": "Darts out along its diagonal, off to somewhere else, and settles.",
   bell: "Rings from its crown, the clapper trailing each swing.",
   camera: "The shutter fires: the button presses and the aperture snaps shut and open.",
   check: "Runs back into the pen, then is written out again in one stroke.",
   "chevron-down": "Dips the way it points, where the content opens, and returns.",
+  "chevron-left": "Nudges the way it points, a step back, and returns.",
   "chevron-right": "Nudges the way it points, on to the next item, and returns.",
+  "chevron-up": "Lifts the way it points, folding the content away, and returns.",
   download: "The arrow drops into the tray, and the tray gives as it lands.",
   eye: "Blinks: the lid shuts over the pupil and lifts open again.",
+  "external-link": "The arrow lifts out of the box's corner and drops back in.",
   heart: "Beats twice, lub then dub.",
   mail: "The flap folds open on the envelope's top edge, then closes.",
   menu: "The outer bars press in on the middle one and spread back apart.",
@@ -40,6 +45,7 @@ export const MOTION_LINES: Record<string, string> = {
   search: "The glass lifts and scans left, then right, then sets down.",
   "shopping-cart": "Rolls forward on its wheels and back.",
   settings: "Turns a quarter, gathering speed and braking to a stop.",
+  user: "The head dips in a small nod, someone acknowledging you.",
   x: "Flicks a quarter turn away, a dismissal.",
 };
 

@@ -1,0 +1,7 @@
+{
+  "name": "user",
+  "title": "User",
+  "tags": ["person", "account", "profile", "avatar"],
+  "aliases": ["person", "account"],
+  "categories": ["People"]
+}

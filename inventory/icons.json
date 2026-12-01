@@ -421,7 +421,7 @@
       ],
       "motion": "The chevron nudges left and returns, stepping back",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "chevron-up",
@@ -440,7 +440,7 @@
       ],
       "motion": "The chevron lifts and returns, folding content away",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "arrow-left",
@@ -460,7 +460,7 @@
       ],
       "motion": "The arrow draws back, darts left and settles, travelling the way it points",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "arrow-up-right",
@@ -480,7 +480,7 @@
       ],
       "motion": "The arrow darts out along its diagonal and settles back, leaving for somewhere else",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "external-link",
@@ -501,7 +501,7 @@
       ],
       "motion": "The arrow lifts out of the box along its diagonal and drops back in, opening elsewhere",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "user",
@@ -521,7 +521,7 @@
       ],
       "motion": "The head tips in a small nod and settles, someone acknowledging you",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "home",

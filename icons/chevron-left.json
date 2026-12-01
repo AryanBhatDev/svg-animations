@@ -1,0 +1,7 @@
+{
+  "name": "chevron-left",
+  "title": "Chevron Left",
+  "tags": ["back", "previous", "caret"],
+  "aliases": ["caret-left"],
+  "categories": ["Arrows", "Interface"]
+}
