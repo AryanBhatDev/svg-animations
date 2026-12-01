@@ -1,7 +1,13 @@
 "use client";
 import { useRef, useState } from "react";
 import type { AnimatedIconConfig } from "@/lib/config";
-import { AnimatedIcon, type AnimatedIconHandle, type IconNode, type Trigger } from "@/lib/engine";
+import {
+  AnimatedIcon,
+  type AnimatedIconHandle,
+  type IconNode,
+  type Trigger,
+  usePrefersReducedMotion,
+} from "@/lib/engine";
 
 /**
  * One live icon for a trigger, running the same Engine as the export: the
@@ -23,7 +29,11 @@ export function TriggerDemo({
   const icon = useRef<AnimatedIconHandle>(null);
   // Remounting replays mount and in-view, as a page load would.
   const [mount, setMount] = useState(0);
-  const [playing, setPlaying] = useState(trigger === "loop");
+  const [started, setStarted] = useState(trigger === "loop");
+  // Under reduced motion the icon rests (as the export does), so a loop is
+  // never running and its button must not offer to stop it.
+  const reduced = usePrefersReducedMotion();
+  const playing = started && !reduced;
 
   const label =
     trigger === "loop"
@@ -40,7 +50,7 @@ export function TriggerDemo({
     if (trigger === "mount" || trigger === "in-view") return setMount((n) => n + 1);
     if (trigger === "loop" && playing) icon.current?.stop();
     else icon.current?.start();
-    if (trigger === "loop") setPlaying(!playing);
+    if (trigger === "loop") setStarted(!playing);
   }
 
   return (
