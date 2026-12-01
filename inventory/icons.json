@@ -3046,7 +3046,7 @@
       ],
       "motion": "The triangle jumps forward to the bar and back",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "skip-back",
@@ -3064,7 +3064,7 @@
       ],
       "motion": "The triangle jumps back to the bar and returns",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "repeat",
@@ -3084,7 +3084,7 @@
       ],
       "motion": "The two arrows chase each other half a turn around the loop; seamless (two-fold symmetric)",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "shuffle",
@@ -3101,9 +3101,9 @@
       "aliases": [
         "random"
       ],
-      "motion": "The two crossing arrows swap ends and return",
+      "motion": "The two crossing arrows slide past each other along their paths, each the way it points, and settle back",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "stop",
@@ -3122,7 +3122,7 @@
       ],
       "motion": "The square presses in and springs back, brought to a stop",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "layers",
