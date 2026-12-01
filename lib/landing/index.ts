@@ -23,6 +23,7 @@ export const SHOWCASE_ICON = "heart";
  * and the docs list them all).
  */
 export const MOTION_LINES: Record<string, string> = {
+  "alert-circle": "The exclamation mark jolts up and settles, demanding attention.",
   "alert-triangle": "The sign jolts side to side, a warning that wants attention.",
   "arrow-left": "Draws back, then darts back along its own line and settles.",
   "arrow-right": "Draws back, then darts ahead along its own line and settles.",
@@ -44,7 +45,9 @@ export const MOTION_LINES: Record<string, string> = {
   "file-code": "The brackets spread apart and close back, code opening.",
   filter: "The funnel tips as if pouring through and rights itself.",
   heart: "Beats twice, lub then dub.",
+  "help-circle": "The question mark tilts its head, puzzled, and straightens.",
   home: "The roof lifts off the walls and settles back on, coming home.",
+  image: "The sun rises above the mountains and sets back down.",
   info: "The dot bounces once on the stem, pointing out a detail.",
   "layout-grid": "The four tiles pull apart from the centre and close back up.",
   link: "The two links pull apart and click back together.",
@@ -57,6 +60,7 @@ export const MOTION_LINES: Record<string, string> = {
   minus: "The bar squeezes in from both ends and springs back to length.",
   moon: "The crescent rocks like a cradle and settles, good night.",
   "more-horizontal": "The three dots hop up together and land, more waiting.",
+  "more-vertical": "The outer dots spread along the column and settle back, more waiting.",
   pause: "The two bars draw in, hold a breath, and spring back apart.",
   pencil: "Scribbles a short stroke back and forth on its tip.",
   play: "Nudges forward the way it points and settles, setting off.",
@@ -75,7 +79,9 @@ export const MOTION_LINES: Record<string, string> = {
   undo: "The hooked arrow swings back along its curve and returns.",
   upload: "The arrow dips, rises out of the tray and comes home; the tray lifts as it leaves.",
   user: "The head dips in a small nod, someone acknowledging you.",
+  users: "The figure behind steps out to the side and back, someone joining.",
   x: "Flicks a quarter turn away, a dismissal.",
+  "x-circle": "The ring shakes once around the cross, a refusal.",
 };
 
 /** The editor link for an icon at a config (the query leaves out its defaults). */

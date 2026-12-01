@@ -1117,7 +1117,7 @@
       ],
       "motion": "The ring shakes once as the cross inside stays put, a refusal",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "alert-circle",
@@ -1136,7 +1136,7 @@
       ],
       "motion": "The exclamation mark jolts up and settles, demanding attention",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "help-circle",
@@ -1156,7 +1156,7 @@
       ],
       "motion": "The question mark tilts quizzically and returns",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "more-vertical",
@@ -1176,7 +1176,7 @@
       ],
       "motion": "The three dots spread apart along the column and settle back",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "users",
@@ -1196,7 +1196,7 @@
       ],
       "motion": "The figure behind steps out a little to the side and back, someone joining",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "image",
@@ -1216,7 +1216,7 @@
       ],
       "motion": "The sun rises behind the mountains and sets back down",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "file",
