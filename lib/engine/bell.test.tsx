@@ -81,12 +81,12 @@ describe("bell: generated file", () => {
     expect(typecheck(source, "BellIcon.jsx")).toEqual([]);
   });
 
-  it("is BellIcon, with a Quiver header and no Lucide credit, formatted with Prettier", async () => {
+  it("is BellIcon, with a Quiver header and no third-party licence notice, formatted with Prettier", async () => {
     const { source, exports } = await compileBell();
     expect(exports.default).toBe(exports.BellIcon);
     expect(exports.BellIconConfig).toEqual(BASE);
     expect(source).toMatch(/^\/\*\*\n \* BellIcon: an animated icon from Quiver/);
-    expect(source).not.toMatch(/lucide|feather|ISC/i);
+    expect(source).not.toMatch(/licen[cs]e|copyright|ISC/i);
     expect(await prettier.format(source, { parser: "babel-ts" })).toBe(source);
   });
 

@@ -29,9 +29,9 @@ Every icon gets one motion that means something, designed for each icon (gears t
 ## Capabilities and Constraints
 
 - Next.js 16 App Router, React 19, Tailwind 4, motion 14, DialKit. Pages are mostly static; the editor route is prerendered for every icon.
-- The site uses its own Engine for its chrome icons (theme toggle, arrow links, copy check).
+- The site uses its own Engine for its chrome icons (theme toggle sun and moon; still interface icons elsewhere).
 - All motion respects `prefers-reduced-motion`.
-- Closed source: no GitHub links, no MIT notices. Lucide's ISC credit stays.
+- Closed source: no GitHub links, no MIT notices, no third-party icon credit: every icon is original.
 - Domain: quiver-svg.com; registry namespace `@quiver-svg`.
 - Undecided: pricing (none planned so far), Open Graph image.
 
@@ -43,7 +43,7 @@ Every icon gets one motion that means something, designed for each icon (gears t
 
 ## Evidence on Hand
 
-- 2,151 Lucide icons, each with a live, real animation that can be shown on any page.
+- Quiver's own original icons (growing from the first, bell), each with a live, real animation that can be shown on any page.
 - Real generated code and real install commands from the Engine.
 - No testimonials, user counts, logos of customers, benchmarks or press. Do not fabricate any.
 

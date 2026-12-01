@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { IconConfig } from "@/lib/config";
-import { RotateCcw, Undo2 } from "lucide-react";
+import { InterfaceIcon } from "@/components/site/interface-icon";
 import { Segmented } from "@/components/site/segmented";
 import { AnimatedIcon, type ArtNode, componentName, type IconHandle, type IconMotion } from "@/lib/engine";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
@@ -177,13 +177,13 @@ export function Playground({
               title={onReset ? "Reset to default" : "Already at the default settings"}
               className={`${STAGE_BUTTON} max-sm:w-11 max-sm:px-0`}
             >
-              <Undo2 aria-hidden="true" className="size-3.5" />
+              <InterfaceIcon name="undo" className="size-3.5" />
               {/* Icon-only on phones, where the preview caption needs the room. */}
               <span className="max-sm:sr-only">Reset</span>
               <span className="sr-only"> to default</span>
             </button>
             <button type="button" onClick={replay} className={STAGE_BUTTON}>
-              <RotateCcw aria-hidden="true" className="size-3.5" />
+              <InterfaceIcon name="rotate-ccw" className="size-3.5" />
               Replay
             </button>
           </div>

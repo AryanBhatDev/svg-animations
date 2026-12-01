@@ -2,13 +2,14 @@
 
 Quiver is a set of original animated icons, each with one motion of its own, handed over as one self-contained React file whose only imports are `react` and `motion/react`. A developer tunes the motion with live dials, then installs the icon with one shadcn command from the `@quiver-svg` registry, which the site serves itself, or copies the file. The production home is **https://quiver-svg.com**. It is not deployed yet.
 
-> **Status: partly out of date.** Ticket #34 (spec #33) replaced the Lucide-based product with Quiver's own icon format, starting with one icon, `bell`. Most of this document still describes the earlier product, and its full rewrite is ticket #37. Until then, where this document and the code disagree, the code wins. What is true now:
+> **Status: partly out of date.** Ticket #34 (spec #33) replaced the earlier product (built on a third-party icon set) with Quiver's own icon format, starting with one icon, `bell`. Most of this document still describes the earlier product, and its full rewrite is ticket #37. Until then, where this document and the code disagree, the code wins. What is true now:
 >
-> - **Icons** come from `icons/`: three files per icon, `<name>.svg` (the art, each moving part a `<g data-part>`), `<name>.json` (name, title, tags, aliases, categories, an optional `featured` flag) and `<name>.motion.ts` (the motion, the dials it supports and its own defaults). `scripts/build-icons.mjs` (`npm run icons:build`, before dev, build and test) checks them through `lib/icons/source.ts` and indexes them into `lib/icons/sources.generated.ts`; `lib/catalog` reads that index. There is no Lucide catalog, no alias or category JSON and no `featured.ts`.
+> - **Icons** come from `icons/`: three files per icon, `<name>.svg` (the art, each moving part a `<g data-part>`), `<name>.json` (name, title, tags, aliases, categories, an optional `featured` flag) and `<name>.motion.ts` (the motion, the dials it supports and its own defaults). `scripts/build-icons.mjs` (`npm run icons:build`, before dev, build and test) checks them through `lib/icons/source.ts` and indexes them into `lib/icons/sources.generated.ts`; `lib/catalog` reads that index. There is no third-party catalog, no alias or category JSON and no `featured.ts`.
 > - **One motion per icon.** There is no Custom | Normal switch, no presets or layers, and no hand-made/family/fallback tiers (`lib/custom` is gone).
 > - **The config** is flat: `{ trigger, loop, speed, intensity, size, strokeWidth, color }` (`IconConfig` in `lib/engine/runtime.tsx`; defaults and ranges in `lib/config`). Triggers: hover, click, in-view, mount, manual (Loop is a boolean, not a trigger).
 > - **The URL** carries `trigger`, `loop`, `speed`, `intensity`, `size`, `stroke` and `color`, each left out at the icon's default (`configToSearchParams` / `configFromSearchParams` in `lib/url-state`). There is no `mode` or `layer` param.
 > - **The editor** shows one DialKit panel: Replay, Reset to default, Trigger, Speed, Intensity and Loop (when the icon's motion file declares them), Size, Stroke width and Colour.
+> - **No third-party icons** (ticket #36). The old icon packages are uninstalled. The site's chrome uses still interface icons (`INTERFACE_ICONS` in `lib/site-icons.ts`, drawn by `components/site/interface-icon.tsx`) and an original sun and moon for the theme toggle (`SITE_ICONS`). The arrow link and the copy button's check are still until the library's arrow-right and check exist. The footer reads "Original icons, drawn and animated by Quiver."
 
 This document covers the whole repository: the product, the design system, the layout of every page, the animation Engine, the registry, testing and operations. It is written for a developer who did not write the code.
 
@@ -39,7 +40,7 @@ This document covers the whole repository: the product, the design system, the l
 
 Source: `PRODUCT.md` and the landing direction contract in `.impeccable/surfaces/app-page-tsx.md`.
 
-**Users.** React and Next.js developers who build with shadcn/ui. They are partway through building a product UI, already use Lucide icons, and want those icons to move well without writing or tuning motion code. Their job is to find the icon, check the motion looks right, install it with one command, and move on.
+**Users.** React and Next.js developers who build with shadcn/ui. They are partway through building a product UI, already use a static icon set, and want icons that move well without writing or tuning motion code. Their job is to find the icon, check the motion looks right, install it with one command, and move on.
 
 **Purpose.** To get a developer from "I need an animated bell" to a working component in their codebase in under a minute.
 
@@ -52,7 +53,7 @@ Source: `PRODUCT.md` and the landing direction contract in `.impeccable/surfaces
 3. Motion with meaning over motion for its own sake, in the product and on the site around it.
 4. What you see is what you install: every demo links to the exact config it shows.
 
-**Brand commitments.** The name is Quiver, the domain quiver-svg.com and the registry namespace `@quiver-svg`. The code is closed source: there are no GitHub links or MIT notices, and Lucide's ISC credit stays in every file. Icon motion must mean something: one semantic motion per icon, seamless loops, no part-by-part draw-on, no broken strokes and no snap-back. The owner's quality bar is nan.fyi and svg.guide.
+**Brand commitments.** The name is Quiver, the domain quiver-svg.com and the registry namespace `@quiver-svg`. The code is closed source: there are no GitHub links or MIT notices, and there is no third-party credit. Icon motion must mean something: one semantic motion per icon, seamless loops, no part-by-part draw-on, no broken strokes and no snap-back. The owner's quality bar is nan.fyi and svg.guide.
 
 **Evidence rules.** The site shows the 2,151 live icons, real generated code and real install commands. It has no testimonials, user counts, customer logos, benchmarks or press, and none may be invented. Pricing (none is planned) and an Open Graph image are undecided.
 
@@ -74,8 +75,6 @@ Source: `PRODUCT.md` and the landing direction contract in `.impeccable/surfaces
 | `next` | 16.4.6 | App Router, Turbopack. `cacheComponents`, `partialPrefetching` and `experimental.agentFeedback` are on (`next.config.ts`). |
 | `react` / `react-dom` | 19.3.0 | |
 | `motion` | ^14.14.0 | Animation runtime (`motion/react`). Also the exported file's only dependency. |
-| `lucide-static` | ^1.84.0 | Icon shapes (`icon-nodes.json`) and tags (`tags.json`) |
-| `lucide-react` | ^1.84.0 | Source of aliases (build script only) and the site's own static UI icons |
 | `dialkit` | ^2.2.1 | Control panel in the editor and in the landing hero |
 | `prettier` | ^3.10.1 | Formats generated code, in the browser and on the server (lazy-loaded) |
 | `sugar-high` | ^2.7.0 | Synchronous syntax highlighting, about 10 kB |
@@ -186,7 +185,7 @@ public/                   Only create-next-app leftovers (file, globe, next, ver
 
 The site was redesigned in late November 2026 (commits `b8c6b18` to `b19bf5d`). The direction contract (`.impeccable/surfaces/app-page-tsx.md`) defines one world for the whole site. Each page uses it at its own register: the landing persuades, the docs read and the tools operate.
 
-> **Thesis:** Quiver is the icon that means it. The page is a quiet, exact product-marketing sheet (Linear/Stripe spacing) where the only things that move are real Lucide icons doing their one designed motion.
+> **Thesis:** Quiver is the icon that means it. The page is a quiet, exact product-marketing sheet (Linear/Stripe spacing) where the only things that move are real upstream icons doing their one designed motion.
 
 It rejects the category default: a gradient hero over a grid of same-size feature cards and a "presets" pitch. The landing hero is the working mini-editor, not a picture of one. Three other directions were sketched and not chosen: a night-flight instrument panel, a "signal code" look and a pictogram programme. They are kept as HTML in `.impeccable/mocks/decision/`.
 
@@ -373,14 +372,14 @@ Under reduced motion buttons and link cards lose their transform (no press scale
 | `SiteHeader` | Sticky header: skip link, `BrandLink`, main nav, a 1 px divider, `ThemeToggle` |
 | `NavLinks` | Icons and Docs links with a shared-layout accent bar under the current one |
 | `ThemeToggle` | Quiet icon button. The incoming icon plays its Engine choreography. |
-| `SiteFooter` | Brand and description, a "Product" link list, the Lucide ISC credit, `quiver-svg.com` |
+| `SiteFooter` | Brand and description, a "Product" link list, an "Original icons" line, `quiver-svg.com` |
 | `FooterHeight` | Publishes the footer's height as `--footer-h` on `<html>` with a ResizeObserver |
 | `BrandLink` / `LogoMark` | Logo (an arrow in flight, `--accent-ink` on a 7 px-radius accent tile) plus "Quiver" at 15 px/600 |
-| `ArrowLink` | A CTA link whose trailing arrow redraws through the Engine on mouse hover or keyboard focus, never on touch |
+| `ArrowLink` | A CTA link with a still trailing arrow (the library's animated arrow-right replaces it once it exists) |
 | `CodeBlock` | The site's one code frame: bar (label or controls), `CopyButton`, focusable `pre`, optional `after` slot |
-| `CopyButton` | Quiet button that copies exactly the shown text. Disabled while there is no text. On success the check draws on and the label reads "Copied" for 1.6 s (`aria-live="polite"`). Icon-only under 380 px. |
+| `CopyButton` | Quiet button that copies exactly the shown text. Disabled while there is no text. On success a still check appears and the label reads "Copied" for 1.6 s (`aria-live="polite"`). Icon-only under 380 px. |
 | `Segmented` | Renders `.segmented` with `size` (`default`, `compact`, `icon`) and `plain` |
-| `StaticIcon` | An icon's still shape (Lucide attributes, `currentColor`, stroke 2), decorative |
+| `StaticIcon` | An icon's still shape (`currentColor`, stroke 1.5, round caps and joins), decorative |
 
 ### 4.10 Motion grammar (site chrome)
 
@@ -469,7 +468,7 @@ A new or changed colour token must pass these.
 ```
 
 - `body` clips sideways overflow (`overflow-x-clip`), so a page can never scroll sideways. `e2e/overflow.spec.ts` checks every element's box against the screen instead of relying on `scrollWidth`.
-- Metadata: `metadataBase` is `SITE_URL`, the title template is `%s · Quiver`, and the default title is "Quiver: animated Lucide icons for React".
+- Metadata: `metadataBase` is `SITE_URL`, the title template is `%s · Quiver`, and the default title is "Quiver: original animated icons for React".
 - **The hero-entrance marker.** A second inline script adds `m-enter` to `<html>` on a full page load. It removes it when the hero's last animated element (`.hero-specs`) finishes, or after 6 s. The landing entrance CSS only runs under `html.m-enter`, so it plays once on a real load and never on a client-side return to `/`.
 
 ### Header (`components/site/site-header.tsx`)
@@ -489,24 +488,22 @@ A new or changed colour token must pass these.
 
 ### 5.1 The site's own animated icons (`lib/site-icons.ts`)
 
-The site animates its chrome with its own Engine, using copies of the Lucide shapes for sun, moon, arrow-right and check. `lib/site-icons.test.ts` keeps the copies identical to `lucide-static`. They play only when the visitor acts, once and quickly, and never leave their box.
+The site animates its theme toggle with its own Engine, using an original sun and moon. `lib/site-icons.test.ts` checks them (and the still interface icons) with the library's own art and motion checks. They play only when the visitor acts, once and quickly, and never leave their box.
 
 | Icon | Where | Config | Motion |
 |---|---|---|---|
-| sun | Theme toggle, on switching to dark | Choreography, `manual` | Turns one ray's notch (1/8 turn, `symmetry: 8`) in 0.6 s, ease-out, and lands on its own static frame |
-| moon | Theme toggle, on switching to light | Choreography, `manual` | Rocks once about its middle, `rotate [0, -16, 5, 0]` in 0.7 s, and settles |
-| arrow-right | `ArrowLink` (Browse icons, Open the bell editor) | Layer, `manual` | Shaft then head redraw (draw, parts, 0.28 s, stagger 0.06) on mouse enter or keyboard focus |
-| check | `CopyButton` | Layer, `mount` | Draws on in 0.3 s when the copy lands |
+| sun | Theme toggle, on switching to dark | Choreography, `manual` | Its rays turn one ray's notch about the still disc (1/8 turn, `symmetry: 8`) in 0.6 s, ease-out, and land on the static frame |
+| moon | Theme toggle, on switching to light | Choreography, `manual` | Rocks once about its middle, `rotate [0, -14, 5, 0]` in 0.7 s, and settles |
 
 ### Footer (`components/site/site-footer.tsx`)
 
 ```
 ──────────────────────────────────────────────── border-t
  [■ Quiver]                                      Product
- Animate any Lucide icon with a live editor      Icons
- and copy a self-contained React component.      Docs
+ Original animated icons: tune each one's motion Icons
+ in a live editor and copy a React component.     Docs
 ──────────────────────────────────────────────── border-t
- Icons from Lucide, used under the ISC License.         quiver-svg.com
+ Original icons, drawn and animated by Quiver.          quiver-svg.com
 ```
 
 - Upper row: one column on phones; from `sm`, a `1fr auto` grid with 48 px gap and 48 px vertical padding. The description is capped at `max-w-xs`.
@@ -523,7 +520,7 @@ Live review screenshots for every page in both themes, at 1440 × 900 and 390 ×
 
 `app/page.tsx` is a server component. It looks up shapes in the catalog (throwing at build time if a landing icon disappears) and each icon's one-line motion from the Custom catalog. It passes only those to the client demos, whose configs live in `lib/landing`. Every demo config is a real `AnimatedIconConfig`, and every "Open in editor" link is `editorHref(name, config)`, so opening a demo shows exactly what was on screen.
 
-Title: "Quiver: animated Lucide icons for React". It also has an Open Graph title and description and a `summary_large_image` Twitter card (no image yet).
+Title: "Quiver: original animated icons for React". It also has an Open Graph title and description and a `summary_large_image` Twitter card (no image yet).
 
 **Section order and rhythm.** Each `.l-sec` has `--section-y` vertical padding and a hairline top border. Its content sits in `.wrap`, which is the same width as `page-wrap`.
 
@@ -542,7 +539,7 @@ desktop (lg+)
 ┌─────────────────────────────── wrap (72rem) ───────────────────────────────┐
 │  (faint 24 px dot field behind the top 38rem, masked to fade out)          │
 │                                                                            │
-│  Lucide icons                               Every one of the 2,151 Lucide  │
+│  upstream icons                               Every one of the 2,151 upstream  │
 │  that move like          (7fr)              icons opens on one motion…     │
 │  they mean it  ← serif italic               [Browse icons →] [Read the docs]│
 │                                              (5fr, bottom-aligned)          │
@@ -556,7 +553,7 @@ desktop (lg+)
 │ ├──────────────────────────────────────────────────┴─────────────────────┤ │
 │ │ $ npx shadcn@latest add @quiver-svg/bell                       [Copy] │ │ 48 px, mono, --bg
 │ └────────────────────────────────────────────────────────────────────────┘ │
-│  2,151 Lucide icons │ One file per icon… │ Depends on react… │ Installs…  │ 4 facts, hairlines
+│  2,151 upstream icons │ One file per icon… │ Depends on react… │ Installs…  │ 4 facts, hairlines
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -646,7 +643,7 @@ desktop (lg+)
 ```
 desktop (lg+)
 ┌──────────────────────────── page-wrap, pt 80 px ────────────────────────────┐
-│ Every Lucide icon, in motion  (h1, 7/12)     2,151 icons, each with one     │
+│ Every upstream icon, in motion  (h1, 7/12)     2,151 icons, each with one     │
 │                                              motion designed… (lead, 5/12) │
 │                                                                             │
 │ Featured                                               Hover one to see it move │
@@ -668,7 +665,7 @@ desktop (lg+)
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Header.** One column with a 20 px gap; from `lg`, a 12-column grid with the h1 across 7 columns ("Every Lucide icon, *in motion*", serif on the last phrase) and the lead across 5, aligned to the bottom. Page padding is 48/64/80 px on top (base/`sm`/`lg`) and 96 px at the bottom.
+**Header.** One column with a 20 px gap; from `lg`, a 12-column grid with the h1 across 7 columns ("Every upstream icon, *in motion*", serif on the last phrase) and the lead across 5, aligned to the bottom. Page padding is 48/64/80 px on top (base/`sm`/`lg`) and 96 px at the bottom.
 
 **Featured.** The icons whose metadata sets `"featured": true` (today: bell).
 
@@ -858,7 +855,7 @@ Speed and Intensity sliders are shared by all cards.
 ```mermaid
 flowchart TB
   subgraph Build["next build"]
-    LS["lucide-static JSON<br/>+ aliases.json + categories.json"] --> CAT["lib/catalog"]
+    LS["the old icon package JSON<br/>+ aliases.json + categories.json"] --> CAT["lib/catalog"]
     CAT --> P1["/ (shapes and motion lines of shown icons)"]
     CAT --> P2["/icons (full catalog in RSC payload)"]
     CAT --> P3["/icons/&lt;name&gt; × 2,151<br/>(one icon's shapes)"]
@@ -916,7 +913,7 @@ flowchart LR
   - Put comments meant for JS users on code, not on type declarations (those are removed from the JS flavour).
 - **`scripts/generate-runtime-source.mjs`** snapshots the region and its imports into `runtime-source.generated.ts` (committed). The TS flavour is kept as written. For JS, top-level type and interface statements are removed with their doc comments, then sucrase strips annotations and keeps JSX. Run `npm run engine:runtime` after editing the runtime if you call `npx vitest` directly.
 - **`generate.ts`** writes, in order:
-  1. a header comment (Lucide ISC credit, usage, how overrides work)
+  1. a header comment (upstream ISC credit, usage, how overrides work)
   2. `"use client"`
   3. merged and sorted imports
   4. `export const <Name>Config` (a literal printer that writes `Infinity`, which JSON cannot)
@@ -959,7 +956,7 @@ Distances are in viewBox units. An unknown preset falls back to `draw`. `draw`, 
 
 - Each frame, the dash is written from scratch in the stroke's own units (`getTotalLength()`): one dash, then a gap longer than the stroke. So nothing appears early at the far end, and nothing a previous play left behind can affect the next one.
 - A path made of several subpaths is hidden while it draws. Two stand-ins (`data-stroke-piece`) draw it as one pen stroke instead of all subpaths at once.
-- At progress 1 the dash comes off in the same frame, so the last frame of a draw is Lucide's static markup.
+- At progress 1 the dash comes off in the same frame, so the last frame of a draw is the old upstream set's static markup.
 - `settle()` strips dash attributes and inline opacity from every shape after a draw or fade, when a run starts, and when reduced motion completes a run. A finished icon matches the static icon attribute for attribute.
 
 **Timing.**
@@ -1001,7 +998,7 @@ type ChoreographyTrack = { part; duration; delay?; ease?; times? } & (
 );
 ```
 
-- **Rendering.** `PartGroups` wraps each shape of a moving part in `<g data-motion-part="<name>">`, in Lucide's drawing order. Each part group also holds a non-painting guide `<rect data-pivot>`, 96 units square and centred on the pivot. Motion turns an SVG element about the centre of its fill box, so the guide puts that centre on the pivot. The runtime's shape selector skips guides.
+- **Rendering.** `PartGroups` wraps each shape of a moving part in `<g data-motion-part="<name>">`, in the old upstream set's drawing order. Each part group also holds a non-painting guide `<rect data-pivot>`, 96 units square and centred on the pivot. Motion turns an SVG element about the centre of its fill box, so the guide puts that centre on the pivot. The runtime's shape selector skips guides.
 - **Playback.** Steps play in order. A step's tracks start together, each after its own `delay`, and the next step waits for all of them. Moves are tweens with the track's ease, or a sine in-out per leg. Draw tracks reuse the draw preset. `from: "end"` draws from the last point back (a check's short arm first).
 - **A new start never snaps.** While a Custom play is running, a new `start()` (re-hover, click, ref call) is ignored and the play finishes. A config change takes effect afterwards (`latestStart`).
 - **Speed** divides every duration and delay, clamped to 0.25–3. **Intensity** scales each keyframe's distance from rest (`REST`: 0, or 1 for scales). It is clamped to `[0.25, min(2, maxIntensity)]` and never changes order or timing.
@@ -1045,7 +1042,7 @@ Each icon's motion is authored by hand in `icons/<name>.motion.ts` (an `IconMoti
 | `/r/<icon>.json` | `app/r/[item]/route.ts` (dynamic) | One `registry:component` item whose single file is the icon's **Custom** component in TypeScript |
 | `/r/<icon>.json?<params>` | same | The same item, with the share-link params as the config (Custom tuning, or Normal) |
 
-Each item has `name` (the Lucide name), `title` (the component name), `type: registry:component`, `dependencies: ["motion"]` and one file with `target: "@components/icons/<name>.tsx"`. An unknown icon, or a path without `.json`, returns a JSON 404.
+Each item has `name` (the upstream name), `title` (the component name), `type: registry:component`, `dependencies: ["motion"]` and one file with `target: "@components/icons/<name>.tsx"`. An unknown icon, or a path without `.json`, returns a JSON 404.
 
 **Headers** (`registryHeaders` in `lib/registry/item.ts`). Every response is JSON with `Access-Control-Allow-Origin: *`.
 
@@ -1077,7 +1074,7 @@ import { BellRing } from "@/components/icons/bell-ring";
 
 `lib/registry/index.ts` builds every command for npm (`npx`, `npm i`), pnpm (`pnpm dlx`, `pnpm add`), yarn (`yarn dlx`, `yarn add`; Yarn 2+) and bun (`bunx --bun`, `bun add`). `installsByName(config)` is true only for the untuned default. Anything else installs from `registryItemUrl`.
 
-The only dependency is `motion` (React 18 or 19). DialKit, lucide-react and Tailwind are not needed. The ui.shadcn.com directory lists only open-source registries, so Quiver is not listed; consumers add the namespace themselves.
+The only dependency is `motion` (React 18 or 19). DialKit, the old React icon package and Tailwind are not needed. The ui.shadcn.com directory lists only open-source registries, so Quiver is not listed; consumers add the namespace themselves.
 
 ### `NEXT_PUBLIC_SITE_URL`
 
@@ -1100,9 +1097,9 @@ npm start            # next start, port 3000
 
 It needs a Node server: `/r/<icon>.json` is generated per request, so a static export won't work. Locally, use `localhost` with `next dev` or `next start`, which listen on both IPv4 and IPv6 (a server bound to IPv4 only made the CLI time out on `::1`).
 
-**New Lucide icons need no code.**
+**New upstream icons need no code.**
 
-1. Bump `lucide-static` and `lucide-react` together.
+1. Bump `the old icon package` and `the old React icon package` together.
 2. Run `npm run catalog:categories` and `npm run catalog:aliases`.
 3. Add catalog rows for the new names (the catalog test fails until you do).
 4. Run `npm test` and `npm run build`.
@@ -1140,7 +1137,7 @@ The convention is **no unit tests for UI**. Unit tests sit at public seams, and 
 | Registry | `lib/registry/{install,item,site-url}.test.*`, `app/r/[item]/route.test.ts` | Commands per package manager, item and index shape, every hand-made icon compiling and type-checking as installed, headers, the site-URL fallback |
 | Catalog and search | `lib/catalog/catalog.test.ts`, `lib/icon-search/search.test.ts` | Categories, featured names, ranking |
 | Docs | `lib/docs/docs.test.ts` | Every snippet type-checks against the generated bell |
-| Site | `test/theme-tokens.test.ts`, `lib/code/highlight.test.ts`, `lib/site-icons.test.ts` | Contrast, highlighting keeps the text, site icon shapes equal Lucide's |
+| Site | `test/theme-tokens.test.ts`, `lib/code/highlight.test.ts`, `lib/site-icons.test.ts` | Contrast, highlighting keeps the text, site and interface icons pass the library's art and motion checks |
 
 Helpers: `test/compile-component.ts` compiles generated source with sucrase and evaluates it with only `react` and `motion/react` resolvable. `test/typecheck.ts` type-checks it strictly against the real types. `test/outline.ts` samples outlines for box checks. Engine tests stub `matchMedia` and `IntersectionObserver`. Motion animations run in real time in jsdom.
 
@@ -1215,7 +1212,7 @@ Helpers: `test/compile-component.ts` compiles generated source with sucrase and 
   The tests then hold it to the box, end frame, duration and reduced motion, and the preview page picks it up.
 - **Add a family rule.** Add it to `FAMILIES` in the right order with globs and a resolver, add its `rules` row in the catalog, update member rows, and add representative icons to `SHOWN` in the preview page.
 - **Add a config field.** Add the type in the runtime, the default in `lib/config`, a URL param (omitted at default, with a parse fallback), and a panel control using `RANGES`.
-- **Update Lucide.** See section 11. If `site-icons.test.ts` fails, copy the new shapes into `SITE_ICON_NODES`.
+- **Update upstream.** See section 11. If `site-icons.test.ts` fails, copy the new shapes into `SITE_ICON_NODES`.
 
 ---
 
@@ -1225,7 +1222,7 @@ Helpers: `test/compile-component.ts` compiles generated source with sucrase and 
 
 - **One motion per icon.** The editor, `/icons` previews, links without params, Reset, copied code and `@quiver-svg/<name>` all give the icon's motion at its defaults; a tuned config installs from its URL.
 - **CLI first.** The code section opens on the CLI tab. The full file is one click away under Manual.
-- **Closed source.** Distribution is the site and its registry only. The only licence notice is Lucide's ISC credit, which every generated file keeps.
+- **Closed source.** Distribution is the site and its registry only. There is no licence notice: every icon is original.
 - **Registry from route handlers**, not `shadcn build`.
 - **No settings carry over between icons.** Each icon opens at its defaults. Reset is "as opened".
 - **One set of ranges** (`RANGES`) for sliders and URLs.
@@ -1242,7 +1239,7 @@ Helpers: `test/compile-component.ts` compiles generated source with sucrase and 
 - **Prettier on every editor open.** The Manual panel is mounted from the start, so every editor open loads Prettier and generates the file.
 - **Intensity above the cap.** The slider goes to 2 for every icon, but each choreography clamps to its own `maxIntensity` (for example basketball 1, bell 1.4, tilt 1.2), so the top of the slider can do nothing.
 - **Icons that fill their box** travel little. Spinning arrows with far corners shrink slightly while they turn.
-- **Geometry-based family matching.** A new Lucide icon whose shapes differ from its family's may fall to its fallback without notice. The catalog test fails until its row says so.
+- **Geometry-based family matching.** A new upstream icon whose shapes differ from its family's may fall to its fallback without notice. The catalog test fails until its row says so.
 - **Repeat forever** blocks any later `after` layer. Switching a layer between transform+parts and other modes remounts shapes.
 - **Custom and the `config` prop.** A Custom component ignores a `layers` override until `custom: null` is passed with it.
 - **Colours** are hex or `currentColor` only; named or `rgb()` colours can't be represented in the URL.
@@ -1270,7 +1267,7 @@ Helpers: `test/compile-component.ts` compiles generated source with sucrase and 
 | **Normal** | The preset-and-layers editor: up to three layers of nine presets |
 | **Choreography** | Plain data describing a Custom animation: parts, pivots, steps of tracks, `maxIntensity` |
 | **Hand-made / family / fallback** | The three Custom tiers: designed per icon, one design per family read from geometry, or a whole-icon press or tilt |
-| **Static frame** | Lucide's exact static markup, which every animation must start from and end on |
+| **Static frame** | The icon's exact static art, which every animation must start from and end on |
 | **Layer** | One preset with its target, timing, delay and repeats; layers start together or after each other |
 | **Trigger** | What starts the animation: hover, click, loop, in-view, mount or manual |
 | **Stage** | The `.stage` ground a live icon sits on (light, dark, checker or dots) |

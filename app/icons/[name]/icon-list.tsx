@@ -1,5 +1,5 @@
 "use client";
-import { LayoutGrid, List, Search } from "lucide-react";
+import { InterfaceIcon } from "@/components/site/interface-icon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -33,8 +33,8 @@ const setView = viewPreference.set;
 const useView = viewPreference.use;
 
 const VIEW_OPTIONS: SegmentedOption<View>[] = [
-  { value: "list", name: "List view", label: <List aria-hidden="true" className="size-4" /> },
-  { value: "grid", name: "Grid view", label: <LayoutGrid aria-hidden="true" className="size-4" /> },
+  { value: "list", name: "List view", label: <InterfaceIcon name="list" className="size-4" /> },
+  { value: "grid", name: "Grid view", label: <InterfaceIcon name="layout-grid" className="size-4" /> },
 ];
 
 /** "1 icon", "2,151 icons". */
@@ -257,8 +257,8 @@ export function IconList({
         </div>
         <label className="relative block">
           <span className="sr-only">Search icons</span>
-          <Search
-            aria-hidden="true"
+          <InterfaceIcon
+            name="search"
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
           />
           <input
@@ -380,7 +380,7 @@ export function IconListDialog({ icons, current }: { icons: readonly IconSummary
         }}
         className="btn btn-secondary gap-1.5 px-3 text-[0.8125rem]"
       >
-        <Search aria-hidden="true" className="size-4 text-muted" />
+        <InterfaceIcon name="search" className="size-4 text-muted" />
         Icons
       </button>
       <dialog

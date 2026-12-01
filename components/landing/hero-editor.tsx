@@ -1,7 +1,7 @@
 "use client";
 import "dialkit/styles.css";
 import { DialRoot, useDialKit } from "dialkit";
-import { ArrowUpRight, RotateCcw } from "lucide-react";
+import { InterfaceIcon } from "@/components/site/interface-icon";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CopyButton } from "@/components/site/copy-button";
@@ -113,7 +113,7 @@ export function HeroEditor({ icons }: { icons: readonly LandingIcon[] }) {
           title="Replay"
           className="btn btn-quiet btn-icon ml-auto size-9"
         >
-          <RotateCcw aria-hidden="true" className="size-4" />
+          <InterfaceIcon name="rotate-ccw" className="size-4" />
         </button>
         <Link
           href={landingEditorHref(current, config)}
@@ -122,7 +122,7 @@ export function HeroEditor({ icons }: { icons: readonly LandingIcon[] }) {
           aria-label={`Open the ${label.toLowerCase()} in the editor`}
         >
           <span className="max-sm:hidden">Open in editor</span>
-          <ArrowUpRight aria-hidden="true" className="size-4" />
+          <InterfaceIcon name="arrow-up-right" className="size-4" />
         </Link>
       </div>
       <div className="hero-frame__body">

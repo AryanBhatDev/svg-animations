@@ -1,63 +1,108 @@
-// The site's own chrome icons, animated through the Engine like any icon a
-// visitor exports: each is art with its moving part, one authored motion and
-// a config. (The interface-icons ticket redraws these as Quiver's own.)
+// The site's own icons, drawn in the library's style (24 grid, 1.5 stroke,
+// round caps and joins, currentColor).
 //
-// Restraint: these play only when the visitor acts (switching the theme,
-// hovering a call to action, copying), once, quickly, and they never move
-// the icon outside its box.
+// INTERFACE_ICONS are still: search fields, buttons, links (rendered by
+// components/site/interface-icon.tsx). SITE_ICONS are the theme toggle's sun
+// and moon, animated through the Engine like any icon a visitor exports.
+//
+// Restraint: the sun and moon play only when the visitor switches the theme,
+// once, quickly, and they never move outside their box.
 import { BASE_CONFIG, type IconConfig } from "@/lib/config";
 import type { ArtNode, IconMotion } from "@/lib/engine";
 // The runtime's own eases: quick then settling, and a pendulum's sine in-out.
 import { DRAW_EASE as EASE_OUT, SWING_EASE as SWING } from "@/lib/engine/runtime-constants.generated";
 
+const path = (d: string): ArtNode => ["path", { d }];
+const rect = (x: number, y: number, width: number, height: number, rx: number): ArtNode => [
+  "rect",
+  { x, y, width, height, rx },
+];
+
+/** The still interface icons, by name. */
+export const INTERFACE_ICONS = {
+  search: [["circle", { cx: 10.5, cy: 10.5, r: 6.5 }], path("m15.25 15.25 4.75 4.75")],
+  "search-x": [
+    ["circle", { cx: 10.5, cy: 10.5, r: 6.5 }],
+    path("m15.25 15.25 4.75 4.75"),
+    path("m8.5 8.5 4 4"),
+    path("m12.5 8.5-4 4"),
+  ],
+  x: [path("M6.5 6.5l11 11"), path("M17.5 6.5l-11 11")],
+  "rotate-ccw": [path("M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"), path("M4.5 4.5V9H9")],
+  undo: [path("M9 14 4.5 9.5 9 5"), path("M4.5 9.5h10a5.25 5.25 0 0 1 0 10.5H11")],
+  play: [path("M7.5 5.6v12.8a1 1 0 0 0 1.52.85l10.4-6.4a1 1 0 0 0 0-1.7L9.02 4.75a1 1 0 0 0-1.52.85Z")],
+  pause: [rect(6.5, 5, 3.5, 14, 1), rect(14, 5, 3.5, 14, 1)],
+  list: [
+    path("M9.5 6.5H20"),
+    path("M9.5 12H20"),
+    path("M9.5 17.5H20"),
+    path("M4.5 6.5h.01"),
+    path("M4.5 12h.01"),
+    path("M4.5 17.5h.01"),
+  ],
+  "layout-grid": [rect(4, 4, 6.5, 6.5, 1.5), rect(13.5, 4, 6.5, 6.5, 1.5), rect(4, 13.5, 6.5, 6.5, 1.5), rect(13.5, 13.5, 6.5, 6.5, 1.5)],
+  "file-code": [
+    path("M14 3H7.5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7.5Z"),
+    path("M14 3v4.5h4.5"),
+    path("m10.25 12.25-2 2 2 2"),
+    path("m13.75 12.25 2 2-2 2"),
+  ],
+  copy: [rect(8.5, 8.5, 11.5, 11.5, 2), path("M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5")],
+  "chevron-down": [path("m6.5 9.25 5.5 5.5 5.5-5.5")],
+  "arrow-right": [path("M4.5 12h15"), path("m13.25 5.75 6.25 6.25-6.25 6.25")],
+  "arrow-up-right": [path("M7 17 17 7"), path("M8.5 7H17v8.5")],
+  check: [path("M5 12.5l4.5 4.5L19 7.5")],
+} satisfies Record<string, ArtNode[]>;
+
+export type InterfaceIconName = keyof typeof INTERFACE_ICONS;
+
 export type SiteIcon = { art: ArtNode[]; motion: IconMotion; config: IconConfig };
 
-/** The whole icon as one part. */
-const part = (name: string, shapes: ArtNode[]): ArtNode[] => [["g", { "data-part": name }, shapes]];
-const config = (trigger: IconConfig["trigger"]): IconConfig => ({ ...BASE_CONFIG, trigger, strokeWidth: 2 });
+/** `manual`: it plays when the toggle is switched, never on page load. */
+const config: IconConfig = { ...BASE_CONFIG, trigger: "manual" };
+
+/** A ray of the sun, from 6.5 to 9 units out, at an angle in degrees. */
+function ray(degrees: number): ArtNode {
+  const a = (degrees * Math.PI) / 180;
+  const at = (r: number) => [12 + r * Math.cos(a), 12 + r * Math.sin(a)].map((v) => +v.toFixed(3)).join(" ");
+  return path(`M${at(6.5)}L${at(9)}`);
+}
 
 /**
- * The theme toggle: the icon you switch to makes one move, whole. The sun
- * turns one ray's notch (an eighth of a turn) and lands on its own static
- * frame. The moon rocks once about its middle, like a cradle, and settles.
- * `manual`: it plays on a switch, never on page load.
+ * The theme toggle: the icon you switch to makes one move. The sun's rays
+ * turn one ray's notch (an eighth of a turn) about its disc, which holds
+ * still, and land where a ray was: its static frame. The moon rocks once
+ * about its middle, like a cradle, and settles.
  */
 export const SITE_ICONS = {
   sun: {
-    art: part("sun", [
-      ["circle", { cx: 12, cy: 12, r: 4 }],
-      ["path", { d: "M12 2v2" }],
-      ["path", { d: "M12 20v2" }],
-      ["path", { d: "m4.93 4.93 1.41 1.41" }],
-      ["path", { d: "m17.66 17.66 1.41 1.41" }],
-      ["path", { d: "M2 12h2" }],
-      ["path", { d: "M20 12h2" }],
-      ["path", { d: "m6.34 17.66-1.41 1.41" }],
-      ["path", { d: "m19.07 4.93-1.41 1.41" }],
-    ]),
+    art: [
+      ["circle", { cx: 12, cy: 12, r: 3.75 }],
+      ["g", { "data-part": "rays" }, [0, 45, 90, 135, 180, 225, 270, 315].map(ray)],
+    ],
     motion: {
-      parts: { sun: { pivot: [12, 12], symmetry: 8 } },
-      steps: [[{ part: "sun", keyframes: { turn: [0, 1 / 8] }, duration: 0.6, ease: EASE_OUT }]],
+      parts: { rays: { pivot: [12, 12], symmetry: 8 } },
+      steps: [[{ part: "rays", keyframes: { turn: [0, 1 / 8] }, duration: 0.6, ease: EASE_OUT }]],
       seamless: true,
     },
-    config: config("manual"),
+    config,
   },
   moon: {
-    art: part("moon", [
+    art: [
       [
-        "path",
-        {
-          d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
-        },
+        "g",
+        { "data-part": "moon" },
+        // A crescent: the outer rim of a disc with a smaller disc cut from its upper right.
+        [path("M11.88 4A8.5 8.5 0 1 0 20.44 13.52A6.5 6.5 0 0 1 11.88 4Z")],
       ],
-    ]),
+    ],
     motion: {
-      parts: { moon: { pivot: [12, 12] } },
+      parts: { moon: { pivot: [12, 12.5] } },
       steps: [
         [
           {
             part: "moon",
-            keyframes: { rotate: [0, -16, 5, 0] },
+            keyframes: { rotate: [0, -14, 5, 0] },
             times: [0, 0.35, 0.72, 1],
             ease: [EASE_OUT, SWING, SWING],
             duration: 0.7,
@@ -66,40 +111,7 @@ export const SITE_ICONS = {
       ],
       seamless: true,
     },
-    config: config("manual"),
-  },
-  /** A call to action's arrow: it travels the way it points while the link is hovered or focused, and comes back. */
-  "arrow-right": {
-    art: part("arrow", [
-      ["path", { d: "M5 12h14" }],
-      ["path", { d: "m12 5 7 7-7 7" }],
-    ]),
-    motion: {
-      parts: { arrow: { pivot: [12, 12] } },
-      steps: [
-        [
-          {
-            part: "arrow",
-            keyframes: { x: [0, 2, 0] },
-            times: [0, 0.4, 1],
-            ease: [EASE_OUT, SWING],
-            duration: 0.5,
-          },
-        ],
-      ],
-      seamless: true,
-    },
-    config: config("manual"),
-  },
-  /** The copy button's check: written on in one stroke when the copy lands. */
-  check: {
-    art: part("check", [["path", { d: "M4 12l5 5L20 6" }]]),
-    motion: {
-      parts: { check: {} },
-      steps: [[{ part: "check", draw: true, duration: 0.3, ease: EASE_OUT }]],
-      seamless: false,
-    },
-    config: config("mount"),
+    config,
   },
 } satisfies Record<string, SiteIcon>;
 

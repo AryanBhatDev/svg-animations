@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
-import { ArrowUpRight, ChevronDown, Search, SearchX, X } from "lucide-react";
+import { InterfaceIcon } from "@/components/site/interface-icon";
 import type { Category, IconEntry } from "@/lib/catalog";
 import { AnimatedIcon, type IconHandle } from "@/lib/engine";
 import { createIconSearch } from "@/lib/icon-search";
@@ -162,8 +162,8 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
                 </option>
               ))}
             </select>
-            <ChevronDown
-              aria-hidden
+            <InterfaceIcon
+              name="chevron-down"
               className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted"
             />
           </div>
@@ -175,7 +175,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
               data-selected
             >
               {categoryTitle}
-              <X aria-hidden className="-mr-1 size-3.5" />
+              <InterfaceIcon name="x" className="-mr-1 size-3.5" />
               <span className="sr-only">, show all categories</span>
             </button>
           )}
@@ -269,7 +269,7 @@ function EmptyState({
   return (
     <div className="ib-frame flex flex-col items-center px-6 py-16 text-center sm:py-24">
       <span className="flex size-11 items-center justify-center rounded-lg border border-line bg-surface text-muted shadow-card">
-        <SearchX aria-hidden className="size-5" />
+        <InterfaceIcon name="search-x" className="size-5" />
       </span>
       <h3 className="mt-5 text-h3 text-balance">
         {query ? <>No icon matches “{query}”</> : "No icons here"}
@@ -330,8 +330,8 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
       <label htmlFor="icon-search" className="sr-only">
         Search icons
       </label>
-      <Search
-        aria-hidden
+      <InterfaceIcon
+        name="search"
         className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
       />
       <input
@@ -362,7 +362,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
           aria-label="Clear search"
           className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-md text-muted transition-colors duration-150 ease-out-quint hover:text-ink"
         >
-          <X aria-hidden className="size-4" />
+          <InterfaceIcon name="x" className="size-4" />
         </button>
       ) : (
         <kbd
@@ -511,7 +511,7 @@ function IconTile({
       ) : (
         <span className="ib-name mt-3.5 min-h-8 font-mono text-xs">{icon.name}</span>
       )}
-      <ArrowUpRight aria-hidden className="ib-open size-3.5" />
+      <InterfaceIcon name="arrow-up-right" className="ib-open size-3.5" />
     </Link>
   );
 }

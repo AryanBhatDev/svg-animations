@@ -28,7 +28,7 @@ const instrumentSerif = Instrument_Serif({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${site.name}: animated Lucide icons for React`,
+    default: `${site.name}: original animated icons for React`,
     template: `%s · ${site.name}`,
   },
   description: site.description,

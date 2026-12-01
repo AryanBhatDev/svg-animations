@@ -80,26 +80,56 @@ test("the theme toggle animates the incoming icon, both ways, and ends at rest",
   }
 });
 
-test("the landing's Browse icons arrow moves when the button is hovered", async ({ page }) => {
+// The arrow link and the copy check are still interface icons until the
+// library's animated arrow-right and check exist.
+test("the landing's Browse icons link ends in an arrow, inside the button", async ({ page }) => {
   await page.goto("/");
   const cta = page.getByRole("main").getByRole("link", { name: "Browse icons" }).first();
   await expect(cta.locator("svg")).toBeVisible();
-  const frames = await sampleWhile(page, cta, () => cta.hover());
-  expect(animated(frames)).toBe(true);
-  expect(frames.every((f) => f.inside)).toBe(true);
-  expect(frames.at(-1)!.drawn).toBe(true);
+  const frames = await sampleWhile(page, cta, () => cta.hover(), 300);
+  expect(frames.every((f) => f.inside && f.drawn)).toBe(true);
 });
 
-test("the copy button's check draws on when the copy lands", async ({ page, context }) => {
+test("the copy button shows a check when the copy lands", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
   const copy = page.getByRole("button", { name: /^Cop(y|ied) install command$/ }).last();
   await copy.scrollIntoViewIfNeeded();
-  const frames = await sampleWhile(page, copy, () => copy.click(), 600);
+  const before = await copy.locator("svg").innerHTML();
+  await copy.click();
   await expect(copy).toContainText("Copied");
-  expect(animated(frames)).toBe(true);
-  expect(frames.at(-1)!.drawn).toBe(true);
+  await expect(copy.locator("svg")).toBeVisible();
+  expect(await copy.locator("svg").innerHTML()).not.toBe(before);
 });
+
+for (const theme of ["light", "dark"] as const) {
+  test(`interface icons are drawn in the library style and visible in the ${theme} theme`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("quiver-theme", t), theme);
+    for (const path of ["/", "/icons", "/icons/bell", "/docs"]) {
+      await page.goto(path);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const icons = await page.locator("svg[aria-hidden='true'][stroke-width='1.5']").evaluateAll((svgs) =>
+        svgs
+          .filter((svg) => svg.getBoundingClientRect().width > 0)
+          .map((svg) => {
+            // The icon's ink against the nearest painted background behind it.
+            let el: Element | null = svg;
+            let bg = "rgba(0, 0, 0, 0)";
+            while (el && (bg === "rgba(0, 0, 0, 0)" || bg === "transparent")) {
+              bg = getComputedStyle(el).backgroundColor;
+              el = el.parentElement;
+            }
+            return { ink: getComputedStyle(svg).color, bg, shapes: svg.querySelectorAll("*").length };
+          }),
+      );
+      expect(icons.length, path).toBeGreaterThan(0);
+      for (const icon of icons) {
+        expect(icon.shapes, path).toBeGreaterThan(0);
+        expect(icon.ink, path).not.toBe(icon.bg);
+      }
+    }
+  });
+}
 
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
@@ -109,14 +139,6 @@ test.describe("with reduced motion", () => {
     const before = await page.locator("html").getAttribute("data-theme");
     const frames = await sampleWhile(page, toggle(page), () => toggle(page).click(), 500);
     await expect(page.locator("html")).not.toHaveAttribute("data-theme", before!);
-    expect(frames.length).toBeGreaterThan(0);
-    expect(animated(frames)).toBe(false);
-  });
-
-  test("the landing arrow stays still on hover", async ({ page }) => {
-    await page.goto("/");
-    const cta = page.getByRole("main").getByRole("link", { name: "Browse icons" }).first();
-    const frames = await sampleWhile(page, cta, () => cta.hover(), 500);
     expect(frames.length).toBeGreaterThan(0);
     expect(animated(frames)).toBe(false);
   });

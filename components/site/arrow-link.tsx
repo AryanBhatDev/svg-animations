@@ -1,38 +1,16 @@
-"use client";
-
 import Link from "next/link";
-import { type ComponentProps, useRef } from "react";
-import { AnimatedIcon, type IconHandle } from "@/lib/engine";
-import { SITE_ICONS } from "@/lib/site-icons";
+import type { ComponentProps } from "react";
+import { InterfaceIcon } from "./interface-icon";
 
 /**
- * A call-to-action link ending in an arrow that redraws, through the Engine,
- * when the link is hovered or focused (the whole link is the target, not just
- * the arrow). Touch taps navigate straight away, so they get no animation.
+ * A call-to-action link ending in an arrow. The arrow is still until the
+ * library's animated arrow-right icon exists.
  */
-export function ArrowLink({ children, onPointerEnter, onFocus, ...props }: ComponentProps<typeof Link>) {
-  const arrow = useRef<IconHandle>(null);
-
+export function ArrowLink({ children, ...props }: ComponentProps<typeof Link>) {
   return (
-    <Link
-      {...props}
-      onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") arrow.current?.play();
-        onPointerEnter?.(event);
-      }}
-      onFocus={(event) => {
-        if (event.currentTarget.matches(":focus-visible")) arrow.current?.play();
-        onFocus?.(event);
-      }}
-    >
+    <Link {...props}>
       {children}
-      <AnimatedIcon
-        ref={arrow}
-        {...SITE_ICONS["arrow-right"]}
-        size={16}
-        aria-hidden="true"
-        className="shrink-0"
-      />
+      <InterfaceIcon name="arrow-right" size={16} className="shrink-0" />
     </Link>
   );
 }
