@@ -1234,9 +1234,9 @@
         "document",
         "page"
       ],
-      "motion": "The dog-ear folds down and back, a page being turned",
+      "motion": "The dog-ear lifts off the page and folds back down, a page being turned",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "folder",
@@ -1254,7 +1254,7 @@
       ],
       "motion": "The front of the folder tilts open on its hinge and closes",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "phone",
@@ -1274,7 +1274,7 @@
       ],
       "motion": "The handset rattles in a short ring",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "message-circle",
@@ -1294,7 +1294,7 @@
       ],
       "motion": "The bubble pops up in scale from its tail and settles, a message arriving",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "send",
@@ -1314,7 +1314,7 @@
       ],
       "motion": "The plane flies forward and up along its heading, then glides back home",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "unlock",
@@ -1333,7 +1333,7 @@
       ],
       "motion": "The shackle springs up and swings open, then settles",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "eye-off",

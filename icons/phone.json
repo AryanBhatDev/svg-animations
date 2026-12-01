@@ -1,0 +1,7 @@
+{
+  "name": "phone",
+  "title": "Phone",
+  "tags": ["call", "telephone", "contact"],
+  "aliases": ["call", "telephone"],
+  "categories": ["Communication", "Devices"]
+}

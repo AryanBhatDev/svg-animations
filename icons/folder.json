@@ -1,0 +1,7 @@
+{
+  "name": "folder",
+  "title": "Folder",
+  "tags": ["directory", "collection", "group"],
+  "aliases": ["directory"],
+  "categories": ["Files"]
+}

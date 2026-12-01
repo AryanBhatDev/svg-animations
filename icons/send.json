@@ -1,0 +1,7 @@
+{
+  "name": "send",
+  "title": "Send",
+  "tags": ["paper-plane", "submit", "message", "deliver"],
+  "aliases": ["paper-plane", "submit"],
+  "categories": ["Communication"]
+}
