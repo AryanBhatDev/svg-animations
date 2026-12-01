@@ -2326,9 +2326,9 @@
         "read",
         "docs"
       ],
-      "motion": "The pages flip once from right to left and settle",
+      "motion": "A page turns once from right to left and settles",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "briefcase",
@@ -2348,7 +2348,7 @@
       ],
       "motion": "The case lifts by its handle and sets down",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "building",
@@ -2369,7 +2369,7 @@
       ],
       "motion": "The building stretches up a little and settles",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "gift",
@@ -2389,7 +2389,7 @@
       ],
       "motion": "The lid hops up off the box and lands back",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "zap",
@@ -2428,7 +2428,7 @@
       ],
       "motion": "The flag waves in the wind; seamless",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "award",
@@ -2448,7 +2448,7 @@
       ],
       "motion": "The medal swings on its ribbon and settles",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "target",
