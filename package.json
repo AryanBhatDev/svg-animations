@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "engine:runtime": "node scripts/generate-runtime-source.mjs",
-    "icons:build": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-icons.mjs"
+    "icons:build": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-icons.mjs",
+    "icons:normalize": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/normalize-icon.mjs"
   },
   "dependencies": {
     "dialkit": "^2.2.1",

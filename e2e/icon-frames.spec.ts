@@ -1,0 +1,149 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+// Frame capture, per icon, on the dev contact sheet (/dev/contact-sheet,
+// development only: these run in the "dev" project, against `next dev`). The
+// sheet draws each frame from the deterministic sampler (lib/icons/frames),
+// so a frame is the motion at an exact share of its cycle. For every icon in
+// icons/:
+// - the first and last frames are the static art (the live icon at rest),
+// - at its highest intensity no stroke leaves the 24×24 box at any of 121
+//   frames (measured along each shape, stroke width included),
+// - a looping motion ends where it starts,
+// - the real runtime, played, comes back to rest on the static art.
+// In the production build the sheet is a 404.
+
+const ICONS = readdirSync(join(process.cwd(), "icons"))
+  .filter((file) => file.endsWith(".svg"))
+  .map((file) => file.slice(0, -4))
+  .sort();
+
+/** One shape's extent in viewBox units, stroke included, and the stroke's half width there. */
+type Extent = { minX: number; minY: number; maxX: number; maxY: number };
+
+/**
+ * Every art shape in each matched SVG, measured in that SVG's viewBox units:
+ * points along the shape mapped through its transforms, padded by half the
+ * stroke width (scaled with the shape). In DOM order, one list per SVG.
+ */
+function measure(svgs: Locator): Promise<Extent[][]> {
+  return svgs.evaluateAll((elements) =>
+    elements.map((svg) => {
+      const toViewBox = (svg as SVGSVGElement).getScreenCTM()!.inverse();
+      const shapes = Array.from(
+        svg.querySelectorAll<SVGGeometryElement>(
+          "path:not([data-stroke-piece]), circle, ellipse, line, polyline, polygon, rect:not([data-pivot])",
+        ),
+      );
+      return shapes.map((shape) => {
+        const m = toViewBox.multiply(shape.getScreenCTM()!);
+        const half = (Number(getComputedStyle(shape).strokeWidth.replace("px", "")) / 2) * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
+        const length = shape.getTotalLength();
+        const box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+        const samples = 240;
+        for (let i = 0; i <= samples; i += 1) {
+          const local = shape.getPointAtLength((length * i) / samples);
+          const p = new DOMPoint(local.x, local.y).matrixTransform(m);
+          box.minX = Math.min(box.minX, p.x - half);
+          box.minY = Math.min(box.minY, p.y - half);
+          box.maxX = Math.max(box.maxX, p.x + half);
+          box.maxY = Math.max(box.maxY, p.y + half);
+        }
+        return box;
+      });
+    }),
+  );
+}
+
+/** Asserts two measures of the same art match, shape by shape, within `tolerance` viewBox units. */
+function expectSameArt(actual: Extent[], expected: Extent[], what: string, tolerance = 0.02) {
+  expect(actual.length, `${what}: shape count`).toBe(expected.length);
+  actual.forEach((box, i) => {
+    for (const key of ["minX", "minY", "maxX", "maxY"] as const) {
+      expect(Math.abs(box[key] - expected[i][key]), `${what}: shape ${i + 1} ${key}`).toBeLessThanOrEqual(tolerance);
+    }
+  });
+}
+
+const sheet = (page: Page, icon: string, query: string) =>
+  page.goto(`/dev/contact-sheet?icon=${icon}&theme=light&${query}`);
+
+const row = (page: Page, icon: string) => page.locator(`li[data-icon="${icon}"]`);
+
+test("the contact sheet is a 404 in production", async ({ page }) => {
+  const response = await page.goto("/dev/contact-sheet");
+  expect(response?.status()).toBe(404);
+});
+
+test.describe("icon frames", { tag: "@dev" }, () => {
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name !== "dev", "the contact sheet is development only");
+  });
+
+  test("the sheet shows every icon at rest and five frames, in both themes", async ({ page }) => {
+    await page.goto("/dev/contact-sheet");
+    for (const theme of ["Light theme", "Dark theme"]) {
+      const panel = page.getByRole("region", { name: theme });
+      for (const icon of ICONS) {
+        const item = panel.locator(`li[data-icon="${icon}"]`);
+        await expect(item.locator("svg[data-live]")).toHaveCount(1);
+        await expect(item.locator("svg[data-frame]")).toHaveCount(5);
+        await expect(item).toContainText("0%25%50%75%100%");
+      }
+    }
+  });
+
+  for (const icon of ICONS) {
+    test(`${icon}: the first and last frames are the static art`, async ({ page }) => {
+      await sheet(page, icon, "frames=2");
+      const [rest] = await measure(row(page, icon).locator("svg[data-live]"));
+      const [firstFrame, lastFrame] = await measure(row(page, icon).locator("svg[data-frame]"));
+      expectSameArt(firstFrame, rest, "first frame");
+      expectSameArt(lastFrame, rest, "last frame");
+    });
+
+    test(`${icon}: nothing leaves the 24×24 box at the highest intensity`, async ({ page }) => {
+      await sheet(page, icon, "frames=121&intensity=max");
+      const frames = row(page, icon).locator("svg[data-frame]");
+      await expect(frames).toHaveCount(121);
+      const progress = await frames.evaluateAll((svgs) => svgs.map((svg) => svg.getAttribute("data-frame")));
+      (await measure(frames)).forEach((shapes, f) =>
+        shapes.forEach((box, s) => {
+          const where = `frame ${progress[f]}, shape ${s + 1}`;
+          expect(box.minX, where).toBeGreaterThanOrEqual(-1e-3);
+          expect(box.minY, where).toBeGreaterThanOrEqual(-1e-3);
+          expect(box.maxX, where).toBeLessThanOrEqual(24 + 1e-3);
+          expect(box.maxY, where).toBeLessThanOrEqual(24 + 1e-3);
+        }),
+      );
+    });
+
+    test(`${icon}: a loop ends where it starts`, async ({ page }) => {
+      await sheet(page, icon, "frames=2&intensity=max");
+      test.skip((await row(page, icon).getAttribute("data-seamless")) === null, "it doesn't loop");
+      const [firstFrame, lastFrame] = await measure(row(page, icon).locator("svg[data-frame]"));
+      expectSameArt(lastFrame, firstFrame, "last frame against the first");
+    });
+
+    test(`${icon}: played, the real runtime comes back to rest on the static art`, async ({ page }) => {
+      await sheet(page, icon, "frames=2");
+      const live = row(page, icon).locator("svg[data-live]");
+      const [before] = await measure(live);
+      const duration = Number(await row(page, icon).getAttribute("data-duration"));
+      await live.hover();
+      // Mid-cycle it has left the static frame…
+      await page.waitForTimeout(duration / 4);
+      const moving = await live.evaluate((svg) =>
+        Array.from(svg.querySelectorAll("[data-part]")).some((part) => getComputedStyle(part).transform !== "none") ||
+        svg.querySelector("[stroke-dasharray]") !== null,
+      );
+      expect(moving, "moving mid-cycle").toBe(true);
+      await page.mouse.move(0, 0);
+      // …and once the cycle is over it is exactly the static frame again.
+      await page.waitForTimeout(duration + 400);
+      const [after] = await measure(live);
+      expectSameArt(after, before, "after playing");
+    });
+  }
+});

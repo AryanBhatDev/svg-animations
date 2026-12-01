@@ -5,27 +5,14 @@
 // (readIcon), so a missing file or any format problem fails here, before dev,
 // build and test start. The catalog reads them through the same check.
 //
-// Node runs the TypeScript as it is (type stripping); the hook below resolves
-// the project's `@/` alias and extensionless imports the way the bundler does.
-// Needs the runtime's constants (npm run engine:runtime) generated first.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { registerHooks } from "node:module";
-import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+// Node runs the TypeScript as it is (type stripping, resolved through
+// ./ts-hooks.mjs). Needs the runtime's constants (npm run engine:runtime)
+// generated first.
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { root } from "./ts-hooks.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    const base = specifier.startsWith("@/")
-      ? join(root, specifier.slice(2))
-      : specifier.startsWith(".") && context.parentURL?.startsWith("file:")
-        ? join(dirname(fileURLToPath(context.parentURL)), specifier)
-        : undefined;
-    const file = base && [base, `${base}.ts`, join(base, "index.ts")].find((path) => /\.(?:ts|json|mjs|js)$/.test(path) && existsSync(path));
-    return nextResolve(file ? pathToFileURL(file).href : specifier, context);
-  },
-});
 const { readIcon } = await import("../lib/icons/source.ts");
 const iconsDir = join(root, "icons");
 const files = readdirSync(iconsDir);
