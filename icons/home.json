@@ -1,0 +1,7 @@
+{
+  "name": "home",
+  "title": "Home",
+  "tags": ["house", "start", "main", "dashboard"],
+  "aliases": ["house"],
+  "categories": ["Interface", "Maps"]
+}

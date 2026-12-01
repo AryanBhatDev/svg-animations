@@ -1,0 +1,7 @@
+{
+  "name": "copy",
+  "title": "Copy",
+  "tags": ["duplicate", "clone", "clipboard"],
+  "aliases": ["duplicate"],
+  "categories": ["Interface", "Files"]
+}

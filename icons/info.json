@@ -1,0 +1,7 @@
+{
+  "name": "info",
+  "title": "Info",
+  "tags": ["information", "about", "details", "help"],
+  "aliases": ["information"],
+  "categories": ["Interface"]
+}

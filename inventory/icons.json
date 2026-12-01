@@ -541,7 +541,7 @@
       ],
       "motion": "The roof lifts a little off the walls and settles back, coming home",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "trash",
@@ -562,7 +562,7 @@
       ],
       "motion": "The lid lifts and tilts open on its hinge, then closes, ready to take something",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "pencil",
@@ -581,7 +581,7 @@
       ],
       "motion": "The pencil scribbles a short back-and-forth stroke on its tip and returns",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "copy",
@@ -600,7 +600,7 @@
       ],
       "motion": "The front sheet slides off the back sheet and back on, a copy being made",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "more-horizontal",
@@ -620,7 +620,7 @@
       ],
       "motion": "The three dots hop up together and settle",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "info",
@@ -639,7 +639,7 @@
       ],
       "motion": "The dot bounces once on the stem, calling attention to a detail",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "alert-triangle",
