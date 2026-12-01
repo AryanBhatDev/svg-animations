@@ -68,8 +68,10 @@ export const MOTION_LINES: Record<string, string> = {
   "log-out": "The arrow slides out through the door and comes back.",
   mail: "The flap folds open on the envelope's top edge, then closes.",
   "map-pin": "The pin hops up and lands on its point.",
+  maximize: "The corners push outward and settle, the view growing.",
   menu: "The outer bars press in on the middle one and spread back apart.",
   "message-circle": "The bubble pops out from its tail and settles, a message arriving.",
+  minimize: "The corners pull inward and settle, the view shrinking.",
   minus: "The bar squeezes in from both ends and springs back to length.",
   moon: "The crescent rocks like a cradle and settles, good night.",
   "more-horizontal": "The three dots hop up together and land, more waiting.",
@@ -89,6 +91,8 @@ export const MOTION_LINES: Record<string, string> = {
   share: "The outer nodes push out from the hub and settle, passing it on.",
   "shopping-cart": "Rolls forward on its wheels and back.",
   settings: "Turns a quarter, gathering speed and braking to a stop.",
+  sidebar: "The divider slides the panel open a little and back.",
+  sliders: "The knobs glide along their tracks in opposite directions and back.",
   star: "The star pops up with a small twist and settles, earned.",
   sun: "The rays turn one ray round the disc, shining on.",
   trash: "The lid tilts open on its hinge and swings shut, ready for more.",
@@ -99,6 +103,8 @@ export const MOTION_LINES: Record<string, string> = {
   users: "The figure behind steps out to the side and back, someone joining.",
   x: "Flicks a quarter turn away, a dismissal.",
   "x-circle": "The ring shakes once around the cross, a refusal.",
+  "zoom-in": "The glass grows a touch about its lens and settles back.",
+  "zoom-out": "The glass shrinks a touch about its lens and settles back.",
 };
 
 /** The editor link for an icon at a config (the query leaves out its defaults). */
