@@ -1,6 +1,6 @@
 // Where an icon's strokes run: every shape sampled into points, so the art's
 // padding can be checked (./source.ts) and the tests can follow a part through
-// every pose of its motion (test/outline.ts).
+// every pose of its motion (./outline.ts).
 import type { ArtNode } from "@/lib/engine";
 export type Point = [number, number];
 

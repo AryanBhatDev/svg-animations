@@ -3,18 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "npm run -s icons:build && npm run -s engine:runtime",
+    "predev": "npm run -s engine:runtime && npm run -s icons:build",
     "dev": "next dev",
-    "prebuild": "npm run -s icons:build && npm run -s engine:runtime",
+    "prebuild": "npm run -s engine:runtime && npm run -s icons:build",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "pretest": "npm run -s icons:build && npm run -s engine:runtime",
+    "pretest": "npm run -s engine:runtime && npm run -s icons:build",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "engine:runtime": "node scripts/generate-runtime-source.mjs",
-    "icons:build": "node scripts/build-icons.mjs"
+    "icons:build": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-icons.mjs"
   },
   "dependencies": {
     "dialkit": "^2.2.1",

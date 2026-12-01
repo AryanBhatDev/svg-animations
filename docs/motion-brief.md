@@ -1,25 +1,26 @@
-# Motion brief: Custom animations
+# Motion brief: icon motion
 
-The rules every Custom choreography follows (hand-made, and the family rules
-that reuse them). Written with the `motion-brief` and `animate` guidance before
-the first batch was built; the owner's decisions come from the Round 4 grilling
-(issue #1). Fields marked **assumed** were settled by the implementer and are
-open to the owner's taste check at `/dev/custom-preview`.
+The rules every icon's motion follows. Each icon has one motion, authored by
+hand in `icons/<name>.motion.ts` (an `IconMotionFile`, see
+`lib/icons/source.ts`) with its reasoning written as the file's comment. The
+owner's decisions come from the Round 4 grilling (issue #1) and spec #33.
+Fields marked **assumed** were settled by an implementer and are open to the
+owner's taste check in the editor.
 
 ## Brief
 
 **Verdict:** animate.
-**Trigger:** hover by default; also click, mount, in-view or loop (the editor's Trigger control).
+**Trigger:** hover by default; also click, in-view, mount or manual (the editor's Trigger control), with Loop as a separate on/off dial.
 **Frequency:** an icon is hovered occasionally, in a browser, a grid or a product UI → short, subtle motion is fine; nothing is keyboard-triggered.
-**Purpose:** the motion says what the icon *means*: a bell rings, a heart beats, a wheel is pushed. If a motion would only decorate, the icon gets the draw-on instead.
+**Purpose:** the motion says what the icon *means*: a bell rings, a heart beats, a wheel is pushed. If a motion would only decorate, it is redesigned until it means something.
 
-**Enter:** the icon at rest (Lucide's static markup).
+**Enter:** the icon at rest (its static art).
 **Exit:** the exact static frame, every time: transforms back at rest, dash patterns removed.
 **Origin:** each part moves about a pivot that is physically true: a bell from its crown, a flame from its base, a hand from its wrist, a ball on the floor. Never the box's centre by default.
 **Easing · Duration:** 400–900 ms per hover play at speed 1. Swings use a pendulum's sine in-out; impulses a steep ease-out (`0.16, 1, 0.3, 1`); falls an ease-in into the impact; settles an ease-out. No linear except where speed is truly constant. **assumed**
-**Interrupt:** a play under way plays on to its end: a re-hover, a click or a new `start()` never restarts it, so no part ever jumps to rest in one frame. Hovering out does nothing. A change of trigger or config lets the current play or cycle finish; a spin that should stop brakes to its next resting pose (the next step of its symmetry) and stops there.
+**Interrupt:** a play under way plays on to its end: a re-hover, a click or a new `play()` never restarts it, so no part ever jumps to rest in one frame. Hovering out does nothing. A change of trigger or config lets the current play or cycle finish; a spin that should stop brakes to its next resting pose (the next step of its symmetry) and stops there.
 **Reduced motion:** the icon stays static (it is already its final frame). The motion only ever decorates meaning the static icon already shows, so nothing is lost.
-**Stack:** the Engine's choreography (Motion `animate()` on part groups and shapes); the same source for the live preview, copied code and the registry.
+**Stack:** the Engine's runtime (Motion `animate()` on the art's part groups); the same source for the live preview, copied code and the registry.
 
 **Open risk:** small icons at 16–24 px may make 1-unit moves invisible; the preview shows them at 48 px. Check at real sizes in the editor before the next batch.
 
@@ -35,7 +36,7 @@ open to the owner's taste check at `/dev/custom-preview`.
    back, go, overshoot a little, settle.
 4. **Short.** 400–900 ms at speed 1 (tested). Loops are seamless: they rest
    on the static frame between cycles (the Engine's rest beat, 0.6 s at
-   speed 1); a choreography that only turns spins on at an even speed with
+   speed 1); a motion that only turns spins on at an even speed with
    no rest (a symmetry step too: a gear stepping one tooth spins on, one
    tooth per cycle's length); a draw undraws before it draws again, never
    wiping to empty.
@@ -53,11 +54,11 @@ open to the owner's taste check at `/dev/custom-preview`.
 6. **Intensity limits.** Intensity scales amplitude (angles, distances, how far
    a scale strays from 1), never order or timing, and never a turn (a
    wheel goes round once at any intensity), nor anything on a track that
-   turns (its shrink is sized to the turn). Each choreography's
-   `maxIntensity` is the highest value at which no part's stroke (default
+   turns (its shrink is sized to the turn). Each motion's
+   `intensity.max` is the highest value at which no part's stroke (default
    width, scaled with the part) leaves the 24×24 box, measured against the
-   icon's real outline, capped at the slider's top (2), and never so high a
-   squash flips a shape (tested). If the design itself (intensity 1) does not
+   icon's real outline (the source check in `lib/icons/source.ts` enforces
+   it), and never so high a squash flips a shape. If the design itself (intensity 1) does not
    fit, the design changes.
 7. **Question every motion.** If a part's motion adds nothing to the meaning,
    it doesn't move: the car's wheels stay still (a turning circle shows
@@ -65,25 +66,7 @@ open to the owner's taste check at `/dev/custom-preview`.
 8. **What can't move doesn't.** An icon that fills its box (a rocket nose in
    the corner, a trash lid at the top edge) doesn't fly or lift; it gets a
    motion that fits, or waits for a later batch.
-9. **Off icons** (`*-off`) are the thing stopped: they never take their
-   family's motion; they take the whole-icon fallback.
-
-## Tiers
-
-1. **Hand-made**: designed part by part, with its reasoning written down
-   (`lib/custom/hand-made.ts` for the built ones; the catalog for every
-   planned one).
-2. **Family rules** (`lib/custom/families.ts`): name globs, each with one
-   motion designed on a model icon, that read every matching icon's own
-   shapes to find the actor, the stage, the pivot and the direction
-   (`*-to-line` travels to its line and stops short, `arrow-*` nudge their own
-   way, `*-cog` turn one tooth, `*-check` write the mark, `*-plus` pop, …).
-   A rule that cannot read an icon passes it to the next rule or the fallback.
-3. **Fallback**: a whole-icon motion that draws nothing (`WHOLE_ICON` in
-   `lib/custom`): `press` (pressed in a little and let go) for flat things (a
-   frame, a panel, a glyph), `tilt` (tipped a few degrees and settled) for
-   objects. `fallbackFor(name)` picks. No icon draws its parts on one after
-   another; a draw is only ever a mark being made (a check).
-
-The catalog (`lib/custom/custom-catalog.json`) lists every icon with its
-tier, one-line motion, moving parts and why.
+9. **Off icons** (`*-off`) are the thing stopped: they don't perform the
+   motion of the thing they switch off.
+10. **A draw is only ever a mark being made** (a check written), never parts
+   drawn on one after another.

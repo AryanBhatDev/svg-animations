@@ -188,6 +188,23 @@ test("Back to a tuned editor restores its tuning", async ({ page }) => {
   await expect(size).toHaveAttribute("aria-valuenow", "48");
 });
 
+test("a link back to a tuned editor opens it afresh at the link's config", async ({ page }) => {
+  await page.goto("/icons/bell?size=48");
+  const size = controls(page).getByRole("slider", { name: "Size" });
+  await expect(size).toHaveAttribute("aria-valuenow", "48");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Docs" }).click();
+  await expect(page).toHaveURL(/\/docs$/);
+
+  // A client-side <Link> to bell's editor (no query): a new visit, not Back.
+  await page.getByRole("link", { name: "bell editor", exact: true }).click();
+  await expect(page).toHaveURL(/\/icons\/bell$/);
+  await expect(size).toHaveAttribute("aria-valuenow", "24");
+  await expect(generated(page)).toContainText("size: 24");
+  // The old tuning is never written back to the URL.
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/\/icons\/bell$/);
+});
+
 test("the default config installs by name through the @quiver-svg namespace", async ({ page, baseURL }) => {
   await page.goto("/icons/bell");
   const cli = page.getByRole("region", { name: "Code" }).getByRole("tabpanel", { name: "CLI" });

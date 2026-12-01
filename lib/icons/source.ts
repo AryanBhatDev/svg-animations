@@ -1,9 +1,14 @@
 // An icon's source: three files in icons/ (<name>.svg, <name>.json and
 // <name>.motion.ts). This module parses the art and checks all three against
-// the format, for the build step (scripts/build-icons.mjs) and the catalog.
-// It has no runtime imports, so Node can run it as it is.
-import type { ArtNode, IconMotion, MotionTrack } from "@/lib/engine";
+// the format. Two places run it: scripts/build-icons.mjs, which fails
+// `icons:build` (before dev, build and test) on any problem, and the catalog,
+// which reads every icon through readIcon. Its runtime imports are plain
+// TypeScript modules (no React, no Motion), so Node runs it as it is.
+import type { ArtNode, IconConfig, IconMotion, MotionTrack } from "@/lib/engine";
+import { REST as RUNTIME_REST } from "@/lib/engine/runtime-constants.generated";
+import { RANGES, TRIGGERS } from "@/lib/config";
 import { shapePoints } from "./geometry";
+import { overflow } from "./outline";
 
 /** The fixed list of categories an icon may belong to. */
 export const CATEGORIES = [
@@ -36,8 +41,38 @@ export type IconMetadata = {
   featured?: boolean;
 };
 
-/** An icon read from its source: metadata, art and motion. */
-export type IconSource = IconMetadata & { art: ArtNode[]; motion: IconMotion };
+/** Every metadata key, the one list the format check and readers go by. */
+const METADATA_KEYS = Object.keys({
+  name: true,
+  title: true,
+  tags: true,
+  aliases: true,
+  categories: true,
+  featured: true,
+} satisfies Record<keyof IconMetadata, true>) as (keyof IconMetadata)[];
+
+/** Which dials an icon shows beyond Trigger, Speed, Size, Stroke width and Colour. */
+export type IconDials = {
+  /** Its motion scales: needs an intensity range wider than 1. */
+  intensity: boolean;
+  /** It loops: needs a seamless motion. */
+  loop: boolean;
+};
+
+/**
+ * What an icon's <name>.motion.ts default-exports: the motion the runtime
+ * plays, plus how the editor tunes it (the dials it supports and its own
+ * defaults for any config field, where they differ from every icon's).
+ */
+export type IconMotionFile = IconMotion & { dials: IconDials; defaults?: Partial<IconConfig> };
+
+/** An icon read from its source: metadata, art, the motion, and its dials and defaults. */
+export type IconSource = IconMetadata & {
+  art: ArtNode[];
+  motion: IconMotion;
+  dials: IconDials;
+  defaults: Partial<IconConfig>;
+};
 
 /** The root `<svg>`'s attributes, exactly. */
 const ROOT: Record<string, string> = {
@@ -180,12 +215,13 @@ export function validateMetadata(metadata: unknown, fileName: string): string[] 
   }
   if (m.featured !== undefined && typeof m.featured !== "boolean") errors.push("featured must be true or false");
   for (const key of Object.keys(m)) {
-    if (!["name", "title", "tags", "aliases", "categories", "featured"].includes(key)) errors.push(`Unknown key ${key}`);
+    if (!(METADATA_KEYS as string[]).includes(key)) errors.push(`Unknown key ${key}`);
   }
   return errors;
 }
 
-const REST: Record<string, number> = { rotate: 0, turn: 0, x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1 };
+/** Each keyframe's value at rest: the runtime's, plus `turn` (a spin starts at 0). */
+const REST: Record<string, number> = { ...RUNTIME_REST, turn: 0 };
 
 function trackErrors(track: MotionTrack, where: string): string[] {
   const errors: string[] = [];
@@ -201,8 +237,40 @@ function trackErrors(track: MotionTrack, where: string): string[] {
   return errors;
 }
 
-/** Every problem with an icon's motion, against its art (empty when it is valid). */
-export function validateMotion(motion: IconMotion | undefined, art: ArtNode[]): string[] {
+function dialErrors({ dials, intensity, seamless }: IconMotionFile): string[] {
+  if (!dials || typeof dials.intensity !== "boolean" || typeof dials.loop !== "boolean") {
+    return ["dials must declare intensity and loop (true or false)"];
+  }
+  const errors: string[] = [];
+  if (dials.intensity && !(intensity && intensity.max > intensity.min)) {
+    errors.push("The Intensity dial needs an intensity range wider than 1");
+  }
+  if (dials.loop && !seamless) errors.push("The Loop dial needs a seamless motion");
+  return errors;
+}
+
+function defaultErrors({ defaults = {}, dials, intensity }: IconMotionFile): string[] {
+  const errors: string[] = [];
+  const within = (key: "speed" | "intensity" | "size" | "strokeWidth", value: unknown) => {
+    const { min, max } = key === "intensity" ? (intensity ?? RANGES.intensity) : RANGES[key];
+    if (typeof value !== "number" || value < min || value > max) errors.push(`defaults.${key} must be ${min} to ${max}`);
+  };
+  for (const [key, value] of Object.entries(defaults)) {
+    if (key === "speed" || key === "intensity" || key === "size" || key === "strokeWidth") within(key, value);
+    else if (key === "trigger") {
+      if (!TRIGGERS.includes(value as never)) errors.push(`defaults.trigger must be one of ${TRIGGERS.join(", ")}`);
+    } else if (key === "loop") {
+      if (typeof value !== "boolean") errors.push("defaults.loop must be true or false");
+      else if (value && !dials?.loop) errors.push("defaults.loop needs the Loop dial");
+    } else if (key === "color") {
+      if (typeof value !== "string" || !value) errors.push("defaults.color must be a CSS colour");
+    } else errors.push(`Unknown default ${key}`);
+  }
+  return errors;
+}
+
+/** Every problem with an icon's motion file, against its art (empty when it is valid). */
+export function validateMotion(motion: IconMotionFile | undefined, art: ArtNode[]): string[] {
   if (!motion || typeof motion !== "object" || !Array.isArray(motion.steps)) return ["The motion file is missing"];
   const errors: string[] = [];
   const inArt = new Set(art.filter(([tag]) => tag === "g").map(([, attrs]) => String(attrs["data-part"])));
@@ -221,8 +289,17 @@ export function validateMotion(motion: IconMotion | undefined, art: ArtNode[]): 
     errors.push("The intensity range must include 1 and stay above 0");
   }
   if (typeof motion.seamless !== "boolean") errors.push("seamless must be true or false");
+  errors.push(...dialErrors(motion), ...defaultErrors(motion));
+  if (errors.length) return errors;
+  const highest = motion.intensity?.max ?? 1;
+  if (overflow(motion, art, highest) > 1e-9) {
+    errors.push(`At intensity ${highest} a moving part's stroke leaves the 24×24 box`);
+  }
   return errors;
 }
+
+/** Narrows metadata that validateMetadata found no problem with. */
+const isMetadata = (metadata: unknown, errors: string[]): metadata is IconMetadata => errors.length === 0;
 
 /** Reads an icon's three files into its catalog entry; throws with every problem when any is invalid. */
 export function readIcon({
@@ -234,16 +311,16 @@ export function readIcon({
   name: string;
   svg: string;
   metadata: unknown;
-  motion: IconMotion | undefined;
+  motion: IconMotionFile | undefined;
 }): IconSource {
   const artErrors = validateArt(svg);
   const art = artErrors.length ? [] : parseArt(svg);
-  const errors = [
-    ...artErrors,
-    ...validateMetadata(metadata, name),
-    ...(artErrors.length ? [] : validateMotion(motion, art)),
-  ];
-  if (errors.length) throw new Error(`Icon "${name}" is invalid:\n- ${errors.join("\n- ")}`);
-  const { featured, ...rest } = metadata as IconMetadata;
-  return { ...rest, ...(featured && { featured }), art, motion: motion! };
+  const metadataErrors = validateMetadata(metadata, name);
+  const errors = [...artErrors, ...metadataErrors, ...(artErrors.length ? [] : validateMotion(motion, art))];
+  if (errors.length || !motion || !isMetadata(metadata, metadataErrors)) {
+    throw new Error(`Icon "${name}" is invalid:\n- ${errors.join("\n- ")}`);
+  }
+  const { featured, ...rest } = metadata;
+  const { dials, defaults = {}, ...iconMotion } = motion;
+  return { ...rest, ...(featured && { featured }), art, motion: iconMotion, dials, defaults };
 }

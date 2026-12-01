@@ -3,7 +3,7 @@
 // dials the icon supports: Trigger, Speed, Intensity (when the motion scales),
 // Loop (when it loops seamlessly), Size, Stroke width and Colour, with Replay
 // and Reset at the top.
-import { clampToRange, type IconConfig, type IconTuning, type Range, type Trigger } from "@/lib/config";
+import { fitConfig, type IconConfig, type IconTuning, type Range, type Trigger, TRIGGERS } from "@/lib/config";
 
 type Slider = [number, number, number, number];
 
@@ -32,18 +32,16 @@ function colourFromPanel({ useCustomColor, color }: { useCustomColor: boolean; c
   return useCustomColor ? color : "currentColor";
 }
 
-/** Every trigger, in the order the panel lists them. */
-export const TRIGGER_OPTIONS: { value: Trigger; label: string }[] = [
-  { value: "hover", label: "Hover" },
-  { value: "click", label: "Click" },
-  { value: "in-view", label: "In view" },
-  { value: "mount", label: "Mount" },
-  { value: "manual", label: "Manual" },
-];
+const TRIGGER_LABELS: Record<Trigger, string> = {
+  hover: "Hover",
+  click: "Click",
+  "in-view": "In view",
+  mount: "Mount",
+  manual: "Manual",
+};
 
-function triggerFromPanel(value: unknown, fallback: Trigger): Trigger {
-  return TRIGGER_OPTIONS.find((option) => option.value === value)?.value ?? fallback;
-}
+/** Every trigger, in the order the panel lists them. */
+export const TRIGGER_OPTIONS = TRIGGERS.map((value) => ({ value, label: TRIGGER_LABELS[value] }));
 
 const REPLAY = "replay";
 const RESET = "reset";
@@ -84,18 +82,8 @@ export type PanelValues = {
  * The config the panel shows. Dials the icon doesn't have keep its defaults,
  * and every number is clamped into the icon's range.
  */
-export function configFromPanel(values: PanelValues, { defaults, ranges, dials }: IconTuning): IconConfig {
-  const num = (value: number | undefined, fallback: number, range: Range) =>
-    typeof value === "number" ? clampToRange(value, range) : fallback;
-  return {
-    trigger: triggerFromPanel(values.trigger, defaults.trigger),
-    loop: dials.loop ? (values.loop ?? defaults.loop) : defaults.loop,
-    speed: num(values.speed, defaults.speed, ranges.speed),
-    intensity: dials.intensity ? num(values.intensity, defaults.intensity, ranges.intensity) : defaults.intensity,
-    size: num(values.size, defaults.size, ranges.size),
-    strokeWidth: num(values.strokeWidth, defaults.strokeWidth, ranges.strokeWidth),
-    color: values.Colour ? colourFromPanel(values.Colour) : defaults.color,
-  };
+export function configFromPanel({ Colour, ...values }: PanelValues, tuning: IconTuning): IconConfig {
+  return fitConfig({ ...values, color: Colour && colourFromPanel(Colour) }, tuning);
 }
 
 /** The inverse of configFromPanel: values to hand DialKit's `setValues`. */

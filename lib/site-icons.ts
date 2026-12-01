@@ -6,13 +6,11 @@
 // hovering a call to action, copying), once, quickly, and they never move
 // the icon outside its box.
 import { BASE_CONFIG, type IconConfig } from "@/lib/config";
-import type { ArtNode, CubicBezier, IconMotion } from "@/lib/engine";
+import type { ArtNode, IconMotion } from "@/lib/engine";
+// The runtime's own eases: quick then settling, and a pendulum's sine in-out.
+import { DRAW_EASE as EASE_OUT, SWING_EASE as SWING } from "@/lib/engine/runtime-constants.generated";
 
 export type SiteIcon = { art: ArtNode[]; motion: IconMotion; config: IconConfig };
-
-const EASE_OUT: CubicBezier = [0.22, 1, 0.36, 1];
-/** A pendulum's sine in-out, between keyframes. */
-const SWING: CubicBezier = [0.37, 0, 0.63, 1];
 
 /** The whole icon as one part. */
 const part = (name: string, shapes: ArtNode[]): ArtNode[] => [["g", { "data-part": name }, shapes]];

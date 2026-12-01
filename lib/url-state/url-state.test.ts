@@ -30,7 +30,7 @@ describe("URL state", () => {
   it("leaves out only the params at the icon's own defaults", () => {
     expect(configToSearchParams({ ...bell.defaults, speed: 2 }, bell)).toBe("speed=2");
     // An icon whose motion loops by default writes loop=0 when it is turned off.
-    const looping = tuningFor({ ...bell.motion, defaults: { trigger: "mount", loop: true } });
+    const looping = tuningFor({ ...bell, defaults: { trigger: "mount", loop: true } });
     expect(configToSearchParams(looping.defaults, looping)).toBe("");
     expect(configToSearchParams({ ...looping.defaults, loop: false }, looping)).toBe("loop=0");
     expect(parse("loop=0", looping).loop).toBe(false);
@@ -62,8 +62,15 @@ describe("URL state", () => {
   });
 
   it("keeps hidden dials at the icon's defaults", () => {
-    const fixed = tuningFor({ ...bell.motion, intensity: undefined, seamless: false });
+    const fixed = tuningFor({ ...bell, dials: { intensity: false, loop: false } });
     expect(parse("intensity=1.4&loop=1", fixed)).toMatchObject({ intensity: 1, loop: false });
+  });
+
+  it("reads an icon's declared dials and its defaults for any field", () => {
+    const tuning = tuningFor({ ...bell, defaults: { size: 32, strokeWidth: 2, color: "#ff6600" } });
+    expect(tuning.dials).toEqual(bell.dials);
+    expect(tuning.defaults).toMatchObject({ size: 32, strokeWidth: 2, color: "#ff6600" });
+    expect(configToSearchParams(tuning.defaults, tuning)).toBe("");
   });
 
   it("ignores the old mode and layer params", () => {

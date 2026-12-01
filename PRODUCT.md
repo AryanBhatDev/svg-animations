@@ -8,20 +8,20 @@ web
 
 ## Users
 
-React and Next.js developers who build with shadcn/ui. They are mid-build on a product UI, already use Lucide icons, and want those icons to move well (a bell that rings, an arrow that travels) without writing or tuning motion code themselves. Their job: find the icon, check the motion looks right, install it with one command, and move on.
+React and Next.js developers who build with shadcn/ui. They are mid-build on a product UI and want icons that move well (a bell that rings, an arrow that travels) without writing or tuning motion code themselves. Their job: find the icon, check the motion looks right, install it with one command, and move on.
 
 ## Product Purpose
 
-Quiver animates any of the 2,151 Lucide icons and hands the result over as one self-contained React file whose only dependencies are `react` and `motion/react`. Every icon opens on a hand-designed default motion that says what the icon means; developers can tune speed, intensity, trigger and colour with live dials, or switch to layered Normal mode for full control. Success is a developer going from "I need an animated bell" to a working component in their codebase in under a minute.
+Quiver is a set of original animated icons, each handed over as one self-contained React file whose only dependencies are `react` and `motion/react`. Every icon has one hand-designed motion that says what the icon means; developers tune its trigger, speed, intensity, loop, size, stroke and colour with live dials. Success is a developer going from "I need an animated bell" to a working component in their codebase in under a minute.
 
 ## Positioning
 
-Every icon gets one motion that means something, designed per icon family (gears turn, bells ring, arrows travel to their line), not a generic draw-on applied to everything. The output is plain code the developer owns, installed through the standard shadcn CLI from the `@quiver-svg` registry, with tuned configs reproduced exactly by URL.
+Every icon gets one motion that means something, designed for each icon (gears turn, bells ring, arrows travel to their line), not a generic draw-on applied to everything. The output is plain code the developer owns, installed through the standard shadcn CLI from the `@quiver-svg` registry, with tuned configs reproduced exactly by URL.
 
 ## Operating Context
 
 - Discovery: `/icons` search and categories; the landing page's live demos.
-- Tuning: `/icons/<name>` editor with playground, zoom, backgrounds, DialKit panel, Custom | Normal switch.
+- Tuning: `/icons/<name>` editor with playground, zoom, backgrounds, DialKit panel.
 - Delivery: `npx shadcn@latest add @quiver-svg/<name>` or a tuned registry URL; or copy the file (TS/JS) and `npm i motion`.
 - Reference: `/docs` documents props, the config object, overrides, triggers, ref control and reduced motion; examples are generated from the real Engine and type-checked.
 - Package-manager choice (npm/pnpm/yarn/bun) is remembered across the site.

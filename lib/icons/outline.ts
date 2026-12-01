@@ -1,10 +1,11 @@
-// The tests' view of an icon's outline: each part's strokes followed through
-// every pose its motion passes through, the way Motion transforms an SVG
-// group (translate · scale · rotate about the part's pivot).
+// An icon's outline in motion: each part's strokes followed through every
+// pose its motion passes through, the way Motion transforms an SVG group
+// (translate · scale · rotate about the part's pivot). The source check
+// (./source.ts) uses it to keep a moving part inside the 24×24 box at its
+// highest intensity; the tests follow parts through it.
 import type { ArtNode, CubicBezier, IconMotion, MotionTrack } from "@/lib/engine";
-import { type Point, shapePoints } from "@/lib/icons/geometry";
-
-export * from "@/lib/icons/geometry";
+import { SWING_EASE } from "@/lib/engine/runtime-constants.generated";
+import { type Point, shapePoints } from "./geometry";
 
 /** The shapes inside each part's group, by part name. */
 export function shapesByPart(art: ArtNode[]): Record<string, ArtNode[]> {
@@ -17,8 +18,6 @@ export function shapesByPart(art: ArtNode[]): Record<string, ArtNode[]> {
 }
 
 export type Pose = { x: number; y: number; scaleX: number; scaleY: number; rotate: number };
-
-const SWING_EASE: CubicBezier = [0.37, 0, 0.63, 1];
 
 /** Progress values an easing passes through (its overshoot included). */
 function progressOf([, y1, , y2]: CubicBezier, samples: number): number[] {

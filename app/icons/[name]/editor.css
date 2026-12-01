@@ -135,7 +135,7 @@
   font-size: 0.75rem;
 }
 
-/* Actions (Replay, Reset, Add layer): hairline buttons, not grey slabs. */
+/* Actions (Replay, Reset to default): hairline buttons, not grey slabs. */
 .editor-controls :is(.dialkit-button, .dialkit-toolbar-copy, .dialkit-toolbar-primary) {
   box-shadow: inset 0 0 0 1px var(--line);
   background: transparent;
@@ -175,7 +175,7 @@
 }
 
 /* The panel's title row: its name and the Copy parameters button on one
-   line, a quiet sub-heading under the Custom | Normal switch. */
+   line, a quiet heading at the top of the panel. */
 .editor-controls .dialkit-folder-root > .dialkit-panel-header {
   display: flex;
   align-items: center;

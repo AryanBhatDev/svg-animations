@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getIcon } from "@/lib/catalog";
 import { AnimatedIcon, generateComponent, type IconConfig, type IconHandle, type IconProps } from "@/lib/engine";
 import { compileComponent } from "@/test/compile-component";
-import { overflow } from "@/test/outline";
+import { overflow } from "@/lib/icons/outline";
 import { typecheck } from "@/test/typecheck";
 
 const bell = getIcon("bell")!;

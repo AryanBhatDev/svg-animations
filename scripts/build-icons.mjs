@@ -1,16 +1,32 @@
 // Builds the icon catalog's index, lib/icons/sources.generated.ts, from the
 // flat icons/ folder: one entry per icon, with its art, metadata and motion.
 // Every icon must have all three files (<name>.svg, <name>.json and
-// <name>.motion.ts); a missing one fails the build here. The catalog
-// (lib/catalog) then checks each icon's art, metadata and motion against the
-// format and fails the build on any problem (lib/icons/source.ts).
+// <name>.motion.ts), and each icon is read through lib/icons/source.ts
+// (readIcon), so a missing file or any format problem fails here, before dev,
+// build and test start. The catalog reads them through the same check.
 //
-// Runs automatically before dev, build and test.
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+// Node runs the TypeScript as it is (type stripping); the hook below resolves
+// the project's `@/` alias and extensionless imports the way the bundler does.
+// Needs the runtime's constants (npm run engine:runtime) generated first.
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    const base = specifier.startsWith("@/")
+      ? join(root, specifier.slice(2))
+      : specifier.startsWith(".") && context.parentURL?.startsWith("file:")
+        ? join(dirname(fileURLToPath(context.parentURL)), specifier)
+        : undefined;
+    const file = base && [base, `${base}.ts`, join(base, "index.ts")].find((path) => /\.(?:ts|json|mjs|js)$/.test(path) && existsSync(path));
+    return nextResolve(file ? pathToFileURL(file).href : specifier, context);
+  },
+});
+const { readIcon } = await import("../lib/icons/source.ts");
 const iconsDir = join(root, "icons");
 const files = readdirSync(iconsDir);
 
@@ -29,6 +45,21 @@ for (const file of files) {
 }
 if (problems.length) {
   console.error(`Icon sources are incomplete:\n- ${problems.join("\n- ")}`);
+  process.exit(1);
+}
+
+const invalid = [];
+for (const name of names) {
+  const motion = (await import(pathToFileURL(join(iconsDir, `${name}.motion.ts`)).href)).default;
+  const metadata = JSON.parse(readFileSync(join(iconsDir, `${name}.json`), "utf8"));
+  try {
+    readIcon({ name, svg: readFileSync(join(iconsDir, `${name}.svg`), "utf8"), metadata, motion });
+  } catch (error) {
+    invalid.push(error.message);
+  }
+}
+if (invalid.length) {
+  console.error(invalid.join("\n"));
   process.exit(1);
 }
 

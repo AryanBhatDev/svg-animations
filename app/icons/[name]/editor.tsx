@@ -2,6 +2,7 @@
 import "dialkit/styles.css";
 import "./editor.css";
 import { DialRoot, useDialKitController } from "dialkit";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { IconConfig } from "@/lib/config";
 import type { IconEntry } from "@/lib/catalog";
@@ -26,7 +27,19 @@ import { CodeSection } from "./code-section";
 // the icon's own defaults (or the shared link's config): the page keys the
 // editor by icon and each editor instance gets its own panel id, so nothing
 // carries over from another icon.
-export function Editor({ icon, icons }: { icon: IconEntry; icons: readonly IconSummary[] }) {
+//
+// Cache Components keeps a visited page alive in <Activity>, so a <Link> back
+// to this icon would otherwise find the old tuning (and write it back to the
+// URL). Keyed on `bfcacheId`, a push or replace starts a fresh editor at the
+// icon's defaults or the link's params, while Back/Forward restores it.
+export function Editor(props: EditorProps) {
+  const { bfcacheId } = useRouter();
+  return <IconEditor key={bfcacheId} {...props} />;
+}
+
+type EditorProps = { icon: IconEntry; icons: readonly IconSummary[] };
+
+function IconEditor({ icon, icons }: EditorProps) {
   const { name, art, motion, defaults } = icon;
   // The icon's tuning, kept stable for the panel, the URL state and the memos.
   const tuning = useMemo(

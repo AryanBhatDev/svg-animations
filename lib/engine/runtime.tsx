@@ -111,8 +111,6 @@ export type IconMotion = {
   intensity?: { min: number; max: number };
   /** Whether a cycle ends on the pose it starts from, so Loop repeats it with no seam. Without it, the icon never loops. */
   seamless: boolean;
-  /** The icon's own defaults, where they differ from every icon's (hover, once, speed 1, intensity 1). */
-  defaults?: Partial<Pick<IconConfig, "trigger" | "loop" | "speed" | "intensity">>;
 };
 
 export type IconHandle = {

@@ -5,7 +5,7 @@
 // A namespace name can't carry a config, so the default config installs by
 // name (`@quiver-svg/<icon>`, after a one-time `registry add`) and a tuned
 // config installs from its direct URL (`<site>/r/<icon>.json?<params>`).
-import type { IconConfig } from "@/lib/config";
+import type { IconConfig, IconTuning } from "@/lib/config";
 import { SITE_URL } from "@/lib/site-url";
 import { configToSearchParams } from "@/lib/url-state";
 
@@ -67,7 +67,7 @@ export type InstallOptions = {
 };
 
 /** True when the config is the default, so the icon installs by its namespaced name. */
-export function installsByName(config: IconConfig, defaults: IconConfig): boolean {
+export function installsByName(config: IconConfig, { defaults }: Pick<IconTuning, "defaults">): boolean {
   return configToSearchParams(config, { defaults }) === "";
 }
 
@@ -84,7 +84,7 @@ export function registryItemUrl({ name, config, defaults, siteUrl = SITE_URL }: 
  * backgrounds the command.
  */
 export function installCommand(options: InstallOptions, packageManager: PackageManager = "npm"): string {
-  if (installsByName(options.config, options.defaults)) return addCommand([options.name], packageManager);
+  if (installsByName(options.config, options)) return addCommand([options.name], packageManager);
   return shadcn(packageManager, `add "${registryItemUrl(options)}"`);
 }
 

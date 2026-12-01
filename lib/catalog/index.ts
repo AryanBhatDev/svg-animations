@@ -4,7 +4,6 @@
 // Import it from Server Components, route handlers and generateStaticParams,
 // then pass only the icons a client component shows down to it.
 import { type IconTuning, tuningFor } from "@/lib/config";
-import type { IconMotion } from "@/lib/engine";
 import type { IconSummary } from "@/lib/icon-search";
 import { ICON_SOURCES } from "@/lib/icons/sources.generated";
 import { CATEGORIES, type Category, type IconSource, readIcon } from "@/lib/icons/source";
@@ -15,8 +14,8 @@ export { CATEGORIES, type Category } from "@/lib/icons/source";
 export type IconEntry = IconSource & IconTuning;
 
 const icons: IconEntry[] = ICON_SOURCES.map((source) => {
-  const icon = readIcon({ ...source, motion: source.motion as IconMotion });
-  return { ...icon, ...tuningFor(icon.motion) };
+  const icon = readIcon(source);
+  return { ...icon, ...tuningFor(icon) };
 }).sort((a, b) => a.name.localeCompare(b.name));
 
 const iconsByName = new Map(icons.map((icon) => [icon.name, icon]));

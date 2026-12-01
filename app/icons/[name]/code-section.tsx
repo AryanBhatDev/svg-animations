@@ -165,7 +165,7 @@ function CliInstall({
   );
 
   // A namespace name can't carry a config: tuned settings install from their URL.
-  if (!installsByName(config, defaults)) {
+  if (!installsByName(config, { defaults })) {
     return (
       <>
         <p className="max-w-prose text-sm leading-6 text-ink-2">

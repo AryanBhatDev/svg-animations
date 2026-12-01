@@ -45,14 +45,14 @@ describe("namespace setup", () => {
 
 describe("install command", () => {
   it("installs the icon's defaults (untuned) by name through the namespace", () => {
-    expect(installsByName(bell, bell)).toBe(true);
+    expect(installsByName(bell, { defaults: bell })).toBe(true);
     expect(installCommand({ name: "bell", config: bell, defaults: bell, siteUrl: site })).toBe(
       "npx shadcn@latest add @quiver-svg/bell",
     );
   });
 
   it("installs a tuned config from its direct URL, quoted for the shell", () => {
-    expect(installsByName(onMount, bell)).toBe(false);
+    expect(installsByName(onMount, { defaults: bell })).toBe(false);
     expect(installCommand({ name: "bell", config: onMount, defaults: bell, siteUrl: site })).toBe(
       `npx shadcn@latest add "https://quiver-svg.com/r/bell.json?trigger=mount"`,
     );

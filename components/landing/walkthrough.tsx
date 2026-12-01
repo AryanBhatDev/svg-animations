@@ -47,7 +47,7 @@ export function Walkthrough({ icons }: { icons: readonly LandingIcon[] }) {
   const siteUrl = useSiteUrl();
   const command = installCommand({ name, config, defaults: current.defaults, siteUrl }, pm);
   // The default config installs by name, which needs the namespace once.
-  const setup = installsByName(config, current.defaults) ? namespaceCommand(siteUrl, pm) : undefined;
+  const setup = installsByName(config, current) ? namespaceCommand(siteUrl, pm) : undefined;
   const fileName = `${componentName(name)}.tsx`;
 
   // The generated file for the current picks, kept per pick.

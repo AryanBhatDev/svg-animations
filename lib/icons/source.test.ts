@@ -2,8 +2,7 @@
 // into a catalog entry, or rejected with the reason.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { IconMotion } from "@/lib/engine";
-import { parseArt, readIcon, validateArt, validateMetadata, validateMotion } from "./source";
+import { type IconMotionFile, parseArt, readIcon, validateArt, validateMetadata, validateMotion } from "./source";
 import bellMotion from "@/icons/bell.motion";
 
 const bellSvg = readFileSync("icons/bell.svg", "utf8");
@@ -28,6 +27,14 @@ describe("icon source: bell", () => {
       ["g", "body"],
       ["g", "clapper"],
     ]);
+  });
+
+  it("reads the dials and defaults its motion file declares, apart from the motion", () => {
+    const icon = readIcon({ name: "bell", svg: bellSvg, metadata: bellJson, motion: bellMotion });
+    expect(icon.dials).toEqual({ intensity: true, loop: true });
+    expect(icon.defaults).toEqual({});
+    expect(icon.motion).not.toHaveProperty("dials");
+    expect(icon.motion).not.toHaveProperty("defaults");
   });
 });
 
@@ -78,11 +85,12 @@ describe("icon source: metadata", () => {
 
 describe("icon source: motion", () => {
   const art = parseArt(bellSvg);
-  const swing = (part: string): IconMotion => ({
+  const swing = (part: string): IconMotionFile => ({
     parts: { [part]: { pivot: [12, 3] } },
     steps: [[{ part, keyframes: { rotate: [0, 8, 0] }, duration: 0.6 }]],
     intensity: { min: 0.5, max: 1.5 },
     seamless: true,
+    dials: { intensity: true, loop: true },
   });
 
   it("rejects a missing motion file", () => {
@@ -95,15 +103,33 @@ describe("icon source: motion", () => {
 
   it("rejects a track naming a part it doesn't declare", () => {
     const motion = { ...swing("body"), steps: [[{ part: "clapper", keyframes: { rotate: [0, 8, 0] }, duration: 0.6 }]] };
-    expect(validateMotion(motion as IconMotion, art).length).toBeGreaterThan(0);
+    expect(validateMotion(motion as IconMotionFile, art).length).toBeGreaterThan(0);
   });
 
   it("rejects keyframes that don't start and end at rest", () => {
     const motion = { ...swing("body"), steps: [[{ part: "body", keyframes: { rotate: [0, 8] }, duration: 0.6 }]] };
-    expect(validateMotion(motion as IconMotion, art).length).toBeGreaterThan(0);
+    expect(validateMotion(motion as IconMotionFile, art).length).toBeGreaterThan(0);
   });
 
   it("rejects an intensity range that leaves out 1", () => {
     expect(validateMotion({ ...swing("body"), intensity: { min: 1.2, max: 2 } }, art).length).toBeGreaterThan(0);
+  });
+
+  it("rejects a Loop dial on a motion that isn't seamless", () => {
+    expect(validateMotion({ ...swing("body"), seamless: false }, art).join()).toMatch(/loop/i);
+  });
+
+  it("rejects an Intensity dial without an intensity range", () => {
+    expect(validateMotion({ ...swing("body"), intensity: undefined }, art).join()).toMatch(/intensity/i);
+  });
+
+  it("rejects defaults outside the icon config", () => {
+    const motion = { ...swing("body"), defaults: { speed: 9, mode: "normal" } };
+    expect(validateMotion(motion as unknown as IconMotionFile, art).length).toBe(2);
+  });
+
+  it("rejects a part that swings out of the 24×24 box at its highest intensity", () => {
+    const motion = { ...swing("body"), intensity: { min: 0.5, max: 3 } };
+    expect(validateMotion(motion, art).join()).toMatch(/box/);
   });
 });
