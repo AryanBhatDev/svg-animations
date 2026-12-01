@@ -1,0 +1,7 @@
+{
+  "name": "compass",
+  "title": "Compass",
+  "tags": ["direction", "explore", "navigate", "orient"],
+  "aliases": ["explore"],
+  "categories": ["Maps"]
+}

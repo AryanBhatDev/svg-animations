@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="1.75" />
+  <g data-part="outer-nne">
+    <path d="M12 3.25A8.75 8.75 0 0 1 18.2 5.8" />
+  </g>
+  <g data-part="outer-ene">
+    <path d="M18.2 5.8A8.75 8.75 0 0 1 20.75 12" />
+  </g>
+  <g data-part="outer-ese">
+    <path d="M20.75 12A8.75 8.75 0 0 1 18.2 18.2" />
+  </g>
+  <g data-part="outer-sse">
+    <path d="M18.2 18.2A8.75 8.75 0 0 1 12 20.75" />
+  </g>
+  <g data-part="outer-ssw">
+    <path d="M12 20.75A8.75 8.75 0 0 1 5.8 18.2" />
+  </g>
+  <g data-part="outer-wsw">
+    <path d="M5.8 18.2A8.75 8.75 0 0 1 3.25 12" />
+  </g>
+  <g data-part="outer-wnw">
+    <path d="M3.25 12A8.75 8.75 0 0 1 5.8 5.8" />
+  </g>
+  <g data-part="outer-nnw">
+    <path d="M5.8 5.8A8.75 8.75 0 0 1 12 3.25" />
+  </g>
+  <g data-part="middle-nne">
+    <path d="M12 6.75A5.25 5.25 0 0 1 15.7 8.3" />
+  </g>
+  <g data-part="middle-ene">
+    <path d="M15.7 8.3A5.25 5.25 0 0 1 17.25 12" />
+  </g>
+  <g data-part="middle-ese">
+    <path d="M17.25 12A5.25 5.25 0 0 1 15.7 15.7" />
+  </g>
+  <g data-part="middle-sse">
+    <path d="M15.7 15.7A5.25 5.25 0 0 1 12 17.25" />
+  </g>
+  <g data-part="middle-ssw">
+    <path d="M12 17.25A5.25 5.25 0 0 1 8.3 15.7" />
+  </g>
+  <g data-part="middle-wsw">
+    <path d="M8.3 15.7A5.25 5.25 0 0 1 6.75 12" />
+  </g>
+  <g data-part="middle-wnw">
+    <path d="M6.75 12A5.25 5.25 0 0 1 8.3 8.3" />
+  </g>
+  <g data-part="middle-nnw">
+    <path d="M8.3 8.3A5.25 5.25 0 0 1 12 6.75" />
+  </g>
+</svg>

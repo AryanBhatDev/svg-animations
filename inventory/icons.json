@@ -2468,7 +2468,7 @@
       ],
       "motion": "The rings pulse inward toward the bullseye and settle",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "lightbulb",
@@ -2486,9 +2486,9 @@
         "idea",
         "tip"
       ],
-      "motion": "The bulb pops up in scale as the idea lands and settles",
+      "motion": "The bulb lights up as the idea lands, its rays flaring out and settling",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "compass",
@@ -2507,7 +2507,7 @@
       ],
       "motion": "The needle swings past north and back, finding its bearing",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "map",
@@ -2526,7 +2526,7 @@
       ],
       "motion": "The folded panels unfold a little and fold back",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "navigation",
@@ -2546,7 +2546,7 @@
       ],
       "motion": "The arrowhead pushes forward along its heading and settles",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "key",
