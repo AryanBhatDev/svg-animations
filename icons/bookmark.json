@@ -1,0 +1,7 @@
+{
+  "name": "bookmark",
+  "title": "Bookmark",
+  "tags": ["save", "saved", "read-later", "ribbon"],
+  "aliases": ["saved", "read-later"],
+  "categories": ["Interface"]
+}

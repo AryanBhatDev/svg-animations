@@ -1354,7 +1354,7 @@
       ],
       "motion": "The slash strikes through the eye in one continuous stroke",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "log-in",
@@ -1374,7 +1374,7 @@
       ],
       "motion": "The arrow slides in through the door and settles",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "bookmark",
@@ -1394,7 +1394,7 @@
       ],
       "motion": "The ribbon drops a little lower, as if tucked into a page, and settles",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "map-pin",
@@ -1414,7 +1414,7 @@
       ],
       "motion": "The pin hops up and lands on its point",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "globe",
@@ -1433,9 +1433,9 @@
         "world",
         "earth"
       ],
-      "motion": "The meridians roll around the sphere one step; seamless",
+      "motion": "The globe rolls half a turn on the spot, its grid landing where it started; seamless",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "arrow-up",

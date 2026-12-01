@@ -1,0 +1,7 @@
+{
+  "name": "map-pin",
+  "title": "Map Pin",
+  "tags": ["location", "place", "marker", "address"],
+  "aliases": ["location", "marker"],
+  "categories": ["Maps"]
+}
