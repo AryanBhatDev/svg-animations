@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { build } from "rolldown";
 
 // What `npx shadcn add @quiver-svg/bell` installs, bundled outside the site
@@ -23,10 +23,9 @@ const staticShapes = [...readFileSync(join(process.cwd(), "icons/bell.svg"), "ut
   ([, d]) => d,
 );
 
-let bundle = "";
-
-test.beforeAll(async ({ request }) => {
-  const response = await request.get("/r/bell.json");
+/** The installed file from `url`, bundled into a page whose entry is `main` (it imports `BellIcon`). */
+async function bundleInstalled(request: APIRequestContext, url: string, main: string) {
+  const response = await request.get(url);
   expect(response.ok()).toBe(true);
   const item = await response.json();
   // A scratch project outside the site: only the installed file and an entry.
@@ -34,12 +33,7 @@ test.beforeAll(async ({ request }) => {
   try {
     mkdirSync(join(dir, "components/icons"), { recursive: true });
     writeFileSync(join(dir, "components/icons/bell.tsx"), item.files[0].content);
-    writeFileSync(
-      join(dir, "main.tsx"),
-      `import { createRoot } from "react-dom/client";
-import { BellIcon } from "./components/icons/bell";
-createRoot(document.getElementById("root")!).render(<BellIcon size={96} trigger="hover" aria-label="installed bell" />);`,
-    );
+    writeFileSync(join(dir, "main.tsx"), main);
     const { output } = await build({
       input: join(dir, "main.tsx"),
       cwd: dir,
@@ -54,10 +48,22 @@ createRoot(document.getElementById("root")!).render(<BellIcon size={96} trigger=
         if (log.code !== "MODULE_LEVEL_DIRECTIVE") report(level, log);
       },
     });
-    bundle = output[0].code;
+    return output[0].code;
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+let bundle = "";
+
+test.beforeAll(async ({ request }) => {
+  bundle = await bundleInstalled(
+    request,
+    "/r/bell.json",
+    `import { createRoot } from "react-dom/client";
+import { BellIcon } from "./components/icons/bell";
+createRoot(document.getElementById("root")!).render(<BellIcon size={96} trigger="hover" aria-label="installed bell" />);`,
+  );
 });
 
 test("an installed BellIcon rings on hover and rests on its static frame", async ({ page }) => {
@@ -96,6 +102,57 @@ test("an installed BellIcon rings on hover and rests on its static frame", async
   // On its static frame: bell's own shapes, unmoved, with nothing left from playing.
   const shapes = await icon.locator("path").evaluateAll((paths) => paths.map((p) => p.getAttribute("d")));
   expect(shapes).toEqual(staticShapes);
+  await expect(icon.locator("path[stroke-dasharray]")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+/** The body's largest swing, in degrees, over `ms` from now. */
+const peakSwing = (page: Page, ms: number) =>
+  page.getByLabel("installed bell").evaluate(async (svg, ms) => {
+    let peak = 0;
+    const until = performance.now() + ms;
+    while (performance.now() < until) {
+      await new Promise(requestAnimationFrame);
+      const transform = getComputedStyle(svg.querySelector('[data-part="body"]')!).transform;
+      const m = transform === "none" ? new DOMMatrix() : new DOMMatrix(transform);
+      peak = Math.max(peak, Math.abs((Math.atan2(m.b, m.a) * 180) / Math.PI));
+    }
+    return peak;
+  }, ms);
+
+test("an installed infinite BellIcon rings on after the hover ends, until stop()", async ({ page, request }) => {
+  const errors = watchErrors(page);
+  const infinite = await bundleInstalled(
+    request,
+    "/r/bell.json?loop=infinite",
+    `import { useRef } from "react";
+import { createRoot } from "react-dom/client";
+import { BellIcon, BellIconConfig, type IconHandle } from "./components/icons/bell";
+function App() {
+  const bell = useRef<IconHandle>(null);
+  return (
+    <>
+      <BellIcon ref={bell} size={96} trigger="hover" aria-label="installed bell" data-loop={String(BellIconConfig.loop)} />
+      <button onClick={() => bell.current?.stop()}>Stop</button>
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);`,
+  );
+  await page.setContent(`<!doctype html><div id="root" style="padding:40px"></div>`);
+  await page.addScriptTag({ content: infinite });
+  const icon = page.getByLabel("installed bell");
+  await expect(icon).toHaveAttribute("data-loop", "infinite");
+
+  await icon.hover();
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(1500);
+  // Long after one ring (and the rest beat On would hold), it still rings.
+  expect(await peakSwing(page, 1200)).toBeGreaterThan(5);
+
+  await page.getByRole("button", { name: "Stop" }).click();
+  await page.waitForTimeout(1200);
+  expect(await peakSwing(page, 800)).toBeLessThan(0.01);
   await expect(icon.locator("path[stroke-dasharray]")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

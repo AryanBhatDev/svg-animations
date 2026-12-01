@@ -31,11 +31,21 @@ import {
 /** What plays the icon: a hover, a click, scrolling into view, mounting, or only its ref. */
 export type Trigger = "hover" | "click" | "in-view" | "mount" | "manual";
 
+/**
+ * How the icon repeats. `false` plays once. `true` repeats while triggered
+ * (while hovered, until clicked again or stop(), forever on mount and in
+ * view), resting a beat on the static frame between cycles. `"infinite"`
+ * plays cycle after cycle with no rest and keeps going once the trigger ends,
+ * until stop(), reset() or another click; it waits while the tab is hidden or
+ * the icon is offscreen.
+ */
+export type Loop = boolean | "infinite";
+
 /** Everything you can tune about an icon. */
 export type IconConfig = {
   trigger: Trigger;
-  /** Repeat while triggered: while hovered, until clicked again or stop(), forever on mount and in-view. */
-  loop: boolean;
+  /** Off (false), On (true, repeats while triggered) or Infinite ("infinite", never stops on its own). */
+  loop: Loop;
   /** 1 plays as designed; 2 twice as fast (0.5 to 2). */
   speed: number;
   /** 1 moves as designed; 0.5 half as far (within the icon's own safe range). */
@@ -120,9 +130,9 @@ export type IconMotion = {
 };
 
 export type IconHandle = {
-  /** Plays the animation (and keeps repeating it when `loop` is on). */
+  /** Plays the animation (and keeps repeating it when `loop` is on or infinite). */
   play: () => void;
-  /** Lets the current cycle finish, then rests (a spin brakes to rest). */
+  /** Lets the current cycle finish, then rests (a spin brakes to rest). Ends an infinite loop too. */
   stop: () => void;
   /** Puts the icon back on its static frame at once. */
   reset: () => void;
@@ -441,7 +451,9 @@ export function useIcon(
 
   const reducedMotion = usePrefersReducedMotion() && !ignoreReducedMotion;
   // Props can hold anything: keep them to what the icon supports.
-  const loops = loop && iconMotion.seamless;
+  const loops = !!loop && iconMotion.seamless;
+  // An infinite loop: no rest beat, and the trigger ending doesn't stop it.
+  const forever = loops && loop === "infinite";
   const pace = clamp(speed, SPEED.min, SPEED.max);
   const range = iconMotion.intensity ?? { min: 1, max: 1 };
   const amount = clamp(intensity, range.min, range.max);
@@ -469,6 +481,14 @@ export function useIcon(
     running.current.forEach((controls) => controls.stop());
     running.current = [];
   }, []);
+
+  /** Stops whatever plays and puts the icon on its static frame at once. */
+  const toRest = useCallback(() => {
+    halt();
+    const svg = mounted(scope);
+    svg?.querySelectorAll(SHAPES).forEach(settle);
+    svg?.querySelectorAll("[data-part]").forEach((group) => animate(group, REST, { duration: 0 }));
+  }, [animate, halt, scope]);
 
   /**
    * Plays one cycle from the static frame. `resume` is a loop playing its
@@ -642,12 +662,12 @@ export function useIcon(
         if (!current()) return;
         playing.current = false;
         if (!animated) return;
-        // A short rest on the static frame, then the next cycle if it (still) loops.
-        await new Promise((resolve) => setTimeout(resolve, time(REST_BEAT) * 1000));
+        // A short rest on the static frame (none for an infinite loop), then the next cycle if it (still) loops.
+        if (!forever) await new Promise((resolve) => setTimeout(resolve, time(REST_BEAT) * 1000));
         if (current()) latestStart.current({ resume: true });
       });
     },
-    [animate, halt, iconMotion, loops, pace, amount, reducedMotion, scope],
+    [animate, halt, iconMotion, loops, forever, pace, amount, reducedMotion, scope],
   );
 
   const playIcon = useCallback(() => {
@@ -663,11 +683,8 @@ export function useIcon(
 
   const reset = useCallback(() => {
     wanted.current = false;
-    halt();
-    const svg = mounted(scope);
-    svg?.querySelectorAll(SHAPES).forEach(settle);
-    svg?.querySelectorAll("[data-part]").forEach((group) => animate(group, REST, { duration: 0 }));
-  }, [animate, halt, scope]);
+    toRest();
+  }, [toRest]);
 
   useImperativeHandle(ref, () => ({ play: playIcon, stop: stopIcon, reset }), [playIcon, stopIcon, reset]);
 
@@ -683,6 +700,38 @@ export function useIcon(
   }, [reducedMotion, reset]);
 
   useEffect(() => halt, [halt]);
+
+  // An infinite loop waits on the static frame while the tab is hidden or the
+  // icon is offscreen, and starts a fresh cycle once it can be seen again.
+  useEffect(() => {
+    const svg = scope.current;
+    if (!forever || !svg) return;
+    let onscreen = true;
+    let waiting = false;
+    const update = () => {
+      const seen = onscreen && !document.hidden;
+      if (!seen && wanted.current && !waiting) {
+        waiting = true;
+        toRest();
+      } else if (seen && waiting) {
+        waiting = false;
+        if (wanted.current) latestStart.current();
+      }
+    };
+    document.addEventListener("visibilitychange", update);
+    const observer =
+      typeof IntersectionObserver === "undefined"
+        ? undefined
+        : new IntersectionObserver((entries) => {
+            onscreen = entries[entries.length - 1].isIntersecting;
+            update();
+          });
+    observer?.observe(svg);
+    return () => {
+      document.removeEventListener("visibilitychange", update);
+      observer?.unobserve(svg);
+    };
+  }, [forever, toRest, scope]);
 
   useEffect(() => {
     if (trigger === "mount") {
@@ -719,7 +768,8 @@ export function useIcon(
       onHoverStart?.(event, info);
     },
     onHoverEnd: (event, info) => {
-      if (trigger === "hover") stopIcon();
+      // An infinite loop rings on once the pointer leaves.
+      if (trigger === "hover" && !forever) stopIcon();
       onHoverEnd?.(event, info);
     },
     onTap: (event, info) => {

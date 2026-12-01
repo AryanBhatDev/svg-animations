@@ -37,6 +37,19 @@ describe("URL state", () => {
     expect(parse("", looping)).toMatchObject({ trigger: "mount", loop: true });
   });
 
+  it("writes Infinite as loop=infinite, and still reads the old loop=1 as On", () => {
+    const infinite = { ...bell.defaults, loop: "infinite" as const };
+    expect(configToSearchParams(infinite, bell)).toBe("loop=infinite");
+    expect(parse("loop=infinite").loop).toBe("infinite");
+    expect(parse("loop=1").loop).toBe(true);
+    expect(parse("loop=forever").loop).toBe(bell.defaults.loop);
+    // An icon that loops infinitely by default writes loop=1 for On and loop=0 for Off.
+    const ringing = tuningFor({ ...bell, defaults: { loop: "infinite" } });
+    expect(configToSearchParams(ringing.defaults, ringing)).toBe("");
+    expect(configToSearchParams({ ...ringing.defaults, loop: true }, ringing)).toBe("loop=1");
+    expect(configToSearchParams({ ...ringing.defaults, loop: false }, ringing)).toBe("loop=0");
+  });
+
   it("falls back to the defaults for bad values and ignores unknown params", () => {
     expect(
       parse("trigger=loop&loop=yes&speed=fast&intensity=&size=NaN&stroke=Infinity&color=red&foo=1"),
@@ -64,6 +77,7 @@ describe("URL state", () => {
   it("keeps hidden dials at the icon's defaults", () => {
     const fixed = tuningFor({ ...bell, dials: { intensity: false, loop: false } });
     expect(parse("intensity=1.4&loop=1", fixed)).toMatchObject({ intensity: 1, loop: false });
+    expect(parse("loop=infinite", fixed).loop).toBe(false);
   });
 
   it("reads an icon's declared dials and its defaults for any field", () => {

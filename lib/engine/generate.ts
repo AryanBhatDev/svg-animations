@@ -150,6 +150,7 @@ function source({ name, art, motion, config, language }: Required<GenerateCompon
  *   <${Name} />
  *   <${Name} size={32} color="tomato" strokeWidth={2} className="..." />
  *   <${Name} trigger="mount" loop speed={1.5} intensity={0.8} />
+ *   <${Name} trigger="hover" loop="infinite" />  // keeps going until stop() or reset()
  *   <${Name} ref={ref} trigger="manual" />  // ref.current.play(), .stop(), .reset()
  *
  * ${Name}Config holds the tuned values. A prop of the same name overrides

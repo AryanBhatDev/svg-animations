@@ -8,6 +8,15 @@ const generated = (page: Page) => page.getByRole("region", { name: "Code" }).loc
 /** The URL's query as a plain object. */
 const query = (page: Page) => Object.fromEntries(new URL(page.url()).searchParams);
 
+/** The Loop dial: a select showing Off, On or Infinite. */
+const loopDial = (page: Page) => controls(page).getByRole("button", { name: /^Loop/ });
+
+/** Picks a value from one of the panel's selects (Trigger, Loop). */
+async function choose(page: Page, select: string, option: string) {
+  await controls(page).getByRole("button", { name: new RegExp(`^${select}`) }).click();
+  await page.getByRole("listbox", { name: select }).getByRole("option", { name: option, exact: true }).click();
+}
+
 /** Collects console errors and uncaught page errors. */
 function watchErrors(page: Page) {
   const errors: string[] = [];
@@ -29,7 +38,7 @@ test("bell's editor shows one panel with only bell's dials", { tag: "@dev" }, as
     await expect(panel.getByRole("slider", { name: slider })).toBeVisible();
   }
   await expect(panel.getByRole("slider")).toHaveCount(4);
-  await expect(panel.getByRole("radiogroup", { name: "Loop" })).toBeVisible();
+  await expect(loopDial(page)).toBeVisible();
   await expect(panel.getByRole("button", { name: "Colour" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Replay" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Reset to default" })).toBeVisible();
@@ -68,7 +77,7 @@ test("tuning a dial updates the URL in place and the code, and the code copies",
   expect(await historyLength()).toBe(entries);
   await expect(code).toContainText("size: 25");
 
-  await controls(page).getByRole("radiogroup", { name: "Loop" }).getByRole("radio", { name: "On" }).click();
+  await choose(page, "Loop", "On");
   await expect(page).toHaveURL(/\/icons\/bell\?loop=1&size=25$/);
   await expect(code).toContainText("loop: true");
 
@@ -93,7 +102,7 @@ test("Reset to default restores bell's defaults and clears the URL", async ({ pa
   await expect(page).toHaveURL(/\/icons\/bell$/);
   await expect(panel.getByRole("slider", { name: "Size" })).toHaveAttribute("aria-valuenow", "24");
   await expect(panel.getByRole("slider", { name: "Speed" })).toHaveAttribute("aria-valuenow", "1");
-  await expect(panel.getByRole("radiogroup", { name: "Loop" }).getByRole("radio", { name: "Off" })).toBeChecked();
+  await expect(loopDial(page)).toContainText("Off");
   await expect(code).toContainText('trigger: "hover"');
   await expect(code).toContainText("loop: false");
   await expect(code).toContainText('color: "currentColor"');
@@ -137,7 +146,7 @@ test("a shared link opens with its values in the panel, and survives a refresh",
 
   for (let i = 0; i < 2; i++) {
     await expect(panel.getByRole("slider", { name: "Speed" })).toHaveAttribute("aria-valuenow", "1.5");
-    await expect(panel.getByRole("radiogroup", { name: "Loop" }).getByRole("radio", { name: "On" })).toBeChecked();
+    await expect(loopDial(page)).toContainText("On");
     await expect(panel.getByRole("radiogroup", { name: "Use Custom Color" }).getByRole("radio", { name: "On" })).toBeChecked();
     await expect(code).toContainText("speed: 1.5");
     await expect(code).toContainText("loop: true");
@@ -149,6 +158,82 @@ test("a shared link opens with its values in the panel, and survives a refresh",
     await expect.poll(() => query(page)).toEqual({ speed: "1.5", loop: "1", color: "ff0000" });
     await page.reload();
   }
+});
+
+test("Loop Infinite: the URL and code carry it, and the bell rings on after the hover ends", async ({ page }) => {
+  await page.goto("/icons/bell");
+  await expect(loopDial(page)).toContainText("Off");
+  await choose(page, "Loop", "Infinite");
+  await expect(loopDial(page)).toContainText("Infinite");
+  await expect(page).toHaveURL(/\/icons\/bell\?loop=infinite$/);
+  await expect(generated(page)).toContainText('loop: "infinite"');
+
+  const bell = page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell" });
+  await bell.hover();
+  await page.mouse.move(0, 0);
+  // Well past one ring and its would-be rest beat, it still swings.
+  const swings = await bell.locator('[data-part="body"]').evaluate(async (el) => {
+    const angles: number[] = [];
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    const until = performance.now() + 1500;
+    while (performance.now() < until) {
+      await new Promise(requestAnimationFrame);
+      const transform = getComputedStyle(el).transform;
+      const m = transform === "none" ? new DOMMatrix() : new DOMMatrix(transform);
+      angles.push(Math.abs((Math.atan2(m.b, m.a) * 180) / Math.PI));
+    }
+    return angles;
+  });
+  expect(Math.max(...swings)).toBeGreaterThan(5);
+
+  // A reload keeps it; the old loop=1 still opens as On.
+  await page.reload();
+  await expect(loopDial(page)).toContainText("Infinite");
+  await page.goto("/icons/bell?loop=1");
+  await expect(loopDial(page)).toContainText("On");
+});
+
+for (const theme of ["light", "dark"] as const) {
+  test(`the Trigger list is a solid surface in the ${theme} theme, and picks a trigger`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("quiver-theme", t), theme);
+    await page.goto("/icons/bell");
+    await controls(page).getByRole("button", { name: /^Trigger/ }).click();
+    const list = page.getByRole("listbox", { name: "Trigger" });
+    await expect(list).toBeVisible();
+    const paint = await list.evaluate((el) => {
+      const probe = document.createElement("canvas").getContext("2d")!;
+      probe.fillStyle = getComputedStyle(el).backgroundColor;
+      probe.fillRect(0, 0, 1, 1);
+      return Array.from(probe.getImageData(0, 0, 1, 1).data);
+    });
+    // Fully opaque: nothing behind the list shows through it.
+    expect(paint[3]).toBe(255);
+    await expect(list.getByRole("option")).toHaveText(["Hover", "Click", "In view", "Mount", "Manual"]);
+    await list.getByRole("option", { name: "Click", exact: true }).click();
+    await expect(list).toHaveCount(0);
+    await expect(page).toHaveURL(/\/icons\/bell\?trigger=click$/);
+  });
+}
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the Trigger list opens without moving: it only fades", async ({ page }) => {
+    await page.goto("/icons/bell");
+    await controls(page).getByRole("button", { name: /^Trigger/ }).click();
+    const transforms = await page.evaluate(async () => {
+      const seen: string[] = [];
+      const until = performance.now() + 300;
+      while (performance.now() < until) {
+        const list = document.querySelector(".dialkit-select-dropdown");
+        if (list) seen.push(getComputedStyle(list).transform);
+        await new Promise(requestAnimationFrame);
+      }
+      return seen;
+    });
+    expect(transforms.length).toBeGreaterThan(0);
+    for (const transform of transforms) expect(transform === "none" || new DOMMatrix(transform).isIdentity).toBe(true);
+  });
 });
 
 test("a link outside bell's ranges opens as the panel shows it", async ({ page }) => {

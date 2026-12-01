@@ -3,7 +3,7 @@
 // dials the icon supports: Trigger, Speed, Intensity (when the motion scales),
 // Loop (when it loops seamlessly), Size, Stroke width and Colour, with Replay
 // and Reset at the top.
-import { fitConfig, type IconConfig, type IconTuning, type Range, type Trigger, TRIGGERS } from "@/lib/config";
+import { fitConfig, type IconConfig, type IconTuning, type Loop, type Range, type Trigger, TRIGGERS } from "@/lib/config";
 
 type Slider = [number, number, number, number];
 
@@ -43,6 +43,21 @@ const TRIGGER_LABELS: Record<Trigger, string> = {
 /** Every trigger, in the order the panel lists them. */
 export const TRIGGER_OPTIONS = TRIGGERS.map((value) => ({ value, label: TRIGGER_LABELS[value] }));
 
+/** The Loop dial's options: Off, On (repeats while triggered), Infinite (never stops on its own). */
+export const LOOP_OPTIONS = [
+  { value: "off", label: "Off" },
+  { value: "on", label: "On" },
+  { value: "infinite", label: "Infinite" },
+] as const;
+
+type LoopOption = (typeof LOOP_OPTIONS)[number]["value"];
+
+const loopToPanel = (loop: Loop): LoopOption => (loop === "infinite" ? "infinite" : loop ? "on" : "off");
+
+/** A Loop dial value as the config's Loop; anything else is undefined (fitConfig keeps the default). */
+const loopFromPanel = (value: string | undefined): Loop | undefined =>
+  value === "infinite" ? "infinite" : value === "on" ? true : value === "off" ? false : undefined;
+
 const REPLAY = "replay";
 const RESET = "reset";
 
@@ -61,7 +76,7 @@ export function panelConfig({ defaults, ranges, dials }: IconTuning) {
     trigger: { type: "select" as const, options: TRIGGER_OPTIONS, default: defaults.trigger },
     speed: slider(defaults.speed, ranges.speed),
     ...(dials.intensity && { intensity: slider(defaults.intensity, ranges.intensity) }),
-    ...(dials.loop && { loop: defaults.loop }),
+    ...(dials.loop && { loop: { type: "select" as const, options: [...LOOP_OPTIONS], default: loopToPanel(defaults.loop) } }),
     size: slider(defaults.size, ranges.size),
     strokeWidth: slider(defaults.strokeWidth, ranges.strokeWidth),
     Colour: colourToPanel(defaults.color).controls,
@@ -72,7 +87,7 @@ export type PanelValues = {
   trigger?: string;
   speed?: number;
   intensity?: number;
-  loop?: boolean;
+  loop?: string;
   size?: number;
   strokeWidth?: number;
   Colour?: { useCustomColor: boolean; color: string };
@@ -82,8 +97,8 @@ export type PanelValues = {
  * The config the panel shows. Dials the icon doesn't have keep its defaults,
  * and every number is clamped into the icon's range.
  */
-export function configFromPanel({ Colour, ...values }: PanelValues, tuning: IconTuning): IconConfig {
-  return fitConfig({ ...values, color: Colour && colourFromPanel(Colour) }, tuning);
+export function configFromPanel({ Colour, loop, ...values }: PanelValues, tuning: IconTuning): IconConfig {
+  return fitConfig({ ...values, loop: loopFromPanel(loop), color: Colour && colourFromPanel(Colour) }, tuning);
 }
 
 /** The inverse of configFromPanel: values to hand DialKit's `setValues`. */
@@ -92,7 +107,7 @@ export function panelValues(config: IconConfig, { dials }: IconTuning) {
     trigger: config.trigger,
     speed: config.speed,
     ...(dials.intensity && { intensity: config.intensity }),
-    ...(dials.loop && { loop: config.loop }),
+    ...(dials.loop && { loop: loopToPanel(config.loop) }),
     size: config.size,
     strokeWidth: config.strokeWidth,
     Colour: colourToPanel(config.color).values,

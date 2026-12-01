@@ -118,7 +118,11 @@ export type PropRow = { name: Extract<keyof IconProps, string> | "ref" | "...svg
 
 export const propRows: PropRow[] = [
   { name: "trigger", type: "Trigger", detail: `When the motion plays. Defaults to ${Name}Config.trigger ("${defaults.trigger}").` },
-  { name: "loop", type: "boolean", detail: `Repeat while triggered. Defaults to ${Name}Config.loop (${defaults.loop}).` },
+  {
+    name: "loop",
+    type: 'boolean | "infinite"',
+    detail: `true repeats while triggered; "infinite" never stops on its own (only stop(), reset() or another click). Defaults to ${Name}Config.loop (${JSON.stringify(defaults.loop)}).`,
+  },
   { name: "speed", type: "number", detail: `1 plays as designed, 2 twice as fast. Defaults to ${defaults.speed}.` },
   {
     name: "intensity",
@@ -149,7 +153,7 @@ export const propRows: PropRow[] = [
 /** What each config field holds. Typed by key, so a new field shows up here. */
 export const configFields: Record<keyof IconConfig, string> = {
   trigger: "When the motion plays. One of the triggers below.",
-  loop: "Repeat while triggered: while hovered, until clicked again or stop(), forever on mount and in view.",
+  loop: 'false plays once. true repeats while triggered (while hovered, until clicked again or stop(), forever on mount and in view), with a short rest between cycles. "infinite" plays cycle after cycle with no rest and keeps going once the trigger ends, until stop(), reset() or another click.',
   speed: "Playback speed, 0.5 to 2.",
   intensity: "How far the motion moves, within the icon's own safe range.",
   size: "Width and height in pixels.",

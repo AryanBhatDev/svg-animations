@@ -2,6 +2,7 @@
 import "dialkit/styles.css";
 import "./editor.css";
 import { DialRoot, useDialKitController } from "dialkit";
+import { MotionConfig } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { IconConfig } from "@/lib/config";
@@ -125,7 +126,11 @@ function IconEditor({ icon, icons }: EditorProps) {
               shortly after each panel mounts, freezing the editor for seconds
               on every icon opened. Versions are hidden for now anyway
               (globals.css); the menu mounts nothing that captures. */}
-          <DialRoot mode="inline" theme={theme} versions="menu" productionEnabled />
+          {/* Under reduced motion DialKit's own transitions (the select list's rise and
+              scale, the chevron) keep only their fade. */}
+          <MotionConfig reducedMotion="user">
+            <DialRoot mode="inline" theme={theme} versions="menu" productionEnabled />
+          </MotionConfig>
         </div>
       </aside>
       <div className="min-w-0 lg:col-start-2 lg:row-start-2">

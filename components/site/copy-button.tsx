@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { AnimatedIcon } from "@/lib/engine";
+import { SITE_ICONS } from "@/lib/site-icons";
 import { InterfaceIcon } from "./interface-icon";
 
 /**
@@ -27,8 +29,8 @@ export function CopyButton({ text, label }: { text: string | undefined; label: s
       className="btn btn-quiet gap-1.5 rounded-none px-4 text-label max-[380px]:w-11 max-[380px]:px-0"
     >
       {copied ? (
-        // A still check until the library's animated check icon exists.
-        <InterfaceIcon name="check" size={14} className="text-accent" />
+        // The library's check, written through the Engine as it appears (still under reduced motion).
+        <AnimatedIcon {...SITE_ICONS.check} trigger="mount" size={14} aria-hidden="true" className="text-accent" />
       ) : (
         <InterfaceIcon name="copy" size={14} />
       )}

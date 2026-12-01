@@ -25,7 +25,7 @@ export function landingEditorHref(icon: LandingIcon, config: IconConfig): string
 /** The hero's dials, tuned as the editor tunes them (clamped into the icon's ranges). */
 export function heroConfig(
   icon: LandingIcon,
-  { speed, intensity, loop }: { speed: number; intensity: number; loop: boolean },
+  { speed, intensity, loop }: { speed: number; intensity: number; loop: IconConfig["loop"] },
 ): IconConfig {
   return {
     ...icon.defaults,

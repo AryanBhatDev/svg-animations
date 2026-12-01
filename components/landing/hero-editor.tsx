@@ -22,7 +22,7 @@ function heroDials({ defaults, ranges, dials }: LandingIcon) {
   return {
     speed: dial(defaults.speed, ranges.speed),
     ...(dials.intensity && { intensity: dial(defaults.intensity, ranges.intensity) }),
-    ...(dials.loop && { loop: defaults.loop }),
+    ...(dials.loop && { loop: !!defaults.loop }),
   };
 }
 

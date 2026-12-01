@@ -14,6 +14,10 @@ export function editorHref(name: string, query = ""): string {
   return `/icons/${name}${search && `?${search}`}`;
 }
 
+/** Loop in a link: Off `0`, On `1` (as links have always written it), Infinite `infinite`. */
+const encodeLoop = (loop: IconConfig["loop"]) => (loop === "infinite" ? "infinite" : loop ? "1" : "0");
+const LOOPS: Record<string, IconConfig["loop"]> = { "0": false, "1": true, infinite: "infinite" };
+
 const encodeColor = (color: string) => (color.startsWith("#") ? color.slice(1) : color);
 
 /** Serialises a config to a query string (no leading `?`), leaving out every value at the icon's default. */
@@ -23,7 +27,7 @@ export function configToSearchParams(config: IconConfig, { defaults }: Pick<Icon
     if (value !== fallback) params.set(key, value);
   };
   set("trigger", config.trigger, defaults.trigger);
-  set("loop", config.loop ? "1" : "0", defaults.loop ? "1" : "0");
+  set("loop", encodeLoop(config.loop), encodeLoop(defaults.loop));
   set("speed", String(config.speed), String(defaults.speed));
   set("intensity", String(config.intensity), String(defaults.intensity));
   set("size", String(config.size), String(defaults.size));
@@ -53,7 +57,7 @@ export function configFromSearchParams(params: URLSearchParams, tuning: IconTuni
   return fitConfig(
     {
       trigger: params.get("trigger"),
-      loop: loop === "1" ? true : loop === "0" ? false : undefined,
+      loop: loop === null ? undefined : LOOPS[loop],
       speed: number(params.get("speed")),
       intensity: number(params.get("intensity")),
       size: number(params.get("size")),

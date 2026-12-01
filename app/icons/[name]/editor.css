@@ -73,6 +73,54 @@
   background: var(--bg);
 }
 
+/*
+ * The select list (Trigger, Loop) is a floating surface: solid, a hairline
+ * edge and a soft layered shadow, raised one step above the page in each
+ * theme. (The panel's own glass is transparent, and DialKit paints its list
+ * with that same variable, so without this the rows below showed through.)
+ * It opens from its trigger with DialKit's own short ease-out (opacity, a
+ * small rise and 95% scale; rows appear with it, no stagger); the editor's
+ * MotionConfig keeps only the fade under reduced motion.
+ */
+.editor-controls .dialkit-select-dropdown {
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  box-shadow:
+    0 1px 2px oklch(0.2 0.01 265 / 0.06),
+    0 12px 32px -12px oklch(0.2 0.01 265 / 0.22);
+}
+
+[data-theme="dark"] .editor-controls .dialkit-select-dropdown,
+:root:not([data-theme]) .editor-controls .dialkit-select-dropdown {
+  background: var(--surface-2);
+  box-shadow:
+    0 1px 2px oklch(0 0 0 / 0.3),
+    0 16px 40px -12px oklch(0 0 0 / 0.6);
+}
+
+.editor-controls .dialkit-select-option {
+  min-height: 32px;
+  padding: 6px 10px;
+  color: var(--ink-2);
+  transition: background-color 120ms var(--ease-out-quint), color 120ms var(--ease-out-quint);
+}
+
+.editor-controls .dialkit-select-option:hover {
+  background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .editor-controls .dialkit-select-option:hover {
+    background: var(--dial-surface-hover);
+    color: var(--ink);
+  }
+}
+
+.editor-controls .dialkit-select-option[data-selected="true"] {
+  background: var(--dial-surface-active);
+  color: var(--ink);
+}
+
 /* Section titles: small, set, quiet; the values are what you read. */
 .editor-controls .dialkit-folder-title-root {
   font-size: 0.8125rem;
