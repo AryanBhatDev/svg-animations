@@ -109,7 +109,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
           Every Quiver icon, <em className="ib-serif">in motion</em>
         </h1>
         <p className="max-w-[36rem] text-lead text-pretty text-ink-2 lg:col-span-5 lg:pb-1">
-          {numberFormat.format(icons.length)} icons, each with one motion designed for what it shows.
+          {numberFormat.format(icons.length)} {icons.length === 1 ? "icon" : "icons"}, each with one motion designed for what it shows.
           Preview any of them here, then open one to tune it and install the component.
         </p>
       </header>
