@@ -5,7 +5,7 @@
 // A namespace name can't carry a config, so the default config installs by
 // name (`@quiver-svg/<icon>`, after a one-time `registry add`) and a tuned
 // config installs from its direct URL (`<site>/r/<icon>.json?<params>`).
-import type { AnimatedIconConfig } from "@/lib/config";
+import type { IconConfig } from "@/lib/config";
 import { SITE_URL } from "@/lib/site-url";
 import { configToSearchParams } from "@/lib/url-state";
 
@@ -57,21 +57,23 @@ export function addCommand(names: readonly string[], packageManager: PackageMana
 }
 
 export type InstallOptions = {
-  /** Lucide's kebab-case icon name. */
+  /** The icon's kebab-case name. */
   name: string;
-  config: AnimatedIconConfig;
+  config: IconConfig;
+  /** The icon's own defaults: values equal to them stay out of the URL. */
+  defaults: IconConfig;
   /** Origin to point at; defaults to SITE_URL (NEXT_PUBLIC_SITE_URL). */
   siteUrl?: string;
 };
 
 /** True when the config is the default, so the icon installs by its namespaced name. */
-export function installsByName(config: AnimatedIconConfig): boolean {
-  return configToSearchParams(config) === "";
+export function installsByName(config: IconConfig, defaults: IconConfig): boolean {
+  return configToSearchParams(config, { defaults }) === "";
 }
 
 /** The registry item's URL: `<site>/r/<name>.json`, plus the share-link query when the config isn't the default. */
-export function registryItemUrl({ name, config, siteUrl = SITE_URL }: InstallOptions): string {
-  const query = configToSearchParams(config);
+export function registryItemUrl({ name, config, defaults, siteUrl = SITE_URL }: InstallOptions): string {
+  const query = configToSearchParams(config, { defaults });
   return `${origin(siteUrl)}/r/${name}.json${query ? `?${query}` : ""}`;
 }
 
@@ -82,7 +84,7 @@ export function registryItemUrl({ name, config, siteUrl = SITE_URL }: InstallOpt
  * backgrounds the command.
  */
 export function installCommand(options: InstallOptions, packageManager: PackageManager = "npm"): string {
-  if (installsByName(options.config)) return addCommand([options.name], packageManager);
+  if (installsByName(options.config, options.defaults)) return addCommand([options.name], packageManager);
   return shadcn(packageManager, `add "${registryItemUrl(options)}"`);
 }
 

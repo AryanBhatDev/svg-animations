@@ -9,16 +9,18 @@ const get = (path: string, item: string) =>
 
 describe("GET /r/<icon>.json", () => {
   it("serves the icon's registry item for the query's config", async () => {
-    const response = await get("/r/bell.json?trigger=loop", "bell.json");
+    const response = await get("/r/bell.json?trigger=mount", "bell.json");
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("application/json");
     const item = await response.json();
     expect(item.name).toBe("bell");
-    expect(item.files[0].content).toContain('trigger: "loop"');
+    expect(item.title).toBe("BellIcon");
+    expect(item.files[0].content).toContain('trigger: "mount"');
+    expect(item.files[0].content).toContain("export const BellIcon = forwardRef");
   });
 
   it("keeps a tuned install (query params) out of shared caches, which may key on the pathname alone", async () => {
-    const response = await get("/r/bell.json?trigger=loop", "bell.json");
+    const response = await get("/r/bell.json?trigger=mount", "bell.json");
     const cache = response.headers.get("cache-control") ?? "";
     expect(cache).toContain("private");
     expect(cache).not.toMatch(/s-maxage|public/);
@@ -26,7 +28,7 @@ describe("GET /r/<icon>.json", () => {
   });
 
   it("is public and cacheable by a CDN for the default config (no query)", async () => {
-    const response = await get("/r/bell-ring.json", "bell-ring.json");
+    const response = await get("/r/bell.json", "bell.json");
     const cache = response.headers.get("cache-control") ?? "";
     expect(cache).toContain("public");
     expect(cache).toMatch(/s-maxage=\d+/);
@@ -51,6 +53,6 @@ describe("GET /r/registry.json", () => {
     expect(response.headers.get("access-control-allow-origin")).toBe("*");
     const index = await response.json();
     expect(index).toMatchObject({ name: "quiver", homepage: site.url });
-    expect(index.items.some((item: { name: string }) => item.name === "sparkles")).toBe(true);
+    expect(index.items.map((item: { name: string }) => item.name)).toContain("bell");
   });
 });

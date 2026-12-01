@@ -1,0 +1,8 @@
+{
+  "name": "bell",
+  "title": "Bell",
+  "tags": ["notification", "alert", "alarm", "reminder", "ring", "sound"],
+  "aliases": ["notification", "notifications"],
+  "categories": ["Communication", "Interface"],
+  "featured": true
+}

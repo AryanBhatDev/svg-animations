@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AnimatedIconConfig, defaultConfig } from "@/lib/config";
-import { customConfig } from "@/lib/custom";
+import { BASE_CONFIG, type IconConfig } from "@/lib/config";
 import {
   addCommand,
   componentsJsonRegistries,
@@ -14,9 +13,9 @@ import {
   registryTemplate,
 } from "@/lib/registry";
 
-/** The icon's default: its untuned Custom animation. */
-const bell = customConfig("bell");
-const looping: AnimatedIconConfig = { ...bell, trigger: "loop" };
+/** An icon's defaults, and the same icon tuned to play on mount. */
+const bell = BASE_CONFIG;
+const onMount: IconConfig = { ...bell, trigger: "mount" };
 const site = "https://quiver-svg.com";
 
 describe("namespace setup", () => {
@@ -45,55 +44,48 @@ describe("namespace setup", () => {
 });
 
 describe("install command", () => {
-  it("installs the default config (Custom, untuned) by name through the namespace", () => {
-    expect(installsByName(bell)).toBe(true);
-    expect(installCommand({ name: "bell", config: bell, siteUrl: site })).toBe(
+  it("installs the icon's defaults (untuned) by name through the namespace", () => {
+    expect(installsByName(bell, bell)).toBe(true);
+    expect(installCommand({ name: "bell", config: bell, defaults: bell, siteUrl: site })).toBe(
       "npx shadcn@latest add @quiver-svg/bell",
     );
   });
 
-  it("installs Normal, even at its default, from its direct URL", () => {
-    expect(installsByName(defaultConfig)).toBe(false);
-    expect(installCommand({ name: "bell", config: defaultConfig, siteUrl: site })).toBe(
-      `npx shadcn@latest add "https://quiver-svg.com/r/bell.json?mode=normal"`,
-    );
-  });
-
   it("installs a tuned config from its direct URL, quoted for the shell", () => {
-    expect(installsByName(looping)).toBe(false);
-    expect(installCommand({ name: "bell", config: looping, siteUrl: site })).toBe(
-      `npx shadcn@latest add "https://quiver-svg.com/r/bell.json?trigger=loop"`,
+    expect(installsByName(onMount, bell)).toBe(false);
+    expect(installCommand({ name: "bell", config: onMount, defaults: bell, siteUrl: site })).toBe(
+      `npx shadcn@latest add "https://quiver-svg.com/r/bell.json?trigger=mount"`,
     );
   });
 
   it("has an equivalent per package manager", () => {
-    expect(installCommands({ name: "bell", config: bell, siteUrl: site })).toEqual({
+    expect(installCommands({ name: "bell", config: bell, defaults: bell, siteUrl: site })).toEqual({
       npm: "npx shadcn@latest add @quiver-svg/bell",
       pnpm: "pnpm dlx shadcn@latest add @quiver-svg/bell",
       yarn: "yarn dlx shadcn@latest add @quiver-svg/bell",
       bun: "bunx --bun shadcn@latest add @quiver-svg/bell",
     });
-    expect(installCommand({ name: "bell", config: looping, siteUrl: site }, "pnpm")).toBe(
-      `pnpm dlx shadcn@latest add "https://quiver-svg.com/r/bell.json?trigger=loop"`,
+    expect(installCommand({ name: "bell", config: onMount, defaults: bell, siteUrl: site }, "pnpm")).toBe(
+      `pnpm dlx shadcn@latest add "https://quiver-svg.com/r/bell.json?trigger=mount"`,
     );
   });
 
   it("adds several icons in one command", () => {
-    expect(addCommand(["sparkles", "bell-ring"])).toBe(
-      "npx shadcn@latest add @quiver-svg/sparkles @quiver-svg/bell-ring",
+    expect(addCommand(["bell", "heart"])).toBe(
+      "npx shadcn@latest add @quiver-svg/bell @quiver-svg/heart",
     );
-    expect(addCommand(["sparkles", "bell-ring"], "bun")).toBe(
-      "bunx --bun shadcn@latest add @quiver-svg/sparkles @quiver-svg/bell-ring",
+    expect(addCommand(["bell", "heart"], "bun")).toBe(
+      "bunx --bun shadcn@latest add @quiver-svg/bell @quiver-svg/heart",
     );
   });
 });
 
 describe("registry item URL", () => {
   it("carries the share-link query, ignores a trailing slash and falls back to localhost", () => {
-    expect(registryItemUrl({ name: "bell", config: looping, siteUrl: "https://quiver-svg.com/" })).toBe(
-      "https://quiver-svg.com/r/bell.json?trigger=loop",
+    expect(registryItemUrl({ name: "bell", config: onMount, defaults: bell, siteUrl: "https://quiver-svg.com/" })).toBe(
+      "https://quiver-svg.com/r/bell.json?trigger=mount",
     );
-    expect(registryItemUrl({ name: "bell", config: bell })).toBe("http://localhost:3000/r/bell.json");
+    expect(registryItemUrl({ name: "bell", config: bell, defaults: bell })).toBe("http://localhost:3000/r/bell.json");
   });
 });
 

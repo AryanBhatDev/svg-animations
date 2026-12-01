@@ -1,76 +1,63 @@
-// The animation config: the core domain object. Its types are defined in the
-// Engine runtime (they ship inside every exported component) and re-exported
-// here; this module owns the defaults and the value ranges.
-import type { AnimatedIconConfig, AnimationLayer, LayerTransition } from "@/lib/engine";
+// The icon config: the core domain object. Its type is defined in the Engine
+// runtime (it ships inside every exported component) and re-exported here;
+// this module owns the defaults, the ranges, and the one function that keeps
+// a value inside them.
+import type { IconConfig, IconMotion, Trigger } from "@/lib/engine";
 
-export type {
-  AnimatedIconConfig,
-  AnimatedIconConfigOverride,
-  AnimationLayer,
-  Choreography,
-  ChoreographyPart,
-  ChoreographyTrack,
-  CustomMotion,
-  IconStyle,
-  LayerTransition,
-  Preset,
-  Trigger,
-} from "@/lib/engine";
+export type { IconConfig, Trigger } from "@/lib/engine";
 
-export const defaultLayer: AnimationLayer = {
-  preset: "draw",
-  target: "parts",
-  stagger: 0.08,
-  start: "after",
-  transition: { type: "tween", duration: 0.5, ease: [0.22, 1, 0.36, 1] },
-  delay: 0,
-  repeat: 0,
-  repeatDelay: 0,
-};
+export const TRIGGERS: readonly Trigger[] = ["hover", "click", "in-view", "mount", "manual"];
 
-export const defaultConfig: AnimatedIconConfig = {
+/** Every icon's defaults; an icon's motion may override trigger, loop, speed and intensity. */
+export const BASE_CONFIG: IconConfig = {
   trigger: "hover",
-  style: { size: 24, strokeWidth: 2, absoluteStrokeWidth: false, color: "currentColor" },
-  layers: [defaultLayer],
+  loop: false,
+  speed: 1,
+  intensity: 1,
+  size: 24,
+  strokeWidth: 1.5,
+  color: "currentColor",
 };
 
-/** A tween's cubic-bezier easing: `[x1, y1, x2, y2]`. */
-export type Ease = Extract<LayerTransition, { type: "tween" }>["ease"];
+/** A numeric field's range, and the step its slider moves in. */
+export type Range = { min: number; max: number; step: number };
 
-/** A numeric field's range, and the step its slider moves in (if it has one). */
-export type Range = { min: number; max: number; step?: number };
-
-/**
- * The one set of ranges for every numeric config field. The editor's sliders
- * are built from these and the URL state fits parsed values into them, so a
- * shared link opens with exactly the values the panel can show (DialKit
- * clamps and snaps slider values to the slider's range and step).
- * The transition fields have no step: DialKit's transition control keeps
- * whatever value it is given.
- */
+/** The ranges shared by every icon (intensity's is each icon's own, see rangesFor). */
 export const RANGES = {
-  size: { min: 8, max: 256, step: 1 },
-  strokeWidth: { min: 0.25, max: 4, step: 0.25 },
-  stagger: { min: 0, max: 1, step: 0.01 },
-  delay: { min: 0, max: 5, step: 0.05 },
-  /** Or `Infinity` (repeat forever). */
-  repeat: { min: 0, max: 10, step: 1 },
-  repeatDelay: { min: 0, max: 5, step: 0.05 },
-  bounce: { min: 0, max: 1 },
-  visualDuration: { min: 0.01, max: 30 },
-  duration: { min: 0.01, max: 30 },
-  easeX: { min: 0, max: 1 },
-  easeY: { min: -5, max: 5 },
-  /** A Custom animation's speed and intensity (1 = as designed). */
-  speed: { min: 0.25, max: 3, step: 0.05 },
-  intensity: { min: 0.25, max: 2, step: 0.05 },
+  speed: { min: 0.5, max: 2, step: 0.05 },
+  size: { min: 16, max: 128, step: 1 },
+  strokeWidth: { min: 1, max: 2.5, step: 0.25 },
 } as const satisfies Record<string, Range>;
+
+/** Which dials an icon shows: Intensity and Loop only when its motion supports them. */
+export type IconDials = { intensity: boolean; loop: boolean };
+
+/** What the editor and the URL need to know about an icon to tune it. */
+export type IconTuning = {
+  defaults: IconConfig;
+  ranges: { speed: Range; intensity: Range; size: Range; strokeWidth: Range };
+  dials: IconDials;
+};
+
+/** An icon's defaults, ranges and dials, from its motion. */
+export function tuningFor(motion: IconMotion): IconTuning {
+  const intensity = motion.intensity ?? { min: 1, max: 1 };
+  const defaults: IconConfig = { ...BASE_CONFIG, ...motion.defaults };
+  if (!motion.seamless) defaults.loop = false;
+  return {
+    defaults,
+    ranges: { ...RANGES, intensity: { ...intensity, step: 0.05 } },
+    dials: { intensity: !!motion.intensity && intensity.max > intensity.min, loop: motion.seamless },
+  };
+}
 
 /**
  * Clamps a value into a range and snaps it to the range's step, the same way
- * DialKit's sliders do (steps counted from `min`, the range's ends kept as is).
+ * DialKit's sliders do (steps counted from `min`, the range's ends kept as
+ * is). The dials and URL parsing both use it, so a shared link opens with
+ * values the panel can show.
  */
-export function fitToRange(value: number, { min, max, step }: Range): number {
+export function clampToRange(value: number, { min, max, step }: Range): number {
   const clamped = Math.min(max, Math.max(min, value));
   if (!step || clamped === min || clamped === max) return clamped;
   const snapped = min + Math.round((clamped - min) / step) * step;

@@ -1,11 +1,7 @@
-// Where a choreography takes an icon's strokes: every shape sampled into
-// points, each part moved through every pose its tracks pass through, the
-// way Motion transforms an SVG group (translate · scale · rotate about the
-// part's pivot). The family rules (./families.ts) read an icon's geometry
-// with it and size their motion so nothing leaves the 24×24 box; the tests
-// check every choreography with the same code (test/outline.ts).
-import type { Choreography, ChoreographyTrack, CubicBezier, IconNode } from "@/lib/engine";
-
+// Where an icon's strokes run: every shape sampled into points, so the art's
+// padding can be checked (./source.ts) and the tests can follow a part through
+// every pose of its motion (test/outline.ts).
+import type { ArtNode } from "@/lib/engine";
 export type Point = [number, number];
 
 const STEPS = 16;
@@ -185,7 +181,7 @@ function ellipsePoints(cx: number, cy: number, rx: number, ry: number): Point[] 
 }
 
 /** Points a shape's stroke runs through. */
-export function shapePoints([tag, attrs]: IconNode[number]): Point[] {
+export function shapePoints([tag, attrs]: ArtNode): Point[] {
   const n = (key: string) => Number(attrs[key] ?? 0);
   switch (tag) {
     case "path":
@@ -219,106 +215,3 @@ export function shapePoints([tag, attrs]: IconNode[number]): Point[] {
   }
 }
 
-/** The shapes (by index) that belong to each part, as the Engine assigns them. */
-export function shapesByPart(choreography: Choreography, count: number): Record<string, number[]> {
-  const parts = Object.entries(choreography.parts);
-  const result: Record<string, number[]> = Object.fromEntries(parts.map(([name]) => [name, []]));
-  for (let i = 0; i < count; i += 1) {
-    const name = parts.find(([, p]) => p.shapes?.includes(i))?.[0] ?? parts.find(([, p]) => !p.shapes)?.[0];
-    if (name) result[name].push(i);
-  }
-  return result;
-}
-
-export type Pose = { x: number; y: number; scaleX: number; scaleY: number; rotate: number };
-
-const SWING_EASE: CubicBezier = [0.37, 0, 0.63, 1];
-
-/** Progress values an easing passes through (its overshoot included). */
-function progressOf([, y1, , y2]: CubicBezier, samples: number): number[] {
-  return Array.from({ length: samples + 1 }, (_, i) => {
-    const s = i / samples;
-    return 3 * (1 - s) ** 2 * s * y1 + 3 * (1 - s) * s ** 2 * y2 + s ** 3;
-  });
-}
-
-/** Every pose a keyframe track passes through, at an intensity. */
-export function posesOf(track: ChoreographyTrack, intensity: number, samples = 48): Pose[] {
-  if (!track.keyframes) return [];
-  const entries = Object.entries(track.keyframes);
-  // A track that turns plays as designed at any intensity (see the runtime).
-  const amplitude = track.keyframes.turn ? 1 : intensity;
-  const legs = Math.max(...entries.map(([, v]) => v!.length)) - 1;
-  const value = (key: string, leg: number, p: number) => {
-    const values = track.keyframes![key as keyof typeof track.keyframes];
-    if (!values) return key.startsWith("scale") ? 1 : 0;
-    const a = values[Math.min(leg, values.length - 1)];
-    const b = values[Math.min(leg + 1, values.length - 1)];
-    const v = a + (b - a) * p;
-    if (key === "turn") return v * 360;
-    const rest = key.startsWith("scale") ? 1 : 0;
-    return rest + (v - rest) * amplitude;
-  };
-  const poses: Pose[] = [];
-  for (let leg = 0; leg < legs; leg += 1) {
-    const ease = Array.isArray(track.ease?.[0])
-      ? (track.ease as CubicBezier[])[leg]
-      : ((track.ease as CubicBezier | undefined) ?? SWING_EASE);
-    for (const p of progressOf(ease, samples)) {
-      const scale = value("scale", leg, p);
-      poses.push({
-        x: value("x", leg, p),
-        y: value("y", leg, p),
-        scaleX: scale * value("scaleX", leg, p),
-        scaleY: scale * value("scaleY", leg, p),
-        rotate: value("rotate", leg, p) + value("turn", leg, p),
-      });
-    }
-  }
-  return poses;
-}
-
-/** Where a point goes in a pose, about a pivot. */
-export function place([x, y]: Point, [px, py]: Point, pose: Pose): Point {
-  const a = (pose.rotate * Math.PI) / 180;
-  const [cos, sin] = [Math.cos(a), Math.sin(a)];
-  const [dx, dy] = [x - px, y - py];
-  return [px + pose.x + pose.scaleX * (dx * cos - dy * sin), py + pose.y + pose.scaleY * (dx * sin + dy * cos)];
-}
-
-/**
- * How far past the 24×24 box any part's stroke reaches at an intensity, in
- * viewBox units (0 or less: inside). `stroke` is the stroke width.
- */
-export function overflow(
-  choreography: Choreography,
-  nodes: IconNode,
-  intensity: number,
-  stroke = 2,
-  samples = 48,
-): number {
-  const byPart = shapesByPart(choreography, nodes.length);
-  let worst = -Infinity;
-  for (const track of choreography.steps.flat()) {
-    const pivot = choreography.parts[track.part].pivot ?? [12, 12];
-    const points = byPart[track.part].flatMap((i) => shapePoints(nodes[i]));
-    for (const pose of posesOf(track, intensity, samples)) {
-      const half = (stroke / 2) * Math.max(Math.abs(pose.scaleX), Math.abs(pose.scaleY));
-      for (const point of points) {
-        const [qx, qy] = place(point, pivot, pose);
-        worst = Math.max(worst, -(qx - half), qx + half - 24, -(qy - half), qy + half - 24);
-      }
-    }
-  }
-  return worst;
-}
-
-/** The highest intensity (to 0.05) at which nothing leaves the box. */
-export function highestIntensity(choreography: Choreography, nodes: IconNode, limit = 3): number {
-  let best = 0;
-  for (let k = 0.05; k <= limit + 1e-9; k += 0.05) {
-    if (overflow(choreography, nodes, k) > 1e-9) break;
-    best = Number(k.toFixed(2));
-  }
-  return best;
-}
