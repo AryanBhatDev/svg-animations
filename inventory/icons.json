@@ -2606,7 +2606,7 @@
       ],
       "motion": "The cursor bar blinks off and on; seamless",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "pie-chart",
@@ -2625,7 +2625,7 @@
       ],
       "motion": "The slice pulls out from the pie and slides back",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "line-chart",
@@ -2644,7 +2644,7 @@
       ],
       "motion": "The line draws across the axes in one continuous stroke",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "trending-down",
@@ -2664,7 +2664,7 @@
       ],
       "motion": "The line pushes down along its slope and settles, a fall",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "wallet",
@@ -2683,7 +2683,7 @@
       ],
       "motion": "The flap lifts open a little and closes",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "receipt",
@@ -2704,7 +2704,7 @@
       ],
       "motion": "The receipt feeds downward a little and returns, being printed",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "banknote",

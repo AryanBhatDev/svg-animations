@@ -1,0 +1,7 @@
+{
+  "name": "terminal",
+  "title": "Terminal",
+  "tags": ["console", "command-line", "shell", "cli"],
+  "aliases": ["console", "shell"],
+  "categories": ["Development"]
+}
