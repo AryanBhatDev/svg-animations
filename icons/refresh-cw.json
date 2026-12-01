@@ -1,0 +1,7 @@
+{
+  "name": "refresh-cw",
+  "title": "Refresh",
+  "tags": ["reload", "sync", "update", "retry"],
+  "aliases": ["reload"],
+  "categories": ["Arrows", "Interface"]
+}

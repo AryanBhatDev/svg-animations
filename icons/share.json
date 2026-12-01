@@ -1,0 +1,7 @@
+{
+  "name": "share",
+  "title": "Share",
+  "tags": ["send", "social", "network", "spread"],
+  "aliases": ["share-nodes"],
+  "categories": ["Communication", "Interface"]
+}

@@ -777,7 +777,7 @@
       ],
       "motion": "The arrow drops, then rises out of the tray and returns home; the tray lifts slightly as it leaves",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "share",
@@ -797,7 +797,7 @@
       ],
       "motion": "The two outer nodes pulse outward from the hub and settle, passing it on",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "link",
@@ -817,7 +817,7 @@
       ],
       "motion": "The two links pull apart a little and click back together",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "log-out",
@@ -837,7 +837,7 @@
       ],
       "motion": "The arrow slides out through the door and returns",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "refresh-cw",
@@ -857,7 +857,7 @@
       ],
       "motion": "The two arrows turn half a revolution clockwise; seamless (two-fold symmetric)",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "play",

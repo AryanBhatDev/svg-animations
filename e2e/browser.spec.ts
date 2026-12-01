@@ -33,16 +33,31 @@ async function ringWhile(tile: Locator, act: () => Promise<void>, ms = 1500) {
 }
 
 test("lists bell, featured and in the grid, linking to its editor", async ({ page }) => {
-  // The grid is windowed (only rows near the viewport render): a tall viewport
-  // puts every row in view so the link count is the whole catalogue.
-  await page.setViewportSize({ width: 1280, height: 3000 });
   await page.goto("/icons");
   const featured = page.getByRole("list", { name: "Featured" });
   await expect(featured.getByRole("link", { name: "bell" })).toHaveAttribute("href", "/icons/bell");
   await expect(featured).toContainText("Bell");
-  await expect(grid(page).getByRole("link")).toHaveCount(36);
   await expect(grid(page).getByRole("link", { name: "bell" })).toHaveAttribute("href", "/icons/bell");
-  await expect(page.getByText("36 icons", { exact: true })).toBeVisible();
+  await expect(page.getByText("41 icons", { exact: true })).toBeVisible();
+
+  // The grid is windowed (only rows near the viewport render): scroll it end
+  // to end, collecting every tile that renders, so the count is the whole
+  // catalogue whatever the viewport.
+  const seen = new Set<string>();
+  for (let y = 0; ; ) {
+    await page.evaluate((y) => window.scrollTo(0, y), y);
+    await page.waitForTimeout(50);
+    for (const name of await grid(page).getByRole("link").evaluateAll((links) => links.map((a) => a.getAttribute("href")))) {
+      if (name) seen.add(name);
+    }
+    const { bottom, step } = await page.evaluate(() => ({
+      bottom: window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1,
+      step: window.innerHeight / 2,
+    }));
+    if (bottom) break;
+    y += step;
+  }
+  expect(seen.size).toBe(41);
 });
 
 test("search finds bell by name, tag and alias, and offers a way out when nothing matches", async ({ page }) => {
@@ -69,7 +84,7 @@ test("categories filter the grid, with their counts", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/icons");
   const categories = page.getByRole("navigation", { name: /^Categories/ });
-  await expect(categories.getByRole("button")).toHaveText(["All icons36", "Arrows9", "Interface28", "Communication3", "Files3", "Media1", "Commerce1", "Devices1", "Security2", "People1", "Maps1", "Time2", "Development1"]);
+  await expect(categories.getByRole("button")).toHaveText(["All icons41", "Arrows11", "Interface33", "Communication4", "Files4", "Media1", "Commerce1", "Devices1", "Security3", "People1", "Maps1", "Time2", "Development1"]);
   const all = categories.getByRole("button", { name: /^All icons/ });
   await expect(all).toHaveAttribute("aria-pressed", "true");
 
@@ -89,7 +104,7 @@ test("on a narrow screen, the category select filters the grid", async ({ page }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/icons");
   const select = page.getByLabel("Category");
-  await expect(select.locator("option")).toHaveText(["All categories", "Arrows (9)", "Interface (28)", "Communication (3)", "Files (3)", "Media (1)", "Commerce (1)", "Devices (1)", "Security (2)", "People (1)", "Maps (1)", "Time (2)", "Development (1)"]);
+  await expect(select.locator("option")).toHaveText(["All categories", "Arrows (11)", "Interface (33)", "Communication (4)", "Files (4)", "Media (1)", "Commerce (1)", "Devices (1)", "Security (3)", "People (1)", "Maps (1)", "Time (2)", "Development (1)"]);
   await select.selectOption("Interface");
   await expect(grid(page).getByRole("link", { name: "bell" })).toBeVisible();
   await select.selectOption("");

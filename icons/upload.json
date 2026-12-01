@@ -1,0 +1,7 @@
+{
+  "name": "upload",
+  "title": "Upload",
+  "tags": ["send", "export", "cloud", "up"],
+  "aliases": ["export"],
+  "categories": ["Arrows", "Files", "Interface"]
+}
