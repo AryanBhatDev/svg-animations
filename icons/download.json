@@ -1,0 +1,7 @@
+{
+  "name": "download",
+  "title": "Download",
+  "tags": ["save", "import", "arrow", "down", "tray", "file"],
+  "aliases": ["save", "import", "arrow-down-to-tray"],
+  "categories": ["Arrows", "Files", "Interface"]
+}

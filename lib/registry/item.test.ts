@@ -51,7 +51,7 @@ describe("registry index", () => {
   it("lists every icon of the catalog as a default-config item, without file contents", () => {
     const index = registryIndex();
     expect(index.items.map((item) => item.name)).toEqual(getAllIcons().map((icon) => icon.name));
-    expect(index.items[0]).toEqual({
+    expect(index.items.find((item) => item.name === "bell")).toEqual({
       name: "bell",
       type: "registry:component",
       title: "BellIcon",

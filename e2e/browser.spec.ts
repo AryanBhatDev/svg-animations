@@ -37,9 +37,9 @@ test("lists bell, featured and in the grid, linking to its editor", async ({ pag
   const featured = page.getByRole("list", { name: "Featured" });
   await expect(featured.getByRole("link", { name: "bell" })).toHaveAttribute("href", "/icons/bell");
   await expect(featured).toContainText("Bell");
-  await expect(grid(page).getByRole("link")).toHaveCount(1);
+  await expect(grid(page).getByRole("link")).toHaveCount(7);
   await expect(grid(page).getByRole("link", { name: "bell" })).toHaveAttribute("href", "/icons/bell");
-  await expect(page.getByText("1 icon", { exact: true })).toBeVisible();
+  await expect(page.getByText("7 icons", { exact: true })).toBeVisible();
 });
 
 test("search finds bell by name, tag and alias, and offers a way out when nothing matches", async ({ page }) => {
@@ -66,7 +66,7 @@ test("categories filter the grid, with their counts", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/icons");
   const categories = page.getByRole("navigation", { name: /^Categories/ });
-  await expect(categories.getByRole("button")).toHaveText(["All icons1", "Interface1", "Communication1"]);
+  await expect(categories.getByRole("button")).toHaveText(["All icons7", "Arrows2", "Interface6", "Communication3", "Files1"]);
   const all = categories.getByRole("button", { name: /^All icons/ });
   await expect(all).toHaveAttribute("aria-pressed", "true");
 
@@ -86,7 +86,7 @@ test("on a narrow screen, the category select filters the grid", async ({ page }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/icons");
   const select = page.getByLabel("Category");
-  await expect(select.locator("option")).toHaveText(["All categories", "Interface (1)", "Communication (1)"]);
+  await expect(select.locator("option")).toHaveText(["All categories", "Arrows (2)", "Interface (6)", "Communication (3)", "Files (1)"]);
   await select.selectOption("Interface");
   await expect(grid(page).getByRole("link", { name: "bell" })).toBeVisible();
   await select.selectOption("");

@@ -1,0 +1,7 @@
+{
+  "name": "search",
+  "title": "Search",
+  "tags": ["find", "magnifier", "magnifying glass", "lookup", "zoom", "query"],
+  "aliases": ["magnifier", "magnifying-glass", "find"],
+  "categories": ["Interface"]
+}
