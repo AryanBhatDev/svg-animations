@@ -30,17 +30,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <div className="flex flex-col gap-1 border-t border-line py-6 text-label text-muted sm:flex-row sm:justify-between">
-          <p>
-            Icons from{" "}
-            <a href={site.lucideUrl} className="link text-ink-2 hover:text-ink">
-              Lucide
-            </a>
-            , used under the{" "}
-            <a href={site.lucideLicenseUrl} className="link text-ink-2 hover:text-ink">
-              ISC License
-            </a>
-            .
-          </p>
+          <p>Original icons, drawn and animated by {site.name}.</p>
           <p className="font-mono text-xs leading-5">quiver-svg.com</p>
         </div>
       </div>

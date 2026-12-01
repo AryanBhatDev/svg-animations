@@ -3,9 +3,7 @@ export const site = {
   /** The production home: the registry index's `homepage`. Install commands use SITE_URL (lib/site-url). */
   url: "https://quiver-svg.com",
   description:
-    "Animate any Lucide icon with a live editor and copy a self-contained React component.",
-  lucideUrl: "https://lucide.dev",
-  lucideLicenseUrl: "https://lucide.dev/license",
+    "Original animated icons: tune each one's motion in a live editor and copy a self-contained React component.",
 } as const;
 
 export const navLinks = [

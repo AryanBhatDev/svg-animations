@@ -1,5 +1,5 @@
 "use client";
-import { FileCode2 } from "lucide-react";
+import { InterfaceIcon } from "@/components/site/interface-icon";
 import Link from "next/link";
 import {
   type KeyboardEvent,
@@ -348,7 +348,7 @@ function PackageManagerSwitch() {
 function FileTab({ children }: { children: string }) {
   return (
     <span className="mr-1 inline-flex shrink-0 items-center gap-2 font-mono text-ink">
-      <FileCode2 aria-hidden className="size-3.5 text-muted" />
+      <InterfaceIcon name="file-code" className="size-3.5 text-muted" />
       {children}
     </span>
   );

@@ -19,8 +19,6 @@
   },
   "dependencies": {
     "dialkit": "^2.2.1",
-    "lucide-react": "^1.84.0",
-    "lucide-static": "^1.84.0",
     "motion": "^14.14.0",
     "next": "16.4.6",
     "prettier": "^3.10.1",

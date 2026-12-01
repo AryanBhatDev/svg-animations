@@ -1,5 +1,5 @@
 "use client";
-import { Pause, Play } from "lucide-react";
+import { InterfaceIcon } from "@/components/site/interface-icon";
 import { usePrefersReducedMotion } from "@/lib/engine";
 
 /**
@@ -27,7 +27,7 @@ export function PauseButton({
       aria-label={paused ? `Play the ${label}` : `Pause the ${label}`}
       className={`btn btn-secondary btn-icon rounded-full ${className}`}
     >
-      {paused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
+      {paused ? <InterfaceIcon name="play" className="size-4" /> : <InterfaceIcon name="pause" className="size-4" />}
     </button>
   );
 }
