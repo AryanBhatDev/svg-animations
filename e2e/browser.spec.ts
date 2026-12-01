@@ -37,9 +37,9 @@ test("lists bell, featured and in the grid, linking to its editor", async ({ pag
   const featured = page.getByRole("list", { name: "Featured" });
   await expect(featured.getByRole("link", { name: "bell" })).toHaveAttribute("href", "/icons/bell");
   await expect(featured).toContainText("Bell");
-  await expect(grid(page).getByRole("link")).toHaveCount(7);
+  await expect(grid(page).getByRole("link")).toHaveCount(12);
   await expect(grid(page).getByRole("link", { name: "bell" })).toHaveAttribute("href", "/icons/bell");
-  await expect(page.getByText("7 icons", { exact: true })).toBeVisible();
+  await expect(page.getByText("12 icons", { exact: true })).toBeVisible();
 });
 
 test("search finds bell by name, tag and alias, and offers a way out when nothing matches", async ({ page }) => {
@@ -66,7 +66,7 @@ test("categories filter the grid, with their counts", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/icons");
   const categories = page.getByRole("navigation", { name: /^Categories/ });
-  await expect(categories.getByRole("button")).toHaveText(["All icons7", "Arrows2", "Interface6", "Communication3", "Files1"]);
+  await expect(categories.getByRole("button")).toHaveText(["All icons12", "Arrows2", "Interface8", "Communication3", "Files1", "Media1", "Commerce1", "Devices1", "Development1"]);
   const all = categories.getByRole("button", { name: /^All icons/ });
   await expect(all).toHaveAttribute("aria-pressed", "true");
 
@@ -86,7 +86,7 @@ test("on a narrow screen, the category select filters the grid", async ({ page }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/icons");
   const select = page.getByLabel("Category");
-  await expect(select.locator("option")).toHaveText(["All categories", "Arrows (2)", "Interface (6)", "Communication (3)", "Files (1)"]);
+  await expect(select.locator("option")).toHaveText(["All categories", "Arrows (2)", "Interface (8)", "Communication (3)", "Files (1)", "Media (1)", "Commerce (1)", "Devices (1)", "Development (1)"]);
   await select.selectOption("Interface");
   await expect(grid(page).getByRole("link", { name: "bell" })).toBeVisible();
   await select.selectOption("");
@@ -106,7 +106,7 @@ test("the keyboard: / jumps to the search, Tab reaches bell and plays its previe
   const ring = await ringWhile(
     bell,
     async () => {
-      for (let i = 0; i < 10 && !(await bell.evaluate((el) => el === document.activeElement)); i++) {
+      for (let i = 0; i < 20 && !(await bell.evaluate((el) => el === document.activeElement)); i++) {
         await page.keyboard.press("Tab");
       }
     },
