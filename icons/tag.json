@@ -1,0 +1,7 @@
+{
+  "name": "tag",
+  "title": "Tag",
+  "tags": ["label", "price", "category", "sale"],
+  "aliases": ["label", "price-tag"],
+  "categories": ["Commerce"]
+}

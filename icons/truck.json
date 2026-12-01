@@ -1,0 +1,7 @@
+{
+  "name": "truck",
+  "title": "Truck",
+  "tags": ["delivery", "shipping", "transport", "van"],
+  "aliases": ["delivery", "shipping"],
+  "categories": ["Commerce", "Maps"]
+}

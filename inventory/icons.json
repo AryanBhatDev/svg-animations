@@ -1711,7 +1711,7 @@
       ],
       "motion": "The card swipes sideways through a reader and back",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "tag",
@@ -1731,7 +1731,7 @@
       ],
       "motion": "The tag swings on its hole and settles",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "shopping-bag",
@@ -1751,7 +1751,7 @@
       ],
       "motion": "The bag lifts by its handles and sets back down",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "package",
@@ -1772,7 +1772,7 @@
       ],
       "motion": "The box hops and lands with a small squash",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "truck",
@@ -1793,7 +1793,7 @@
       ],
       "motion": "The truck rolls forward a little and rocks to a stop on its suspension",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "file-text",
@@ -1990,7 +1990,7 @@
       ],
       "motion": "The cloud drifts sideways and back; seamless",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "code",
