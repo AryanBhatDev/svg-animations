@@ -1,0 +1,7 @@
+{
+  "name": "play",
+  "title": "Play",
+  "tags": ["start", "run", "video", "audio"],
+  "aliases": ["start"],
+  "categories": ["Media", "Interface"]
+}

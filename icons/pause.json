@@ -1,0 +1,7 @@
+{
+  "name": "pause",
+  "title": "Pause",
+  "tags": ["hold", "stop", "break"],
+  "aliases": ["hold"],
+  "categories": ["Media", "Interface"]
+}

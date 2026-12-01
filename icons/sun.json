@@ -1,0 +1,7 @@
+{
+  "name": "sun",
+  "title": "Sun",
+  "tags": ["light", "day", "brightness", "theme"],
+  "aliases": ["light-mode", "brightness"],
+  "categories": ["Weather", "Interface"]
+}

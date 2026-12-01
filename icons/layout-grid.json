@@ -1,0 +1,7 @@
+{
+  "name": "layout-grid",
+  "title": "Layout Grid",
+  "tags": ["grid", "tiles", "view", "gallery"],
+  "aliases": ["grid-view", "tiles"],
+  "categories": ["Interface"]
+}

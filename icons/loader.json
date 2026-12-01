@@ -1,0 +1,7 @@
+{
+  "name": "loader",
+  "title": "Loader",
+  "tags": ["loading", "spinner", "progress", "wait"],
+  "aliases": ["spinner", "loading"],
+  "categories": ["Interface"]
+}

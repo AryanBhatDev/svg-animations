@@ -877,7 +877,7 @@
       ],
       "motion": "The triangle nudges forward and settles, as if setting off",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "pause",
@@ -896,7 +896,7 @@
       ],
       "motion": "The two bars squeeze in and spring back, a held breath",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "loader",
@@ -916,7 +916,7 @@
       ],
       "motion": "The spokes turn one step clockwise; seamless (symmetric), loops forever",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "list",
@@ -933,9 +933,9 @@
       "aliases": [
         "rows-view"
       ],
-      "motion": "The rows shuffle down one line and back, a list reordering",
+      "motion": "The top row moves down a line as the second rises, the two trade places and trade back, a list reordering",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "layout-grid",
@@ -955,7 +955,7 @@
       ],
       "motion": "The four tiles pull apart from the centre and close back up",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "sun",
@@ -976,7 +976,7 @@
       ],
       "motion": "The rays turn one ray-step around the disc; seamless",
       "batch": 2,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "moon",
