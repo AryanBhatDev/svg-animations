@@ -1,0 +1,7 @@
+{
+  "name": "activity",
+  "title": "Activity",
+  "tags": ["pulse", "heartbeat", "monitor", "health"],
+  "aliases": ["pulse", "heartbeat"],
+  "categories": ["Charts"]
+}

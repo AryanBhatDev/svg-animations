@@ -1610,7 +1610,7 @@
       ],
       "motion": "The tall panel and the short panel trade heights and back, widgets rearranging",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "sidebar",
@@ -1648,7 +1648,7 @@
       ],
       "motion": "The dots lift together as if picked up and set back down",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "arrow-up-down",
@@ -1910,7 +1910,7 @@
       ],
       "motion": "The bars grow up from the baseline and settle at their heights",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "trending-up",
@@ -1930,7 +1930,7 @@
       ],
       "motion": "The line pushes up along its slope and settles, a rise",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "activity",
@@ -1950,7 +1950,7 @@
       ],
       "motion": "The pulse spike jumps higher once and settles",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "database",
@@ -1968,9 +1968,9 @@
         "storage",
         "sql"
       ],
-      "motion": "The discs stack down onto one another and settle",
+      "motion": "The top disc lifts off the stack and drops back onto it, settling",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "cloud",

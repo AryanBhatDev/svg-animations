@@ -1,0 +1,7 @@
+{
+  "name": "database",
+  "title": "Database",
+  "tags": ["storage", "data", "sql", "records"],
+  "aliases": ["storage", "sql"],
+  "categories": ["Development"]
+}
