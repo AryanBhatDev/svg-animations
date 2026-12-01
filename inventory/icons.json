@@ -2150,7 +2150,7 @@
       ],
       "motion": "The screen rises a little on its stand and settles",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "smartphone",
@@ -2169,7 +2169,7 @@
       ],
       "motion": "The phone buzzes side to side, vibrating",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "laptop",
@@ -2188,7 +2188,7 @@
       ],
       "motion": "The lid tilts back a little on its hinge and returns",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "wifi",
@@ -2269,7 +2269,7 @@
       ],
       "motion": "The paper slides out of the printer and back",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "floppy-disk",
@@ -2289,7 +2289,7 @@
       ],
       "motion": "The disk presses down a little, as if pushed in, and pops back",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "clipboard",
@@ -2308,7 +2308,7 @@
       ],
       "motion": "The clip snaps down on the board and settles",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "book-open",

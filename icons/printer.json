@@ -1,0 +1,7 @@
+{
+  "name": "printer",
+  "title": "Printer",
+  "tags": ["print", "paper", "document", "office"],
+  "aliases": ["print"],
+  "categories": ["Devices", "Files"]
+}
