@@ -1,0 +1,7 @@
+{
+  "name": "phone-call",
+  "title": "Phone Call",
+  "tags": ["calling", "ringing", "incoming"],
+  "aliases": ["incoming-call"],
+  "categories": ["Communication"]
+}

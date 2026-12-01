@@ -2839,7 +2839,7 @@
       ],
       "motion": "The minus slides out to the side and back",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "message-square",
@@ -2858,7 +2858,7 @@
       ],
       "motion": "The square bubble pops up from its tail and settles",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "phone-call",
@@ -2876,7 +2876,7 @@
       ],
       "motion": "The waves push out from the handset and settle, a call coming in",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "at-sign",
@@ -2895,7 +2895,7 @@
       ],
       "motion": "The tail of the @ spins one full turn around the centre; seamless",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "archive",
@@ -2914,7 +2914,7 @@
       ],
       "motion": "The lid lifts and drops back on the box",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "reply",
@@ -2933,7 +2933,7 @@
       ],
       "motion": "The arrow swings back along its curve and returns",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "message-forward",

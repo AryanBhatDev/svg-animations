@@ -1,0 +1,7 @@
+{
+  "name": "at-sign",
+  "title": "At Sign",
+  "tags": ["email", "mention", "handle", "address"],
+  "aliases": ["mention"],
+  "categories": ["Communication"]
+}

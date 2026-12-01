@@ -1,0 +1,7 @@
+{
+  "name": "message-square",
+  "title": "Message Square",
+  "tags": ["chat", "comment", "feedback", "note"],
+  "aliases": ["feedback"],
+  "categories": ["Communication"]
+}
