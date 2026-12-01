@@ -660,7 +660,7 @@
       ],
       "motion": "The triangle shakes side to side in a short warning jolt",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "lock",
@@ -679,7 +679,7 @@
       ],
       "motion": "The shackle drops shut into the body with a small settle",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "calendar",
@@ -697,9 +697,9 @@
         "date",
         "schedule"
       ],
-      "motion": "The top page flips over on the rings and lands, a day turning",
+      "motion": "The page of days folds up against the binding and the next one drops in and lands, a day turning",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "clock",
@@ -718,7 +718,7 @@
       ],
       "motion": "The minute hand sweeps one full turn; seamless",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "star",
@@ -737,7 +737,7 @@
       ],
       "motion": "The star pops up in scale with a small twist and settles, earned",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "filter",
@@ -756,7 +756,7 @@
       ],
       "motion": "The funnel tips a little as if pouring through and rights itself",
       "batch": 1,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "upload",

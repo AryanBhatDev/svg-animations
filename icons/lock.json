@@ -1,0 +1,7 @@
+{
+  "name": "lock",
+  "title": "Lock",
+  "tags": ["secure", "private", "password", "locked"],
+  "aliases": ["padlock"],
+  "categories": ["Security"]
+}

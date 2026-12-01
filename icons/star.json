@@ -1,0 +1,7 @@
+{
+  "name": "star",
+  "title": "Star",
+  "tags": ["favourite", "rating", "bookmark", "highlight"],
+  "aliases": ["rating"],
+  "categories": ["Interface"]
+}
