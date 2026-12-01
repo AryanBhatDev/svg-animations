@@ -35,10 +35,10 @@ async function ringWhile(tile: Locator, act: () => Promise<void>, ms = 1500) {
 test("lists bell, featured and in the grid, linking to its editor", async ({ page }) => {
   await page.goto("/icons");
   const featured = page.getByRole("list", { name: "Featured" });
-  await expect(featured.getByRole("link", { name: "bell" })).toHaveAttribute("href", "/icons/bell");
+  await expect(featured.getByRole("link", { name: "bell", exact: true })).toHaveAttribute("href", "/icons/bell");
   await expect(featured).toContainText("Bell");
-  await expect(grid(page).getByRole("link", { name: "bell" })).toHaveAttribute("href", "/icons/bell");
-  await expect(page.getByText("146 icons", { exact: true })).toBeVisible();
+  await expect(grid(page).getByRole("link", { name: "bell", exact: true })).toHaveAttribute("href", "/icons/bell");
+  await expect(page.getByText("151 icons", { exact: true })).toBeVisible();
 
   // The grid is windowed (only rows near the viewport render): scroll it end
   // to end, collecting every tile that renders, so the count is the whole
@@ -57,12 +57,12 @@ test("lists bell, featured and in the grid, linking to its editor", async ({ pag
     if (bottom) break;
     y += step;
   }
-  expect(seen.size).toBe(146);
+  expect(seen.size).toBe(151);
 });
 
 test("search finds bell by name, tag and alias, and offers a way out when nothing matches", async ({ page }) => {
   await page.goto("/icons");
-  const bell = grid(page).getByRole("link", { name: "bell" });
+  const bell = grid(page).getByRole("link", { name: "bell", exact: true });
   for (const query of ["bel", "ring", "notifications"]) {
     await search(page).fill(query);
     await expect(bell).toBeVisible();
@@ -84,13 +84,13 @@ test("categories filter the grid, with their counts", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/icons");
   const categories = page.getByRole("navigation", { name: /^Categories/ });
-  await expect(categories.getByRole("button")).toHaveText(["All icons146", "Arrows18", "Interface74", "Communication15", "Files16", "Media9", "Commerce10", "Finance8", "Devices11", "Weather3", "Charts7", "Security9", "People8", "Maps9", "Time2", "Development7"]);
+  await expect(categories.getByRole("button")).toHaveText(["All icons151", "Arrows18", "Interface75", "Communication18", "Files16", "Media12", "Commerce10", "Finance8", "Devices11", "Weather3", "Charts7", "Security9", "People8", "Maps9", "Time2", "Development7"]);
   const all = categories.getByRole("button", { name: /^All icons/ });
   await expect(all).toHaveAttribute("aria-pressed", "true");
 
   await categories.getByRole("button", { name: /^Communication/ }).click();
   await expect(categories.getByRole("button", { name: /^Communication/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(grid(page).getByRole("link", { name: "bell" })).toBeVisible();
+  await expect(grid(page).getByRole("link", { name: "bell", exact: true })).toBeVisible();
 
   // A query that misses in a category shows the empty state, not the grid.
   await search(page).fill("zzzz");
@@ -104,9 +104,9 @@ test("on a narrow screen, the category select filters the grid", async ({ page }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/icons");
   const select = page.getByLabel("Category");
-  await expect(select.locator("option")).toHaveText(["All categories", "Arrows (18)", "Interface (74)", "Communication (15)", "Files (16)", "Media (9)", "Commerce (10)", "Finance (8)", "Devices (11)", "Weather (3)", "Charts (7)", "Security (9)", "People (8)", "Maps (9)", "Time (2)", "Development (7)"]);
+  await expect(select.locator("option")).toHaveText(["All categories", "Arrows (18)", "Interface (75)", "Communication (18)", "Files (16)", "Media (12)", "Commerce (10)", "Finance (8)", "Devices (11)", "Weather (3)", "Charts (7)", "Security (9)", "People (8)", "Maps (9)", "Time (2)", "Development (7)"]);
   await select.selectOption("Interface");
-  await expect(grid(page).getByRole("link", { name: "bell" })).toBeVisible();
+  await expect(grid(page).getByRole("link", { name: "bell", exact: true })).toBeVisible();
   await expect(grid(page).getByRole("link", { name: "activity" })).toHaveCount(0);
   await select.selectOption("");
   // The grid is windowed: on a narrow screen only its first rows are rendered, so check an icon there.
@@ -119,7 +119,7 @@ test("the keyboard: / jumps to the search, Tab reaches bell and plays its previe
   await page.keyboard.press("/");
   await expect(search(page)).toBeFocused();
   await page.keyboard.type("bell");
-  const bell = grid(page).getByRole("link", { name: "bell" });
+  const bell = grid(page).getByRole("link", { name: "bell", exact: true });
   await expect(bell).toBeVisible();
 
   // Tab through the toolbar and categories to the tile: focus plays its preview.
@@ -138,12 +138,12 @@ test("the keyboard: / jumps to the search, Tab reaches bell and plays its previe
 
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/icons\/bell$/);
-  await expect(page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell", exact: true })).toBeVisible();
 });
 
 test("hovering a tile rings its bell, which comes to rest", async ({ page }) => {
   await page.goto("/icons");
-  const tile = grid(page).getByRole("link", { name: "bell" });
+  const tile = grid(page).getByRole("link", { name: "bell", exact: true });
   await expect(tile.locator('[data-part="body"]')).toHaveCount(1);
   // In view and done scrolling: a hover mid-scroll waits for the pointer's next move.
   await tile.scrollIntoViewIfNeeded();

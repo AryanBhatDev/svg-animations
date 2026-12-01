@@ -2950,9 +2950,9 @@
       "aliases": [
         "forward-message"
       ],
-      "motion": "The arrow swings forward along its curve and returns",
+      "motion": "The arrow draws back, then flicks forward from the foot of its curve and settles",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "bell-off",
@@ -2972,7 +2972,7 @@
       ],
       "motion": "The bell gives one muffled swing, stopped short by the slash",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "mic-off",
@@ -2991,7 +2991,7 @@
       ],
       "motion": "The microphone tries a small bob and stops, held by the slash",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "volume-x",
@@ -3010,7 +3010,7 @@
       ],
       "motion": "The cross shakes once beside the speaker",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "video-off",
@@ -3028,7 +3028,7 @@
       ],
       "motion": "The camera shakes once, held still by the slash",
       "batch": 5,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "skip-forward",

@@ -1,0 +1,7 @@
+{
+  "name": "video-off",
+  "title": "Video Off",
+  "tags": ["camera-off", "no-video", "disabled"],
+  "aliases": ["camera-off"],
+  "categories": ["Media"]
+}

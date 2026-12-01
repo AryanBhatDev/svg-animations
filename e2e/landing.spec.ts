@@ -8,7 +8,7 @@ test("the walkthrough's install command follows the trigger you pick", async ({ 
   const walkthrough = page.locator("#how-it-works");
   const command = walkthrough.getByLabel("Install command");
   // The icon's own defaults install by its namespaced name.
-  await expect(walkthrough.getByRole("group", { name: "Icon" }).getByRole("button", { name: "bell" })).toHaveAttribute(
+  await expect(walkthrough.getByRole("group", { name: "Icon" }).getByRole("button", { name: "bell", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );

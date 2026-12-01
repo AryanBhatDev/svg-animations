@@ -1,0 +1,7 @@
+{
+  "name": "bell-off",
+  "title": "Bell Off",
+  "tags": ["mute", "silent", "do-not-disturb"],
+  "aliases": ["mute-notifications", "do-not-disturb"],
+  "categories": ["Communication", "Interface"]
+}

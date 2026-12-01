@@ -43,7 +43,7 @@ test("opening an icon from the browser, the featured row and the sidebar keeps t
   expect(await longestTaskAfterOpening(page)).toBeLessThan(BUDGET_MS);
 
   await page.goto("/icons");
-  await page.getByRole("list", { name: "Featured" }).getByRole("link", { name: "bell" }).click();
+  await page.getByRole("list", { name: "Featured" }).getByRole("link", { name: "bell", exact: true }).click();
   await expect(page).toHaveURL(/\/icons\/bell$/);
   expect(await longestTaskAfterOpening(page)).toBeLessThan(BUDGET_MS);
 

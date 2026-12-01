@@ -45,7 +45,7 @@ test("the indicator sits under the current section and stays there on a nested p
   expect(box.x).toBeGreaterThanOrEqual(link.x);
   expect(box.x + box.width).toBeLessThanOrEqual(link.x + link.width);
 
-  await page.getByRole("main").getByRole("list", { name: "Icons" }).getByRole("link", { name: "bell" }).click();
+  await page.getByRole("main").getByRole("list", { name: "Icons" }).getByRole("link", { name: "bell", exact: true }).click();
   await expect(page).toHaveURL(/\/icons\/bell$/);
   await expect(nav(page).getByRole("link", { name: "Icons" })).toHaveAttribute("aria-current", "page");
   await expect(indicator(page)).toHaveCount(1);

@@ -1,0 +1,7 @@
+{
+  "name": "volume-x",
+  "title": "Volume X",
+  "tags": ["mute", "silent", "sound-off"],
+  "aliases": ["mute", "sound-off"],
+  "categories": ["Media"]
+}

@@ -62,7 +62,7 @@ test("the view choice is remembered across visits in a session", async ({ page }
   await openEditor(page, "/icons/bell");
   await sidebar(page).getByRole("button", { name: "Grid view" }).click();
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Icons" }).click();
-  await page.getByRole("list", { name: "Icons" }).getByRole("link", { name: "bell" }).click();
+  await page.getByRole("list", { name: "Icons" }).getByRole("link", { name: "bell", exact: true }).click();
   await expect(page).toHaveURL(/\/icons\/bell$/);
   await expect(sidebar(page).getByRole("button", { name: "Grid view" })).toHaveAttribute("aria-pressed", "true");
 });
@@ -95,7 +95,7 @@ test("arrow keys move from the search into the list and back, in both views", as
 
   for (const view of ["List view", "Grid view"]) {
     await nav.getByRole("button", { name: view }).click();
-    await search.fill("bell");
+    await search.fill("alarm");
     await page.keyboard.press("ArrowDown");
     await expect.poll(focused).toBe("0");
     await expect(nav.getByRole("link", { name: "bell", exact: true })).toBeFocused();

@@ -21,7 +21,7 @@ test("after leaving the landing page, the header no longer covers the next page"
   await expectBelowHeader(page, page.getByRole("heading", { level: 1 }));
   await expect(page.getByRole("contentinfo")).toBeVisible();
 
-  await page.getByRole("main").getByRole("list", { name: "Icons" }).getByRole("link", { name: "bell" }).click();
+  await page.getByRole("main").getByRole("list", { name: "Icons" }).getByRole("link", { name: "bell", exact: true }).click();
   await expect(page).toHaveURL(/\/icons\/bell$/);
   await expectBelowHeader(page, page.getByRole("navigation", { name: "Icons" }).getByRole("searchbox"));
 });

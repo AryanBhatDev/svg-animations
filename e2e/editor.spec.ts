@@ -118,7 +118,7 @@ test("Reset to default restores bell's defaults and clears the URL", async ({ pa
 
 test("the panel's Replay rings the playground's bell", async ({ page }) => {
   await page.goto("/icons/bell");
-  const body = page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell" }).locator('[data-part="body"]');
+  const body = page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell", exact: true }).locator('[data-part="body"]');
   await expect(body).toHaveCount(1);
   // Hover trigger: nothing has played yet, so the bell hasn't swung.
   await expect(body).not.toHaveAttribute("style", /rotate\(/);
@@ -151,7 +151,7 @@ test("a shared link opens with its values in the panel, and survives a refresh",
     await expect(code).toContainText("speed: 1.5");
     await expect(code).toContainText("loop: true");
     await expect(code).toContainText('color: "#ff0000"');
-    await expect(page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell" })).toHaveAttribute(
+    await expect(page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell", exact: true })).toHaveAttribute(
       "stroke",
       "#ff0000",
     );
@@ -168,7 +168,7 @@ test("Loop Infinite: the URL and code carry it, and the bell rings on after the 
   await expect(page).toHaveURL(/\/icons\/bell\?loop=infinite$/);
   await expect(generated(page)).toContainText('loop: "infinite"');
 
-  const bell = page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell" });
+  const bell = page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell", exact: true });
   await bell.hover();
   await page.mouse.move(0, 0);
   // Well past one ring and its would-be rest beat, it still swings.
@@ -354,7 +354,7 @@ test("the install tabs work from the keyboard, the file switches language, and t
 test("at the largest zoom a big ringing bell is never cropped", async ({ page }) => {
   await page.goto("/icons/bell?trigger=mount&loop=1&intensity=1.5&size=128");
   await page.getByRole("group", { name: "Preview zoom" }).getByRole("button", { name: "4×" }).click();
-  const icon = page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell" });
+  const icon = page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell", exact: true });
   await expect(icon).toBeVisible();
 
   // Every frame for a second and a half, the drawn shapes stay inside the
