@@ -1,0 +1,7 @@
+{
+  "name": "key",
+  "title": "Key",
+  "tags": ["password", "access", "login", "credential"],
+  "aliases": ["password", "credential"],
+  "categories": ["Security"]
+}

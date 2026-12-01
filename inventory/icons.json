@@ -2029,7 +2029,7 @@
       ],
       "motion": "The check draws in one continuous stroke inside the shield",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "video",
@@ -2226,9 +2226,9 @@
       "aliases": [
         "charge-level"
       ],
-      "motion": "The battery wiggles once as its terminal gives a small tap, low on charge",
+      "motion": "The battery gives one small wiggle, low on charge",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "power",
@@ -2249,7 +2249,7 @@
       ],
       "motion": "The stem presses down into the ring and springs back, a button pressed",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "printer",
@@ -2409,7 +2409,7 @@
       ],
       "motion": "The bolt strikes down a little with a jolt and settles",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "flag",
@@ -2564,9 +2564,9 @@
         "password",
         "credential"
       ],
-      "motion": "The key turns a quarter turn in the lock and back",
+      "motion": "The key turns in the lock, its bow tipping round the keyhole, and turns back",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "shield",
@@ -2586,7 +2586,7 @@
       ],
       "motion": "The shield braces back as if taking a hit and returns",
       "batch": 4,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "terminal",

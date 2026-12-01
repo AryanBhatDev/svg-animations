@@ -1,0 +1,7 @@
+{
+  "name": "power",
+  "title": "Power",
+  "tags": ["on", "off", "switch", "shutdown"],
+  "aliases": ["shutdown", "on-off"],
+  "categories": ["Interface", "Devices"]
+}
