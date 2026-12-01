@@ -38,7 +38,8 @@ owner's taste check in the editor.
    on the static frame between cycles (the Engine's rest beat, 0.6 s at
    speed 1); a motion that only turns spins on at an even speed with
    no rest (a symmetry step too: a gear stepping one tooth spins on, one
-   tooth per cycle's length); a draw undraws before it draws again, never
+   tooth per cycle's length); a draw starts and ends on the full mark (a
+   short `retract` rewinds it from its tip, then it is written again), never
    wiping to empty.
 5. **Ends on the static frame.** Every track's keyframes start and end at
    rest (0, or 1 for a scale). A `turn` ends on a whole turn, or on a step of
@@ -48,26 +49,28 @@ owner's taste check in the editor.
    and `scale` on the same track: shrink a part a little while it turns
    rather than let its corners sweep out of the box. Draws strip their dash
    pattern (tested on the generated component).
-   Draw a stroke the way a hand draws it: when the path is written the other
-   way round (`check` starts at its long arm), set `from: "end"` on the draw
-   track and it draws from its last point back to its first.
+   Draw a stroke the way a hand draws it: author the path in writing order
+   (`check` starts at its short leg's top, runs into the corner and up the
+   long arm). When a path is written the other way round, set `from: "end"`
+   on the draw track and it draws from its last point back to its first.
 6. **Intensity limits.** Intensity scales amplitude (angles, distances, how far
    a scale strays from 1), never order or timing, and never a turn (a
    wheel goes round once at any intensity), nor anything on a track that
    turns (its shrink is sized to the turn). A track's `fixed` keys stay as
    designed too, so the dial drives only what it means (the rocket's flames
-   burn longer; its hop stays the same). Each motion's
+   reach further; its hop stays the same). Each motion's
    `intensity.max` is the highest value at which no part's stroke (default
    width, scaled with the part) leaves the 24×24 box, measured against the
    icon's real outline (the source check in `lib/icons/source.ts` enforces
    it), and never so high a squash flips a shape. If the design itself (intensity 1) does not
    fit, the design changes.
 7. **Question every motion.** If a part's motion adds nothing to the meaning,
-   it doesn't move: the car's wheels stay still (a turning circle shows
-   nothing), the clock's face holds still so the hands read.
-8. **What can't move doesn't.** An icon that fills its box (a rocket nose in
-   the corner, a trash lid at the top edge) doesn't fly or lift; it gets a
-   motion that fits, or waits for a later batch.
+   it doesn't move: the camera's body stays still while its shutter fires,
+   the eye's lower lid holds while the upper lid blinks onto it.
+8. **What can't move doesn't.** A part that already fills its box doesn't
+   fly or lift out of it; it gets a motion that fits (the rocket is drawn
+   upright and hops in place on its thrust rather than flying off), or the
+   art changes.
 9. **Off icons** (`*-off`) are the thing stopped: they don't perform the
    motion of the thing they switch off.
 10. **A draw is only ever a mark being made** (a check written), never parts

@@ -90,7 +90,7 @@ Node 20 or newer is required. The icon scripts run TypeScript directly under Nod
 ```
 AGENTS.md                 Agent rules written by `next dev` (Next 16 warning, feedback pass)
 PRODUCT.md                Product truth: users, purpose, principles, constraints
-README.md                 Still the create-next-app boilerplate
+README.md                 Short project overview; points here
 documentation.md          This file
 next.config.ts            Next flags, Tailwind loader rule, missing-site-URL warning
 playwright.config.ts      Two projects: production build and next dev
@@ -1198,10 +1198,9 @@ Run `npm run engine:runtime` and `npm run icons:build` yourself before calling `
 ### Open items before launch
 
 1. **Hosting and DNS** (section 12), including `NEXT_PUBLIC_SITE_URL` in the production build.
-2. **Post-deploy check**: the `curl` checks and a real `registry add` and `add @quiver-svg/<name>` against quiver-svg.com. The registry has only been verified against a local production server.
-3. **`README.md`** is still create-next-app boilerplate. Replace it or point it here.
-4. **Assets.** `public/` holds only unused create-next-app SVGs, `app/favicon.ico` is the default, and there is no Open Graph image although the landing declares a large-image Twitter card. `eslint.config.mjs` still ignores `public/assets/**`.
-5. **More icons.** The first slice is 12; more follow in reviewed batches.
+2. **Post-deploy check**: the `curl` checks and a real `registry add` and `add @quiver-svg/<name>` against quiver-svg.com. The registry has only been verified against a local production server (ticket #38: a fresh Next app installed icons by name and from a tuned URL; they compiled, played, took props and the ref, and rested under reduced motion, importing only `react` and `motion/react`).
+3. **Assets.** `public/` holds only unused create-next-app SVGs, `app/favicon.ico` is the default, and there is no Open Graph image although the landing declares a large-image Twitter card. `eslint.config.mjs` still ignores `public/assets/**`.
+4. **More icons.** The first slice is 12; more follow in reviewed batches.
 
 ---
 
