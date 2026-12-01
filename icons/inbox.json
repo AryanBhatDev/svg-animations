@@ -1,0 +1,7 @@
+{
+  "name": "inbox",
+  "title": "Inbox",
+  "tags": ["messages", "tray", "received", "mail"],
+  "aliases": ["tray"],
+  "categories": ["Communication"]
+}

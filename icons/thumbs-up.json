@@ -1,0 +1,7 @@
+{
+  "name": "thumbs-up",
+  "title": "Thumbs Up",
+  "tags": ["like", "approve", "agree", "good"],
+  "aliases": ["approve"],
+  "categories": ["Communication", "Interface"]
+}

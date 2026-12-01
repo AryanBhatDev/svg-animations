@@ -1813,7 +1813,7 @@
       ],
       "motion": "The lines of text slide in from the left edge and settle",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "folder-open",
@@ -1831,7 +1831,7 @@
       ],
       "motion": "The front of the open folder dips further open and returns",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "inbox",
@@ -1850,7 +1850,7 @@
       ],
       "motion": "The tray dips as something drops in and rises back",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "paperclip",
@@ -1870,7 +1870,7 @@
       ],
       "motion": "The clip swings on its top bend and settles",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "thumbs-up",
@@ -1890,7 +1890,7 @@
       ],
       "motion": "The hand pumps up with a small twist at the wrist and settles",
       "batch": 3,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "bar-chart",

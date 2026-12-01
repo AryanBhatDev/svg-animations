@@ -1,0 +1,7 @@
+{
+  "name": "file-text",
+  "title": "File Text",
+  "tags": ["document", "text", "article", "notes"],
+  "aliases": ["text-file", "article"],
+  "categories": ["Files"]
+}
