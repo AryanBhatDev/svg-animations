@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ArtNode } from "@/lib/engine";
 import { shapePoints } from "@/lib/icons/geometry";
 import { place, posesOf, shapesByPart } from "@/lib/icons/outline";
+import { getIcon } from "@/lib/catalog";
 import { validateArt, validateMotion } from "@/lib/icons/source";
 import { INTERFACE_ICONS, SITE_ICONS } from "./site-icons";
 
@@ -24,12 +25,10 @@ function toSvg(art: ArtNode[]): string {
 const round = ([x, y]: [number, number]) => `${x.toFixed(2)},${y.toFixed(2)}`;
 
 describe("interface icons", () => {
-  it("are the fourteen the site's chrome uses, plus the copy button's check", () => {
+  it("are the thirteen still icons the site's chrome uses", () => {
     expect(Object.keys(INTERFACE_ICONS).sort()).toEqual(
       [
-        "arrow-right",
         "arrow-up-right",
-        "check",
         "chevron-down",
         "copy",
         "file-code",
@@ -85,5 +84,22 @@ describe("theme toggle icons", () => {
     expect(Math.max(...angles.map(Math.abs))).toBeGreaterThan(8);
     expect(Math.max(...angles.map(Math.abs))).toBeLessThan(25);
     expect(poses.at(-1)).toEqual({ x: 0, y: 0, scaleX: 1, scaleY: 1, rotate: 0 });
+  });
+});
+
+describe("the arrow link's arrow and the copy button's check", () => {
+  it.each(["arrow-right", "check"] as const)("%s is the library icon, art and motion, on the Engine", (name) => {
+    const library = getIcon(name)!;
+    expect(SITE_ICONS[name].art).toEqual(library.art);
+    expect(SITE_ICONS[name].motion).toEqual(library.motion);
+  });
+
+  it.each(["arrow-right", "check"] as const)("%s plays once, only when the site plays it", (name) => {
+    expect(SITE_ICONS[name].config).toMatchObject({ trigger: "manual", loop: false });
+  });
+
+  it("they are no longer still interface icons", () => {
+    expect(Object.keys(INTERFACE_ICONS)).not.toContain("arrow-right");
+    expect(Object.keys(INTERFACE_ICONS)).not.toContain("check");
   });
 });

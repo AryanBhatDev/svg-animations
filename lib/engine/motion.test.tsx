@@ -7,7 +7,8 @@ import { act, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createRef, type ComponentType, type Ref } from "react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type ArtNode, generateComponent, type IconConfig, type IconHandle, type IconMotion, type IconProps } from "@/lib/engine";
 import { RUNTIME_BODY } from "@/lib/engine/runtime-source.generated";
 import { compileComponent } from "@/test/compile-component";
@@ -367,6 +368,148 @@ describe("Engine: restarts and loops", () => {
     const moving = readings.filter((r) => r.v !== 0);
     expect(moving.length).toBeGreaterThan(5);
     expect(moving.at(-1)!.t).toBeLessThan(600);
+  });
+});
+
+describe("Engine: Infinite loop", () => {
+  /** Times (ms) the swing sat on its static frame between two moving readings. */
+  const restsBetween = (readings: Reading<number>[]) => {
+    const rests: number[] = [];
+    let from: number | undefined;
+    readings.forEach((r, i) => {
+      if (i === 0) return;
+      if (r.v === 0 && readings[i - 1].v !== 0) from = r.t;
+      if (r.v !== 0 && readings[i - 1].v === 0 && from !== undefined) rests.push(r.t - from);
+    });
+    return rests;
+  };
+
+  it("plays cycle after cycle with no rest beat, until stop()", async () => {
+    const { angle, play, stop } = await renderIcon(SWING, { loop: "infinite" });
+    play();
+    const readings = await sample(() => angle("a"), 1300);
+    stop();
+    // Three cycles of 0.4 s fit in 1.3 s only with no 0.6 s rest between them.
+    expect(readings.filter((r, i) => i > 0 && r.v > 25 && readings[i - 1].v <= 25).length).toBeGreaterThanOrEqual(3);
+    for (const rest of restsBetween(readings)) expect(rest).toBeLessThan(100);
+    const after = await sample(() => angle("a"), 900);
+    expect(after.at(-1)!.v).toBe(0);
+    expect(after.filter((r) => r.t > 500).every((r) => r.v === 0)).toBe(true);
+  });
+
+  it("keeps ringing after the hover ends; stop() ends it", async () => {
+    const { svg, angle, stop } = await renderIcon(SWING, { loop: "infinite", trigger: "hover" });
+    await userEvent.hover(svg);
+    await userEvent.unhover(svg);
+    const readings = await sample(() => angle("a"), 1000);
+    expect(readings.filter((r) => r.t > 600).some((r) => r.v !== 0)).toBe(true);
+    stop();
+    const after = await sample(() => angle("a"), 900);
+    expect(after.filter((r) => r.t > 500).every((r) => r.v === 0)).toBe(true);
+  });
+
+  it("a second click stops it (click trigger)", async () => {
+    const { svg, angle } = await renderIcon(SWING, { loop: "infinite", trigger: "click" });
+    await userEvent.click(svg);
+    expect((await sample(() => angle("a"), 900)).filter((r) => r.t > 500).some((r) => r.v !== 0)).toBe(true);
+    await userEvent.click(svg);
+    const after = await sample(() => angle("a"), 900);
+    expect(after.filter((r) => r.t > 500).every((r) => r.v === 0)).toBe(true);
+  });
+
+  it("rests while the tab is hidden and picks up again when it is shown", async () => {
+    const { angle, play, stop } = await renderIcon(SWING, { loop: "infinite" });
+    let hiddenTab = false;
+    const spy = vi.spyOn(document, "hidden", "get").mockImplementation(() => hiddenTab);
+    try {
+      play();
+      await sample(() => angle("a"), 150);
+      hiddenTab = true;
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      const whileHidden = await sample(() => angle("a"), 600);
+      expect(whileHidden.filter((r) => r.t > 50).every((r) => r.v === 0)).toBe(true);
+      hiddenTab = false;
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      expect((await sample(() => angle("a"), 300)).some((r) => r.v !== 0)).toBe(true);
+      stop();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  describe("offscreen", () => {
+    let observers: { callback: IntersectionObserverCallback; targets: Element[] }[] = [];
+    beforeEach(() => {
+      observers = [];
+      vi.stubGlobal(
+        "IntersectionObserver",
+        class {
+          entry: { callback: IntersectionObserverCallback; targets: Element[] };
+          constructor(callback: IntersectionObserverCallback) {
+            this.entry = { callback, targets: [] };
+            observers.push(this.entry);
+          }
+          observe(target: Element) {
+            this.entry.targets.push(target);
+          }
+          unobserve(target: Element) {
+            this.entry.targets = this.entry.targets.filter((t) => t !== target);
+          }
+          disconnect() {
+            this.entry.targets = [];
+          }
+        },
+      );
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    const scroll = (isIntersecting: boolean) =>
+      act(() => {
+        for (const { callback, targets } of observers) {
+          const entries = targets.map((target) => ({ target, isIntersecting }));
+          if (entries.length) callback(entries as unknown as IntersectionObserverEntry[], {} as IntersectionObserver);
+        }
+      });
+
+    it("rests while offscreen and picks up again once back in view", async () => {
+      const { angle, play, stop } = await renderIcon(SWING, { loop: "infinite" });
+      play();
+      await sample(() => angle("a"), 150);
+      scroll(false);
+      expect((await sample(() => angle("a"), 600)).filter((r) => r.t > 50).every((r) => r.v === 0)).toBe(true);
+      scroll(true);
+      expect((await sample(() => angle("a"), 300)).some((r) => r.v !== 0)).toBe(true);
+      stop();
+    });
+  });
+
+  it("is ignored for a motion that is not seamless: one cycle, then rest", async () => {
+    const { angle, play } = await renderIcon({ ...SWING, seamless: false }, { loop: "infinite" });
+    play();
+    const readings = await sample(() => angle("a"), 1200);
+    expect(readings.filter((r) => r.v !== 0).at(-1)!.t).toBeLessThan(600);
+  });
+
+  describe("under prefers-reduced-motion", () => {
+    beforeEach(() => {
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query.includes("prefers-reduced-motion: reduce"),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("rests on its static frame", async () => {
+      const { angle, play } = await renderIcon(SWING, { loop: "infinite", trigger: "mount" });
+      play();
+      expect((await sample(() => angle("a"), 500)).every((r) => r.v === 0)).toBe(true);
+    });
   });
 });
 

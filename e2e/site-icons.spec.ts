@@ -80,26 +80,27 @@ test("the theme toggle animates the incoming icon, both ways, and ends at rest",
   }
 });
 
-// The arrow link and the copy check are still interface icons until the
-// library's animated arrow-right and check exist.
-test("the landing's Browse icons link ends in an arrow, inside the button", async ({ page }) => {
+// The arrow link and the copy check are the library's arrow-right and check.
+test("the landing's Browse icons arrow travels when the button is hovered, and ends at rest", async ({ page }) => {
   await page.goto("/");
   const cta = page.getByRole("main").getByRole("link", { name: "Browse icons" }).first();
   await expect(cta.locator("svg")).toBeVisible();
-  const frames = await sampleWhile(page, cta, () => cta.hover(), 300);
-  expect(frames.every((f) => f.inside && f.drawn)).toBe(true);
+  const frames = await sampleWhile(page, cta, () => cta.hover());
+  expect(animated(frames)).toBe(true);
+  expect(frames.every((f) => f.inside)).toBe(true);
+  const last = frames.at(-1)!;
+  expect(last.drawn && last.still).toBe(true);
 });
 
-test("the copy button shows a check when the copy lands", async ({ page, context }) => {
+test("the copy button's check is written when the copy lands, and ends whole", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
   const copy = page.getByRole("button", { name: /^Cop(y|ied) install command$/ }).last();
   await copy.scrollIntoViewIfNeeded();
-  const before = await copy.locator("svg").innerHTML();
-  await copy.click();
+  const frames = await sampleWhile(page, copy, () => copy.click(), 1000);
   await expect(copy).toContainText("Copied");
-  await expect(copy.locator("svg")).toBeVisible();
-  expect(await copy.locator("svg").innerHTML()).not.toBe(before);
+  expect(animated(frames)).toBe(true);
+  expect(frames.at(-1)!.drawn).toBe(true);
 });
 
 for (const theme of ["light", "dark"] as const) {
@@ -141,6 +142,20 @@ test.describe("with reduced motion", () => {
     await expect(page.locator("html")).not.toHaveAttribute("data-theme", before!);
     expect(frames.length).toBeGreaterThan(0);
     expect(animated(frames)).toBe(false);
+  });
+
+  test("the landing arrow stays still on hover, and the copy check just appears", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/");
+    const cta = page.getByRole("main").getByRole("link", { name: "Browse icons" }).first();
+    const hovered = await sampleWhile(page, cta, () => cta.hover(), 500);
+    expect(hovered.length).toBeGreaterThan(0);
+    expect(animated(hovered)).toBe(false);
+    const copy = page.getByRole("button", { name: /^Cop(y|ied) install command$/ }).last();
+    await copy.scrollIntoViewIfNeeded();
+    const copied = await sampleWhile(page, copy, () => copy.click(), 600);
+    await expect(copy).toContainText("Copied");
+    expect(animated(copied)).toBe(false);
   });
 });
 

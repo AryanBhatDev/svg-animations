@@ -128,6 +128,14 @@ describe("icon source: motion", () => {
     expect(validateMotion(motion as unknown as IconMotionFile, art).length).toBe(2);
   });
 
+  it("accepts an infinite Loop default only on an icon with the Loop dial", () => {
+    expect(validateMotion({ ...swing("body"), defaults: { loop: "infinite" } }, art)).toEqual([]);
+    const fixed = { ...swing("body"), dials: { intensity: true, loop: false }, defaults: { loop: "infinite" as const } };
+    expect(validateMotion(fixed, art).join()).toMatch(/Loop dial/);
+    const bad = { ...swing("body"), defaults: { loop: "forever" } };
+    expect(validateMotion(bad as unknown as IconMotionFile, art).join()).toMatch(/infinite/);
+  });
+
   it("rejects a part that swings out of the 24×24 box at its highest intensity", () => {
     const motion = { ...swing("body"), intensity: { min: 0.5, max: 3 } };
     expect(validateMotion(motion, art).join()).toMatch(/box/);

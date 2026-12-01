@@ -55,7 +55,7 @@ const METADATA_KEYS = Object.keys({
 export type IconDials = {
   /** Its motion scales: needs an intensity range wider than 1. */
   intensity: boolean;
-  /** It loops: needs a seamless motion. */
+  /** It loops (Off, On or Infinite): needs a seamless motion. */
   loop: boolean;
 };
 
@@ -260,7 +260,9 @@ function defaultErrors({ defaults = {}, dials, intensity }: IconMotionFile): str
     else if (key === "trigger") {
       if (!TRIGGERS.includes(value as never)) errors.push(`defaults.trigger must be one of ${TRIGGERS.join(", ")}`);
     } else if (key === "loop") {
-      if (typeof value !== "boolean") errors.push("defaults.loop must be true or false");
+      if (value !== true && value !== false && value !== "infinite") {
+        errors.push('defaults.loop must be true, false or "infinite"');
+      }
       else if (value && !dials?.loop) errors.push("defaults.loop needs the Loop dial");
     } else if (key === "color") {
       if (typeof value !== "string" || !value) errors.push("defaults.color must be a CSS colour");

@@ -2,13 +2,16 @@
 // round caps and joins, currentColor).
 //
 // INTERFACE_ICONS are still: search fields, buttons, links (rendered by
-// components/site/interface-icon.tsx). SITE_ICONS are the theme toggle's sun
-// and moon, animated through the Engine like any icon a visitor exports.
+// components/site/interface-icon.tsx). SITE_ICONS are animated through the
+// Engine like any icon a visitor exports: the theme toggle's sun and moon, and
+// the library's own arrow-right (the arrow link) and check (the copy button).
 //
 // Restraint: the sun and moon play only when the visitor switches the theme,
 // once, quickly, and they never move outside their box.
 import { BASE_CONFIG, type IconConfig } from "@/lib/config";
 import type { ArtNode, IconMotion } from "@/lib/engine";
+import { parseArt } from "@/lib/icons/source";
+import { ICON_SOURCES } from "@/lib/icons/sources.generated";
 // The runtime's own eases: quick then settling, and a pendulum's sine in-out.
 import { DRAW_EASE as EASE_OUT, SWING_EASE as SWING } from "@/lib/engine/runtime-constants.generated";
 
@@ -49,9 +52,7 @@ export const INTERFACE_ICONS = {
   ],
   copy: [rect(8.5, 8.5, 11.5, 11.5, 2), path("M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5")],
   "chevron-down": [path("m6.5 9.25 5.5 5.5 5.5-5.5")],
-  "arrow-right": [path("M4.5 12h15"), path("m13.25 5.75 6.25 6.25-6.25 6.25")],
   "arrow-up-right": [path("M7 17 17 7"), path("M8.5 7H17v8.5")],
-  check: [path("M5 12.5l4.5 4.5L19 7.5")],
 } satisfies Record<string, ArtNode[]>;
 
 export type InterfaceIconName = keyof typeof INTERFACE_ICONS;
@@ -60,6 +61,16 @@ export type SiteIcon = { art: ArtNode[]; motion: IconMotion; config: IconConfig 
 
 /** `manual`: it plays when the toggle is switched, never on page load. */
 const config: IconConfig = { ...BASE_CONFIG, trigger: "manual" };
+
+/** A library icon as the site plays it: its own art and motion, once, when the site calls play(). */
+function fromLibrary(name: string): SiteIcon {
+  const source = ICON_SOURCES.find((icon) => icon.name === name);
+  if (!source) throw new Error(`No library icon named ${name}`);
+  // The editor's dials and defaults stay with the library; the site plays the motion.
+  const { dials, defaults, ...motion } = source.motion;
+  void dials;
+  return { art: parseArt(source.svg), motion, config: { ...config, ...defaults, trigger: "manual", loop: false } };
+}
 
 /** A ray of the sun, from 6.5 to 9 units out, at an angle in degrees. */
 function ray(degrees: number): ArtNode {
@@ -113,6 +124,10 @@ export const SITE_ICONS = {
     },
     config,
   },
+  /** The arrow link's arrow: it travels the way it points when the link is hovered or focused. */
+  "arrow-right": fromLibrary("arrow-right"),
+  /** The copy button's check: written as the copy lands. */
+  check: fromLibrary("check"),
 } satisfies Record<string, SiteIcon>;
 
 export type SiteIconName = keyof typeof SITE_ICONS;

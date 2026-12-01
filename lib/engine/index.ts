@@ -18,6 +18,7 @@ export type {
   IconHandle,
   IconMotion,
   IconProps,
+  Loop,
   MotionPart,
   MotionTrack,
   Trigger,

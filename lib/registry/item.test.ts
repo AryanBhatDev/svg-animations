@@ -30,6 +30,13 @@ describe("registry item", () => {
     });
   });
 
+  it("carries an infinite Loop into the file's config, which type-checks", async () => {
+    const content = (await registryItem("bell", new URLSearchParams("loop=infinite")))!.files[0].content!;
+    expect(content).toBe(await generate({ ...bell.defaults, loop: "infinite" }));
+    expect(content).toContain('loop: "infinite"');
+    expect(typecheck(content)).toEqual([]);
+  });
+
   it("holds the icon at its defaults when there are no params, and the file type-checks and compiles", async () => {
     const content = (await registryItem("bell", new URLSearchParams()))!.files[0].content!;
     expect(content).toBe(await generate());

@@ -95,7 +95,8 @@ export default async function DocsPage() {
 
         <Section id="triggers" title="Triggers">
           <P>
-            One trigger starts the icon&apos;s motion. With <Code>loop</Code> on, it repeats while triggered.
+            One trigger starts the icon&apos;s motion. With <Code>loop</Code> on, it repeats while triggered; with{" "}
+            <Code>loop=&quot;infinite&quot;</Code> it plays on with no rest after the trigger ends, until <Code>stop()</Code>.
             Try each one here: these icons run the same code you copy.
           </P>
           {/* Shown only under reduced motion (docs.css), when the demos rest as the export does. */}

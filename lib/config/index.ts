@@ -3,13 +3,19 @@
 // this module owns the defaults, the ranges, and the functions that keep a
 // config inside them. It has no runtime imports, so the icon source check
 // (lib/icons/source.ts) can run it under Node.
-import type { IconConfig, Trigger } from "@/lib/engine";
+import type { IconConfig, Loop, Trigger } from "@/lib/engine";
 import type { IconDials, IconSource } from "@/lib/icons/source";
 
-export type { IconConfig, Trigger } from "@/lib/engine";
+export type { IconConfig, Loop, Trigger } from "@/lib/engine";
 export type { IconDials } from "@/lib/icons/source";
 
 export const TRIGGERS: readonly Trigger[] = ["hover", "click", "in-view", "mount", "manual"];
+
+/** Every Loop setting, in the order the dial lists them: Off, On, Infinite. */
+export const LOOPS: readonly Loop[] = [false, true, "infinite"];
+
+/** Whether a value is a Loop setting. */
+export const isLoop = (value: unknown): value is Loop => LOOPS.includes(value as Loop);
 
 /** Every icon's defaults; an icon's motion file may override any field. */
 export const BASE_CONFIG: IconConfig = {
@@ -86,7 +92,7 @@ export function fitConfig(values: ConfigCandidate, { defaults, ranges, dials }: 
   };
   return {
     trigger: TRIGGERS.find((trigger) => trigger === values.trigger) ?? defaults.trigger,
-    loop: dials.loop && typeof values.loop === "boolean" ? values.loop : defaults.loop,
+    loop: dials.loop && isLoop(values.loop) ? values.loop : defaults.loop,
     speed: num("speed"),
     intensity: dials.intensity ? num("intensity") : defaults.intensity,
     size: num("size"),
