@@ -2,11 +2,16 @@
 import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatedIcon, type IconHandle, usePrefersReducedMotion } from "@/lib/engine";
-import { type LandingIcon, landingEditorHref, MOTION_LINES } from "@/lib/landing";
+import { type IconPreview, previewConfig } from "@/lib/icon-search";
+import { MOTION_LINES } from "@/lib/landing";
+import { editorHref } from "@/lib/url-state";
 import { PauseButton } from "./pause-button";
 
 /** Milliseconds between the wall playing one more icon, in its own motion. */
 const BEAT = 1100;
+
+/** What a wall tile needs of an icon (the server page sends nothing more). */
+export type WallIcon = Pick<IconPreview, "name" | "title" | "art" | "motion" | "defaults">;
 
 /**
  * A hairline grid of live icons through the Engine, each on its own authored
@@ -15,7 +20,7 @@ const BEAT = 1100;
  * Under reduced motion nothing plays by itself; the pause button stops the
  * wall, and it stops by itself off screen.
  */
-export function IconWall({ icons, children }: { icons: readonly LandingIcon[]; children: ReactNode }) {
+export function IconWall({ icons, children }: { icons: readonly WallIcon[]; children: ReactNode }) {
   const refs = useRef<(IconHandle | null)[]>([]);
   const wall = useRef<HTMLUListElement>(null);
   const [paused, setPaused] = useState(false);
@@ -23,7 +28,7 @@ export function IconWall({ icons, children }: { icons: readonly LandingIcon[]; c
   const reduced = usePrefersReducedMotion();
   // The wall plays its tiles itself (manual), once each, never looping.
   const configs = useMemo(
-    () => icons.map((icon) => ({ ...icon.defaults, trigger: "manual" as const, loop: false })),
+    () => icons.map(previewConfig),
     [icons],
   );
 
@@ -71,7 +76,7 @@ export function IconWall({ icons, children }: { icons: readonly LandingIcon[]; c
         {icons.map((icon, i) => (
           <li key={icon.name} className="min-h-0">
             <Link
-              href={landingEditorHref(icon, icon.defaults)}
+              href={editorHref(icon.name)}
               prefetch={false}
               className="wall-tile"
               data-current={i === current ? "" : undefined}
