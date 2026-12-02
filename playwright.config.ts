@@ -17,17 +17,20 @@ export default defineConfig({
   use: {
     trace: "retain-on-failure",
   },
+  // With no saved theme the site follows the system, so the browsers run on a
+  // dark system (the theme the suite was written against); tests that need
+  // light save it or emulate it.
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${port}` },
+      use: { ...devices["Desktop Chrome"], colorScheme: "dark", baseURL: `http://localhost:${port}` },
     },
     {
       name: "dev",
       grep: /@dev/,
       // The dev server compiles each route on its first request.
       timeout: 120_000,
-      use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${devPort}` },
+      use: { ...devices["Desktop Chrome"], colorScheme: "dark", baseURL: `http://localhost:${devPort}` },
     },
   ],
   webServer: [

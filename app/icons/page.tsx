@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getAllIcons, getCategories, getFeaturedIcons } from "@/lib/catalog";
+import { getCategories, getFeaturedIcons, getIconPreviews } from "@/lib/catalog";
 import { IconBrowser } from "./icon-browser";
 import "./icons.css";
 
@@ -9,6 +9,12 @@ export const metadata: Metadata = {
 };
 
 export default function IconsPage() {
-  const featured = getFeaturedIcons().map((icon) => ({ icon, caption: icon.title }));
-  return <IconBrowser icons={getAllIcons()} categories={getCategories()} featured={featured} />;
+  // The grid gets each icon's preview data only, and the featured row
+  // references those same objects, so the payload carries each icon once.
+  const icons = getIconPreviews();
+  const featured = getFeaturedIcons().map(({ name, title }) => ({
+    icon: icons.find((icon) => icon.name === name)!,
+    caption: title,
+  }));
+  return <IconBrowser icons={icons} categories={getCategories()} featured={featured} />;
 }

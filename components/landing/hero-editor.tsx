@@ -112,14 +112,14 @@ export function HeroEditor({ icons }: { icons: readonly LandingIcon[] }) {
           }}
           aria-label={`Replay the ${label.toLowerCase()}`}
           title="Replay"
-          className="btn btn-quiet btn-icon ml-auto size-9"
+          className="btn btn-quiet btn-icon hit-area ml-auto size-9"
         >
           <InterfaceIcon name="rotate-ccw" className="size-4" />
         </button>
         <Link
           href={landingEditorHref(current, config)}
           prefetch={false}
-          className="btn btn-quiet h-9 gap-1.5 px-3 max-sm:w-9 max-sm:px-0"
+          className="btn btn-quiet hit-area h-9 gap-1.5 px-3 max-sm:w-9 max-sm:px-0"
           aria-label={`Open the ${label.toLowerCase()} in the editor`}
         >
           <span className="max-sm:hidden">Open in editor</span>

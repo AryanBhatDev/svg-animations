@@ -290,7 +290,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
     <section id={id} aria-labelledby={`${id}-title`} className="docs-section">
       <h2 id={`${id}-title`} className="docs-h2">
         {title}
-        <a href={`#${id}`} className="docs-h2__anchor">
+        <a href={`#${id}`} className="docs-h2__anchor hit-area">
           #<span className="sr-only"> Link to {title}</span>
         </a>
       </h2>

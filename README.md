@@ -36,4 +36,5 @@ Set `NEXT_PUBLIC_SITE_URL` for production builds (it is inlined into install
 commands). Everything else, from the icon source format and the Engine to the
 registry and the recipe for adding an icon, is in
 [documentation.md](documentation.md); the rules every icon's motion follows
-are in [docs/motion-brief.md](docs/motion-brief.md).
+are in [docs/motion-brief.md](docs/motion-brief.md), and the behaviour and
+performance rules every site page follows are in [docs/site-rules.md](docs/site-rules.md).
