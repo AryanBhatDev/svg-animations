@@ -1,0 +1,7 @@
+{
+  "name": "bluetooth",
+  "title": "Bluetooth",
+  "tags": ["wireless", "pair", "connect"],
+  "aliases": ["pair"],
+  "categories": ["Devices"]
+}

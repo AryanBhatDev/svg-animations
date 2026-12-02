@@ -1,0 +1,7 @@
+{
+  "name": "gamepad",
+  "title": "Gamepad",
+  "tags": ["controller", "game", "play", "joystick"],
+  "aliases": ["controller"],
+  "categories": ["Devices"]
+}

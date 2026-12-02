@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <g data-part="gamepad">
+    <path d="M7 5.75h10c1.75 0 3.25 1.25 3.5 3l.75 6.75a2.75 2.75 0 0 1-2.75 2.75c-1 0-1.5-.5-2-1l-.9-.9a2 2 0 0 0-1.4-.6h-4.4a2 2 0 0 0-1.4.6l-.9.9c-.5.5-1 1-2 1a2.75 2.75 0 0 1-2.75-2.75l.75-6.75c.25-1.75 1.75-3 3.5-3Z" />
+    <path d="M6.5 11h3" />
+    <path d="M8 9.5v3" />
+    <path d="M15 12.45v.1" />
+    <path d="M17 9.95v.1" />
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+{
+  "name": "signpost",
+  "title": "Signpost",
+  "tags": ["direction", "guide", "way", "sign"],
+  "aliases": ["waymark"],
+  "categories": ["Maps"]
+}
