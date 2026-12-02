@@ -4275,7 +4275,7 @@
       ],
       "motion": "The badge turns one point of its star; seamless",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "cart-plus",
@@ -4294,7 +4294,7 @@
       ],
       "motion": "The plus drops into the cart and the cart dips as it lands",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "cloud-rain",
@@ -4313,7 +4313,7 @@
       ],
       "motion": "The raindrops fall a step under the cloud; seamless",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "cloud-snow",
@@ -4332,7 +4332,7 @@
       ],
       "motion": "The flakes drift a step down under the cloud; seamless",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "cloud-lightning",
@@ -4350,7 +4350,7 @@
       ],
       "motion": "The bolt strikes down out of the cloud and draws back",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "wind",
@@ -4369,7 +4369,7 @@
       ],
       "motion": "The gust lines slide along and back; seamless",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "thermometer",
