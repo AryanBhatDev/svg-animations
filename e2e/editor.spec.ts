@@ -226,13 +226,17 @@ test.describe("with reduced motion", () => {
       const until = performance.now() + 300;
       while (performance.now() < until) {
         const list = document.querySelector(".dialkit-select-dropdown");
-        if (list) seen.push(getComputedStyle(list).transform);
+        if (list) {
+          // DOMMatrix exists only in the page, so judge each frame here.
+          const transform = getComputedStyle(list).transform;
+          seen.push(transform === "none" || new DOMMatrix(transform).isIdentity ? "identity" : transform);
+        }
         await new Promise(requestAnimationFrame);
       }
       return seen;
     });
     expect(transforms.length).toBeGreaterThan(0);
-    for (const transform of transforms) expect(transform === "none" || new DOMMatrix(transform).isIdentity).toBe(true);
+    for (const transform of transforms) expect(transform).toBe("identity");
   });
 });
 
