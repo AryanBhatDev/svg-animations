@@ -32,6 +32,22 @@ async function ringWhile(tile: Locator, act: () => Promise<void>, ms = 1500) {
   return tile.page().evaluate(() => (window as unknown as { __ring: Promise<{ peak: number; last: number }> }).__ring);
 }
 
+for (const width of [1280, 1440, 768]) {
+  test(`every featured caption fits on its tile at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/icons");
+    const featured = page.getByRole("list", { name: "Featured" });
+    await expect(featured.getByRole("link")).toHaveCount(12);
+    const clipped = await featured.locator("a span").evaluateAll((spans) =>
+      spans
+        .filter((s) => s.textContent && !s.querySelector("svg"))
+        .filter((s) => s.scrollWidth > s.clientWidth + 0.5 || s.scrollHeight > s.clientHeight + 0.5)
+        .map((s) => s.textContent),
+    );
+    expect(clipped).toEqual([]);
+  });
+}
+
 test("lists bell, featured and in the grid, linking to its editor", async ({ page }) => {
   await page.goto("/icons");
   const featured = page.getByRole("list", { name: "Featured" });

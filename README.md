@@ -5,6 +5,10 @@ Every icon is drawn by Quiver on a 24 grid and carries one hand-authored
 motion that says what it means: a bell rings, a heart beats, a gear turns.
 Each motion starts and ends on the static icon and loops without a seam.
 
+The library has 300 icons in 15 categories: Arrows, Interface, Communication,
+Files, Media, Commerce, Finance, Devices, Weather, Charts, Security, People,
+Maps, Time and Development.
+
 On the site you browse the icons, tune one in the editor (trigger, duration, easing,
 delay, intensity, loop, size, stroke, colour) and take it away as a single
 self-contained component, either by copying the code or through the

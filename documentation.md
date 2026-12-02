@@ -46,9 +46,9 @@ Source: `PRODUCT.md` and spec #33 (`gh issue view 33`), delivered by tickets #34
 
 **Brand commitments.** The name is Quiver, the domain quiver-svg.com and the registry namespace `@quiver-svg`. The code is closed source: there are no GitHub links or MIT notices. Every icon is drawn by Quiver, so there is no third-party credit. Icon motion must mean something: one semantic motion per icon, seamless loops, no part-by-part draw-on, no broken strokes and no snap-back. The owner's quality bar is nan.fyi and svg.guide.
 
-**Evidence rules.** The site shows the live icons, real generated code and real install commands. It never quotes an icon count in copy, because the count changes with every batch (the `/icons` lead and counters compute it). It has no testimonials, user counts, customer logos, benchmarks or press, and none may be invented. Pricing (none is planned) and an Open Graph image are undecided.
+**Evidence rules.** The site shows the live icons, real generated code and real install commands. It never types an icon count into copy: every count and category list on the site is computed from the catalog (the `/icons` lead and counters, the landing specs, the docs' icon section). It has no testimonials, user counts, customer logos, benchmarks or press, and none may be invented. Pricing (none is planned) and an Open Graph image are undecided.
 
-**The icons today.** A first slice of 12: bell, settings, arrow-right, heart, search, download, mail, check, eye, rocket, camera and shopping-cart. More follow in reviewed batches.
+**The icons today.** 300 icons in 15 categories (Arrows, Interface, Communication, Files, Media, Commerce, Finance, Devices, Weather, Charts, Security, People, Maps, Time and Development), built in reviewed batches (spec #33). Twelve are featured: bell, settings, arrow-right, heart, search, download, mail, check, eye, rocket, camera and shopping-cart.
 
 **The four surfaces and their modes:**
 
@@ -636,14 +636,14 @@ desktop (lg+)
 ```
 desktop (lg+)
 ┌──────────────────────────── page-wrap, pt 80 px ────────────────────────────┐
-│ Every Quiver icon, in motion  (h1, 7/12)    12 icons, each with one motion  │
+│ Every Quiver icon, in motion  (h1, 7/12)    300 icons, each with one motion │
 │                                             designed for what it shows…     │
 │ Featured                                               Hover one to see it move │
 │ ┌──────┐                                                                    │
 │ │ bell │  144 px cells: glyph, mono name, caption (title)                   │
 │ └──────┘                                                                    │
 │ ┌─ sticky toolbar (top: header, bleeds to screen edge, --bg, hairline) ────┐│
-│ │ [🔍 Search by name, tag or alias        /]                    12 icons   ││
+│ │ [🔍 Search by name, tag or alias        /]                    300 icons  ││
 │ └──────────────────────────────────────────────────────────────────────────┘│
 │ Categories         ┌────────┬────────┬────────┬────────┬────────┬────────┐  │
 │ All icons      12  │  →     │  🔔    │  📷    │  ✓     │  ⤓     │  👁    │  │ 116 px rows
@@ -694,7 +694,7 @@ desktop (lg+)
 ```
 ┌─ header runs edge to edge (16 px padding) ───────────────────────────────────────┐
 ├──────────────┬─────────────────────────────────────────────┬────────────────────┤
-│ 12 icons     │ bell  <BellIcon />  [Light|Dark|Checker][Fit|1×|2×|4×] │ Icon   [⧉]  │
+│ 300 icons    │ bell  <BellIcon />  [Light|Dark|Checker][Fit|1×|2×|4×] │ Icon   [⧉]  │
 │      [≣][▦]  │ ┌─ stage (radius 12, hairline, card) ──────────┐ │ [   Replay      ] │
 │ [🔍 Search…] │ │ 8× preview · 24 px export   [↶ Reset][↻ Replay]│ │ [Reset to default]│
 │   arrow-right│ │                                              │ │ Trigger    Hover ▾│
@@ -740,7 +740,7 @@ One DialKit panel, "Icon": Replay, Reset to default, Trigger (Hover, Click, In v
 
 #### Icon list (`icon-list.tsx`)
 
-- **Header.** A mono count ("12 icons" or "3 found"), the list/grid view switch (`Segmented` icon) and a search field.
+- **Header.** A mono count ("300 icons" or "3 found"), the list/grid view switch (`Segmented` icon) and a search field.
 - **Views.** List rows are 36 px (44 px in the touch dialog) with a 16 px glyph and the name. The icon-only grid has 48 px tiles (56 px on touch) and 20 px glyphs; the name appears in a fixed-position ink tip kept on screen. The view is remembered in `localStorage["quiver:icon-list-view"]`.
 - **Current icon.** In the list it is a `--surface-2` row with 500 weight and an accent glyph. In the grid it gets an `--accent-soft` fill and an `--accent-line` inset ring. It is centred on a cold load and on a view switch; choosing an icon from the list leaves the scroll where it is. It is marked `aria-current="page"`, read from the pathname.
 - **Scroller.** No visible scrollbar (`scrollbar-none`), a 10 px fade mask at the top and bottom, virtualized with 8 rows of overscan.

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLink } from "@/components/site/arrow-link";
 import type { ReactNode } from "react";
-import { getIcon } from "@/lib/catalog";
+import { getAllIcons, getCategories, getIcon } from "@/lib/catalog";
 import {
   configFields,
   dialRows,
@@ -82,6 +82,10 @@ export default async function DocsPage() {
             it means: a bell rings, a gear turns, an arrow travels. The motion starts and ends on the icon&apos;s
             static art, never leaves its 24 × 24 box, and loops with no visible seam. Tuning changes its duration, easing,
             reach and timing, never which parts move or in what order.
+          </P>
+          <P>
+            The library has {getAllIcons().length} icons in {getCategories().length} categories:{" "}
+            {listWords([...getCategories()])}. Every one is listed below with its motion.
           </P>
           <RefTable
             head={["Icon", "Its motion"]}
@@ -316,3 +320,8 @@ function TextLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
+
+/** "a, b and c". */
+function listWords(words: string[]): string {
+  return words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+}

@@ -142,3 +142,9 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 }
+
+test("the landing states the library size and its categories", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("list", { name: "What you get" })).toContainText("300 original animated icons");
+  await expect(page.locator("#motion")).toContainText("300 icons in 15 categories");
+});
