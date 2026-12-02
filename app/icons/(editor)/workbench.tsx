@@ -173,7 +173,12 @@ function IconEditor({ icon, visitKey: visit }: { icon: IconEntry; visitKey: stri
       </div>
       <aside
         aria-label="Controls"
-        className="border-b border-line lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-b-0 lg:border-l"
+        // DialKit mounts after hydration: stacked below lg, with the code already
+        // on screen under it, the column reserves the folded panel's height (one
+        // 36 px row more when the icon has an Intensity dial) so nothing shifts.
+        className={`border-b border-line lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-b-0 lg:border-l ${
+          icon.dials.intensity ? "max-lg:min-h-[41.5rem]" : "max-lg:min-h-[39.25rem]"
+        }`}
       >
         <div
           ref={controls}

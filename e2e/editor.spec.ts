@@ -628,3 +628,23 @@ test("the folded component file renders only its visible lines, and unfolds to a
   await expect(manual.getByRole("button", { name: "Fold the file" })).toHaveAttribute("aria-expanded", "true");
   expect((await shown()).lines).toBe(lines);
 });
+
+// Rule 17: the controls mount after hydration, so their column reserves its height
+// on a phone, where the code below it is already on screen.
+for (const name of ["bell", "settings", "loader"]) {
+  test(`a cold editor load at 390 px does not shift (CLS < 0.01): ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => {
+      const w = window as unknown as { __cls: number };
+      w.__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[])
+          if (!e.hadRecentInput) w.__cls += e.value;
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await page.goto(`/icons/${name}`);
+    await expect(controls(page).locator(".dialkit-root")).toBeVisible();
+    await page.waitForTimeout(1000);
+    expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01);
+  });
+}
