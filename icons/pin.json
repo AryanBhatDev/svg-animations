@@ -1,0 +1,7 @@
+{
+  "name": "pin",
+  "title": "Pin",
+  "tags": ["pinned", "attach", "stick", "keep"],
+  "aliases": ["pinned"],
+  "categories": ["Interface"]
+}

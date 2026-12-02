@@ -1,0 +1,7 @@
+{
+  "name": "file-archive",
+  "title": "File Archive",
+  "tags": ["zip", "compressed", "archive", "bundle"],
+  "aliases": ["zip"],
+  "categories": ["Files"]
+}

@@ -3816,7 +3816,7 @@
       ],
       "motion": "The little mountain on the page bounces once",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "file-spreadsheet",
@@ -3837,7 +3837,7 @@
       ],
       "motion": "The grid lines on the page slide one cell down and back",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "file-archive",
@@ -3856,7 +3856,7 @@
       ],
       "motion": "The zipper on the page slides down and back up",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "file-pen",
@@ -3874,7 +3874,7 @@
       ],
       "motion": "The pen scribbles a short stroke on the page and returns",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "hash",
@@ -3895,7 +3895,7 @@
       ],
       "motion": "The hash tilts and settles upright",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "pin",
@@ -3914,7 +3914,7 @@
       ],
       "motion": "The pin presses down into the surface and springs back",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "command",
