@@ -1,0 +1,7 @@
+{
+  "name": "film",
+  "title": "Film",
+  "tags": ["movie", "cinema", "video", "reel"],
+  "aliases": ["movie"],
+  "categories": ["Media"]
+}

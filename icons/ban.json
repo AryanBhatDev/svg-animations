@@ -1,0 +1,7 @@
+{
+  "name": "ban",
+  "title": "Ban",
+  "tags": ["block", "forbidden", "prohibited", "deny"],
+  "aliases": ["block", "forbidden"],
+  "categories": ["Security", "Interface"]
+}

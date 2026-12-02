@@ -1,0 +1,7 @@
+{
+  "name": "fingerprint",
+  "title": "Fingerprint",
+  "tags": ["biometric", "touch-id", "identity", "auth"],
+  "aliases": ["biometric", "touch-id"],
+  "categories": ["Security"]
+}

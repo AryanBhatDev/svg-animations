@@ -1,0 +1,7 @@
+{
+  "name": "phone-off",
+  "title": "Phone Off",
+  "tags": ["hang-up", "end-call", "missed"],
+  "aliases": ["hang-up"],
+  "categories": ["Communication"]
+}
