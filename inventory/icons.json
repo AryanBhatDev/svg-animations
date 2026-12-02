@@ -3605,9 +3605,9 @@
       "aliases": [
         "underscore"
       ],
-      "motion": "The underline slides under the letter from left to right and settles",
+      "motion": "The underline is struck again under the letter, left to right",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "align-left",
@@ -3626,7 +3626,7 @@
       ],
       "motion": "The lines slide in against the left edge and settle",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "list-ordered",
@@ -3643,9 +3643,9 @@
       "aliases": [
         "numbered-list"
       ],
-      "motion": "The numbered rows shuffle down one line and back",
+      "motion": "Each row steps forward in turn, in its numbered order, and springs back",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "quote",
@@ -3663,7 +3663,7 @@
       ],
       "motion": "The quote marks hop up together and settle",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "table",
@@ -3683,7 +3683,7 @@
       ],
       "motion": "The column divider slides across one column and back",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "kanban",
