@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { OPEN_GRAPH_BASE, SITE_KEYWORDS, THEME_COLORS } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { SITE_URL } from "@/lib/site-url";
 import { DEFAULT_THEME, themeScript } from "@/lib/theme";
@@ -25,18 +26,36 @@ const instrumentSerif = Instrument_Serif({
   style: "italic",
 });
 
+const defaultTitle = `${site.name}: original animated icons for React`;
+
+// The site's defaults. Pages set their own title, description and canonical
+// through pageMetadata (lib/seo), which repeats the Open Graph and Twitter
+// basics since a page's object replaces these. Icons, the manifest and Open
+// Graph images come from the file conventions in app/.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: `${site.name}: original animated icons for React`,
-    template: `%s · ${site.name}`,
-  },
+  title: { default: defaultTitle, template: `%s · ${site.name}` },
   description: site.description,
+  keywords: SITE_KEYWORDS,
+  applicationName: site.name,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  publisher: site.name,
+  category: "technology",
+  alternates: { canonical: "/" },
+  openGraph: { ...OPEN_GRAPH_BASE, title: defaultTitle, description: site.description, url: "/" },
+  twitter: { card: "summary_large_image", title: defaultTitle, description: site.description },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

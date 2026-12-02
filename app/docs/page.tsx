@@ -20,15 +20,17 @@ import { type ArtNode, componentName, type IconConfig, type IconMotion, type Tri
 import { DocsChips, DocsNav } from "./docs-nav";
 import { Code, CodeBlock, Note, P, RefTable } from "./prose";
 import { configToSearchParams, editorHref } from "@/lib/url-state";
+import { pageMetadata } from "@/lib/seo";
 import { RegistryInstall } from "./registry-install";
 import { TriggerDemo } from "./trigger-demos";
 import "./docs.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Docs",
   description:
     "Quiver's original animated icons: install, props, the config object, triggers, Loop, ref control, reduced motion, the dials and configuration links.",
-};
+  path: "/docs",
+});
 
 const Name = componentName(DOCS_ICON);
 

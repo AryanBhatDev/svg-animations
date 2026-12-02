@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
 import { CloseInstall } from "@/components/landing/close-install";
@@ -10,23 +10,23 @@ import { ArrowLink } from "@/components/site/arrow-link";
 import { getCategories, getIcon, getIconPreviews, type IconEntry } from "@/lib/catalog";
 import { LANDING_ICON, type LandingIcon, PICK_ICONS, SHOWCASE_ICON } from "@/lib/landing";
 import { editorHref } from "@/lib/url-state";
+import { JsonLd } from "@/components/site/json-ld";
+import { pageMetadata, websiteJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site";
 import "./landing.css";
 
-export const metadata: Metadata = {
-  title: { absolute: `${site.name}: animated icons for React` },
-  description:
-    "Original animated icons, each with one motion of its own. Tune it with live dials, then add it with one shadcn command or copy a React file that depends only on motion.",
-  openGraph: {
-    title: `${site.name}: animated icons for React`,
-    description: "Tune an icon's motion with dials and add it to a React app with one command.",
-    type: "website",
-  },
-  twitter: { card: "summary_large_image" },
-  other: { "page-type": "software", "site-kind": "software" },
-};
+const landingTitle = `${site.name}: animated icons for React`;
 
-export const viewport: Viewport = { themeColor: "#0b0c0e" };
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: landingTitle,
+    description:
+      "Original animated icons, each with one motion of its own. Tune it with live dials, then add it with one shadcn command or copy a React file that depends only on motion.",
+    path: "/",
+  }),
+  // The landing page's title stands alone, outside the "%s · Quiver" template.
+  title: { absolute: landingTitle },
+};
 
 /** What a landing demo needs of an icon: no metadata beyond its name and title. */
 function landingIcon({ name, title, art, motion, defaults, ranges, dials, overshoot, easing }: IconEntry): LandingIcon {
@@ -49,6 +49,7 @@ export default function Home() {
 
   return (
     <>
+      <JsonLd data={websiteJsonLd()} />
       <section className="hero" data-enter aria-labelledby="hero-h">
         <div className="wrap">
           <div className="hero-intro">

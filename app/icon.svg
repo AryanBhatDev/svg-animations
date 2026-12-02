@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <style>
+    .tile { fill: #cc2d00 }
+    .arrow { stroke: #fffbf9 }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #fb794a }
+      .arrow { stroke: #1d0d07 }
+    }
+  </style>
+  <rect class="tile" width="24" height="24" rx="6"/>
+  <g class="arrow" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5 17.5 17 7"/><path d="M10.5 6.5h7v7"/><path d="M6.5 13v4.5H11"/>
+  </g>
+</svg>

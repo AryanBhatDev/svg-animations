@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAllIcons, getIcon } from "@/lib/catalog";
-import { componentName } from "@/lib/engine";
+import { JsonLd } from "@/components/site/json-ld";
+import { iconJsonLd, iconPageMetadata } from "@/lib/seo";
 import { EditorIcon } from "../editor-store";
 
 // Every editor page is fully static. This also makes an unknown icon name a
@@ -21,11 +22,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/icons/[name]">): Promise<Metadata> {
   const { name } = await params;
-  if (!getIcon(name)) return {};
-  return {
-    title: `${componentName(name)} animated icon`,
-    description: `Tune the animated ${name} icon and copy a self-contained React component.`,
-  };
+  const icon = getIcon(name);
+  return icon ? iconPageMetadata(icon) : {};
 }
 
 export default async function IconPage({ params }: PageProps<"/icons/[name]">) {
@@ -34,5 +32,10 @@ export default async function IconPage({ params }: PageProps<"/icons/[name]">) {
   if (!icon) notFound();
 
   // The page's only output: its icon, for the workbench the layout renders.
-  return <EditorIcon icon={icon} />;
+  return (
+    <>
+      <JsonLd data={iconJsonLd(icon)} />
+      <EditorIcon icon={icon} />
+    </>
+  );
 }
