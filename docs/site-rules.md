@@ -62,5 +62,5 @@ Behaviour and performance rules for every page of quiver-svg.com (Next 16 App Ro
 ## Theming
 
 40. **The theme is applied by an inline `<head>` script before first paint, with CSS `color-scheme` set per theme.** Why: no flash and native form controls and scrollbars match.
-41. **Theme choice persists in `localStorage`; with none saved, follow `prefers-color-scheme`** (unless the owner pins dark as the brand default). Why: respects the OS setting the way Aceternity's `system` default does.
+41. **Theme choice persists in `localStorage`; with none saved, follow `prefers-color-scheme`**, including live changes to the OS setting (owner decision, 2026-12). Why: respects the OS setting the way Aceternity's `system` default does.
 42. **Every page is checked in both themes** (screenshots at 1440 and 390) before merge. Why: tokens drift in the theme nobody looked at.

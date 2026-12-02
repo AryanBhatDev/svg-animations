@@ -1,6 +1,60 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getTheme, setTheme } from "./theme";
+import { getTheme, setTheme, themeScript } from "./theme";
+
+describe("themeScript (runs in <head> before first paint)", () => {
+  let light = false;
+  let listeners: (() => void)[] = [];
+  const setSystem = (isLight: boolean) => {
+    light = isLight;
+    listeners.forEach((fn) => fn());
+  };
+  const run = () => new Function(themeScript)();
+
+  beforeEach(() => {
+    light = false;
+    listeners = [];
+    localStorage.clear();
+    document.documentElement.setAttribute("data-theme", "dark");
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => cb(0));
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      get matches() {
+        return query === "(prefers-color-scheme: light)" && light;
+      },
+      addEventListener: (_: string, fn: () => void) => listeners.push(fn),
+    }));
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("with no saved choice, follows a light system", () => {
+    light = true;
+    run();
+    expect(getTheme()).toBe("light");
+  });
+
+  it("with no saved choice, follows a dark system", () => {
+    run();
+    expect(getTheme()).toBe("dark");
+  });
+
+  it("a saved choice wins over the system", () => {
+    light = true;
+    localStorage.setItem("quiver-theme", "dark");
+    run();
+    expect(getTheme()).toBe("dark");
+  });
+
+  it("follows the system live while nothing is saved, and stops once a choice is saved", () => {
+    run();
+    setSystem(true);
+    expect(getTheme()).toBe("light");
+    setSystem(false);
+    expect(getTheme()).toBe("dark");
+    setTheme("dark");
+    setSystem(true);
+    expect(getTheme()).toBe("dark");
+  });
+});
 
 describe("setTheme", () => {
   let frames: FrameRequestCallback[] = [];

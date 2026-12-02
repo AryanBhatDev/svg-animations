@@ -13,8 +13,8 @@
  * selected state and the active-link mark. Never a large field, never a
  * gradient. Contrast is guarded by test/theme-tokens.test.ts.
  *
- * Dark is the default theme. <html data-theme="dark|light"> selects the set;
- * the inline script in app/layout.tsx restores the visitor's saved choice.
+ * Dark is the server-rendered default. <html data-theme="dark|light"> selects the set;
+ * the inline script in app/layout.tsx applies the saved choice, else the system's.
  */
 :root,
 [data-theme="dark"] {

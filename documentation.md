@@ -414,7 +414,7 @@ The landing hero's DialKit panel keeps DialKit's default look apart from hiding 
 ### 4.12 Theming mechanics
 
 - **Default is dark**, whatever the OS says. The OS preference is never read.
-- **Pre-paint restore.** An inline script in `<head>` (`themeScript` from `lib/theme.ts`) reads `localStorage["quiver-theme"]` and sets `data-theme` before first paint. `<html>` carries `suppressHydrationWarning` for this.
+- **Pre-paint restore.** An inline script in `<head>` (`themeScript` from `lib/theme.ts`) sets `data-theme` before first paint: `localStorage["quiver-theme"]` if saved, otherwise the system theme (`prefers-color-scheme`, site rule 41). While nothing is saved it follows changes to the OS setting live (with the same one-frame `theme-swap` as the toggle); once the toggle saves a choice, that wins. The server renders `data-theme="dark"`, and `<html>` carries `suppressHydrationWarning` for this. The Playwright projects run on a dark system (`colorScheme: "dark"`).
 - **`dark:` variant.** `@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *))` makes Tailwind's `dark:` follow the attribute.
 - **JS consumers** (DialKit's `theme` prop, the playground background, the theme toggle) use `useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME)`. `subscribeTheme` is a MutationObserver on the attribute.
 - **Toggle.** `setTheme` writes the attribute and storage, and holds `theme-swap` on `<html>` for two frames. That class turns every transition off (`globals.css`), so the whole page, the button included, changes colour in one frame instead of rippling.

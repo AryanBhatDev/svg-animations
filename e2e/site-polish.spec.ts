@@ -28,6 +28,26 @@ for (const url of ["/", "/icons", "/docs"]) {
   });
 }
 
+test("with no saved theme, the site follows the system, live, until a choice is saved (rule 41)", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/icons", { waitUntil: "commit" });
+  // Set before first paint by the head script.
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+  // A saved choice wins over the system, now and on the next visit.
+  await page.getByRole("button", { name: /switch to dark theme/i }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload({ waitUntil: "commit" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
 test.describe("on a touch screen", () => {
   const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["iPhone 13"];
   test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch });
