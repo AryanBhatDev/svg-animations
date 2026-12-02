@@ -1,0 +1,7 @@
+{
+  "name": "usb",
+  "title": "USB",
+  "tags": ["cable", "connector", "port", "plug"],
+  "aliases": ["usb-cable"],
+  "categories": ["Devices"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "car",
+  "title": "Car",
+  "tags": ["vehicle", "drive", "auto", "transport"],
+  "aliases": ["vehicle"],
+  "categories": ["Maps"]
+}

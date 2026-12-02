@@ -1948,7 +1948,7 @@
         "pulse",
         "heartbeat"
       ],
-      "motion": "The pulse spike jumps higher once and settles",
+      "motion": "The pulse line draws itself from start to finish in one continuous stroke",
       "batch": 3,
       "status": "done"
     },
@@ -4833,7 +4833,7 @@
       ],
       "motion": "A scan line sweeps up the print and back",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "scan-face",
@@ -4851,7 +4851,7 @@
       ],
       "motion": "The scan brackets close in on the face and open again",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "shield-alert",
@@ -4870,7 +4870,7 @@
       ],
       "motion": "The shield shakes in a short warning jolt",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "siren",
@@ -4889,7 +4889,7 @@
       ],
       "motion": "The light swings left and right as if spinning; seamless",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "ban",
@@ -4908,9 +4908,9 @@
         "block",
         "forbidden"
       ],
-      "motion": "The circle shakes once side to side, refusing",
+      "motion": "The slash wags side to side across the circle, refusing, and settles",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "cast",
@@ -4930,7 +4930,7 @@
       ],
       "motion": "The waves push outward from the corner and settle",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "radio",
@@ -4949,7 +4949,7 @@
       ],
       "motion": "The antenna sways and the waves push out; seamless",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "film",
@@ -4966,9 +4966,9 @@
       "aliases": [
         "movie"
       ],
-      "motion": "The strip slides one frame along; seamless",
+      "motion": "The strip slides down one frame through the gate; seamless",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "tv",
@@ -4988,7 +4988,7 @@
       ],
       "motion": "The screen bulges slightly forward and settles, switching on",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "router",
@@ -5007,7 +5007,7 @@
       ],
       "motion": "The antennas sway together and settle",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "fast-forward",
@@ -5023,9 +5023,9 @@
       "aliases": [
         "seek-forward"
       ],
-      "motion": "The two triangles push forward together and back",
+      "motion": "The two triangles surge forward, the front one pulling ahead, and fall back together",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "rewind",
@@ -5041,9 +5041,9 @@
       "aliases": [
         "seek-back"
       ],
-      "motion": "The two triangles push back together and return",
+      "motion": "The two triangles surge back, the front one pulling ahead, and return together",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "plane",
@@ -5062,7 +5062,7 @@
       ],
       "motion": "The plane climbs along its nose and glides back",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "car",
@@ -5079,9 +5079,9 @@
       "aliases": [
         "vehicle"
       ],
-      "motion": "The car rolls forward and rocks to a stop on its suspension",
+      "motion": "The car drives over a bump: the front wheel lifts, then the rear, the body pitching on its springs, and settles",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "bike",
@@ -5097,9 +5097,9 @@
       "aliases": [
         "bicycle"
       ],
-      "motion": "The bike rolls forward a little and back",
+      "motion": "The bike pops a small wheelie on its back wheel and lands",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "route",
@@ -5118,7 +5118,7 @@
       ],
       "motion": "The dot travels along the winding path and back",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "crosshair",
@@ -5136,9 +5136,9 @@
       "aliases": [
         "locate"
       ],
-      "motion": "The crosshair zooms in on its centre and settles",
+      "motion": "The crosshair hunts off its centre and swings back to lock onto it",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "mountain",
@@ -5157,7 +5157,7 @@
       ],
       "motion": "The peaks shift as if seen while walking past and settle",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "signpost",
@@ -5176,7 +5176,7 @@
       ],
       "motion": "The sign boards swing on the post and settle",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "battery-charging",
@@ -5194,7 +5194,7 @@
       ],
       "motion": "The bolt pulses up in scale inside the cell; seamless",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "bluetooth",
@@ -5210,9 +5210,9 @@
       "aliases": [
         "pair"
       ],
-      "motion": "The rune pulses in scale and settles, pairing",
+      "motion": "The two dots beside the rune reach out to either side and come back, pairing",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "usb",
@@ -5231,7 +5231,7 @@
       ],
       "motion": "The connector pushes forward and back",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "tablet",
@@ -5248,9 +5248,9 @@
       "aliases": [
         "ipad"
       ],
-      "motion": "The tablet turns a little on its centre and back, as if rotated",
+      "motion": "The tablet turns a quarter onto its side, holds, and turns back upright, as if rotated",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "gamepad",
@@ -5267,9 +5267,9 @@
       "aliases": [
         "controller"
       ],
-      "motion": "The controller buzzes side to side",
+      "motion": "The controller rumbles: it trembles in quick small circles as its motor spins up and dies away",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "megaphone",
@@ -5286,9 +5286,9 @@
       "aliases": [
         "announce"
       ],
-      "motion": "The horn pushes forward and back, announcing",
+      "motion": "The megaphone thrusts forward with a lift as it calls out, and settles back",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "rss",
@@ -5305,9 +5305,9 @@
       "aliases": [
         "feed"
       ],
-      "motion": "The arcs swell outward from the dot and settle",
+      "motion": "The arcs swell outward from the dot in turn, a new post going out, and settle",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "voicemail",
@@ -5323,9 +5323,9 @@
       "aliases": [
         "voice-message"
       ],
-      "motion": "The two reels roll a turn together; seamless",
+      "motion": "The two reels turn once together as the tape plays; seamless",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "phone-off",
@@ -5341,9 +5341,9 @@
       "aliases": [
         "hang-up"
       ],
-      "motion": "The handset drops down and rests",
+      "motion": "The handset is hung up: it drops onto the cradle, rests, and lifts back",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "unlink",
@@ -5359,9 +5359,9 @@
       "aliases": [
         "break-link"
       ],
-      "motion": "The two halves of the link pull apart and come back",
+      "motion": "The halves sag apart at the break, like a snapped bridge, and lift back",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "align-center",

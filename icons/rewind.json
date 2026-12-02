@@ -1,0 +1,7 @@
+{
+  "name": "rewind",
+  "title": "Rewind",
+  "tags": ["seek", "back", "skip-back"],
+  "aliases": ["seek-back"],
+  "categories": ["Media"]
+}
