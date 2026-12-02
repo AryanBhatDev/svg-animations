@@ -23,6 +23,7 @@ export const SHOWCASE_ICON = "heart";
  * and the docs list them all).
  */
 export const MOTION_LINES: Record<string, string> = {
+  accessibility: "The figure opens its arms wider and lowers them.",
   activity: "Runs back into the pen, then the pulse is traced out again from start to finish.",
   "alarm-clock": "The clock rattles on its feet, ringing, and falls quiet.",
   "alert-circle": "The exclamation mark jolts up and settles, demanding attention.",
@@ -125,6 +126,7 @@ export const MOTION_LINES: Record<string, string> = {
   "folder-plus": "The plus swells in the folder and settles.",
   gamepad: "The controller rumbles in tight circles.",
   gauge: "The needle revs up the dial, flutters and falls back.",
+  gem: "The facets sweep across the gem as it turns.",
   gift: "The lid hops up off the box and lands back.",
   "git-branch": "The branch springs out from the trunk and sways back.",
   "git-commit": "The commit node pops up on its line and settles.",
@@ -132,8 +134,10 @@ export const MOTION_LINES: Record<string, string> = {
   "git-merge": "The side branch is drawn in toward the main line and let go.",
   "git-pull-request": "The arrow travels toward the target branch and returns.",
   globe: "The globe rolls half a turn and lands as it started.",
+  "graduation-cap": "The cap is tipped off the head and set back down.",
   "grip-vertical": "The dots lift as if picked up and are set back down.",
   hand: "The fingers curl in as if grabbing and open again.",
+  handshake: "The clasped hands shake on it.",
   "hard-drive": "The drive hums with a small, steady tremor.",
   hash: "The hash tips over to one side, rocks back and stands upright.",
   heading: "The H stretches up from its baseline and settles.",
@@ -152,6 +156,7 @@ export const MOTION_LINES: Record<string, string> = {
   key: "The key turns in the lock, its bow tipping round, and turns back.",
   keyboard: "A few keys tap down in a typing run, then the space bar.",
   landmark: "The roof presses down on its columns and holds firm.",
+  languages: "The two scripts circle round each other, swapping places.",
   laptop: "The lid tilts back a little on its hinge and returns.",
   layers: "The sheets spread apart and stack back down.",
   "layout-dashboard": "The tall and short panels trade heights and trade back.",
@@ -190,6 +195,7 @@ export const MOTION_LINES: Record<string, string> = {
   package: "Hops and lands with a small squash.",
   palette: "The palette tilts on the thumb, holds, and comes back level.",
   paperclip: "Swings on its top bend and settles hanging straight.",
+  "party-popper": "The popper kicks back as the confetti bursts out.",
   pause: "The two bars draw in, hold a breath, and spring back apart.",
   "pen-tool": "The nib dips onto its point, rests, and lifts back.",
   pencil: "Scribbles a short stroke back and forth on its tip.",

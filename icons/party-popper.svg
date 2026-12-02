@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <g data-part="popper">
+    <path d="M3.25 20.75 7.5 9.25l7.25 7.25Z" />
+    <path d="M5.4 15l3.6 3.6" />
+  </g>
+  <g data-part="burst-up">
+    <path d="M9.25 4.25v.1" />
+    <path d="M12.5 7.5l.75-2.75" />
+  </g>
+  <g data-part="burst-mid">
+    <path d="M15.25 8.75c0-1.5 1-2.5 2.5-2.5s2-1 2-2.25" />
+  </g>
+  <g data-part="burst-right">
+    <path d="M16.5 11.75l2.75-.75" />
+    <path d="M20 15.25v.1" />
+  </g>
+</svg>

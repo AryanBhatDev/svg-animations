@@ -1,0 +1,7 @@
+{
+  "name": "languages",
+  "title": "Languages",
+  "tags": ["translate", "language", "i18n", "locale"],
+  "aliases": ["translate", "i18n"],
+  "categories": ["Interface", "Communication"]
+}

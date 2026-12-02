@@ -5494,7 +5494,7 @@
       ],
       "motion": "The figure spreads its arms a little wider and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "languages",
@@ -5513,9 +5513,9 @@
         "translate",
         "i18n"
       ],
-      "motion": "The two glyphs swap places and return",
+      "motion": "The two glyphs circle round each other to swap corners, hold, and carry on round back to their own",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "party-popper",
@@ -5535,7 +5535,7 @@
       ],
       "motion": "The popper kicks back as the confetti bursts out and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "gem",
@@ -5552,9 +5552,9 @@
       "aliases": [
         "diamond"
       ],
-      "motion": "The gem turns a little with a glint and settles",
+      "motion": "The facets sweep across the gem as it turns a little in the light, and settle",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "handshake",
@@ -5574,7 +5574,7 @@
       ],
       "motion": "The clasped hands shake up and down once",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "graduation-cap",
@@ -5593,7 +5593,7 @@
       ],
       "motion": "The cap tips off the head a little and lands",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "newspaper",
