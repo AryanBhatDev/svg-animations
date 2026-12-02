@@ -1,0 +1,7 @@
+{
+  "name": "area-chart",
+  "title": "Area Chart",
+  "tags": ["graph", "volume", "analytics", "filled"],
+  "aliases": ["area-graph"],
+  "categories": ["Charts"]
+}

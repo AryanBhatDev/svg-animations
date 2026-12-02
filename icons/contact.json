@@ -1,0 +1,7 @@
+{
+  "name": "contact",
+  "title": "Contact",
+  "tags": ["address-book", "contacts", "directory"],
+  "aliases": ["address-book"],
+  "categories": ["People", "Communication"]
+}

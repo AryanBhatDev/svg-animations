@@ -97,6 +97,9 @@ test.describe("icon frames", { tag: "@dev" }, () => {
   });
 
   test("the sheet shows every icon at rest and five frames, in both themes", async ({ page }) => {
+    // Two checks per icon per theme on one page: this grows with the library,
+    // so it gets more room than the default.
+    test.setTimeout(300_000);
     await page.goto("/dev/contact-sheet");
     for (const theme of ["Light theme", "Dark theme"]) {
       const panel = page.getByRole("region", { name: theme });

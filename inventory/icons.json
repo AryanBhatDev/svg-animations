@@ -4734,7 +4734,7 @@
       ],
       "motion": "The area line rises from the baseline and settles",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "scatter-chart",
@@ -4751,9 +4751,9 @@
       "aliases": [
         "scatter-plot"
       ],
-      "motion": "The points pulse out from the axes and settle",
+      "motion": "The points spread out from the axes' corner and settle back",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "presentation",
@@ -4774,7 +4774,7 @@
       ],
       "motion": "The board lowers a little on its stand and settles",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "contact",
@@ -4791,9 +4791,9 @@
       "aliases": [
         "address-book"
       ],
-      "motion": "The book's cover tilts open and closes",
+      "motion": "The cover tips open on its rings and falls shut",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "id-card",
@@ -4811,9 +4811,9 @@
       "aliases": [
         "identity"
       ],
-      "motion": "The card flips to show its edge and returns",
+      "motion": "The card is flashed: it lifts with a small tilt and returns",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "fingerprint",

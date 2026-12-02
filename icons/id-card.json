@@ -1,0 +1,7 @@
+{
+  "name": "id-card",
+  "title": "ID Card",
+  "tags": ["identity", "badge", "license", "profile"],
+  "aliases": ["identity"],
+  "categories": ["People", "Security"]
+}

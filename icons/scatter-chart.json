@@ -1,0 +1,7 @@
+{
+  "name": "scatter-chart",
+  "title": "Scatter Chart",
+  "tags": ["plot", "points", "correlation", "data"],
+  "aliases": ["scatter-plot"],
+  "categories": ["Charts"]
+}
