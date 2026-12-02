@@ -4502,7 +4502,7 @@
       ],
       "motion": "The clock rattles side to side, ringing",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "timer",
@@ -4519,9 +4519,9 @@
         "stopwatch",
         "countdown"
       ],
-      "motion": "The hand sweeps one full turn; seamless",
+      "motion": "The hand ticks once round the dial in eighths; seamless",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "hourglass",
@@ -4540,7 +4540,7 @@
       ],
       "motion": "The glass turns over half a revolution; seamless (two-fold symmetric)",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "history",
@@ -4560,7 +4560,7 @@
       ],
       "motion": "The hand winds back counter-clockwise and returns",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "watch",
@@ -4579,7 +4579,7 @@
       ],
       "motion": "The face twists on the wrist and settles",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "calendar-check",
@@ -4596,9 +4596,9 @@
       "aliases": [
         "booked"
       ],
-      "motion": "The check draws in one continuous stroke on the page",
+      "motion": "The check draws in one continuous stroke, then the calendar sways on its rings",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "calendar-plus",

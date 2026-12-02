@@ -1,0 +1,7 @@
+{
+  "name": "calendar-check",
+  "title": "Calendar Check",
+  "tags": ["scheduled", "booked", "confirmed", "event"],
+  "aliases": ["booked"],
+  "categories": ["Time"]
+}

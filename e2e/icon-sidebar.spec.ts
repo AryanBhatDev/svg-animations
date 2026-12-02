@@ -95,10 +95,10 @@ test("arrow keys move from the search into the list and back, in both views", as
 
   for (const view of ["List view", "Grid view"]) {
     await nav.getByRole("button", { name: view }).click();
-    await search.fill("alarm");
+    await search.fill("wake");
     await page.keyboard.press("ArrowDown");
     await expect.poll(focused).toBe("0");
-    await expect(nav.getByRole("link", { name: "bell", exact: true })).toBeFocused();
+    await expect(nav.getByRole("link", { name: "alarm-clock", exact: true })).toBeFocused();
     // The last icon is the first: End and arrow keys stay on it.
     await page.keyboard.press("End");
     await expect.poll(focused).toBe("0");
@@ -109,7 +109,7 @@ test("arrow keys move from the search into the list and back, in both views", as
   // Enter opens the focused icon.
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/icons\/bell$/);
+  await expect(page).toHaveURL(/\/icons\/alarm-clock$/);
 });
 
 test("neither view shows a scrollbar", async ({ page }) => {
