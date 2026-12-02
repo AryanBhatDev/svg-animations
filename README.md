@@ -14,7 +14,7 @@ shadcn-compatible registry:
 npx shadcn@latest registry add @quiver-svg=https://quiver-svg.com/r/{name}.json
 npx shadcn@latest add @quiver-svg/bell
 # a tuned icon installs from its editor URL
-npx shadcn@latest add "https://quiver-svg.com/r/bell.json?speed=1.5&loop=infinite"
+npx shadcn@latest add "https://quiver-svg.com/r/bell.json?duration=0.6&loop=infinite"
 ```
 
 The installed component depends only on `react` and `motion`.

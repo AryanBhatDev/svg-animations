@@ -10,6 +10,7 @@ import {
   docsExamples,
   exampleConfig,
   iconRows,
+  loopRest,
   loopRows,
   propRows,
   triggerDetails,
@@ -159,8 +160,8 @@ export default async function DocsPage() {
 
         <Section id="loop" title="Loop">
           <P>
-            The <Code>loop</Code> prop has three settings. Every icon&apos;s motion ends where it starts, so a loop
-            repeats with no visible seam.
+            The <Code>loop</Code> prop has four settings. Every icon&apos;s motion ends where it starts, so a loop
+            repeats with no visible seam. {loopRest}
           </P>
           <RefTable
             head={["Setting", "What it does"]}

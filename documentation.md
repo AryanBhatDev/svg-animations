@@ -543,7 +543,7 @@ desktop (lg+)
 │ │ [bell][settings][heart][download][mail][rocket]   [↻]  Open in editor ↗│ │ 52 px bar
 │ ├──────────────────────────────────────────────────┬─────────────────────┤ │
 │ │ · · · · · · · · · · · · · · · · · · · · · · · ·  │ Motion              │ │
-│ │ · · · · · · · ·    bell (104–144 px)  · · · · ·  │ Speed      ▓▓░ 1.00 │ │ stage min 22rem
+│ │ · · · · · · · ·    bell (104–144 px)  · · · · ·  │ Duration   ▓▓░ 0.86 │ │ stage min 22rem
 │ │ · · · · · · · · · · · · · · · · · · · · · · · ·  │ Intensity  ▓▓░ 1.00 │ │ dials rail 18rem
 │ │ bell  Rings from its crown, the clapper trailing…│ Loop       Off | On │ │
 │ ├──────────────────────────────────────────────────┴─────────────────────┤ │
@@ -558,7 +558,7 @@ desktop (lg+)
 - **Product frame (`HeroEditor`, `components/landing/hero-editor.tsx`):**
   - **Bar:** one pick per `PICK_ICONS` entry. Each is a 36 px (44 px on touch) quiet square; the picked one is raised on `--bg` with an accent dot under it. The bar also has Replay (icon button) and "Open in editor" (icon-only under `sm`).
   - **Body:** one column; from `md`, `1fr | 18rem`. The stage is `.stage[data-bg=dots]`. The icon renders at `clamp(104px, 10vw + 40px, 144px)`. A new pick fades in from half opacity over 120 ms. The icon's `MOTION_LINES` sentence sits at the bottom-left, with the icon name in mono ink.
-  - **Dials:** a real DialKit panel (`id "landing-hero"`, title "Motion"), built from the first pick: Speed, plus Intensity and a Loop toggle (Off | On) where the icon's motion supports them, on the icon's own ranges (`heroConfig` clamps through `clampToRange`), so "Open in editor" is lossless.
+  - **Dials:** a real DialKit panel (`id "landing-hero"`, title "Motion"), built from the first pick: Duration (seconds per cycle, on the first pick's range), plus Intensity and a Loop toggle (Off | On) where the icon's motion supports them. Each pick keeps its own cycle until the visitor moves Duration (`heroConfig` leaves `duration` at the icon's default while the dial is untouched, and clamps every value to the icon's own ranges through `clampToRange`), so "Open in editor" is lossless. The hero has no easing, delay or stroke dials; those live in the editor.
   - **Command row:** an accent `$` prompt and the exact install command for what is on screen, truncated with an ellipsis, then Copy. It reads `@quiver-svg/bell` untuned and becomes the direct URL once tuned. It uses the visitor's package manager.
 - **Behaviour:** the icon plays 900 ms after load (once the entrance lands), then 120 ms after every pick or dial change. Under reduced motion it rests until the visitor turns a dial or presses Replay.
 - **Facts row:** "Original animated icons", "One file per icon, yours to edit", "Depends on react and motion", "Installs with the shadcn CLI". 2 columns on phones, 4 from `lg` separated by hairlines, 14 px muted with ink `strong`.
@@ -725,9 +725,9 @@ desktop (lg+)
 
 #### Controls (`panel.ts`)
 
-One DialKit panel, "Icon": Replay, Reset to default, Trigger (Hover, Click, In view, Mount, Manual), a Timing folder (Duration, half to twice the icon's cycle; Easing, Authored or Custom; the Curve when Custom; Delay 0–5 s), Intensity (only when the motion file declares the dial; the icon's own range), Loop (only when declared, which needs a seamless motion; a select of Off, On, Infinite and Count, with a Count slider 2–10 when Count) and Repeat delay (0–5 s, with Loop), Size (16–128), Stroke width (1–2.5), Absolute stroke width and a Colour folder. `panelConfig` builds the controls from the icon's tuning and `configFromPanel` maps values back through `fitConfig`, the same clamp the URL parser uses.
+One DialKit panel, "Icon": Replay, Reset to default, Trigger (Hover, Click, In view, Mount, Manual), a Timing folder (Duration, half to twice the icon's cycle; Easing, Authored or Custom; the Curve when Custom; Delay 0–5 s), Intensity (only when the motion file declares the dial; the icon's own range), Loop (only when declared, which needs a seamless motion; a select of Off, On, Infinite and Count, with a Count slider 2–10 when Count) and Repeat delay (0–5 s, default 0.6, shown only while Loop is not Off), Size (16–128), Stroke width (1–2.5), Absolute stroke width and a Colour folder. `panelConfig` builds the controls from the icon's tuning and `configFromPanel` maps values back through `fitConfig`, the same clamp the URL parser uses.
 
-- **Easing.** Authored (the default, and what Reset returns to) plays the icon's own per-leg eases; DialKit has no such mode, so it is a select of its own. Custom reveals DialKit's transition control as "Curve": Easing (a cubic-bezier with DialKit's editable graph and a typed "Bézier coordinates" field), Time (spring Bounce) or Physics (Stiffness, Damping, Mass). Its numbers are clamped to the icon's safe overshoot and written back, so the panel shows what plays; an icon with no room to overshoot hides Bounce. Curve and Count come and go by rebuilding the panel config (`panelLayout`).
+- **Easing.** Authored (the default, and what Reset returns to) plays the icon's own per-leg eases; DialKit has no such mode, so it is a select of its own. Custom reveals DialKit's transition control as "Curve": Easing (a cubic-bezier with DialKit's editable graph and a typed "Bézier coordinates" field), Time (spring Bounce) or Physics (Stiffness, Damping, Mass). Its numbers are clamped to the icon's safe overshoot and written back, so the panel shows what plays; an icon with no room to overshoot hides Bounce. Curve, Count and Repeat delay come and go by rebuilding the panel config (`panelLayout`).
 - **One Duration.** DialKit's transition control has a duration slider of its own; `editor.css` hides it and the panel feeds it the config's Duration, so the Timing folder's Duration is the only one.
 - **Colour control.** DialKit would turn the string `currentColor` into a text field, so colour is a "Use Custom Color" toggle plus a swatch. On uses the swatch; off uses `currentColor`.
 - **Fresh on every visit.** The page keys the editor by icon, and the editor keys itself on `useRouter().bfcacheId`: a link (push or replace) opens it afresh at the icon's defaults or the link's params, while Back/Forward restores the page Cache Components kept.
@@ -803,11 +803,11 @@ lg (1024–1279): 11rem rail │ article (max 44rem); try-it card closes the art
 | `#props` | Props | `propRows`: every prop of the generated component |
 | `#config` | The config object | `BellIconConfig` and what each field means (`configFields`) |
 | `#triggers` | Triggers | One row per trigger (`triggerDetails`) with a live `TriggerDemo` (bell under that trigger, with Play or Replay for manual, mount and in-view), plus a snippet |
-| `#loop` | Loop | `loopRows`: Off (`loop={false}`), On, Infinite, and a type-checked snippet |
+| `#loop` | Loop | `loopRows`: Off (`loop={false}`), On, Infinite and Count, the shared rest (`loopRest`, `repeatDelay`), and a type-checked snippet |
 | `#ref` | Ref control | `play()`, `stop()` and `reset()` through a ref |
 | `#reduced-motion` | Reduced motion | The icon rests on its static frame; `ignoreReducedMotion` |
-| `#dials` | The dials | `dialRows`: what each editor dial does |
-| `#urls` | Configuration links | `urlParamRows` and the example link `/icons/bell?trigger=mount&loop=infinite&speed=1.5` (`exampleConfig`) |
+| `#dials` | The dials | `dialRows`: what each editor dial does, in the panel's order |
+| `#urls` | Configuration links | `urlParamRows` and the example link `/icons/bell?trigger=mount&loop=infinite&duration=0.6` (`exampleConfig`) |
 
 - **Grid** (`docs.css`): 48 px column gap. Below `xl` the article caps its children at 44rem. At `xl` the article is 40rem. Each section has a hairline top and 40 px padding; its h2 has a `#` anchor that appears on hover or focus.
 - **Reading primitives** (`prose.tsx`): `P` (16 px, line height 1.75), `Code`, `Note` (a hairline card with a bold leading label), `CodeBlock` (a "Terminal" label means shell highlighting with an unselectable `$ ` prompt, so Copy copies only the command) and `RefTable` (a `dl` set in hairlines with a mono name column).
@@ -875,7 +875,7 @@ Every icon is three files in one flat folder, `icons/`, named by its kebab-case 
 
 **Normalising art.** `npm run icons:normalize -- icons/<name>.svg` (`scripts/normalize-icon.mjs` over `lib/icons/normalize.ts`) rewrites art into the format in place: it snaps coordinates to the 0.05 grid, strips editor attributes, ids and metadata, bakes translate and scale transforms, keeps the `data-part` groups and writes the root as the format asks. `--check` only reports (exit 1 if a file would change); `--stdout` prints the result.
 
-**The frame sampler** (`lib/icons/frames.ts`). `frameAt(icon, progress, intensity)` returns each part's pose (and each drawn shape's progress) at a share of the cycle, deterministically and without Motion, the way the runtime plays it at speed 1. The contact sheet and the frame-capture e2e use it.
+**The frame sampler** (`lib/icons/frames.ts`). `frameAt(icon, progress, intensity)` returns each part's pose (and each drawn shape's progress) at a share of the cycle, deterministically and without Motion, the way the runtime plays it at its designed duration; `frameAt(icon, progress, intensity, { easing, duration })` samples a custom easing too (duration matters for a physics spring). `playbackAt(seconds, { delay, duration, repeatDelay, cycles })` places a moment of a play (delay, a cycle and its progress, a rest, or done). It shares the runtime's own helpers (`safeEasing`, `springEase`, `customEase`, copied into `runtime-constants.generated.ts`), so it mirrors the runtime by construction. The contact sheet (`?ease=`) and the frame-capture e2e use it.
 
 **The icons and their motion** (`MOTION_LINES`):
 
@@ -900,29 +900,36 @@ Every icon declares the Loop dial. None overrides the base defaults today.
 
 ## 8. The config and its URL format
 
-**`IconConfig`** (defined in `lib/engine/runtime.tsx` because it ships in every file; re-exported by `lib/config`) is `{ trigger, loop, speed, intensity, size, strokeWidth, color }`.
+**`IconConfig`** (defined in `lib/engine/runtime.tsx` because it ships in every file; re-exported by `lib/config`) is `{ trigger, loop, duration, easing, delay, repeatDelay, intensity, size, strokeWidth, absoluteStrokeWidth, color }`.
 
 | Field | Values |
 |---|---|
 | `trigger` | `"hover" \| "click" \| "in-view" \| "mount" \| "manual"` (`TRIGGERS`) |
-| `loop` | `false \| true \| "infinite"` (`LOOPS`: Off, On, Infinite) |
-| `speed` | 0.5–2, step 0.05; 1 plays as designed |
+| `loop` | `false \| true \| "infinite" \| number` (`LOOPS`: Off, On, Infinite; or a count 2–10, `LOOP_COUNTS`) |
+| `duration` | Seconds per cycle, step 0.01. Defaults to the icon's own cycle (`designedDuration`, e.g. bell 0.86); range `durationRange`: half to twice that |
+| `easing` | `"authored"` (the icon's own per-leg eases; default) \| a cubic-bezier `[x1, y1, x2, y2]` \| `{ type: "spring", bounce }` \| `{ type: "physics", stiffness, damping, mass }` |
+| `delay` | 0–5 s, step 0.05; before the first cycle of each play |
+| `repeatDelay` | 0–5 s, step 0.05, default 0.6; the rest between cycles of every loop |
 | `intensity` | The icon's own range, step 0.05; 1 moves as designed. Fixed at 1 when the motion has no range. |
 | `size` | 16–128, step 1 |
 | `strokeWidth` | 1–2.5, step 0.25 |
+| `absoluteStrokeWidth` | `boolean`, default `false`; the stroke is `strokeWidth × 24 / size` viewBox units, so it stays `strokeWidth` pixels wide at any size (like Lucide) |
 | `color` | `currentColor` or any CSS colour (the editor and URL carry hex) |
 
 **Loop.**
 
 - **Off** (`false`): plays once each time it is triggered.
-- **On** (`true`): repeats while triggered (while hovered, until clicked again or `stop()`, and for ever on mount and in view), resting a beat on the static frame between cycles.
-- **Infinite** (`"infinite"`): plays cycle after cycle with no rest and keeps going after the trigger ends, until `stop()`, `reset()` or another click. It waits on the static frame while the tab is hidden or the icon is offscreen, and starts a fresh cycle once it can be seen again. It never runs under reduced motion.
+- **On** (`true`): repeats while triggered (while hovered, until clicked again or `stop()`, and for ever on mount and in view).
+- **Infinite** (`"infinite"`): plays cycle after cycle and keeps going after the trigger ends, until `stop()`, `reset()` or another click. It waits on the static frame while the tab is hidden or the icon is offscreen, and starts a fresh cycle once it can be seen again. It never runs under reduced motion.
+- **Count** (2–10): plays that many cycles in all each time it is triggered; the trigger ending (hover out) doesn't cut it short, and `stop()` or a second click ends it after the current cycle. A link writes `loop=1` for On, so counts start at 2.
 
-A Loop setting only takes effect when the icon's motion is `seamless`.
+Every loop rests `repeatDelay` seconds on the static frame between cycles (0.6 s by default; `0` runs them back to back). A Loop setting only takes effect when the icon's motion is `seamless`.
 
-**`lib/config`.** `BASE_CONFIG` is every icon's default (hover, loop off, speed 1, intensity 1, size 24, stroke 1.5, `currentColor`); an icon's motion file may override any field. `RANGES` holds the ranges above. `tuningFor(icon)` returns `IconTuning`: the icon's defaults, its ranges (intensity from its motion) and its dials. `clampToRange` clamps and snaps a value the way DialKit's sliders do. `fitConfig(candidate, tuning)` turns candidate values from anywhere into a config the icon can show: invalid values fall back to the default, numbers are clamped and snapped, and dials the icon doesn't show (Intensity, Loop) stay at its defaults. The panel and the URL parser both use it.
+**Easing.** A custom easing eases every leg (each keyframe to the next, and every draw and retract) alike; keyframe values and `times` stay as designed. A cubic-bezier goes to Motion as is. A time spring (`bounce`) is a closed-form damped spring timed to settle within each leg; a physics spring runs at its own pace and holds once settled, or is quickened to settle within the leg. Both always end exactly on the keyframe. A looping spin (Loop On or Infinite on a turn-only motion) stays linear. **Overshoot safety:** each icon's `overshoot` (the share of a leg an easing may go past its keyframes, 0–1) is measured from its art (`safeOvershoot` in `lib/icons/outline.ts`, with 0.05 viewBox units to spare) and written into its motion; `safeEasing(easing, overshoot)` clamps a bezier's y values, a spring's bounce and a physics spring's damping to it, in the runtime (props), `fitConfig` (URL and panel) and the sampler. The build and the frame e2e check every icon under worst-case easings.
 
-**URL** (`lib/url-state`). `configToSearchParams(config, tuning)` writes `trigger`, `loop` (`0`, `1` or `infinite`), `speed`, `intensity`, `size`, `stroke` and `color` (hex without `#`, or `currentColor`), each left out at the icon's default, so an untuned icon has an empty query. `configFromSearchParams(params, tuning)` never throws: unknown params are ignored and bad values fall back to the default, through `fitConfig`. `editorHref(name, query)` builds every editor link. Example: `/icons/bell?trigger=mount&loop=infinite&speed=1.5`.
+**`lib/config`.** `BASE_CONFIG` (`Omit<IconConfig, "duration">`) is every icon's default (hover, loop off, authored easing, delay 0, repeat delay 0.6, intensity 1, size 24, stroke 1.5, absolute stroke off, `currentColor`); `tuningFor` adds the icon's own `duration`, and an icon's motion file may override any field. `RANGES` holds the fixed ranges above. `tuningFor(icon)` returns `IconTuning`: `{ defaults, ranges, dials, overshoot, easing }` — its defaults, its ranges (duration from its cycle, intensity from its motion), its dials (`repeatDelay` follows `loop`), its measured overshoot and the easing ranges it allows (`easingRanges(overshoot)`). `clampToRange` clamps and snaps a value the way DialKit's sliders do. `fitConfig(candidate, tuning)` turns candidate values from anywhere into a config the icon can show: invalid values fall back to the default, numbers are clamped and snapped, dials the icon doesn't show (Intensity, Loop, Repeat delay) stay at its defaults, a count is clamped (`fitLoop`) and an easing is clamped to the icon's overshoot (`fitEasing`). The panel and the URL parser both use it.
+
+**URL** (`lib/url-state`). `configToSearchParams(config, tuning)` writes `trigger`, `loop` (`0`, `1`, `infinite` or a count), `duration` (seconds), `ease` (`0.4,0,0.2,1`, `spring:0.3` or `physics:300,20,1`, commas and colons raw; left out when authored), `delay`, `repeatDelay`, `intensity`, `size`, `stroke`, `absolute=1` and `color` (hex without `#`, or `currentColor`), each left out at the icon's default, so an untuned icon has an empty query. `configFromSearchParams(params, tuning)` never throws: unknown params (the old `speed` among them) are ignored, bad values fall back to the default and out-of-range ones clamp, through `fitConfig`. `encodeEasing` and `parseEasing` handle `ease`. `editorHref(name, query)` builds every editor link. Example: `/icons/bell?trigger=mount&loop=infinite&duration=0.6`.
 
 ---
 
@@ -950,8 +957,8 @@ flowchart LR
 
 ### The component contract (exported and live)
 
-- **Props** (`IconProps`): every config field (`trigger`, `loop`, `speed`, `intensity`, `size`, `strokeWidth`, `color`) overrides the tuned `<Name>Config` value; `ignoreReducedMotion` opts out of reduced motion; any other SVG or Motion prop goes to the `<svg>`.
-- **Ref** (`IconHandle`): `play()` plays the motion (and keeps repeating it when Loop is On or Infinite); `stop()` lets the current cycle finish, then rests (a spin brakes to rest) and ends an infinite loop too; `reset()` puts the icon back on its static frame at once.
+- **Props** (`IconProps`): every config field (`trigger`, `loop`, `duration`, `easing`, `delay`, `repeatDelay`, `intensity`, `size`, `strokeWidth`, `absoluteStrokeWidth`, `color`) overrides the tuned `<Name>Config` value; `ignoreReducedMotion` opts out of reduced motion; any other SVG or Motion prop goes to the `<svg>`.
+- **Ref** (`IconHandle`): `play()` plays the motion (and keeps repeating it when Loop is On or Infinite, or until a count is played); `stop()` lets the current cycle finish, then rests (a spin brakes to rest) and ends an infinite loop too; `reset()` puts the icon back on its static frame at once.
 - **SVG:** `viewBox="0 0 24 24"`, `fill="none"`, round caps and joins, `overflow="visible"`.
 
 ### Parts, pivots and tracks
@@ -961,13 +968,14 @@ flowchart LR
 - **Keyframe tracks** animate `rotate`, `x`, `y`, `scale`, `scaleX` and `scaleY`. Each starts and ends at rest (`REST`: 0, or 1 for scales), so a finished run leaves every part exactly on the static frame. `fixed` lists keys intensity leaves as designed (a flame riding along with its rocket).
 - **Turns** (`turn`, in whole turns) are never scaled by intensity. A turn ends on a whole turn or a multiple of `1/symmetry` (settings: `symmetry: 4`, `turn: [0, 1/4]`), and the part is put back at 0° in the same frame.
 - **Draw tracks** (`draw: true`) draw a part's strokes on, `stagger` seconds apart, from the start or the end. The runtime draws strokes itself (`drawStroke`, `trace`) rather than through `pathLength`, so nothing appears early and a finished draw leaves the static markup. `retract` first takes the full stroke back from its tip (the draw rewound), so a draw starts on the static frame (check uses it).
-- **Speed** divides every duration and delay, clamped to 0.5–2. **Intensity** scales each keyframe's distance from rest, clamped to the icon's range; it never changes order or timing.
+- **Duration** sets the pace: every track duration and delay is scaled by `designed / duration`, clamped to 0.5–2 (`PACE`). `delay` and `repeatDelay` are seconds as set, not scaled. **Easing** replaces each leg's ease when custom (see §8). **Intensity** scales each keyframe's distance from rest, clamped to the icon's range; it never changes order or timing.
 
 ### Playback and loops
 
 - **A new start never snaps.** While a cycle is under way, a new `play()` lets it play on rather than cutting it off; a new config takes effect from the next cycle.
-- **Loop On** rests on the static frame for `REST_BEAT` (0.6 s ÷ speed) between cycles. **Infinite** has no rest.
-- A motion that only turns its parts spins on instead when looping: linear at its average speed, one whole turn per repeat, no seam. When its loop ends it **brakes**: it slows evenly (`BRAKE_EASE`, at least `BRAKE_MIN` 0.25 s) to the next angle at which it looks as it does at rest.
+- **Delay** holds the static frame before the first cycle of a play, not between loop cycles.
+- **Every loop** (On, Infinite, a count) rests on the static frame for `repeatDelay` seconds between cycles. A count ends once its cycles are played.
+- A motion that only turns its parts spins on instead when Loop is On or Infinite (a count plays whole cycles), ignoring a custom easing: linear at its average speed, one whole turn per repeat, no seam. When its loop ends it **brakes**: it slows evenly (`BRAKE_EASE`, at least `BRAKE_MIN` 0.25 s) to the next angle at which it looks as it does at rest.
 - Draw tracks undraw (backwards) before drawing again, so the icon never wipes to empty; a retracting draw rewinds itself.
 
 ### Triggers
@@ -1218,11 +1226,13 @@ Run `npm run engine:runtime` and `npm run icons:build` yourself before calling `
 | **Icon source** | An icon's three files in `icons/`: art, metadata, motion |
 | **Part** | A moving group of the art (`<g data-part>`), turned and scaled about its pivot |
 | **Motion** | An icon's one authored animation (`IconMotion`): parts, pivots, steps of tracks, intensity range, `seamless` |
-| **Dials** | What an icon lets you tune beyond trigger, speed, size, stroke and colour: Intensity and Loop |
+| **Dials** | What an icon lets you tune beyond trigger, timing (duration, easing, delay), size, stroke and colour: Intensity, and Loop with its Repeat delay |
 | **Seamless** | A motion whose cycle ends on the pose it starts from, so Loop repeats it with no seam |
 | **Static frame** | The icon's exact static art, which every motion must start from and end on |
 | **Trigger** | What starts the motion: hover, click, in-view, mount or manual |
-| **Loop** | Off, On (repeats while triggered, with a rest beat) or Infinite (no rest, runs until stopped) |
+| **Duration** | Seconds per cycle; defaults to the icon's own cycle, tunable from half to twice it |
+| **Easing** | Authored (the icon's own per-leg eases) or a custom curve, time spring or physics spring applied to every leg, clamped to the icon's measured **overshoot** |
+| **Loop** | Off, On (repeats while triggered), Infinite (runs until stopped) or a Count of 2–10 cycles; every loop rests `repeatDelay` between cycles |
 | **Stage** | The `.stage` ground a live icon sits on (light, dark, checker or dots) |
 | **Hairline** | A 1 px `--line` rule; the site's main structural device |
 | **Accent voice** | Instrument Serif italic, at most one phrase per display heading |

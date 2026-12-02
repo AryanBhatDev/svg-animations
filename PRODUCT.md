@@ -12,7 +12,7 @@ React and Next.js developers who build with shadcn/ui. They are mid-build on a p
 
 ## Product Purpose
 
-Quiver is a set of original animated icons, each handed over as one self-contained React file (`<Name>Icon`, for example `BellIcon`) whose only dependencies are `react` and `motion/react`. Every icon has one hand-designed motion that says what the icon means; developers tune its trigger (hover, click, in view, mount, manual), duration, easing (its own authored eases, a typed cubic-bezier with a visible curve, or a spring), delay, intensity, Loop (Off, On, Infinite or a count) and repeat delay, size, stroke width (relative or absolute) and colour with live dials, and each icon shows only the dials its motion supports. Success is a developer going from "I need an animated bell" to a working component in their codebase in under a minute.
+Quiver is a set of original animated icons, each handed over as one self-contained React file (`<Name>Icon`, for example `BellIcon`) whose only dependencies are `react` and `motion/react`. Every icon has one hand-designed motion that says what the icon means; developers tune its trigger (hover, click, in view, mount, manual), duration, easing (its own authored eases, a typed cubic-bezier with a visible curve, a time spring or a physics spring, its overshoot kept inside the icon), delay, intensity, Loop (Off, On, Infinite or a count) and repeat delay, size, stroke width (relative or absolute) and colour with live dials, and each icon shows only the dials its motion supports. Success is a developer going from "I need an animated bell" to a working component in their codebase in under a minute.
 
 ## Positioning
 
@@ -21,7 +21,7 @@ Every icon gets one motion that means something, designed for each icon (gears t
 ## Operating Context
 
 - Discovery: `/icons` search and categories; the landing page's live demos.
-- Tuning: `/icons/<name>` editor with playground, zoom, backgrounds, DialKit panel.
+- Tuning: `/icons/<name>` editor with a persistent icon sidebar, playground, zoom, backgrounds, DialKit panel.
 - Delivery: `npx shadcn@latest add @quiver-svg/<name>` or a tuned registry URL; or copy the file (TS/JS) and `npm i motion`.
 - Reference: `/docs` documents the icons and their motion, shadcn install, copying the file, props, the config object, triggers, Loop, ref control (`play`, `stop`, `reset`), reduced motion, the dials and configuration links; examples are generated from the real Engine and type-checked.
 - Package-manager choice (npm/pnpm/yarn/bun) is remembered across the site.

@@ -17,7 +17,7 @@ owner's taste check in the editor.
 **Enter:** the icon at rest (its static art).
 **Exit:** the exact static frame, every time: transforms back at rest, dash patterns removed.
 **Origin:** each part moves about a pivot that is physically true: a bell from its crown, a flame from its base, a hand from its wrist, a ball on the floor. Never the box's centre by default.
-**Easing · Duration:** 400–900 ms per hover play at speed 1. Swings use a pendulum's sine in-out; impulses a steep ease-out (`0.16, 1, 0.3, 1`); falls an ease-in into the impact; settles an ease-out. No linear except where speed is truly constant. **assumed**
+**Easing · Duration:** 400–900 ms per hover play at the icon's designed duration (its default). Swings use a pendulum's sine in-out; impulses a steep ease-out (`0.16, 1, 0.3, 1`); falls an ease-in into the impact; settles an ease-out. No linear except where speed is truly constant. **assumed**
 **Interrupt:** a play under way plays on to its end: a re-hover, a click or a new `play()` never restarts it, so no part ever jumps to rest in one frame. Hovering out does nothing. A change of trigger or config lets the current play or cycle finish; a spin that should stop brakes to its next resting pose (the next step of its symmetry) and stops there.
 **Reduced motion:** the icon stays static (it is already its final frame). The motion only ever decorates meaning the static icon already shows, so nothing is lost.
 **Stack:** the Engine's runtime (Motion `animate()` on the art's part groups); the same source for the live preview, copied code and the registry.
@@ -34,9 +34,8 @@ owner's taste check in the editor.
    a press. Volume reads as kept: wider when shorter.
 3. **Anticipation and follow-through** for anything that goes somewhere: draw
    back, go, overshoot a little, settle.
-4. **Short.** 400–900 ms at speed 1 (tested). Loops are seamless: they rest
-   on the static frame between cycles (the Engine's rest beat, 0.6 s at
-   speed 1); a motion that only turns spins on at an even speed with
+4. **Short.** 400–900 ms at the designed duration (tested). Loops are seamless: they rest
+   on the static frame between cycles (`repeatDelay`, 0.6 s by default); a motion that only turns spins on at an even speed with
    no rest (a symmetry step too: a gear stepping one tooth spins on, one
    tooth per cycle's length); a draw starts and ends on the full mark (a
    short `retract` rewinds it from its tip, then it is written again), never

@@ -367,7 +367,7 @@ describe("Engine: restarts and loops", () => {
     expect(firstStop).toBeGreaterThan(0);
     const again = readings.findIndex((r, i) => i > firstStop && r.v !== 0 && readings[i - 1].v === 0);
     expect(again).toBeGreaterThan(firstStop);
-    // The rest beat: 0.6 s at speed 1, held on the static frame.
+    // The repeat delay: 0.6 s by default, held on the static frame.
     expect(readings[again].t - readings[firstStop].t).toBeGreaterThan(450);
     expect(readings.slice(firstStop, again).every((r) => r.v === 0)).toBe(true);
   });
