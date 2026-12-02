@@ -37,7 +37,7 @@ test("the docs cover the icons, the dials, Loop and configuration links", async 
   await expect(icons.locator("dt", { hasText: /^settings$/ })).toBeVisible();
 
   const dials = page.locator("#dials");
-  for (const dial of ["Trigger", "Speed", "Intensity", "Loop", "Size", "Stroke width", "Colour", "Replay", "Reset"]) {
+  for (const dial of ["Trigger", "Duration", "Intensity", "Loop", "Size", "Stroke width", "Colour", "Replay", "Reset"]) {
     await expect(dials.locator("dt", { hasText: new RegExp(`^${dial}$`) })).toBeVisible();
   }
 
@@ -51,10 +51,10 @@ test("the docs cover the icons, the dials, Loop and configuration links", async 
 test("the docs' example configuration link opens the editor tuned", async ({ page }) => {
   await page.goto("/docs");
   const link = page.locator("#urls").getByRole("link", { name: /\/icons\/bell\?/ });
-  await expect(link).toHaveAttribute("href", "/icons/bell?trigger=mount&loop=infinite&speed=1.5");
+  await expect(link).toHaveAttribute("href", "/icons/bell?trigger=mount&loop=infinite&duration=0.6");
   await link.click();
-  await expect(page).toHaveURL(/\/icons\/bell\?trigger=mount&loop=infinite&speed=1\.5$/);
+  await expect(page).toHaveURL(/\/icons\/bell\?trigger=mount&loop=infinite&duration=0\.6$/);
   const controls = page.getByRole("complementary", { name: "Controls" });
   await expect(controls).toContainText("Infinite");
-  await expect(controls).toContainText("1.50");
+  await expect(controls).toContainText("0.60");
 });

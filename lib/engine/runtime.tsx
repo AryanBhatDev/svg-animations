@@ -34,30 +34,52 @@ export type Trigger = "hover" | "click" | "in-view" | "mount" | "manual";
 /**
  * How the icon repeats. `false` plays once. `true` repeats while triggered
  * (while hovered, until clicked again or stop(), forever on mount and in
- * view), resting a beat on the static frame between cycles. `"infinite"`
- * plays cycle after cycle with no rest and keeps going once the trigger ends,
- * until stop(), reset() or another click; it waits while the tab is hidden or
- * the icon is offscreen.
+ * view). `"infinite"` keeps going once the trigger ends, until stop(),
+ * reset() or another click; it waits while the tab is hidden or the icon is
+ * offscreen. A number (2 to 10) plays that many cycles in all, however short
+ * the trigger. Between cycles the icon rests `repeatDelay` seconds on its
+ * static frame.
  */
-export type Loop = boolean | "infinite";
+export type Loop = boolean | "infinite" | number;
+
+/** A cubic-bezier easing: `[x1, y1, x2, y2]`. */
+export type CubicBezier = [number, number, number, number];
+
+/**
+ * How each leg of the motion (one keyframe to the next) eases. `"authored"`
+ * keeps the icon's own hand-tuned easing per leg. A cubic-bezier, a spring
+ * (`bounce`, 0 to 1, timed to each leg) or a physical spring (`stiffness`,
+ * `damping`, `mass`) eases every leg alike; the keyframes and when each is
+ * reached stay as designed. Overshoot is held to what keeps the icon inside
+ * its 24×24 box.
+ */
+export type Easing =
+  | "authored"
+  | CubicBezier
+  | { type: "spring"; bounce: number }
+  | { type: "physics"; stiffness: number; damping: number; mass: number };
 
 /** Everything you can tune about an icon. */
 export type IconConfig = {
   trigger: Trigger;
-  /** Off (false), On (true, repeats while triggered) or Infinite ("infinite", never stops on its own). */
+  /** Off (false), On (true, repeats while triggered), Infinite ("infinite", never stops on its own) or a cycle count. */
   loop: Loop;
-  /** 1 plays as designed; 2 twice as fast (0.5 to 2). */
-  speed: number;
+  /** Seconds per cycle (within half to twice the icon's own). */
+  duration: number;
+  easing: Easing;
+  /** Seconds before the first cycle plays. */
+  delay: number;
+  /** Seconds a loop rests on the static frame between cycles. */
+  repeatDelay: number;
   /** 1 moves as designed; 0.5 half as far (within the icon's own safe range). */
   intensity: number;
   size: number;
   strokeWidth: number;
+  /** Keeps the stroke `strokeWidth` pixels wide at any size (like Lucide's absoluteStrokeWidth). */
+  absoluteStrokeWidth: boolean;
   /** "currentColor" or any CSS colour. */
   color: string;
 };
-
-/** A cubic-bezier easing: `[x1, y1, x2, y2]`. */
-export type CubicBezier = [number, number, number, number];
 
 /** A part of the icon (a `<g data-part>` group in its art) and the point it moves about. */
 export type MotionPart = {
@@ -74,9 +96,9 @@ export type MotionPart = {
 type TrackTiming = {
   /** Which part moves. */
   part: string;
-  /** Seconds, at speed 1. */
+  /** Seconds, as designed (Duration scales every time alike). */
   duration: number;
-  /** Seconds after its step starts, at speed 1. */
+  /** Seconds after its step starts, as designed. */
   delay?: number;
   /** One easing for every leg between keyframes, or one per leg. */
   ease?: CubicBezier | CubicBezier[];
@@ -132,6 +154,12 @@ export type IconMotion = {
   intensity?: { min: number; max: number };
   /** Whether a cycle ends on the pose it starts from, so Loop repeats it with no seam. Without it, the icon never loops. */
   seamless: boolean;
+  /**
+   * How far a custom easing may carry each leg past its keyframes, as a share
+   * of the leg, and keep the icon inside its 24×24 box at its highest
+   * intensity. Measured from the art, never written by hand. Left out: none.
+   */
+  overshoot?: number;
 };
 
 export type IconHandle = {
@@ -154,8 +182,18 @@ export type IconProps = Omit<SVGMotionProps<SVGSVGElement>, "ref" | "color"> &
     ignoreReducedMotion?: boolean;
   };
 
-/** How far speed may be tuned. */
-const SPEED = { min: 0.5, max: 2 };
+/** How far the duration may stray: from twice as fast as designed (2) to half as fast (0.5). */
+const PACE = { min: 0.5, max: 2 };
+/** How many cycles a counted loop may play. */
+const LOOP_COUNT = { min: 2, max: 10 };
+/** How far a physical spring may be tuned. */
+const PHYSICS = {
+  stiffness: { min: 1, max: 1000 },
+  damping: { min: 1, max: 100 },
+  mass: { min: 0.1, max: 10 },
+};
+/** How close to its target a spring counts as settled, as a share of the leg. */
+const SETTLED = 0.0005;
 /** A draw's easing when its track names none: quick, then settling. */
 const DRAW_EASE: CubicBezier = [0.22, 1, 0.36, 1];
 /** A retract's easing when its track names none: gathering speed back to the start. */
@@ -164,12 +202,6 @@ const RETRACT_EASE: CubicBezier = [0.55, 0, 1, 0.45];
 const SWING_EASE: CubicBezier = [0.37, 0, 0.63, 1];
 /** Every transform's value at rest: the static frame. */
 const REST = { rotate: 0, x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1 };
-/**
- * Seconds a loop rests on the static frame between cycles, at speed 1. Its
- * cycles start and end on that frame, so the rest is a hold, never a jump.
- * A spin has no rest: it turns on at an even speed.
- */
-const REST_BEAT = 0.6;
 /**
  * How a spin brakes when its loop ends: its speed falls evenly to a stop (a
  * quadratic ease-out, which starts at twice its average speed, so the brake
@@ -186,6 +218,103 @@ const PIECE = "data-stroke-piece";
 const SHAPES = `path:not([${PIECE}]), circle, ellipse, line, polygon, polyline, rect:not([data-pivot])`;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+/** An easing: a cubic-bezier, or a function from progress in time (0 to 1) to progress along the leg. */
+export type Ease = CubicBezier | ((progress: number) => number);
+
+/** How long a track keeps its step busy, in seconds as designed (a draw staggers its shapes). */
+function trackSeconds(track: MotionTrack, shapeCount: number) {
+  const drawing = track.draw ? (track.retract?.duration ?? 0) + Math.max(0, shapeCount - 1) * (track.stagger ?? 0) : 0;
+  return (track.delay ?? 0) + track.duration + drawing;
+}
+
+/** One cycle's length in seconds as designed: its steps, one after another. `shapeCount` counts a part's shapes. */
+function cycleSeconds(motion: IconMotion, shapeCount: (part: string) => number) {
+  return motion.steps.reduce(
+    (total, step) => total + Math.max(0, ...step.map((track) => trackSeconds(track, shapeCount(track.part)))),
+    0,
+  );
+}
+
+/** The least damping ratio at which a spring from rest overshoots by no more than `overshoot` (a share of the leg). */
+function leastDampingRatio(overshoot: number) {
+  if (!(overshoot > 0)) return 1;
+  const log = Math.log(Math.min(overshoot, 1));
+  return -log / Math.sqrt(Math.PI ** 2 + log ** 2);
+}
+
+const finite = (value: unknown, fallback: number) =>
+  typeof value === "number" && Number.isFinite(value) ? value : fallback;
+
+/**
+ * An easing the icon can play from any value: anything unreadable is
+ * "authored", and a curve or spring is held to `overshoot` (the icon's own,
+ * a share of each leg). A curve's x stays within 0 to 1 and its y within
+ * -overshoot to 1 + overshoot, so the curve does too. A spring's bounce, or a
+ * physical spring's damping (then its stiffness), is held where its overshoot
+ * stays within that, with a little to spare.
+ */
+function safeEasing(easing: unknown, overshoot = 0): Easing {
+  const room = Math.max(0, finite(overshoot, 0));
+  if (Array.isArray(easing)) {
+    if (easing.length !== 4 || !easing.every((n) => typeof n === "number" && Number.isFinite(n))) return "authored";
+    const [x1, y1, x2, y2] = easing as CubicBezier;
+    return [clamp(x1, 0, 1), clamp(y1, -room, 1 + room), clamp(x2, 0, 1), clamp(y2, -room, 1 + room)];
+  }
+  if (!easing || typeof easing !== "object") return "authored";
+  const asked = easing as Record<string, unknown>;
+  const least = leastDampingRatio(room * 0.98);
+  if (asked.type === "spring") return { type: "spring", bounce: clamp(finite(asked.bounce, 0), 0, 1 - least) };
+  if (asked.type !== "physics") return "authored";
+  const mass = clamp(finite(asked.mass, 1), PHYSICS.mass.min, PHYSICS.mass.max);
+  let stiffness = clamp(finite(asked.stiffness, 100), PHYSICS.stiffness.min, PHYSICS.stiffness.max);
+  let damping = clamp(finite(asked.damping, 10), PHYSICS.damping.min, PHYSICS.damping.max);
+  const enough = 2 * least * Math.sqrt(stiffness * mass);
+  if (damping < enough) damping = Math.min(PHYSICS.damping.max, enough);
+  if (damping < enough) stiffness = damping ** 2 / (4 * least ** 2 * mass);
+  return { type: "physics", stiffness, damping, mass };
+}
+
+/**
+ * A spring as the easing of a leg lasting `seconds`, from rest to rest: a
+ * spring (bounce) is timed to the leg, like Motion's visualDuration; a
+ * physical spring runs at its own pace and holds once settled, or is
+ * quickened to settle within the leg. Either ends exactly on 1.
+ */
+function springEase(spring: Extract<Easing, { type: string }>, seconds: number): (progress: number) => number {
+  let omega: number;
+  let zeta: number;
+  if (spring.type === "spring") {
+    zeta = clamp(1 - spring.bounce, 0.05, 1);
+    omega = (2 * Math.PI) / (1.2 * Math.max(seconds, 0.001));
+  } else {
+    omega = Math.sqrt(spring.stiffness / spring.mass);
+    zeta = spring.damping / (2 * Math.sqrt(spring.stiffness * spring.mass));
+  }
+  // Critically damped, solved as barely overdamped (the same curve to the eye).
+  if (Math.abs(zeta - 1) < 1e-3) zeta = 1.001;
+  let at: (t: number) => number;
+  let settle: number;
+  if (zeta < 1) {
+    const damped = omega * Math.sqrt(1 - zeta ** 2);
+    at = (t) => 1 - Math.exp(-zeta * omega * t) * (Math.cos(damped * t) + ((zeta * omega) / damped) * Math.sin(damped * t));
+    settle = Math.log(1 / (SETTLED * Math.sqrt(1 - zeta ** 2))) / (zeta * omega);
+  } else {
+    const root = omega * Math.sqrt(zeta ** 2 - 1);
+    const slow = zeta * omega - root;
+    const fast = zeta * omega + root;
+    at = (t) => 1 - (fast * Math.exp(-slow * t) - slow * Math.exp(-fast * t)) / (fast - slow);
+    settle = Math.log(fast / ((fast - slow) * SETTLED)) / slow;
+  }
+  const span = Math.max(seconds, settle);
+  const end = at(span);
+  return (progress) => (progress <= 0 ? 0 : progress >= 1 ? 1 : at(progress * span) + (1 - end) * progress);
+}
+
+/** A custom easing for a leg lasting `seconds`: a curve as it is, a spring timed to the leg. */
+function customEase(easing: Exclude<Easing, "authored">, seconds: number): Ease {
+  return Array.isArray(easing) ? easing : springEase(easing, seconds);
+}
 
 /**
  * One moving part of the icon's art. Motion turns and scales an SVG group
@@ -351,13 +480,15 @@ function trace({ pen, done, subpaths, lengths }: Stroke, progress: number, fromE
 }
 
 /** An easing played backwards in time. */
-function reverseEase([x1, y1, x2, y2]: CubicBezier): CubicBezier {
+function reverseEase(ease: Ease): Ease {
+  if (typeof ease === "function") return (progress) => 1 - ease(1 - progress);
+  const [x1, y1, x2, y2] = ease;
   return [1 - x2, 1 - y2, 1 - x1, 1 - y1];
 }
 
-/** A cubic-bezier as Motion's easing function. */
-function bezier(ease: CubicBezier) {
-  return cubicBezier(ease[0], ease[1], ease[2], ease[3]);
+/** An easing as Motion's easing function. */
+function easeFunction(ease: Ease) {
+  return typeof ease === "function" ? ease : cubicBezier(ease[0], ease[1], ease[2], ease[3]);
 }
 
 /**
@@ -368,7 +499,7 @@ function bezier(ease: CubicBezier) {
 function drawStroke(
   animate: Animate,
   shape: SVGElement,
-  { duration, ease }: { duration: number; ease: CubicBezier },
+  { duration, ease }: { duration: number; ease: Ease },
   delay: number,
   { off = false, fromEnd = false }: { off?: boolean; fromEnd?: boolean } = {},
 ): AnimationPlaybackControls[] {
@@ -380,7 +511,7 @@ function drawStroke(
     animate(from, to, {
       type: "tween",
       duration,
-      ease: bezier(off ? reverseEase(ease) : ease),
+      ease: easeFunction(off ? reverseEase(ease) : ease),
       delay,
       onUpdate: show,
       onComplete: () => show(to),
@@ -442,10 +573,14 @@ export function useIcon(
   const {
     trigger = defaults.trigger,
     loop = defaults.loop,
-    speed = defaults.speed,
+    duration = defaults.duration,
+    easing = defaults.easing,
+    delay = defaults.delay,
+    repeatDelay = defaults.repeatDelay,
     intensity = defaults.intensity,
     size = defaults.size,
     strokeWidth = defaults.strokeWidth,
+    absoluteStrokeWidth = defaults.absoluteStrokeWidth,
     color = defaults.color,
     ignoreReducedMotion = false,
     onHoverStart,
@@ -456,12 +591,20 @@ export function useIcon(
 
   const reducedMotion = usePrefersReducedMotion() && !ignoreReducedMotion;
   // Props can hold anything: keep them to what the icon supports.
-  const loops = !!loop && iconMotion.seamless;
-  // An infinite loop: no rest beat, and the trigger ending doesn't stop it.
+  // A counted loop plays its cycles in all (one cycle is no loop).
+  const count = typeof loop === "number" ? Math.round(clamp(finite(loop, 1), 1, LOOP_COUNT.max)) : undefined;
+  const loops = (count === undefined ? !!loop : count > 1) && iconMotion.seamless;
+  // An infinite loop: the trigger ending doesn't stop it, nor a counted one before its count.
   const forever = loops && loop === "infinite";
-  const pace = clamp(speed, SPEED.min, SPEED.max);
+  const persists = forever || (loops && count !== undefined);
+  const ease = safeEasing(easing, iconMotion.overshoot);
+  const startDelay = Math.max(0, finite(delay, 0));
+  const restSeconds = Math.max(0, finite(repeatDelay, 0));
   const range = iconMotion.intensity ?? { min: 1, max: 1 };
   const amount = clamp(intensity, range.min, range.max);
+  // Lucide's absoluteStrokeWidth: the stroke stays `strokeWidth` pixels wide at any size.
+  const stroke =
+    absoluteStrokeWidth && Number(size) > 0 ? (Number(strokeWidth) * 24) / Number(size) : strokeWidth;
 
   const [scope, animate] = useAnimate<SVGSVGElement>();
   // (Built empty with `new Array()` so plain JavaScript types it as a list of anything, not of nothing.)
@@ -478,6 +621,8 @@ export function useIcon(
   const spinning = useRef(new Map<Element, Spin>());
   // Whether a cycle is under way: a new start lets it play on rather than cutting it off.
   const playing = useRef(false);
+  // The cycles a counted loop has still to play.
+  const cyclesLeft = useRef(0);
 
   const halt = useCallback(() => {
     run.current += 1;
@@ -514,9 +659,14 @@ export function useIcon(
       const svg = mounted(scope);
       if (!svg) return;
       const current = () => run.current === thisRun;
-      const time = (seconds = 0) => seconds / pace;
       const groupOf = (part: string) => svg.querySelector(`[data-part="${part}"]`);
       const shapesOf = (part: string) => Array.from(groupOf(part)?.querySelectorAll<SVGElement>(SHAPES) ?? []);
+      // Duration sets the pace: every time in the motion is scaled alike.
+      const designed = cycleSeconds(iconMotion, (part) => shapesOf(part).length);
+      const pace = finite(duration, 0) > 0 && designed > 0 ? clamp(designed / duration, PACE.min, PACE.max) : 1;
+      const time = (seconds = 0) => seconds / pace;
+      // A fresh play of a counted loop starts its count.
+      if (!resume && count !== undefined) cyclesLeft.current = count - 1;
       let animated = false;
 
       const play = (controls: AnimationPlaybackControls[]) => {
@@ -528,7 +678,8 @@ export function useIcon(
       };
 
       // A motion that only turns its parts, looping, turns on and on at an even speed.
-      const spin = repeats && iconMotion.steps.length === 1 && iconMotion.steps[0].every(spinsOnly);
+      // (A counted loop plays whole cycles instead.)
+      const spin = repeats && count === undefined && iconMotion.steps.length === 1 && iconMotion.steps[0].every(spinsOnly);
 
       // Start from the static frame, wherever an earlier run was left (a spin is picked up where it is turned).
       svg.querySelectorAll(SHAPES).forEach(settle);
@@ -546,7 +697,7 @@ export function useIcon(
             let to = way > 0 ? Math.ceil(from / step) * step : Math.floor(from / step) * step;
             while (Math.abs(to - from) < (Math.abs(turning) * BRAKE_MIN) / 2) to += way * step;
             const duration = (2 * Math.abs(to - from)) / Math.abs(turning);
-            return play([animate(group, { rotate: [from, to] }, { type: "tween", duration, ease: bezier(BRAKE_EASE) })]).then(
+            return play([animate(group, { rotate: [from, to] }, { type: "tween", duration, ease: easeFunction(BRAKE_EASE) })]).then(
               () => {
                 if (current()) animate(group, { rotate: 0 }, { duration: 0 });
               },
@@ -562,7 +713,12 @@ export function useIcon(
       const drawTiming = (track: MotionTrack) => ({
         duration: time(track.duration),
         // A draw has one leg, so one easing.
-        ease: track.ease && !Array.isArray(track.ease[0]) ? (track.ease as CubicBezier) : DRAW_EASE,
+        ease:
+          ease !== "authored"
+            ? customEase(ease, time(track.duration))
+            : track.ease && !Array.isArray(track.ease[0])
+              ? (track.ease as CubicBezier)
+              : DRAW_EASE,
       });
       const draws = iconMotion.steps.flat().filter((track): track is DrawTrack => !!track.draw);
 
@@ -577,7 +733,8 @@ export function useIcon(
               const draw = (after: number) => play(drawStroke(animate, shape, timing, after, { fromEnd }));
               if (!retract) return draw(delay).then(() => settle(shape));
               // The retract is the draw rewound: its easing is given as it runs in time.
-              const back = { duration: time(retract.duration), ease: reverseEase(retract.ease ?? RETRACT_EASE) };
+              const backEase = ease !== "authored" ? customEase(ease, time(retract.duration)) : (retract.ease ?? RETRACT_EASE);
+              const back = { duration: time(retract.duration), ease: reverseEase(backEase) };
               return play(drawStroke(animate, shape, back, delay, { off: true, fromEnd }))
                 .then(() => (current() ? draw(0) : undefined))
                 .then(() => settle(shape));
@@ -597,11 +754,19 @@ export function useIcon(
           const scaled = track.fixed?.includes(key as "x") ? 1 : amplitude;
           keyframes[key] = values.map((value) => restValue + (value - restValue) * scaled);
         }
+        // A custom easing eases every leg alike; a spring is timed to each leg's own length.
+        const legs = Math.max(...Object.values(keyframes).map((values) => values.length)) - 1;
+        const times = track.times ?? Array.from({ length: legs + 1 }, (_, i) => i / legs);
         const transition: Transition = {
           type: "tween",
           duration: time(track.duration),
           delay: time(track.delay),
-          ease: track.ease ?? SWING_EASE,
+          ease:
+            ease === "authored"
+              ? (track.ease ?? SWING_EASE)
+              : Array.isArray(ease)
+                ? ease
+                : times.slice(1).map((at, i) => easeFunction(customEase(ease, time(track.duration) * (at - times[i])))),
           ...(track.times && { times: track.times }),
         };
         const group = groupOf(track.part);
@@ -658,9 +823,12 @@ export function useIcon(
         }
       };
 
+      const wait = (seconds: number) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
       playing.current = true;
       const cycle = async () => {
         if (spun && !spin) await brake(spun);
+        // The delay holds the static frame before a play's first cycle.
+        if (!resume && startDelay > 0) await wait(startDelay);
         // A spin whose loop has ended only brakes.
         if (current() && (repeats || !resume)) await playSteps();
       };
@@ -668,12 +836,15 @@ export function useIcon(
         if (!current()) return;
         playing.current = false;
         if (!animated) return;
-        // A short rest on the static frame (none for an infinite loop), then the next cycle if it (still) loops.
-        if (!forever) await new Promise((resolve) => setTimeout(resolve, time(REST_BEAT) * 1000));
+        // A counted loop ends once its cycles are played.
+        if (count !== undefined && cyclesLeft.current-- <= 0) wanted.current = false;
+        if (!loops || !wanted.current) return;
+        // A rest on the static frame, then the next cycle if it (still) loops.
+        if (restSeconds > 0) await wait(restSeconds);
         if (current()) latestStart.current({ resume: true });
       });
     },
-    [animate, halt, iconMotion, loops, forever, pace, amount, reducedMotion, scope],
+    [animate, halt, iconMotion, loops, count, duration, ease, startDelay, restSeconds, amount, reducedMotion, scope],
   );
 
   const playIcon = useCallback(() => {
@@ -764,7 +935,7 @@ export function useIcon(
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: color,
-    strokeWidth,
+    strokeWidth: stroke,
     strokeLinecap: "round",
     strokeLinejoin: "round",
     ...rest,
@@ -775,7 +946,7 @@ export function useIcon(
     },
     onHoverEnd: (event, info) => {
       // An infinite loop rings on once the pointer leaves.
-      if (trigger === "hover" && !forever) stopIcon();
+      if (trigger === "hover" && !persists) stopIcon();
       onHoverEnd?.(event, info);
     },
     onTap: (event, info) => {
@@ -793,4 +964,4 @@ export function useIcon(
 // #endregion
 
 /** The runtime's own limits, for the test that keeps lib/config in step with them. */
-export const ENGINE_LIMITS = { SPEED };
+export const ENGINE_LIMITS = { PACE, LOOP_COUNT, PHYSICS };

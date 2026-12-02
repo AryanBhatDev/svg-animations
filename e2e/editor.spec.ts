@@ -34,7 +34,7 @@ test("bell's editor shows one panel with only bell's dials", { tag: "@dev" }, as
   const panel = controls(page);
 
   await expect(panel.getByRole("button", { name: /^Trigger/ })).toBeVisible();
-  for (const slider of ["Speed", "Intensity", "Size", "Stroke Width"]) {
+  for (const slider of ["Duration", "Intensity", "Size", "Stroke Width"]) {
     await expect(panel.getByRole("slider", { name: slider })).toBeVisible();
   }
   await expect(panel.getByRole("slider")).toHaveCount(4);
@@ -92,7 +92,7 @@ test("tuning a dial updates the URL in place and the code, and the code copies",
 
 test("Reset to default restores bell's defaults and clears the URL", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/icons/bell?speed=1.5&loop=1&size=48&color=ff0000");
+  await page.goto("/icons/bell?duration=1.2&loop=1&size=48&color=ff0000");
   const panel = controls(page);
   const code = generated(page);
   await expect(panel.getByRole("slider", { name: "Size" })).toHaveAttribute("aria-valuenow", "48");
@@ -101,7 +101,7 @@ test("Reset to default restores bell's defaults and clears the URL", async ({ pa
 
   await expect(page).toHaveURL(/\/icons\/bell$/);
   await expect(panel.getByRole("slider", { name: "Size" })).toHaveAttribute("aria-valuenow", "24");
-  await expect(panel.getByRole("slider", { name: "Speed" })).toHaveAttribute("aria-valuenow", "1");
+  await expect(panel.getByRole("slider", { name: "Duration" })).toHaveAttribute("aria-valuenow", "0.86");
   await expect(loopDial(page)).toContainText("Off");
   await expect(code).toContainText('trigger: "hover"');
   await expect(code).toContainText("loop: false");
@@ -140,22 +140,22 @@ test("the panel's Replay rings the playground's bell", async ({ page }) => {
 });
 
 test("a shared link opens with its values in the panel, and survives a refresh", async ({ page }) => {
-  await page.goto("/icons/bell?speed=1.5&loop=1&color=ff0000");
+  await page.goto("/icons/bell?duration=1.2&loop=1&color=ff0000");
   const panel = controls(page);
   const code = generated(page);
 
   for (let i = 0; i < 2; i++) {
-    await expect(panel.getByRole("slider", { name: "Speed" })).toHaveAttribute("aria-valuenow", "1.5");
+    await expect(panel.getByRole("slider", { name: "Duration" })).toHaveAttribute("aria-valuenow", "1.2");
     await expect(loopDial(page)).toContainText("On");
     await expect(panel.getByRole("radiogroup", { name: "Use Custom Color" }).getByRole("radio", { name: "On" })).toBeChecked();
-    await expect(code).toContainText("speed: 1.5");
+    await expect(code).toContainText("duration: 1.2");
     await expect(code).toContainText("loop: true");
     await expect(code).toContainText('color: "#ff0000"');
     await expect(page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell", exact: true })).toHaveAttribute(
       "stroke",
       "#ff0000",
     );
-    await expect.poll(() => query(page)).toEqual({ speed: "1.5", loop: "1", color: "ff0000" });
+    await expect.poll(() => query(page)).toEqual({ duration: "1.2", loop: "1", color: "ff0000" });
     await page.reload();
   }
 });

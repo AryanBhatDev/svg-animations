@@ -68,7 +68,7 @@ export function Example() {
       size={32}
       color="tomato"
       strokeWidth={2}
-      speed={1.5}
+      duration={0.6}
       intensity={0.8}
       loop
       className="shrink-0"
@@ -138,10 +138,25 @@ export const propRows: PropRow[] = [
   { name: "trigger", type: "Trigger", detail: `When the motion plays. Defaults to ${Name}Config.trigger ("${defaults.trigger}").` },
   {
     name: "loop",
-    type: 'boolean | "infinite"',
-    detail: `true repeats while triggered; "infinite" never stops on its own (only stop(), reset() or another click). Defaults to ${Name}Config.loop (${JSON.stringify(defaults.loop)}).`,
+    type: 'boolean | "infinite" | number',
+    detail: `true repeats while triggered; "infinite" never stops on its own (only stop(), reset() or another click); a number plays that many cycles. Defaults to ${Name}Config.loop (${JSON.stringify(defaults.loop)}).`,
   },
-  { name: "speed", type: "number", detail: `1 plays as designed, 2 twice as fast. Defaults to ${defaults.speed}.` },
+  {
+    name: "duration",
+    type: "number",
+    detail: `Seconds per cycle, from half to twice the icon's own. Defaults to ${defaults.duration}.`,
+  },
+  {
+    name: "easing",
+    type: "Easing",
+    detail: `"authored" (the icon's own easing), a cubic-bezier [x1, y1, x2, y2], { type: "spring", bounce } or { type: "physics", stiffness, damping, mass }. Defaults to "${defaults.easing}".`,
+  },
+  { name: "delay", type: "number", detail: `Seconds before the first cycle. Defaults to ${defaults.delay}.` },
+  {
+    name: "repeatDelay",
+    type: "number",
+    detail: `Seconds a loop rests on the static frame between cycles. Defaults to ${defaults.repeatDelay}.`,
+  },
   {
     name: "intensity",
     type: "number",
@@ -153,6 +168,11 @@ export const propRows: PropRow[] = [
     name: "strokeWidth",
     type: "number | string",
     detail: `Stroke width in the 24-unit viewBox. Defaults to ${defaults.strokeWidth}.`,
+  },
+  {
+    name: "absoluteStrokeWidth",
+    type: "boolean",
+    detail: `Keeps the stroke strokeWidth pixels wide at any size. Defaults to ${defaults.absoluteStrokeWidth}.`,
   },
   {
     name: "ignoreReducedMotion",
@@ -171,8 +191,12 @@ export const propRows: PropRow[] = [
 /** What each config field holds. Typed by key, so a new field shows up here. */
 export const configFields: Record<keyof IconConfig, string> = {
   trigger: "When the motion plays. One of the triggers below.",
-  loop: 'false plays once. true repeats while triggered (while hovered, until clicked again or stop(), forever on mount and in view), with a short rest between cycles. "infinite" plays cycle after cycle with no rest and keeps going once the trigger ends, until stop(), reset() or another click.',
-  speed: "Playback speed, 0.5 to 2.",
+  loop: 'false plays once. true repeats while triggered (while hovered, until clicked again or stop(), forever on mount and in view). "infinite" keeps going once the trigger ends, until stop(), reset() or another click. A number (2 to 10) plays that many cycles. Loops rest repeatDelay seconds between cycles.',
+  duration: "Seconds per cycle, from half to twice the icon's own.",
+  easing: '"authored", or a curve or spring that eases every leg of the motion alike, its overshoot held inside the 24 × 24 box.',
+  delay: "Seconds before the first cycle.",
+  repeatDelay: "Seconds a loop rests on the static frame between cycles.",
+  absoluteStrokeWidth: "Keeps the stroke strokeWidth pixels wide at any size.",
   intensity: "How far the motion moves, within the icon's own safe range.",
   size: "Width and height in pixels.",
   strokeWidth: "Stroke width in the 24-unit viewBox.",
@@ -204,8 +228,8 @@ const list = (words: string[]) =>
 export const dialRows: { name: string; detail: string }[] = [
   { name: "Trigger", detail: "What starts the motion: Hover, Click, In view, Mount or Manual (see Triggers)." },
   {
-    name: "Speed",
-    detail: `How fast the motion plays, ${RANGES.speed.min} to ${RANGES.speed.max}. The motion keeps its shape and only changes pace.`,
+    name: "Duration",
+    detail: "Seconds per cycle, from half to twice the icon's own. The motion keeps its shape and only changes pace.",
   },
   {
     name: "Intensity",
@@ -245,13 +269,25 @@ export const loopRows: { name: string; value: string; detail: string }[] = [
 /** The configuration link's query params. */
 export const urlParamRows: { name: string; value: string; detail: string }[] = [
   { name: "trigger", value: "hover | click | in-view | mount | manual", detail: "The trigger." },
-  { name: "loop", value: "0 | 1 | infinite", detail: "Loop: Off, On or Infinite." },
-  { name: "speed", value: `${RANGES.speed.min} to ${RANGES.speed.max}`, detail: "Speed." },
+  { name: "loop", value: "0 | 1 | infinite | 2 to 10", detail: "Loop: Off, On, Infinite or a count." },
+  { name: "duration", value: "the icon's range", detail: "Seconds per cycle." },
+  {
+    name: "ease",
+    value: "x1,y1,x2,y2 | spring:bounce | physics:stiffness,damping,mass",
+    detail: "Easing; left out, the icon's own.",
+  },
+  { name: "delay", value: `${RANGES.delay.min} to ${RANGES.delay.max}`, detail: "Delay in seconds." },
+  {
+    name: "repeatDelay",
+    value: `${RANGES.repeatDelay.min} to ${RANGES.repeatDelay.max}`,
+    detail: "Repeat delay in seconds, on icons that loop.",
+  },
   { name: "intensity", value: "the icon's range", detail: "Intensity, on icons that have the dial." },
   { name: "size", value: `${RANGES.size.min} to ${RANGES.size.max}`, detail: "Size in pixels." },
   { name: "stroke", value: `${RANGES.strokeWidth.min} to ${RANGES.strokeWidth.max}`, detail: "Stroke width." },
+  { name: "absolute", value: "1", detail: "Absolute stroke width." },
   { name: "color", value: "currentColor | hex", detail: "Colour: currentColor, or a hex colour without its #." },
 ];
 
-/** The docs' example configuration: the docs icon on mount, looping forever, at 1.5× speed. */
-export const exampleConfig: IconConfig = { ...defaults, trigger: "mount", loop: "infinite", speed: 1.5 };
+/** The docs' example configuration: the docs icon on mount, looping forever, 0.6 s a cycle. */
+export const exampleConfig: IconConfig = { ...defaults, trigger: "mount", loop: "infinite", duration: 0.6 };

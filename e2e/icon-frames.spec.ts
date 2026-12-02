@@ -11,7 +11,8 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 //   the same shapes in the same places, painted the same (shown, opaque,
 //   undashed), so a draw that starts empty fails,
 // - at its highest intensity no stroke leaves the 24×24 box at any of 121
-//   frames (measured along each shape, stroke width included),
+//   frames (measured along each shape, stroke width included), under its
+//   authored easing and the worst custom ones (see EASES),
 // - a looping motion ends where it starts,
 // - the real runtime, played, comes back to rest on the static art.
 // In the production build the sheet is a 404.
@@ -81,6 +82,14 @@ function expectSameArt(actual: Extent[], expected: Extent[], what: string, toler
   });
 }
 
+/**
+ * The easings the box is checked under: the authored one, and the worst a
+ * tuner can ask for (the sheet holds each to the icon's safe overshoot, as
+ * the runtime does): the most bounce, a curve far outside 0 to 1, and the
+ * loosest physical spring.
+ */
+const EASES = ["", "spring:1", "0,-5,1,5", "physics:1000,1,0.1"];
+
 const sheet = (page: Page, icon: string, query: string) =>
   page.goto(`/dev/contact-sheet?icon=${icon}&theme=light&${query}`);
 
@@ -121,20 +130,22 @@ test.describe("icon frames", { tag: "@dev" }, () => {
       expectSameArt(lastFrame, rest, "last frame");
     });
 
-    test(`${icon}: nothing leaves the 24×24 box at the highest intensity`, async ({ page }) => {
-      await sheet(page, icon, "frames=121&intensity=max");
-      const frames = row(page, icon).locator("svg[data-frame]");
-      await expect(frames).toHaveCount(121);
-      const progress = await frames.evaluateAll((svgs) => svgs.map((svg) => svg.getAttribute("data-frame")));
-      (await measure(frames)).forEach((shapes, f) =>
-        shapes.forEach((box, s) => {
-          const where = `frame ${progress[f]}, shape ${s + 1}`;
-          expect(box.minX, where).toBeGreaterThanOrEqual(-1e-3);
-          expect(box.minY, where).toBeGreaterThanOrEqual(-1e-3);
-          expect(box.maxX, where).toBeLessThanOrEqual(24 + 1e-3);
-          expect(box.maxY, where).toBeLessThanOrEqual(24 + 1e-3);
-        }),
-      );
+    test(`${icon}: nothing leaves the 24×24 box at the highest intensity, under any easing`, async ({ page }) => {
+      for (const ease of EASES) {
+        await sheet(page, icon, `frames=121&intensity=max${ease && `&ease=${ease}`}`);
+        const frames = row(page, icon).locator("svg[data-frame]");
+        await expect(frames).toHaveCount(121);
+        const progress = await frames.evaluateAll((svgs) => svgs.map((svg) => svg.getAttribute("data-frame")));
+        (await measure(frames)).forEach((shapes, f) =>
+          shapes.forEach((box, s) => {
+            const where = `${ease || "authored"}: frame ${progress[f]}, shape ${s + 1}`;
+            expect(box.minX, where).toBeGreaterThanOrEqual(-1e-3);
+            expect(box.minY, where).toBeGreaterThanOrEqual(-1e-3);
+            expect(box.maxX, where).toBeLessThanOrEqual(24 + 1e-3);
+            expect(box.maxY, where).toBeLessThanOrEqual(24 + 1e-3);
+          }),
+        );
+      }
     });
 
     test(`${icon}: a loop ends where it starts`, async ({ page }) => {

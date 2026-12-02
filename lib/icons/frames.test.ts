@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { IconMotion } from "@/lib/engine";
 import { getIcon } from "@/lib/catalog";
-import { cycleDuration, frameAt, partTransform } from "./frames";
+import { cycleDuration, frameAt, partTransform, playbackAt } from "./frames";
 
 const bell = getIcon("bell")!;
 
@@ -92,6 +92,84 @@ describe("frameAt", () => {
     expect(frameAt({ motion, art }, 0.25).a.draw![0]).toBeCloseTo(0);
     expect(frameAt({ motion, art }, 0.625).a.draw![0]).toBeCloseTo(0.5);
     expect(frameAt({ motion, art }, 1).a.draw).toEqual([1]);
+  });
+});
+
+describe("frameAt: tuned easing and duration", () => {
+  /** One part swinging out 4 units and back, linear as authored, over 1 s. */
+  const swing = (overshoot?: number): { motion: IconMotion; art: never } => ({
+    motion: {
+      parts: { a: {} },
+      steps: [[{ part: "a", keyframes: { x: [0, 4, 0] }, duration: 1, ease: [0, 0, 1, 1] }]],
+      seamless: true,
+      ...(overshoot !== undefined && { overshoot }),
+    },
+    art: [["g", { "data-part": "a" }, [["path", { d: "M4 4h4" }]]]] as never,
+  });
+  const xs = (icon: ReturnType<typeof swing>, options: Parameters<typeof frameAt>[3], frames = 400) =>
+    Array.from({ length: frames + 1 }, (_, i) => frameAt(icon, i / frames, 1, options).a.x);
+
+  it("plays the authored easing by default", () => {
+    expect(frameAt(swing(), 0.125, 1, { easing: "authored" }).a.x).toBeCloseTo(1);
+  });
+
+  it("eases every leg alike with a custom curve, keeping the keyframes and when they're reached", () => {
+    // A curve that holds back: a quarter of the way through each leg it has hardly moved.
+    const icon = swing();
+    const options = { easing: [0.9, 0, 1, 0.1] as [number, number, number, number] };
+    expect(frameAt(icon, 0.125, 1, options).a.x).toBeLessThan(0.05);
+    expect(frameAt(icon, 0.5, 1, options).a.x).toBeCloseTo(4);
+    expect(4 - frameAt(icon, 0.625, 1, options).a.x).toBeLessThan(0.05);
+    expect(frameAt(icon, 1, 1, options).a.x).toBe(0);
+  });
+
+  it("holds a curve's overshoot to the icon's own", () => {
+    const wild = { easing: [0.3, -3, 0.7, 4] as [number, number, number, number] };
+    // No room: the curve stays between the keyframes.
+    expect(Math.max(...xs(swing(), wild))).toBeLessThanOrEqual(4 + 1e-9);
+    expect(Math.min(...xs(swing(), wild))).toBeGreaterThanOrEqual(-1e-9);
+    // A quarter of a leg of room: at most 1 unit past either keyframe.
+    expect(Math.max(...xs(swing(0.25), wild))).toBeGreaterThan(4.05);
+    expect(Math.max(...xs(swing(0.25), wild))).toBeLessThanOrEqual(5 + 1e-9);
+    expect(Math.min(...xs(swing(0.25), wild))).toBeGreaterThanOrEqual(-1 - 1e-9);
+  });
+
+  it("springs each leg, overshooting as far as the icon allows, and lands on the keyframes", () => {
+    const spring = { easing: { type: "spring" as const, bounce: 1 } };
+    expect(Math.max(...xs(swing(), spring))).toBeLessThanOrEqual(4 + 1e-9);
+    const springy = xs(swing(0.25), spring);
+    expect(Math.max(...springy)).toBeGreaterThan(4.5);
+    expect(Math.max(...springy)).toBeLessThanOrEqual(5 + 1e-9);
+    expect(frameAt(swing(0.25), 0.5, 1, spring).a.x).toBeCloseTo(4, 9);
+    expect(frameAt(swing(0.25), 1, 1, spring).a.x).toBe(0);
+  });
+
+  it("runs a physical spring at its own pace: a longer duration lets it settle sooner in the leg", () => {
+    // Critically damped, settling in about 0.3 s: quickened into a 0.25 s leg, at its own pace in a 1 s one.
+    const physics = { easing: { type: "physics" as const, stiffness: 1000, damping: 63.25, mass: 1 } };
+    const icon = { ...swing(), motion: { ...swing().motion, steps: [[{ ...swing().motion.steps[0][0], duration: 0.5 }]] } };
+    const fast = frameAt(icon, 0.3, 1, { ...physics, duration: 0.5 }).a.x;
+    const slow = frameAt(icon, 0.3, 1, { ...physics, duration: 1 }).a.x;
+    expect(slow).toBeGreaterThan(fast);
+    expect(4 - slow).toBeLessThan(0.05);
+  });
+});
+
+describe("playbackAt", () => {
+  const play = { delay: 0.5, duration: 1, repeatDelay: 0.25, cycles: 3 };
+
+  it("holds the static frame through the delay, then plays the cycle", () => {
+    expect(playbackAt(0.2, play)).toEqual({ phase: "delay", cycle: 0, progress: 0 });
+    expect(playbackAt(0.75, play)).toEqual({ phase: "cycle", cycle: 0, progress: 0.25 });
+  });
+
+  it("rests repeatDelay between cycles, and ends after the last", () => {
+    expect(playbackAt(1.6, play)).toEqual({ phase: "rest", cycle: 0, progress: 1 });
+    expect(playbackAt(2, play)).toEqual({ phase: "cycle", cycle: 1, progress: 0.25 });
+    expect(playbackAt(3.25, play)).toEqual({ phase: "cycle", cycle: 2, progress: 0.25 });
+    expect(playbackAt(4.4, play)).toEqual({ phase: "done", cycle: 2, progress: 1 });
+    expect(playbackAt(99, { duration: 1 })).toEqual({ phase: "done", cycle: 0, progress: 1 });
+    expect(playbackAt(99.5, { duration: 1, cycles: Infinity }).phase).toBe("cycle");
   });
 });
 

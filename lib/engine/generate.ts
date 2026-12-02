@@ -149,12 +149,14 @@ function source({ name, art, motion, config, language }: Required<GenerateCompon
  * Usage:
  *   <${Name} />
  *   <${Name} size={32} color="tomato" strokeWidth={2} className="..." />
- *   <${Name} trigger="mount" loop speed={1.5} intensity={0.8} />
+ *   <${Name} trigger="mount" loop duration={0.6} intensity={0.8} />
+ *   <${Name} easing={[0.4, 0, 0.2, 1]} delay={0.2} />  // or { type: "spring", bounce: 0.3 }
  *   <${Name} trigger="hover" loop="infinite" />  // keeps going until stop() or reset()
  *   <${Name} ref={ref} trigger="manual" />  // ref.current.play(), .stop(), .reset()
  *
  * ${Name}Config holds the tuned values. A prop of the same name overrides
- * each one (trigger, loop, speed, intensity, size, strokeWidth, color), and
+ * each one (trigger, loop, duration, easing, delay, repeatDelay, intensity,
+ * size, strokeWidth, absoluteStrokeWidth, color), and
  * any other SVG prop is passed to the <svg>.
  */
 "use client";

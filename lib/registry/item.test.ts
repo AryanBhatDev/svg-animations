@@ -45,8 +45,18 @@ describe("registry item", () => {
   });
 
   it("clamps a tuned link's values to the icon's ranges", async () => {
-    const content = (await registryItem("bell", new URLSearchParams("speed=9&intensity=9")))!.files[0].content!;
-    expect(content).toBe(await generate({ ...bell.defaults, speed: 2, intensity: 1.5 }));
+    const content = (await registryItem("bell", new URLSearchParams("duration=9&intensity=9")))!.files[0].content!;
+    expect(content).toBe(await generate({ ...bell.defaults, duration: 1.72, intensity: 1.5 }));
+  });
+
+  it("carries a tuned link's easing, delays and stroke into the file's config, which type-checks", async () => {
+    const query = "ease=spring:0.2&delay=0.3&repeatDelay=1&absolute=1&loop=3";
+    const content = (await registryItem("bell", new URLSearchParams(query)))!.files[0].content!;
+    expect(content).toContain('easing: {\n    type: "spring",\n    bounce: 0.2,\n  },');
+    expect(content).toMatch(/delay: 0.3,\n  repeatDelay: 1,/);
+    expect(content).toContain("absoluteStrokeWidth: true,");
+    expect(content).toContain("loop: 3,");
+    expect(typecheck(content)).toEqual([]);
   });
 
   it("does not exist for an unknown icon", async () => {

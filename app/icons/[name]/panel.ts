@@ -1,6 +1,6 @@
 // The editor's DialKit panel: maps an icon's config to DialKit controls and
 // DialKit's returned values back to the config. The panel shows only the
-// dials the icon supports: Trigger, Speed, Intensity (when the motion scales),
+// dials the icon supports: Trigger, Duration, Intensity (when the motion scales),
 // Loop (when it loops seamlessly), Size, Stroke width and Colour, with Replay
 // and Reset at the top.
 import { fitConfig, type IconConfig, type IconTuning, type Loop, type Range, type Trigger, TRIGGERS } from "@/lib/config";
@@ -74,7 +74,7 @@ export function panelConfig({ defaults, ranges, dials }: IconTuning) {
     [REPLAY]: { type: "action" as const, label: "Replay" },
     [RESET]: { type: "action" as const, label: "Reset to default" },
     trigger: { type: "select" as const, options: TRIGGER_OPTIONS, default: defaults.trigger },
-    speed: slider(defaults.speed, ranges.speed),
+    duration: slider(defaults.duration, ranges.duration),
     ...(dials.intensity && { intensity: slider(defaults.intensity, ranges.intensity) }),
     ...(dials.loop && { loop: { type: "select" as const, options: [...LOOP_OPTIONS], default: loopToPanel(defaults.loop) } }),
     size: slider(defaults.size, ranges.size),
@@ -85,7 +85,7 @@ export function panelConfig({ defaults, ranges, dials }: IconTuning) {
 
 export type PanelValues = {
   trigger?: string;
-  speed?: number;
+  duration?: number;
   intensity?: number;
   loop?: string;
   size?: number;
@@ -105,7 +105,7 @@ export function configFromPanel({ Colour, loop, ...values }: PanelValues, tuning
 export function panelValues(config: IconConfig, { dials }: IconTuning) {
   return {
     trigger: config.trigger,
-    speed: config.speed,
+    duration: config.duration,
     ...(dials.intensity && { intensity: config.intensity }),
     ...(dials.loop && { loop: loopToPanel(config.loop) }),
     size: config.size,

@@ -124,7 +124,7 @@ describe("icon source: motion", () => {
   });
 
   it("rejects defaults outside the icon config", () => {
-    const motion = { ...swing("body"), defaults: { speed: 9, mode: "normal" } };
+    const motion = { ...swing("body"), defaults: { duration: 9, mode: "normal" } };
     expect(validateMotion(motion as unknown as IconMotionFile, art).length).toBe(2);
   });
 
@@ -134,6 +134,25 @@ describe("icon source: motion", () => {
     expect(validateMotion(fixed, art).join()).toMatch(/Loop dial/);
     const bad = { ...swing("body"), defaults: { loop: "forever" } };
     expect(validateMotion(bad as unknown as IconMotionFile, art).join()).toMatch(/infinite/);
+  });
+
+  it("checks the new defaults: a counted Loop, delays, easing within the safe overshoot, absolute stroke", () => {
+    const ok = { loop: 3, delay: 0.2, repeatDelay: 1, easing: "authored", absoluteStrokeWidth: true } as const;
+    expect(validateMotion({ ...swing("body"), defaults: ok }, art)).toEqual([]);
+    const bad = { loop: 11, delay: 9, repeatDelay: -1, easing: { type: "spring", bounce: 1 }, absoluteStrokeWidth: "yes" };
+    const errors = validateMotion({ ...swing("body"), defaults: bad } as unknown as IconMotionFile, art).join("\n");
+    for (const key of ["loop", "delay", "repeatDelay", "easing", "absoluteStrokeWidth"]) expect(errors).toContain(`defaults.${key}`);
+    const once = { ...swing("body"), dials: { intensity: true, loop: false }, defaults: { repeatDelay: 1 } };
+    expect(validateMotion(once, art).join()).toMatch(/repeatDelay needs the Loop dial/);
+  });
+
+  it("measures how far a custom easing may overshoot, and reads it into the motion", () => {
+    const icon = readIcon({ name: "bell", svg: bellSvg, metadata: bellJson, motion: bellMotion });
+    expect(icon.motion.overshoot).toBeGreaterThan(0);
+    expect(icon.motion.overshoot).toBeLessThan(1);
+    // Only the measured value may be written, never a made-up one.
+    expect(validateMotion({ ...bellMotion, overshoot: icon.motion.overshoot }, icon.art)).toEqual([]);
+    expect(validateMotion({ ...bellMotion, overshoot: 1 }, icon.art).join()).toMatch(/overshoot is measured/);
   });
 
   it("rejects a part that swings out of the 24×24 box at its highest intensity", () => {

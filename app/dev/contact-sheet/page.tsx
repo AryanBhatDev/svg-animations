@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { getAllIcons, type IconEntry } from "@/lib/catalog";
 import { AnimatedIcon } from "@/lib/engine";
 import { cycleDuration, frameAt } from "@/lib/icons/frames";
+import { configFromSearchParams } from "@/lib/url-state";
 import { FrameSvg } from "./frame";
 
 // The owner's review sheet for icon art and motion: every catalog icon at
@@ -18,7 +19,11 @@ import { FrameSvg } from "./frame";
 //
 // Query (for the e2e and close looks): ?icon=<name> shows one icon,
 // ?frames=<n> samples n evenly spaced frames, ?intensity=max|<number> plays at
-// that intensity (clamped to the icon's range), ?theme=light|dark shows one.
+// that intensity (clamped to the icon's range), ?theme=light|dark shows one,
+// and ?ease=<easing> (the share link's: a curve, spring:<bounce> or
+// physics:<stiffness>,<damping>,<mass>) samples and plays with that easing,
+// held to each icon's safe overshoot as the runtime holds it (?ease=spring:1
+// is the most bounce an icon allows).
 export const metadata: Metadata = {
   title: "Contact sheet (dev)",
   robots: { index: false, follow: false },
@@ -39,6 +44,7 @@ function optionsOf(search: Search) {
     icon: first(search.icon),
     frames: frames >= 2 && frames <= 241 ? frames : 5,
     intensity: first(search.intensity) ?? "1",
+    ease: first(search.ease),
     themes: THEMES.includes(theme as Theme) ? [theme as Theme] : [...THEMES],
   };
 }
@@ -52,8 +58,21 @@ function intensityFor(icon: IconEntry, asked: string) {
 
 const percent = (progress: number) => `${Math.round(progress * 1000) / 10}%`;
 
-function IconRow({ icon, progresses, asked, theme }: { icon: IconEntry; progresses: number[]; asked: string; theme: Theme }) {
+function IconRow({
+  icon,
+  progresses,
+  asked,
+  ease,
+  theme,
+}: {
+  icon: IconEntry;
+  progresses: number[];
+  asked: string;
+  ease?: string;
+  theme: Theme;
+}) {
   const intensity = intensityFor(icon, asked);
+  const { easing } = configFromSearchParams(new URLSearchParams(ease ? { ease } : {}), icon);
   return (
     <li
       data-icon={icon.name}
@@ -74,7 +93,7 @@ function IconRow({ icon, progresses, asked, theme }: { icon: IconEntry; progress
           <AnimatedIcon
             art={icon.art}
             motion={icon.motion}
-            config={{ ...icon.defaults, trigger: "hover", loop: false, intensity }}
+            config={{ ...icon.defaults, trigger: "hover", loop: false, intensity, easing }}
             size={48}
             data-live=""
             aria-label={`${icon.name}, at rest`}
@@ -89,7 +108,7 @@ function IconRow({ icon, progresses, asked, theme }: { icon: IconEntry; progress
             <div className="grid size-20 place-items-center rounded-xl bg-surface">
               <FrameSvg
                 icon={icon}
-                frame={frameAt(icon, progress, intensity)}
+                frame={frameAt(icon, progress, intensity, { easing, duration: icon.defaults.duration })}
                 data-frame={progress}
                 data-intensity={intensity}
                 className="outline outline-1 outline-offset-0 outline-dashed outline-line-strong"
@@ -145,7 +164,14 @@ async function Sheet({ searchParams }: { searchParams: Promise<Search> }) {
             </h2>
             <ul>
               {icons.map((icon) => (
-                <IconRow key={icon.name} icon={icon} progresses={progresses} asked={options.intensity} theme={theme} />
+                <IconRow
+                  key={icon.name}
+                  icon={icon}
+                  progresses={progresses}
+                  asked={options.intensity}
+                  ease={options.ease}
+                  theme={theme}
+                />
               ))}
             </ul>
           </section>

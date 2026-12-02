@@ -29,8 +29,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0b0c0e" };
 
 /** What a landing demo needs of an icon: no metadata beyond its name and title. */
-function landingIcon({ name, title, art, motion, defaults, ranges, dials }: IconEntry): LandingIcon {
-  return { name, title, art, motion, defaults, ranges, dials };
+function landingIcon({ name, title, art, motion, defaults, ranges, dials, overshoot, easing }: IconEntry): LandingIcon {
+  return { name, title, art, motion, defaults, ranges, dials, overshoot, easing };
 }
 
 export default function Home() {
@@ -145,7 +145,7 @@ export default function Home() {
           <div className="close-body">
             <CloseInstall name={main.name} label={`Install the ${main.name} with npm`} />
             <p className="close-credit">
-              Every file takes trigger, loop, speed, intensity, size, colour and stroke width as props.{" "}
+              Every file takes trigger, loop, duration, easing, delay, intensity, size, colour and stroke width as props.{" "}
               <Link href="/docs" className="link">
                 Read the props
               </Link>

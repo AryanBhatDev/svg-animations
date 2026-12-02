@@ -10,6 +10,8 @@
 // once, quickly, and they never move outside their box.
 import { BASE_CONFIG, type IconConfig } from "@/lib/config";
 import type { ArtNode, IconMotion } from "@/lib/engine";
+import { cycleDuration, type Sampled } from "@/lib/icons/frames";
+import { safeOvershoot } from "@/lib/icons/outline";
 import { parseArt } from "@/lib/icons/source";
 import { ICON_SOURCES } from "@/lib/icons/sources.generated";
 // The runtime's own eases: quick then settling, and a pendulum's sine in-out.
@@ -60,16 +62,26 @@ export type InterfaceIconName = keyof typeof INTERFACE_ICONS;
 export type SiteIcon = { art: ArtNode[]; motion: IconMotion; config: IconConfig };
 
 /** `manual`: it plays when the toggle is switched, never on page load. */
-const config: IconConfig = { ...BASE_CONFIG, trigger: "manual" };
+const config = { ...BASE_CONFIG, trigger: "manual" } as const satisfies Omit<IconConfig, "duration">;
+
+/** An icon's config as the site plays it: at its own designed duration. */
+const playing = (icon: Sampled, overrides: Partial<IconConfig> = {}): IconConfig => ({
+  ...config,
+  duration: cycleDuration(icon),
+  ...overrides,
+});
 
 /** A library icon as the site plays it: its own art and motion, once, when the site calls play(). */
 function fromLibrary(name: string): SiteIcon {
   const source = ICON_SOURCES.find((icon) => icon.name === name);
   if (!source) throw new Error(`No library icon named ${name}`);
   // The editor's dials and defaults stay with the library; the site plays the motion.
-  const { dials, defaults, ...motion } = source.motion;
+  const { dials, defaults, ...authored } = source.motion;
   void dials;
-  return { art: parseArt(source.svg), motion, config: { ...config, ...defaults, trigger: "manual", loop: false } };
+  const art = parseArt(source.svg);
+  // As the catalog reads it (the overshoot only bounds a custom easing, which the site never sets).
+  const motion = { ...authored, overshoot: safeOvershoot(authored, art) };
+  return { art, motion, config: playing({ motion, art }, { ...defaults, trigger: "manual", loop: false }) };
 }
 
 /** A ray of the sun, from 6.5 to 9 units out, at an angle in degrees. */
@@ -96,7 +108,7 @@ export const SITE_ICONS = {
       steps: [[{ part: "rays", keyframes: { turn: [0, 1 / 8] }, duration: 0.6, ease: EASE_OUT }]],
       seamless: true,
     },
-    config,
+    config: { ...config, duration: 0.6 },
   },
   moon: {
     art: [
@@ -122,7 +134,7 @@ export const SITE_ICONS = {
       ],
       seamless: true,
     },
-    config,
+    config: { ...config, duration: 0.7 },
   },
   /** The arrow link's arrow: it travels the way it points when the link is hovered or focused. */
   "arrow-right": fromLibrary("arrow-right"),

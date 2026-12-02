@@ -14,6 +14,8 @@ export {
 export { usePrefersReducedMotion } from "./runtime";
 export type {
   CubicBezier,
+  Ease,
+  Easing,
   IconConfig,
   IconHandle,
   IconMotion,

@@ -14,7 +14,7 @@ import {
 } from "@/lib/registry";
 
 /** An icon's defaults, and the same icon tuned to play on mount. */
-const bell = BASE_CONFIG;
+const bell: IconConfig = { ...BASE_CONFIG, duration: 0.86 };
 const onMount: IconConfig = { ...bell, trigger: "mount" };
 const site = "https://quiver-svg.com";
 

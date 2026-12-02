@@ -17,10 +17,10 @@ import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 // The editor's own dials, on the icon's ranges, so "Open in editor" is lossless.
 const dial = (value: number, { min, max, step }: Range) => [value, min, max, step] as [number, number, number, number];
 
-/** The hero's dials for an icon: speed, then intensity and loop where its motion supports them. */
+/** The hero's dials for an icon: duration, then intensity and loop where its motion supports them. */
 function heroDials({ defaults, ranges, dials }: LandingIcon) {
   return {
-    speed: dial(defaults.speed, ranges.speed),
+    duration: dial(defaults.duration, ranges.duration),
     ...(dials.intensity && { intensity: dial(defaults.intensity, ranges.intensity) }),
     ...(dials.loop && { loop: !!defaults.loop }),
   };
@@ -38,16 +38,17 @@ export function HeroEditor({ icons }: { icons: readonly LandingIcon[] }) {
   // Built from the first icon: the dials stay put while picking icons.
   const [dialConfig] = useState(() => heroDials(icons[0]));
   const values = useDialKit("Motion", dialConfig, { id: "landing-hero" }) as {
-    speed: number;
+    duration: number;
     intensity?: number;
     loop?: boolean;
   };
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
   const icon = useRef<IconHandle>(null);
-  const speed = values.speed;
+  // Built on the first icon's cycle: untouched, every icon plays its own.
+  const duration = values.duration === dialConfig.duration[0] ? undefined : values.duration;
   const intensity = values.intensity ?? current.defaults.intensity;
   const loop = values.loop ?? current.defaults.loop;
-  const config = useMemo(() => heroConfig(current, { speed, intensity, loop }), [current, speed, intensity, loop]);
+  const config = useMemo(() => heroConfig(current, { duration, intensity, loop }), [current, duration, intensity, loop]);
   const label = current.title;
   const pm = usePackageManager();
   const siteUrl = useSiteUrl();
@@ -63,7 +64,7 @@ export function HeroEditor({ icons }: { icons: readonly LandingIcon[] }) {
   const first = useRef(true);
   // A dial change is a change of the dials' values (compared by value, so a
   // re-run of the effect alone never counts as the visitor asking).
-  const dials = `${speed}|${intensity}|${loop}`;
+  const dials = `${duration}|${intensity}|${loop}`;
   const lastDials = useRef(dials);
   useEffect(() => {
     const dialed = lastDials.current !== dials;

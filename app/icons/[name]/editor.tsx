@@ -44,8 +44,14 @@ function IconEditor({ icon, icons }: EditorProps) {
   const { name, art, motion, defaults } = icon;
   // The icon's tuning, kept stable for the panel, the URL state and the memos.
   const tuning = useMemo(
-    () => ({ defaults: icon.defaults, ranges: icon.ranges, dials: icon.dials }),
-    [icon.defaults, icon.ranges, icon.dials],
+    () => ({
+      defaults: icon.defaults,
+      ranges: icon.ranges,
+      dials: icon.dials,
+      overshoot: icon.overshoot,
+      easing: icon.easing,
+    }),
+    [icon.defaults, icon.ranges, icon.dials, icon.overshoot, icon.easing],
   );
   const panelId = usePanelId();
   // Bumped by Reset: a fresh panel at the icon's defaults, as on a new visit.

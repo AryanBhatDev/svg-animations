@@ -77,7 +77,7 @@ describe("bell: generated file", () => {
     const { source, imports, BellIcon } = await compileBell(BASE, "js");
     expect(typeof BellIcon).toBe("object");
     expect(new Set(imports)).toEqual(new Set(["react", "react/jsx-runtime", "motion/react"]));
-    expect(source).not.toMatch(/: IconConfig|<IconHandle|type /);
+    expect(source).not.toMatch(/: IconConfig|<IconHandle|(?<![.\w])type /);
     expect(typecheck(source, "BellIcon.jsx")).toEqual([]);
   });
 
@@ -91,8 +91,8 @@ describe("bell: generated file", () => {
   });
 
   it("writes its tuned config, and props override it", async () => {
-    const { source } = await compileBell({ ...BASE, speed: 1.5, color: "#ff0000" });
-    expect(source).toContain("speed: 1.5");
+    const { source } = await compileBell({ ...BASE, duration: 0.6, color: "#ff0000" });
+    expect(source).toContain("duration: 0.6");
     const { svg } = await renderBell({ size: 24, color: "#ff0000" }, { size: 40, strokeWidth: 2, className: "x", "aria-label": "Bell" });
     expect(svg).toHaveAttribute("width", "40");
     expect(svg).toHaveAttribute("stroke-width", "2");
@@ -133,15 +133,15 @@ describe("bell: playback", () => {
     expect(shapesOf(svg)).toEqual(artShapes);
   });
 
-  it("speed scales its timing", async () => {
-    const lastMove = async (speed: number) => {
-      const { body, play } = await renderBell({ speed });
+  it("duration sets its timing", async () => {
+    const lastMove = async (duration: number) => {
+      const { body, play } = await renderBell({ duration });
       play();
       const readings = await sample(body, 1100);
       return readings.filter((r) => r.v !== 0).at(-1)!.t;
     };
-    const normal = await lastMove(1);
-    const fast = await lastMove(2);
+    const normal = await lastMove(0.86);
+    const fast = await lastMove(0.43);
     expect(normal).toBeGreaterThan(650);
     expect(fast).toBeLessThan(normal * 0.65);
   });

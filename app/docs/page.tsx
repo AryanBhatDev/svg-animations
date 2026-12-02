@@ -225,7 +225,7 @@ export default async function DocsPage() {
             rows={urlParamRows.map((row) => ({ key: row.name, name: row.name, type: row.value, detail: row.detail }))}
           />
           <P>
-            For example, the {DOCS_ICON} playing on mount, looping forever, at 1.5× speed:{" "}
+            For example, the {DOCS_ICON} playing on mount, looping forever, 0.6 s a cycle:{" "}
             <TextLink href={exampleHref}>{exampleHref}</TextLink>
           </P>
           <Note label="Links never break">

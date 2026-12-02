@@ -6,9 +6,9 @@
 // TypeScript modules (no React, no Motion), so Node runs it as it is.
 import type { ArtNode, IconConfig, IconMotion, MotionTrack } from "@/lib/engine";
 import { REST as RUNTIME_REST } from "@/lib/engine/runtime-constants.generated";
-import { RANGES, TRIGGERS } from "@/lib/config";
+import { designedDuration, durationRange, fitEasing, isLoop, RANGES, TRIGGERS } from "@/lib/config";
 import { shapePoints } from "./geometry";
-import { overflow } from "./outline";
+import { overflow, safeOvershoot } from "./outline";
 
 /** The fixed list of categories an icon may belong to. */
 export const CATEGORIES = [
@@ -51,11 +51,11 @@ const METADATA_KEYS = Object.keys({
   featured: true,
 } satisfies Record<keyof IconMetadata, true>) as (keyof IconMetadata)[];
 
-/** Which dials an icon shows beyond Trigger, Speed, Size, Stroke width and Colour. */
+/** Which dials an icon shows beyond Trigger, Duration, Easing, Delay, Size, Stroke width and Colour. */
 export type IconDials = {
   /** Its motion scales: needs an intensity range wider than 1. */
   intensity: boolean;
-  /** It loops (Off, On or Infinite): needs a seamless motion. */
+  /** It loops (Off, On, Infinite or a count, with Repeat delay): needs a seamless motion. */
   loop: boolean;
 };
 
@@ -249,21 +249,36 @@ function dialErrors({ dials, intensity, seamless }: IconMotionFile): string[] {
   return errors;
 }
 
-function defaultErrors({ defaults = {}, dials, intensity }: IconMotionFile): string[] {
+const NUMERIC_DEFAULTS = ["duration", "delay", "repeatDelay", "intensity", "size", "strokeWidth"] as const;
+
+function defaultErrors(motion: IconMotionFile, art: ArtNode[]): string[] {
+  const { defaults = {}, dials, intensity } = motion;
   const errors: string[] = [];
-  const within = (key: "speed" | "intensity" | "size" | "strokeWidth", value: unknown) => {
-    const { min, max } = key === "intensity" ? (intensity ?? RANGES.intensity) : RANGES[key];
+  const within = (key: (typeof NUMERIC_DEFAULTS)[number], value: unknown) => {
+    const { min, max } =
+      key === "intensity"
+        ? (intensity ?? RANGES.intensity)
+        : key === "duration"
+          ? durationRange(designedDuration({ motion, art }))
+          : RANGES[key];
     if (typeof value !== "number" || value < min || value > max) errors.push(`defaults.${key} must be ${min} to ${max}`);
   };
   for (const [key, value] of Object.entries(defaults)) {
-    if (key === "speed" || key === "intensity" || key === "size" || key === "strokeWidth") within(key, value);
+    if (key === "repeatDelay" && !dials?.loop) errors.push("defaults.repeatDelay needs the Loop dial");
+    if ((NUMERIC_DEFAULTS as readonly string[]).includes(key)) within(key as (typeof NUMERIC_DEFAULTS)[number], value);
     else if (key === "trigger") {
       if (!TRIGGERS.includes(value as never)) errors.push(`defaults.trigger must be one of ${TRIGGERS.join(", ")}`);
     } else if (key === "loop") {
-      if (value !== true && value !== false && value !== "infinite") {
-        errors.push('defaults.loop must be true, false or "infinite"');
-      }
+      if (!isLoop(value)) errors.push('defaults.loop must be true, false, "infinite" or a count from 2 to 10');
       else if (value && !dials?.loop) errors.push("defaults.loop needs the Loop dial");
+    } else if (key === "easing") {
+      // A default easing must already be safe: what the runtime would play unchanged.
+      const safe = fitEasing(value, safeOvershoot(motion, art));
+      if (!safe || JSON.stringify(safe) !== JSON.stringify(value)) {
+        errors.push("defaults.easing must be \"authored\" or a curve or spring within the icon's safe overshoot");
+      }
+    } else if (key === "absoluteStrokeWidth") {
+      if (typeof value !== "boolean") errors.push("defaults.absoluteStrokeWidth must be true or false");
     } else if (key === "color") {
       if (typeof value !== "string" || !value) errors.push("defaults.color must be a CSS colour");
     } else errors.push(`Unknown default ${key}`);
@@ -291,11 +306,21 @@ export function validateMotion(motion: IconMotionFile | undefined, art: ArtNode[
     errors.push("The intensity range must include 1 and stay above 0");
   }
   if (typeof motion.seamless !== "boolean") errors.push("seamless must be true or false");
-  errors.push(...dialErrors(motion), ...defaultErrors(motion));
+  errors.push(...dialErrors(motion));
+  if (errors.length) return errors;
+  errors.push(...defaultErrors(motion, art));
   if (errors.length) return errors;
   const highest = motion.intensity?.max ?? 1;
   if (overflow(motion, art, highest) > 1e-9) {
     errors.push(`At intensity ${highest} a moving part's stroke leaves the 24×24 box`);
+  }
+  // Any custom easing is held to the measured overshoot: under the worst of them it must still fit.
+  const overshoot = safeOvershoot(motion, art);
+  if (motion.overshoot !== undefined && motion.overshoot !== overshoot) {
+    errors.push(`overshoot is measured from the art (${overshoot}): leave it out`);
+  }
+  if (overflow(motion, art, highest, 1.5, 48, overshoot) > 1e-9) {
+    errors.push(`At intensity ${highest} a custom easing's overshoot of ${overshoot} leaves the 24×24 box`);
   }
   return errors;
 }
@@ -323,6 +348,8 @@ export function readIcon({
     throw new Error(`Icon "${name}" is invalid:\n- ${errors.join("\n- ")}`);
   }
   const { featured, ...rest } = metadata;
-  const { dials, defaults = {}, ...iconMotion } = motion;
+  const { dials, defaults = {}, ...authored } = motion;
+  // How far a custom easing may overshoot, measured from the art (the runtime holds every easing to it).
+  const iconMotion: IconMotion = { ...authored, overshoot: safeOvershoot(authored, art) };
   return { ...rest, ...(featured && { featured }), art, motion: iconMotion, dials, defaults };
 }

@@ -273,14 +273,17 @@ export function landingEditorHref(icon: LandingIcon, config: IconConfig): string
   return editorHref(icon.name, configToSearchParams(config, icon));
 }
 
-/** The hero's dials, tuned as the editor tunes them (clamped into the icon's ranges). */
+/**
+ * The hero's dials, tuned as the editor tunes them (clamped into the icon's
+ * ranges). Duration left undefined (its dial untouched) is the icon's own.
+ */
 export function heroConfig(
   icon: LandingIcon,
-  { speed, intensity, loop }: { speed: number; intensity: number; loop: IconConfig["loop"] },
+  { duration, intensity, loop }: { duration?: number; intensity: number; loop: IconConfig["loop"] },
 ): IconConfig {
   return {
     ...icon.defaults,
-    speed: clampToRange(speed, icon.ranges.speed),
+    duration: duration === undefined ? icon.defaults.duration : clampToRange(duration, icon.ranges.duration),
     intensity: icon.dials.intensity ? clampToRange(intensity, icon.ranges.intensity) : icon.defaults.intensity,
     loop: icon.dials.loop ? loop : icon.defaults.loop,
   };

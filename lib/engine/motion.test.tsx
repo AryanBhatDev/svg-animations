@@ -11,6 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type ArtNode, generateComponent, type IconConfig, type IconHandle, type IconMotion, type IconProps } from "@/lib/engine";
 import { RUNTIME_BODY } from "@/lib/engine/runtime-source.generated";
+import { cycleDuration } from "@/lib/icons/frames";
 import { compileComponent } from "@/test/compile-component";
 
 // jsdom has no geometry. The test icons are made of horizontal lines only
@@ -42,17 +43,28 @@ const LINEAR: [number, number, number, number] = [0, 0, 1, 1];
 const CONFIG: IconConfig = {
   trigger: "manual",
   loop: false,
-  speed: 1,
+  duration: 0.4,
+  easing: "authored",
+  delay: 0,
+  repeatDelay: 0.6,
   intensity: 1,
   size: 24,
   strokeWidth: 1.5,
+  absoluteStrokeWidth: false,
   color: "currentColor",
 };
 
 type Icon = ComponentType<IconProps & { ref?: Ref<IconHandle> }>;
 
 async function renderIcon(motion: IconMotion, config: Partial<IconConfig> = {}) {
-  const source = await generateComponent({ name: "lines", art: ART, motion, config: { ...CONFIG, ...config } });
+  // Duration defaults to the motion's own cycle, as an icon's does.
+  const designed = cycleDuration({ motion, art: ART });
+  const source = await generateComponent({
+    name: "lines",
+    art: ART,
+    motion,
+    config: { ...CONFIG, duration: designed, ...config },
+  });
   const Lines = compileComponent(source).exports.LinesIcon as Icon;
   const ref = createRef<IconHandle>();
   const { container } = render(<Lines ref={ref} />);
@@ -384,8 +396,8 @@ describe("Engine: Infinite loop", () => {
     return rests;
   };
 
-  it("plays cycle after cycle with no rest beat, until stop()", async () => {
-    const { angle, play, stop } = await renderIcon(SWING, { loop: "infinite" });
+  it("with no repeat delay, plays cycle after cycle with no rest, until stop()", async () => {
+    const { angle, play, stop } = await renderIcon(SWING, { loop: "infinite", repeatDelay: 0 });
     play();
     const readings = await sample(() => angle("a"), 1300);
     stop();
@@ -398,7 +410,7 @@ describe("Engine: Infinite loop", () => {
   });
 
   it("keeps ringing after the hover ends; stop() ends it", async () => {
-    const { svg, angle, stop } = await renderIcon(SWING, { loop: "infinite", trigger: "hover" });
+    const { svg, angle, stop } = await renderIcon(SWING, { loop: "infinite", repeatDelay: 0, trigger: "hover" });
     await userEvent.hover(svg);
     await userEvent.unhover(svg);
     const readings = await sample(() => angle("a"), 1000);
@@ -409,7 +421,7 @@ describe("Engine: Infinite loop", () => {
   });
 
   it("a second click stops it (click trigger)", async () => {
-    const { svg, angle } = await renderIcon(SWING, { loop: "infinite", trigger: "click" });
+    const { svg, angle } = await renderIcon(SWING, { loop: "infinite", repeatDelay: 0, trigger: "click" });
     await userEvent.click(svg);
     expect((await sample(() => angle("a"), 900)).filter((r) => r.t > 500).some((r) => r.v !== 0)).toBe(true);
     await userEvent.click(svg);
@@ -510,6 +522,112 @@ describe("Engine: Infinite loop", () => {
       play();
       expect((await sample(() => angle("a"), 500)).every((r) => r.v === 0)).toBe(true);
     });
+  });
+});
+
+describe("Engine: tuning", () => {
+  /** When a reading first leaves rest, and when it last moved (ms). */
+  const span = (readings: Reading<number>[]) => {
+    const moving = readings.filter((r) => r.v !== 0);
+    return { first: moving[0]?.t ?? Infinity, last: moving.at(-1)?.t ?? -Infinity, count: moving.length };
+  };
+
+  it("duration sets the length of a cycle, keeping its shape", async () => {
+    const run = async (duration?: number) => {
+      const { angle, play } = await renderIcon(SWING, duration === undefined ? {} : { duration });
+      play();
+      return span(await sample(() => angle("a"), 1100));
+    };
+    const designed = await run();
+    const slow = await run(0.8);
+    expect(designed.last).toBeLessThan(500);
+    expect(slow.last).toBeGreaterThan(650);
+    expect(slow.last).toBeLessThan(950);
+  });
+
+  it("delay holds the static frame before the first cycle", async () => {
+    const { angle, play } = await renderIcon(SWING, { delay: 0.3 });
+    play();
+    const { first, last } = span(await sample(() => angle("a"), 900));
+    expect(first).toBeGreaterThan(260);
+    expect(last).toBeLessThan(800);
+  });
+
+  it("repeat delay is the rest between a loop's cycles, Infinite's too", async () => {
+    const { angle, play, stop } = await renderIcon(SWING, { loop: "infinite", repeatDelay: 0.3 });
+    play();
+    const readings = await sample(() => angle("a"), 1250);
+    stop();
+    const firstStop = readings.findIndex((r, i) => i > 0 && readings[i - 1].v !== 0 && r.v === 0);
+    const again = readings.findIndex((r, i) => i > firstStop && r.v !== 0 && readings[i - 1].v === 0);
+    expect(firstStop).toBeGreaterThan(0);
+    expect(again).toBeGreaterThan(firstStop);
+    const rest = readings[again].t - readings[firstStop].t;
+    expect(rest).toBeGreaterThan(220);
+    expect(rest).toBeLessThan(450);
+  });
+
+  it("a counted loop plays its cycles in all, even once the hover ends, then rests", async () => {
+    const { svg, angle } = await renderIcon(SWING, { loop: 3, repeatDelay: 0.1, trigger: "hover" });
+    await userEvent.hover(svg);
+    await userEvent.unhover(svg);
+    const readings = await sample(() => angle("a"), 2000);
+    // Three swings past 25° (a cycle is 0.4 s, with 0.1 s between).
+    const peaks = readings.filter((r, i) => i > 0 && r.v > 25 && readings[i - 1].v <= 25).length;
+    expect(peaks).toBe(3);
+    expect(span(readings).last).toBeLessThan(1600);
+    expect(readings.at(-1)!.v).toBe(0);
+  });
+
+  it("a custom curve eases every leg alike, and keeps the keyframes", async () => {
+    // A curve that holds back: at a quarter of each leg it has barely moved.
+    const { angle, play } = await renderIcon(SWING, { easing: [0.9, 0, 1, 0.1] });
+    play();
+    const readings = await sample(() => angle("a"), 600);
+    const quarter = readings.filter((r) => r.t > 30 && r.t < 70);
+    for (const r of quarter) expect(Math.abs(r.v)).toBeLessThan(4);
+    // It still reaches the keyframe (30°) and comes back to rest.
+    expect(Math.max(...readings.map((r) => r.v))).toBeGreaterThan(27);
+    expect(readings.at(-1)!.v).toBe(0);
+  });
+
+  it("a spring with no room to overshoot never passes its keyframe", async () => {
+    // The test icon has no measured overshoot: its bounce is held at 0.
+    const { angle, play } = await renderIcon(SWING, { easing: { type: "spring", bounce: 1 } });
+    play();
+    const readings = await sample(() => angle("a"), 600);
+    expect(Math.max(...readings.map((r) => r.v))).toBeLessThanOrEqual(30 + 1e-6);
+    expect(Math.max(...readings.map((r) => r.v))).toBeGreaterThan(25);
+    expect(readings.at(-1)!.v).toBe(0);
+  });
+
+  it("a spring overshoots each keyframe as far as the icon allows, and no further", async () => {
+    const { angle, play } = await renderIcon({ ...SWING, overshoot: 0.2 }, { easing: { type: "spring", bounce: 1 } });
+    play();
+    const readings = await sample(() => angle("a"), 700);
+    const top = Math.max(...readings.map((r) => r.v));
+    // Past 30° (the keyframe), within 20% of the leg past it.
+    expect(top).toBeGreaterThan(31);
+    expect(top).toBeLessThanOrEqual(36 + 1e-6);
+    expect(readings.at(-1)!.v).toBe(0);
+  });
+
+  it("a physical spring plays too, held to the same overshoot", async () => {
+    const physics = { type: "physics" as const, stiffness: 1000, damping: 1, mass: 1 };
+    const { angle, play } = await renderIcon({ ...SWING, overshoot: 0.2 }, { easing: physics });
+    play();
+    const readings = await sample(() => angle("a"), 700);
+    expect(Math.max(...readings.map((r) => r.v))).toBeLessThanOrEqual(36 + 1e-6);
+    expect(readings.at(-1)!.v).toBe(0);
+  });
+
+  it("absoluteStrokeWidth keeps the stroke its width in pixels at any size", async () => {
+    const source = await generateComponent({ name: "lines", art: ART, motion: SWING, config: { ...CONFIG, size: 48 } });
+    const Lines = compileComponent(source).exports.LinesIcon as Icon;
+    const { container, rerender } = render(<Lines strokeWidth={2} absoluteStrokeWidth />);
+    expect(container.querySelector("svg")).toHaveAttribute("stroke-width", "1");
+    rerender(<Lines strokeWidth={2} />);
+    expect(container.querySelector("svg")).toHaveAttribute("stroke-width", "2");
   });
 });
 

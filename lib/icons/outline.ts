@@ -27,8 +27,12 @@ function progressOf([, y1, , y2]: CubicBezier, samples: number): number[] {
   });
 }
 
-/** Every pose a keyframe track passes through, at an intensity. */
-export function posesOf(track: MotionTrack, intensity: number, samples = 48): Pose[] {
+/**
+ * Every pose a keyframe track passes through, at an intensity. With
+ * `overshoot`, every leg instead runs through all progress from -overshoot
+ * to 1 + overshoot: every pose any easing held to that overshoot could reach.
+ */
+export function posesOf(track: MotionTrack, intensity: number, samples = 48, overshoot?: number): Pose[] {
   if (!track.keyframes) return [];
   const entries = Object.entries(track.keyframes);
   const amplitude = track.keyframes.turn ? 1 : intensity;
@@ -49,7 +53,11 @@ export function posesOf(track: MotionTrack, intensity: number, samples = 48): Po
     const ease = Array.isArray(track.ease?.[0])
       ? (track.ease as CubicBezier[])[leg]
       : ((track.ease as CubicBezier | undefined) ?? SWING_EASE);
-    for (const p of progressOf(ease, samples)) {
+    const progress =
+      overshoot === undefined
+        ? progressOf(ease, samples)
+        : Array.from({ length: samples + 1 }, (_, i) => -overshoot + ((1 + 2 * overshoot) * i) / samples);
+    for (const p of progress) {
       const scale = value("scale", leg, p);
       poses.push({
         x: value("x", leg, p),
@@ -73,15 +81,23 @@ export function place([x, y]: Point, [px, py]: Point, pose: Pose): Point {
 
 /**
  * How far past the 24×24 box any part's stroke reaches at an intensity, in
- * viewBox units (0 or less: inside). `stroke` is the stroke width.
+ * viewBox units (0 or less: inside). `stroke` is the stroke width. With
+ * `overshoot`, under any easing held to that overshoot (see posesOf).
  */
-export function overflow(motion: IconMotion, art: ArtNode[], intensity: number, stroke = 1.5, samples = 48): number {
+export function overflow(
+  motion: IconMotion,
+  art: ArtNode[],
+  intensity: number,
+  stroke = 1.5,
+  samples = 48,
+  overshoot?: number,
+): number {
   const byPart = shapesByPart(art);
   let worst = -Infinity;
   for (const track of motion.steps.flat()) {
     const pivot = motion.parts[track.part].pivot ?? [12, 12];
     const points = (byPart[track.part] ?? []).flatMap((shape) => shapePoints(shape));
-    for (const pose of posesOf(track, intensity, samples)) {
+    for (const pose of posesOf(track, intensity, samples, overshoot)) {
       const half = (stroke / 2) * Math.max(Math.abs(pose.scaleX), Math.abs(pose.scaleY));
       for (const point of points) {
         const [qx, qy] = place(point, pivot, pose);
@@ -90,4 +106,48 @@ export function overflow(motion: IconMotion, art: ArtNode[], intensity: number, 
     }
   }
   return worst;
+}
+
+/** How far inside the box (viewBox units) an overshooting easing must keep every stroke, as measured here. */
+export const OVERSHOOT_MARGIN = 0.05;
+
+/** The most overshoot any icon's custom easing may have: a whole leg past its keyframe. */
+export const MAX_OVERSHOOT = 1;
+
+/**
+ * How far a custom easing may carry each leg of an icon's motion past its
+ * keyframes (a share of the leg, in hundredths, 0 to MAX_OVERSHOOT) and keep
+ * every stroke inside the 24×24 box at its highest intensity. The catalog
+ * writes it into the motion (`overshoot`); the runtime holds every curve and
+ * spring to it.
+ */
+export function safeOvershoot(motion: IconMotion, art: ArtNode[]): number {
+  if (!measured.has(motion.steps)) measured.set(motion.steps, new WeakMap());
+  const byArt = measured.get(motion.steps)!;
+  if (!byArt.has(art)) byArt.set(art, new Map());
+  const byIntensity = byArt.get(art)!;
+  const highest = motion.intensity?.max ?? 1;
+  if (!byIntensity.has(highest)) byIntensity.set(highest, measureOvershoot(motion, art));
+  return byIntensity.get(highest)!;
+}
+
+// Measured overshoots by steps, art and highest intensity (the source check and the catalog both ask).
+const measured = new WeakMap<object, WeakMap<object, Map<number, number>>>();
+
+function measureOvershoot(motion: IconMotion, art: ArtNode[]): number {
+  const highest = motion.intensity?.max ?? 1;
+  // Beyond the authored motion, keep MARGIN to spare: the outline samples curves, a browser draws them exactly.
+  const fits = (overshoot: number) =>
+    overflow(motion, art, highest, 1.5, 48, overshoot) <= (overshoot > 0 ? -OVERSHOOT_MARGIN : 1e-9);
+  if (fits(MAX_OVERSHOOT)) return MAX_OVERSHOOT;
+  // In hundredths: the largest that fits (0 when even a plain curve would not).
+  let lo = 0;
+  let hi = MAX_OVERSHOOT * 100;
+  if (!fits(0)) return 0;
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (fits(mid / 100)) lo = mid;
+    else hi = mid;
+  }
+  return lo / 100;
 }

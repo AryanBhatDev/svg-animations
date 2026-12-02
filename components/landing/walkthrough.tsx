@@ -102,7 +102,7 @@ export function Walkthrough({ icons }: { icons: readonly LandingIcon[] }) {
         </li>
         <li>
           <h3 className="l-h3">Tune its motion</h3>
-          <p>Each icon has one motion of its own. Choose what starts it; the editor adds speed, intensity and loop.</p>
+          <p>Each icon has one motion of its own. Choose what starts it; the editor adds duration, easing, intensity and loop.</p>
           <div className="step-row">
             <Segmented label="Trigger" options={TRIGGER_OPTIONS} value={trigger} onChange={change(setTrigger)} />
           </div>
