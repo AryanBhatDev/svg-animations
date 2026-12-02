@@ -9,7 +9,15 @@ import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 import { configToSearchParams } from "@/lib/url-state";
 import { useUrlState } from "@/lib/url-state/use-url-state";
 import { EditorIconDialog } from "../sidebar";
-import { configFromPanel, panelAction, panelConfig, panelLayout, type PanelValues, panelValues } from "./panel";
+import {
+  configFromPanel,
+  panelAction,
+  panelConfig,
+  panelLayout,
+  type PanelValues,
+  panelValues,
+  sameLayout,
+} from "./panel";
 import { Playground, type PlaygroundHandle } from "./playground";
 import { CodeSection } from "./code-section";
 
@@ -71,13 +79,13 @@ function IconEditor({ icon }: EditorProps) {
   const config = hydrating ?? paneled;
 
   const next = panelLayout(config);
-  if (next.custom !== layout.custom || next.count !== layout.count) setLayout(next);
+  if (!sameLayout(next, layout)) setLayout(next);
 
   const { setValues } = dial;
   useEffect(() => {
     if (!hydrating) return;
     // Wait for the panel to be rebuilt with the hydrated config's controls.
-    if (panelLayout(hydrating).custom !== layout.custom || panelLayout(hydrating).count !== layout.count) return;
+    if (!sameLayout(panelLayout(hydrating), layout)) return;
     // (Cast: DialKit types a slider's update as its tuple config.)
     setValues(panelValues(hydrating, tuning) as Parameters<typeof setValues>[0]);
     // The external store (DialKit) now holds the config, so read from it again.

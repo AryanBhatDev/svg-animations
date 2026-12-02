@@ -20,7 +20,7 @@ const sliderNames = async (page: Page) =>
     .getByRole("slider")
     .evaluateAll((sliders) => sliders.map((slider) => slider.getAttribute("aria-label")));
 
-const BELL_SLIDERS = ["Duration", "Delay", "Intensity", "Repeat Delay", "Size", "Stroke Width"];
+const BELL_SLIDERS = ["Duration", "Delay", "Intensity", "Size", "Stroke Width"];
 
 /** Picks a value from one of the panel's selects (Trigger, Loop). */
 async function choose(page: Page, select: string, option: string) {
@@ -400,7 +400,7 @@ const curveType = (page: Page, type: "Easing" | "Time" | "Physics") =>
 test("each icon shows only its own dials: bell, a turn (settings), a zero-overshoot arrow", async ({ page }) => {
   const kinds = [
     { name: "bell", sliders: BELL_SLIDERS, bounce: true },
-    { name: "settings", sliders: ["Duration", "Delay", "Repeat Delay", "Size", "Stroke Width"], bounce: true },
+    { name: "settings", sliders: ["Duration", "Delay", "Size", "Stroke Width"], bounce: true },
     { name: "arrow-right", sliders: BELL_SLIDERS, bounce: false },
   ];
   for (const kind of kinds) {
@@ -419,6 +419,19 @@ test("each icon shows only its own dials: bell, a turn (settings), a zero-oversh
     await expect(panel.getByRole("slider", { name: "Bounce" })).toHaveCount(kind.bounce ? 1 : 0);
     await expect(panel.getByRole("slider", { name: "Duration" })).toHaveCount(1);
   }
+});
+
+test("Repeat Delay shows only while Loop is on", async ({ page }) => {
+  await page.goto("/icons/bell");
+  const repeatDelay = controls(page).getByRole("slider", { name: "Repeat Delay" });
+  await expect(loopDial(page)).toBeVisible();
+  await expect(repeatDelay).toHaveCount(0);
+  await choose(page, "Loop", "On");
+  await expect(page).toHaveURL(/\/icons\/bell\?loop=1$/);
+  await expect(repeatDelay).toBeVisible();
+  await choose(page, "Loop", "Off");
+  await expect(repeatDelay).toHaveCount(0);
+  await expect(page).toHaveURL(/\/icons\/bell$/);
 });
 
 test("a typed cubic-bezier redraws the curve and goes into the URL and code", async ({ page }) => {

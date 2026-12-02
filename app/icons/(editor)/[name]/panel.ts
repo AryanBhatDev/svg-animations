@@ -129,13 +129,21 @@ export function panelAction(path: string): PanelAction | undefined {
   return path === REPLAY || path === RESET ? path : undefined;
 }
 
-/** Which conditional controls the panel shows: Curve when Easing is Custom, Count when Loop is a count. */
-export type PanelLayout = { custom: boolean; count: boolean };
+/**
+ * Which conditional controls the panel shows: Curve when Easing is Custom,
+ * Count when Loop is a count, Repeat delay whenever it loops at all.
+ */
+export type PanelLayout = { custom: boolean; count: boolean; repeats: boolean };
 
 export const panelLayout = (config: Pick<IconConfig, "easing" | "loop">): PanelLayout => ({
   custom: config.easing !== "authored",
   count: typeof config.loop === "number",
+  repeats: config.loop !== false,
 });
+
+/** Whether two layouts show the same controls. */
+export const sameLayout = (a: PanelLayout, b: PanelLayout) =>
+  a.custom === b.custom && a.count === b.count && a.repeats === b.repeats;
 
 /** The icon's panel at its defaults, laid out for the given conditional controls. */
 export function panelConfig({ defaults, ranges, dials }: IconTuning, layout: PanelLayout = panelLayout(defaults)) {
@@ -156,7 +164,7 @@ export function panelConfig({ defaults, ranges, dials }: IconTuning, layout: Pan
       ...(layout.count && {
         count: slider(typeof defaults.loop === "number" ? defaults.loop : DEFAULT_COUNT, LOOP_COUNTS),
       }),
-      repeatDelay: slider(defaults.repeatDelay, ranges.repeatDelay),
+      ...(layout.repeats && { repeatDelay: slider(defaults.repeatDelay, ranges.repeatDelay) }),
     }),
     size: slider(defaults.size, ranges.size),
     strokeWidth: slider(defaults.strokeWidth, ranges.strokeWidth),
@@ -221,7 +229,7 @@ export function panelValues(config: IconConfig, { dials }: IconTuning) {
     ...(dials.loop && {
       loop: loopToPanel(config.loop),
       ...(typeof config.loop === "number" && { count: config.loop }),
-      repeatDelay: config.repeatDelay,
+      ...(config.loop !== false && { repeatDelay: config.repeatDelay }),
     }),
     size: config.size,
     strokeWidth: config.strokeWidth,

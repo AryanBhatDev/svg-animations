@@ -15,7 +15,7 @@ const arrow = tuningOf("arrow-right");
 
 describe("panelConfig", () => {
   it("lists the dials in order: actions, Trigger, Timing, Intensity, Loop, Repeat delay, Style, Colour", () => {
-    expect(Object.keys(panelConfig(bell))).toEqual([
+    expect(Object.keys(panelConfig(bell, { custom: false, count: false, repeats: true }))).toEqual([
       "replay",
       "reset",
       "trigger",
@@ -30,6 +30,12 @@ describe("panelConfig", () => {
     ]);
   });
 
+  it("hides Repeat delay while Loop is Off", () => {
+    expect(bell.defaults.loop).toBe(false);
+    expect(Object.keys(panelConfig(bell))).not.toContain("repeatDelay");
+    expect(panelValues(bell.defaults, bell)).not.toHaveProperty("repeatDelay");
+  });
+
   it("starts Timing at Authored: Duration, Easing and Delay, no curve", () => {
     const { Timing } = panelConfig(bell);
     expect(Object.keys(Timing)).toEqual(["duration", "easing", "delay"]);
@@ -38,7 +44,7 @@ describe("panelConfig", () => {
   });
 
   it("shows the curve once Easing is Custom, and Count once Loop is Count", () => {
-    const config = panelConfig(bell, { custom: true, count: true });
+    const config = panelConfig(bell, { custom: true, count: true, repeats: true });
     expect(Object.keys(config.Timing)).toEqual(["duration", "easing", "curve", "delay"]);
     expect(config.Timing.curve).toMatchObject({ type: "easing", ease: [0.4, 0, 0.2, 1] });
     expect(Object.keys(config)).toContain("count");
@@ -104,7 +110,7 @@ describe("panelValues", () => {
     const values = panelValues(tuned, bell);
     expect(values.Timing.curve).toEqual({ type: "spring", stiffness: 300, damping: 30, mass: 1 });
     expect(configFromPanel({ ...values, Colour: { useCustomColor: true, color: "#ff0000" } }, bell)).toEqual(tuned);
-    expect(panelLayout(tuned)).toEqual({ custom: true, count: true });
+    expect(panelLayout(tuned)).toEqual({ custom: true, count: true, repeats: true });
   });
 
   it("gives DialKit's curve the config's Duration, so one Duration drives both", () => {
