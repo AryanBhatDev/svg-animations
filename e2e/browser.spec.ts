@@ -37,6 +37,14 @@ test("lists bell, featured and in the grid, linking to its editor", async ({ pag
   const featured = page.getByRole("list", { name: "Featured" });
   await expect(featured.getByRole("link", { name: "bell", exact: true })).toHaveAttribute("href", "/icons/bell");
   await expect(featured).toContainText("Bell");
+  const FEATURED = [
+    "bell", "settings", "arrow-right", "heart", "search", "download",
+    "mail", "check", "eye", "rocket", "camera", "shopping-cart",
+  ];
+  await expect(featured.getByRole("link")).toHaveCount(FEATURED.length);
+  expect(await featured.getByRole("link").evaluateAll((links) => links.map((a) => a.getAttribute("href")))).toEqual(
+    expect.arrayContaining(FEATURED.map((name) => `/icons/${name}`)),
+  );
   await expect(grid(page).getByRole("link", { name: "bell", exact: true })).toHaveAttribute("href", "/icons/bell");
   await expect(page.getByText("300 icons", { exact: true })).toBeVisible();
 

@@ -41,11 +41,6 @@ const STAGE_BUTTON = "btn btn-secondary gap-1.5 px-3 text-[0.8125rem] pointer-fi
  */
 const OVERSHOOT = 2;
 
-// View-only choices (not part of the exported config, so not in the URL).
-// Module level, so they survive switching icons (each icon is its own route).
-let savedBackground: Background | null = null;
-let savedZoom: Zoom = "fit";
-
 /** What the editor can ask of the playground (the panel's Replay action). */
 export type PlaygroundHandle = { replay: () => void };
 
@@ -75,8 +70,8 @@ export function Playground({
   tools?: ReactNode;
 }) {
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
-  const [background, setBackground] = useState<Background | null>(() => savedBackground);
-  const [zoom, setZoom] = useState<Zoom>(() => savedZoom);
+  const [background, setBackground] = useState<Background | null>(null);
+  const [zoom, setZoom] = useState<Zoom>("fit");
   const stageRef = useRef<HTMLDivElement>(null);
   // The main icon and the strip icons; Replay restarts them all.
   const mainIcon = useRef<IconHandle>(null);
@@ -99,6 +94,10 @@ export function Playground({
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
+    // Measured before the first paint, so the readout never shows the
+    // fallback's scale and then corrects itself.
+    const box = stage.getBoundingClientRect();
+    setStageSide(Math.min(box.width, box.height));
     const observer = new ResizeObserver(([entry]) =>
       setStageSide(Math.min(entry.contentRect.width, entry.contentRect.height)),
     );
@@ -129,10 +128,7 @@ export function Playground({
           label="Background"
           options={BACKGROUNDS}
           value={background ?? theme}
-          onChange={(value) => {
-            savedBackground = value;
-            setBackground(value);
-          }}
+          onChange={setBackground}
           size="compact"
           className="max-sm:grid max-sm:flex-auto max-sm:grid-cols-3"
         />
@@ -140,10 +136,7 @@ export function Playground({
           label="Preview zoom"
           options={ZOOMS}
           value={zoom}
-          onChange={(value) => {
-            savedZoom = value;
-            setZoom(value);
-          }}
+          onChange={setZoom}
           size="compact"
           className="max-sm:grid max-sm:flex-auto max-sm:grid-cols-4"
         />

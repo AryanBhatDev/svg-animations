@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAllIcons, getIcon } from "@/lib/catalog";
 import { componentName } from "@/lib/engine";
-import { Editor } from "./editor";
+import { EditorIcon } from "../editor-store";
 
 // Every editor page is fully static. This also makes an unknown icon name a
 // real 404: Next renders the page before responding instead of streaming a
@@ -33,6 +33,6 @@ export default async function IconPage({ params }: PageProps<"/icons/[name]">) {
   const icon = getIcon(name);
   if (!icon) notFound();
 
-  // Keyed so an editor never carries one icon's state over to another.
-  return <Editor key={icon.name} icon={icon} />;
+  // The page's only output: its icon, for the workbench the layout renders.
+  return <EditorIcon icon={icon} />;
 }

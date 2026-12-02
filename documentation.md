@@ -111,16 +111,18 @@ app/
     icon-browser.tsx      Search, categories, featured row, virtualized grid, hover previews
     icons.css             Browser-only hairline grids and tiles
     (editor)/             Route group: the editor shell, shared by every /icons/<name>
-      layout.tsx          Persistent shell: the icon list column; sends the icon summaries once
+      layout.tsx          Persistent shell: the icon list and the workbench; sends the icon summaries once
       sidebar.tsx         Summaries context, the sidebar and phone dialog (current icon from the pathname)
       icon-list.tsx       Virtualized sidebar (list or grid) and the phone-width dialog
+      editor-store.tsx    EditorIcon (the page's icon) -> the workbench, per-provider cache
+      workbench.tsx       The editor: DialKit wiring, per-visit reset, URL hydration
+      panel.ts            Config <-> DialKit controls
+      panel-flip.ts       Rows that come, go or move between icons glide (WAAPI FLIP)
+      playground.tsx      Stage, backgrounds, zoom, real-size strip, Reset and Replay
+      code-section.tsx    Installation (CLI | Manual) and Usage
       editor.css          Editor-only: full-width header, DialKit restyled with site tokens
       [name]/
-        page.tsx          /icons/<name> (server): static params for every icon, real 404s
-        editor.tsx        Editor page: DialKit wiring, URL hydration, reset
-        panel.ts          Config <-> DialKit controls
-        playground.tsx    Stage, backgrounds, zoom, real-size strip, Reset and Replay
-        code-section.tsx  Installation (CLI | Manual) and Usage
+        page.tsx          /icons/<name> (server): static params, real 404s; renders <EditorIcon>
   docs/
     page.tsx              /docs (server): sections, examples generated at build time
     docs.css              Docs-only layout and reading styles
@@ -684,10 +686,10 @@ desktop (lg+)
 - `ensureStatic = "navigation"` makes an unknown name a real 404 rather than a streamed 200.
 - `instant = false` makes a sidebar switch wait for the static page instead of flashing a Suspense fallback.
 - The metadata title is `<ComponentName> animated icon` (for example "BellIcon animated icon").
-- `<Editor key={name} icon={icon}>` is keyed, so nothing carries over between icons. The page carries only its own icon.
-- **The shell persists.** The route-group layout `app/icons/(editor)/layout.tsx` renders the icon list column and sends the icon summaries (names, tags, aliases, still art) once, through a context the phone dialog reads too. A layout never re-renders on navigation, so switching icons keeps the list's DOM node, scroll, search text and focus; only the page swaps. (A layout inside `[name]` would be a new instance per icon; the group keeps `/icons` free of the sidebar.)
+- The page renders only `<EditorIcon icon={icon}>` (its one icon entry, no DOM besides a JSON script).
+- **The shell persists.** The route-group layout `app/icons/(editor)/layout.tsx` renders the icon list column and sends the icon summaries (names, tags, aliases, still art) once, through a context the phone dialog reads too. A layout never re-renders on navigation, so switching icons keeps the list's DOM node, scroll, search text and focus; the workbench (playground, DialKit panel, code) lives in the same layout, so its DOM persists too and only its values change. The page hands its icon over through `editor-store.tsx`: it renders before the workbench in tree order and writes its entry into a per-provider cache during render (prerender and client navigation); while hydrating, when Next's `<Activity>` hydrates the page after the workbench, the workbench reads the entry from the page's JSON script. No Suspense boundary: React would stream the large workbench out of the shell and reveal it late. (A layout inside `[name]` would be a new instance per icon; the group keeps `/icons` free of the sidebar.)
 
-**Desktop layout (`lg` and up)**: the layout's grid `15rem | minmax(0,1fr)` (icon list, page); the page's own grid `minmax(0,1fr) | 20rem` with rows `auto | 1fr`.
+**Desktop layout (`lg` and up)**: the layout's grid `15rem | minmax(0,1fr)` (icon list, page); the workbench's grid `minmax(0,1fr) | 20rem` with rows `auto | 1fr`.
 
 ```
 ┌─ header runs edge to edge (16 px padding) ───────────────────────────────────────┐
@@ -730,8 +732,10 @@ One DialKit panel, "Icon": Replay, Reset to default, Trigger (Hover, Click, In v
 - **Easing.** Authored (the default, and what Reset returns to) plays the icon's own per-leg eases; DialKit has no such mode, so it is a select of its own. Custom reveals DialKit's transition control as "Curve": Easing (a cubic-bezier with DialKit's editable graph and a typed "Bézier coordinates" field), Time (spring Bounce) or Physics (Stiffness, Damping, Mass). Its numbers are clamped to the icon's safe overshoot and written back, so the panel shows what plays; an icon with no room to overshoot hides Bounce. Curve, Count and Repeat delay come and go by rebuilding the panel config (`panelLayout`).
 - **One Duration.** DialKit's transition control has a duration slider of its own; `editor.css` hides it and the panel feeds it the config's Duration, so the Timing folder's Duration is the only one.
 - **Colour control.** DialKit would turn the string `currentColor` into a text field, so colour is a "Use Custom Color" toggle plus a swatch. On uses the swatch; off uses `currentColor`.
-- **Fresh on every visit.** The page keys the editor by icon, and the editor keys itself on `useRouter().bfcacheId`: a link (push or replace) opens it afresh at the icon's defaults or the link's params, while Back/Forward restores the page Cache Components kept.
-- **Reset to default** (stage button or panel) returns to the icon's defaults with a fresh panel id.
+- **Fresh on every visit.** One panel id (`editor`) for the workbench's life. A visit is the icon name plus the page's `useRouter().bfcacheId` (new on a push or replace, kept on Back/Forward). Each visit loads the icon's defaults during render, then the URL's params if any (a layout effect, after Next writes the URL): a shared link opens as shared, Back/Forward finds the tuning `replaceState` left in its URL, and nothing carries over from the last icon. The config shows while loading, so no frame shows the old icon's values.
+- **Rows glide.** Rows that appear, go or shift between icons (Intensity, Loop, Count, Repeat delay, Curve) animate with `panel-flip.ts`: armed in a layout effect before DialKit rebuilds (in its passive effect), it moves shifted rows from their old place (200 ms, `cubic-bezier(0.23, 1, 0.32, 1)`, transform only) and fades new rows in; reduced motion keeps only the fade.
+- **Reset to default** (stage button or panel) loads the icon's defaults into the same panel.
+- **Readout.** The stage readout and the name keep their DOM; `24 px export` is its own text node, so an unchanged value never repaints. The stage is measured before first paint.
 - **The Trigger list** is a solid surface in both themes and, under reduced motion, only fades open (checked by `e2e/editor.spec.ts`).
 
 #### Icon list (`icon-list.tsx`)

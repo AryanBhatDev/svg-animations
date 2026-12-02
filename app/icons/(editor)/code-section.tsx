@@ -45,25 +45,17 @@ const PACKAGE_MANAGER_OPTIONS = PACKAGE_MANAGERS.map((pm) => ({ value: pm, label
 /** Lines shown before a long file folds behind "Show all". */
 const FOLDED_LINES = 22;
 
-// View choices that survive switching icons (each icon is its own route).
-let savedMethod: Method = "cli";
-let savedLanguage: CodeLanguage = "ts";
-const rememberMethod = (method: Method) => {
-  savedMethod = method;
-};
-
 /**
  * Installation (CLI or manual, per package manager) and usage for the icon as
  * configured. Every command and file follows the live config.
  */
 export function CodeSection({ icon, config }: { icon: IconEntry; config: IconConfig }) {
   const { name, art, motion, defaults } = icon;
-  const [method, setMethod] = useState<Method>(() => savedMethod);
+  const [method, setMethod] = useState<Method>("cli");
   const tabsId = useId();
   const filePath = `components/icons/${name}`;
 
   function choose(next: Method) {
-    rememberMethod(next);
     setMethod(next);
   }
 
@@ -240,7 +232,7 @@ function ManualInstall({
   filePath: string;
 }) {
   const pm = usePackageManager();
-  const [language, setLanguage] = useState<CodeLanguage>(() => savedLanguage);
+  const [language, setLanguage] = useState<CodeLanguage>("ts");
   // The last generated code, tagged with its inputs so a stale result is
   // never shown as current. Generation is async (the formatter loads lazily).
   const [generated, setGenerated] = useState<{ code: string; key: object; language: CodeLanguage }>();
@@ -283,10 +275,7 @@ function ManualInstall({
                 label="Language"
                 options={LANGUAGES}
                 value={language}
-                onChange={(next) => {
-                  savedLanguage = next;
-                  setLanguage(next);
-                }}
+                onChange={setLanguage}
                 plain
               />
             </>

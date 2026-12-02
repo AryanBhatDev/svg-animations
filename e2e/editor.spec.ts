@@ -5,6 +5,17 @@ test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 const controls = (page: Page) => page.getByRole("complementary", { name: "Controls" });
 /** The generated component (not the install/usage snippets), once current. */
 const generated = (page: Page) => page.getByRole("region", { name: "Code", exact: true }).locator('pre[aria-busy="false"] code');
+/**
+ * Unfolds the generated component file: folded, it renders only its first
+ * lines (site rule 15). (The Manual tab may be hidden; the click still works.)
+ */
+async function unfold(page: Page) {
+  const show = page
+    .getByRole("region", { name: "Code", exact: true })
+    .getByRole("button", { name: /^Show all \d+ lines$/, includeHidden: true });
+  await show.waitFor({ state: "attached" });
+  await show.dispatchEvent("click");
+}
 /** The URL's query as a plain object. */
 const query = (page: Page) => Object.fromEntries(new URL(page.url()).searchParams);
 
@@ -61,6 +72,7 @@ test("bell's editor shows one panel with only bell's dials", { tag: "@dev" }, as
   await expect(page.getByRole("button", { name: "Save version" })).toHaveCount(0);
 
   // The untuned defaults: nothing in the URL.
+  await unfold(page);
   await expect(generated(page)).toContainText("export const BellIconConfig");
   await expect(page).toHaveURL(/\/icons\/bell$/);
   expect(errors).toEqual([]);
@@ -69,6 +81,7 @@ test("bell's editor shows one panel with only bell's dials", { tag: "@dev" }, as
 test("tuning a dial updates the URL in place and the code, and the code copies", async ({ page }) => {
   await page.goto("/icons/bell");
   const codePanel = page.getByRole("region", { name: "Code", exact: true });
+  await unfold(page);
   const code = generated(page);
   await expect(code).toContainText("size: 24");
 
@@ -103,6 +116,7 @@ test("Reset to default restores bell's defaults and clears the URL", async ({ pa
   const errors = watchErrors(page);
   await page.goto("/icons/bell?duration=1.2&loop=1&size=48&color=ff0000");
   const panel = controls(page);
+  await unfold(page);
   const code = generated(page);
   await expect(panel.getByRole("slider", { name: "Size" })).toHaveAttribute("aria-valuenow", "48");
 
@@ -154,6 +168,7 @@ test("a shared link opens with its values in the panel, and survives a refresh",
   const code = generated(page);
 
   for (let i = 0; i < 2; i++) {
+    await unfold(page);
     await expect(panel.getByRole("slider", { name: "Duration" })).toHaveAttribute("aria-valuenow", "1.2");
     await expect(loopDial(page)).toContainText("On");
     await expect(panel.getByRole("radiogroup", { name: "Use Custom Color" }).getByRole("radio", { name: "On" })).toBeChecked();
@@ -175,6 +190,7 @@ test("Loop Infinite: the URL and code carry it, and the bell rings on after the 
   await choose(page, "Loop", "Infinite");
   await expect(loopDial(page)).toContainText("Infinite");
   await expect(page).toHaveURL(/\/icons\/bell\?loop=infinite$/);
+  await unfold(page);
   await expect(generated(page)).toContainText('loop: "infinite"');
 
   const bell = page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell", exact: true });
@@ -269,6 +285,7 @@ test("settings never carry over: opening bell afresh after tuning shows its defa
   // A fresh load of the icon starts from its defaults: nothing is stored.
   await page.goto("/icons/bell");
   await expect(size).toHaveAttribute("aria-valuenow", "24");
+  await unfold(page);
   await expect(generated(page)).toContainText("size: 24");
   // Still default once the panel has settled: nothing is written to the URL.
   await page.waitForTimeout(300);
@@ -297,6 +314,7 @@ test("a link back to a tuned editor opens it afresh at the link's config", async
   await page.getByRole("link", { name: "bell editor", exact: true }).click();
   await expect(page).toHaveURL(/\/icons\/bell$/);
   await expect(size).toHaveAttribute("aria-valuenow", "24");
+  await unfold(page);
   await expect(generated(page)).toContainText("size: 24");
   // The old tuning is never written back to the URL.
   await page.waitForTimeout(300);
@@ -350,11 +368,6 @@ test("the install tabs work from the keyboard, the file switches language, and t
 
   const manual = codePanel.getByRole("tabpanel", { name: "Manual" });
   await expect(manual.getByRole("button", { name: "Copy bell.tsx" })).toBeVisible();
-  await manual.getByRole("button", { name: "JavaScript" }).click();
-  await expect(manual.getByRole("button", { name: "Copy bell.jsx" })).toBeVisible();
-  await expect(generated(page)).not.toContainText(": IconConfig");
-  await manual.getByRole("button", { name: "TypeScript" }).click();
-  await expect(generated(page)).toContainText(": IconConfig");
 
   const file = manual.locator('pre[aria-busy="false"]');
   const unfold = manual.getByRole("button", { name: /^Show all \d+ lines$/ });
@@ -362,6 +375,13 @@ test("the install tabs work from the keyboard, the file switches language, and t
   await unfold.click();
   await expect(manual.getByRole("button", { name: "Fold the file" })).toHaveAttribute("aria-expanded", "true");
   expect((await file.boundingBox())!.height).toBeGreaterThan(folded * 3);
+
+  // Unfolded, the whole file switches language.
+  await manual.getByRole("button", { name: "JavaScript" }).click();
+  await expect(manual.getByRole("button", { name: "Copy bell.jsx" })).toBeVisible();
+  await expect(generated(page)).not.toContainText(": IconConfig");
+  await manual.getByRole("button", { name: "TypeScript" }).click();
+  await expect(generated(page)).toContainText(": IconConfig");
 });
 
 test("at the largest zoom a big ringing bell is never cropped", async ({ page }) => {
@@ -445,6 +465,7 @@ test("a typed cubic-bezier redraws the curve and goes into the URL and code", as
   await expect(page).toHaveURL(/\/icons\/bell\?ease=0\.7,0\.1,0\.3,0\.95$/);
   await expect(bezierField(page)).toHaveValue("0.7, 0.1, 0.3, 0.95");
   await expect(curveGraph(page)).not.toHaveAttribute("d", before!);
+  await unfold(page);
   await expect(generated(page)).toContainText("0.7, 0.1, 0.3, 0.95");
 });
 
@@ -457,6 +478,7 @@ test("Easing is Authored by default and again after Reset", async ({ page }) => 
   await expect(easingDial(page)).toContainText("Authored");
   await expect(curveGraph(page)).toHaveCount(0);
   await expect(controls(page).getByRole("slider", { name: "Bounce" })).toHaveCount(0);
+  await unfold(page);
   await expect(generated(page)).toContainText('easing: "authored"');
 });
 
@@ -512,4 +534,97 @@ test("out-of-range timing in a link clamps to what the icon allows", async ({ pa
   expect(y1).toBeGreaterThan(-5);
   expect(y2).toBeLessThan(5);
   await expect(bezierField(page)).toHaveValue(query(page).ease.split(",").join(", "));
+});
+
+/** Opens another icon from the sidebar, as a client navigation (once the list is hydrated). */
+async function openFromSidebar(page: Page, name: string) {
+  const nav = page.getByRole("navigation", { name: "Icons" });
+  const search = nav.getByRole("searchbox", { name: "Search icons" });
+  await expect(search).toHaveAttribute("placeholder", /^Search [\d,]+ icons?$/);
+  await search.fill(name);
+  await nav.getByRole("link", { name, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/icons/${name}$`));
+}
+
+test("switching icons keeps the controls panel's DOM and loads the new icon's defaults", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/icons/bell");
+  const duration = controls(page).getByRole("slider", { name: "Duration" });
+  await expect(duration).toHaveAttribute("aria-valuenow", "0.86");
+  await duration.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(/\/icons\/bell\?duration=0\.87$/);
+  // Tag the DialKit panel and the Size row: a remount would replace them.
+  await controls(page).locator(".dialkit-panel").evaluate((panel) => {
+    (window as unknown as { probe: Element[] }).probe = [panel, panel.querySelector('[aria-label="Size"]')!.closest(".dialkit-slider-wrapper")!];
+  });
+
+  await openFromSidebar(page, "settings");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("settings");
+  // settings' own default duration, nothing carried over from bell.
+  await expect(duration).toHaveAttribute("aria-valuenow", "0.8");
+  await expect.poll(() => sliderNames(page)).toEqual(["Duration", "Delay", "Size", "Stroke Width"]);
+  expect(
+    await page.evaluate(() =>
+      (window as unknown as { probe: Element[] }).probe.every((el) => el.isConnected && document.querySelector(".dialkit-panel")?.contains(el)),
+    ),
+  ).toBe(true);
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/\/icons\/settings$/);
+  await unfold(page);
+  await expect(generated(page)).toContainText("duration: 0.8");
+  expect(errors).toEqual([]);
+});
+
+test("the readout keeps its text node when the value is the same", async ({ page }) => {
+  await page.goto("/icons/bell");
+  const readout = page.getByRole("region", { name: "Playground" }).getByText(/px export$/);
+  await expect(readout).toHaveText("24 px export");
+  await readout.evaluate((span) => {
+    (window as unknown as { probe: Node[] }).probe = [...span.childNodes];
+  });
+  // settings exports at 24 px too: the same text, so the same nodes.
+  await openFromSidebar(page, "settings");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("settings");
+  await expect(readout).toHaveText("24 px export");
+  expect(
+    await readout.evaluate((span) => {
+      const probe = (window as unknown as { probe: Node[] }).probe;
+      return probe.length === span.childNodes.length && probe.every((node, i) => node === span.childNodes[i] && node.isConnected);
+    }),
+  ).toBe(true);
+});
+
+test("a push to the open icon starts it afresh; Back restores the tuned visit", async ({ page }) => {
+  await page.goto("/icons/settings");
+  await openFromSidebar(page, "bell");
+  const size = controls(page).getByRole("slider", { name: "Size" });
+  await size.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(/\/icons\/bell\?size=25$/);
+  await openFromSidebar(page, "settings");
+  await expect(size).toHaveAttribute("aria-valuenow", "24");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/icons\/bell\?size=25$/);
+  await expect(size).toHaveAttribute("aria-valuenow", "25");
+  await unfold(page);
+  await expect(generated(page)).toContainText("size: 25");
+});
+
+test("the folded component file renders only its visible lines, and unfolds to all of them", async ({ page }) => {
+  await page.goto("/icons/bell");
+  const codePanel = page.getByRole("region", { name: "Code", exact: true });
+  await codePanel.getByRole("tab", { name: "Manual" }).click();
+  const manual = codePanel.getByRole("tabpanel", { name: "Manual" });
+  const file = manual.locator('pre[aria-busy="false"]');
+  const unfold = manual.getByRole("button", { name: /^Show all \d+ lines$/ });
+  await expect(unfold).toHaveAttribute("aria-expanded", "false");
+  const lines = Number((await unfold.textContent())!.match(/\d+/)![0]);
+  const shown = () => file.evaluate((pre) => ({ lines: pre.textContent!.replace(/\n$/, "").split("\n").length, nodes: pre.querySelectorAll("*").length }));
+  const folded = await shown();
+  expect(folded.lines).toBeLessThanOrEqual(22);
+  expect(folded.nodes).toBeLessThan(600);
+  await unfold.click();
+  await expect(manual.getByRole("button", { name: "Fold the file" })).toHaveAttribute("aria-expanded", "true");
+  expect((await shown()).lines).toBe(lines);
 });

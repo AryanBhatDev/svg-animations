@@ -7,7 +7,7 @@ import { IconList, IconListDialog } from "./icon-list";
 // The editor shell's client side: the icon summaries the layout sends once,
 // and the sidebar list, which reads the open icon from the pathname.
 
-const IconSummaries = createContext<readonly IconSummary[]>([]);
+export const IconSummaries = createContext<readonly IconSummary[]>([]);
 
 export function IconSummariesProvider({ icons, children }: { icons: readonly IconSummary[]; children: React.ReactNode }) {
   return <IconSummaries value={icons}>{children}</IconSummaries>;
