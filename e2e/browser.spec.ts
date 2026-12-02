@@ -106,7 +106,8 @@ test("on a narrow screen, the category select filters the grid", async ({ page }
   const select = page.getByLabel("Category");
   await expect(select.locator("option")).toHaveText(["All categories", "Arrows (22)", "Interface (116)", "Communication (33)", "Files (28)", "Media (28)", "Commerce (20)", "Finance (13)", "Devices (28)", "Weather (16)", "Charts (13)", "Security (16)", "People (19)", "Maps (18)", "Time (11)", "Development (25)"]);
   await select.selectOption("Interface");
-  await expect(grid(page).getByRole("link", { name: "bell", exact: true })).toBeVisible();
+  // Only the first rows render on a narrow screen, so check an icon at the top of Interface.
+  await expect(grid(page).getByRole("link", { name: "alert-circle", exact: true })).toBeVisible();
   await expect(grid(page).getByRole("link", { name: "activity" })).toHaveCount(0);
   await select.selectOption("");
   // The grid is windowed: on a narrow screen only its first rows are rendered, so check an icon there.
