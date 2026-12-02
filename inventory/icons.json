@@ -3373,7 +3373,7 @@
       ],
       "motion": "The pointer clicks forward along its tip and back",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "hand",
@@ -3393,7 +3393,7 @@
       ],
       "motion": "The hand closes slightly as if grabbing and opens again",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "move",
@@ -3413,7 +3413,7 @@
       ],
       "motion": "The four arrowheads push outward and settle",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "scissors",
@@ -3431,7 +3431,7 @@
       ],
       "motion": "The blades snip closed and open again",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "crop",
@@ -3450,7 +3450,7 @@
       ],
       "motion": "The two corner brackets slide inward and back out",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "sparkles",
@@ -3470,7 +3470,7 @@
       ],
       "motion": "The large sparkle twinkles, shrinking and swelling with a twist; seamless",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "wand",

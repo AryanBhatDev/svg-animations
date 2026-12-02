@@ -1,0 +1,7 @@
+{
+  "name": "scissors",
+  "title": "Scissors",
+  "tags": ["cut", "trim", "clip"],
+  "aliases": ["cut"],
+  "categories": ["Interface"]
+}

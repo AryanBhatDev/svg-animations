@@ -1,0 +1,7 @@
+{
+  "name": "mouse-pointer",
+  "title": "Pointer",
+  "tags": ["cursor", "click", "select", "arrow"],
+  "aliases": ["cursor"],
+  "categories": ["Interface"]
+}

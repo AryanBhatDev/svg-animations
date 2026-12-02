@@ -1,0 +1,7 @@
+{
+  "name": "crop",
+  "title": "Crop",
+  "tags": ["trim", "resize", "frame", "image"],
+  "aliases": ["trim"],
+  "categories": ["Media"]
+}

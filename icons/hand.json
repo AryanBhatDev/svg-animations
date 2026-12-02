@@ -1,0 +1,7 @@
+{
+  "name": "hand",
+  "title": "Hand",
+  "tags": ["grab", "pan", "stop", "wave"],
+  "aliases": ["grab", "pan"],
+  "categories": ["Interface"]
+}
