@@ -5380,7 +5380,7 @@
       ],
       "motion": "The lines narrow in toward the centre and settle",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "heading",
@@ -5399,7 +5399,7 @@
       ],
       "motion": "The H stretches up and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "git-fork",
@@ -5417,7 +5417,7 @@
       ],
       "motion": "The two tines swing out from the stem and back",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "container",
@@ -5436,7 +5436,7 @@
       ],
       "motion": "The container lifts as if craned and sets down",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "brain",
@@ -5456,7 +5456,7 @@
       ],
       "motion": "The brain pulses in scale, thinking; seamless",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "cookie",
@@ -5475,7 +5475,7 @@
       ],
       "motion": "The cookie wobbles on its edge and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "accessibility",

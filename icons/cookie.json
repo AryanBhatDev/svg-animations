@@ -1,0 +1,7 @@
+{
+  "name": "cookie",
+  "title": "Cookie",
+  "tags": ["consent", "tracking", "privacy"],
+  "aliases": ["consent"],
+  "categories": ["Interface", "Security"]
+}

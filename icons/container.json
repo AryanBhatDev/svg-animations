@@ -1,0 +1,7 @@
+{
+  "name": "container",
+  "title": "Container",
+  "tags": ["docker", "box", "deploy", "image"],
+  "aliases": ["docker"],
+  "categories": ["Development"]
+}
