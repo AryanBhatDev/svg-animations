@@ -11,9 +11,9 @@ import type { IconMotionFile } from "@/lib/icons/source";
 // Told apart from star (a pop up in scale with a small twist and back): the
 // sparkle dips smaller, never past its size, and turns a whole quarter.
 //
-// The shrink is mild (to 0.85) so the stroke only thins a little for an
-// instant. Intensity doesn't scale a turning track, so there is no intensity
-// dial.
+// The shrink is mild (to 0.92) so the stroke keeps its weight to the eye
+// (about 1.38 for an instant). Intensity doesn't scale a turning track, so
+// there is no intensity dial.
 //
 // Timing: one driven in-out turn; the scale dips and returns on the same
 // curve, so the two read as one twinkle.
@@ -27,7 +27,7 @@ const motion: IconMotionFile = {
     [
       {
         part: "sparkle",
-        keyframes: { turn: [0, 1 / 4], scale: [1, 0.85, 1] },
+        keyframes: { turn: [0, 1 / 4], scale: [1, 0.92, 1] },
         ease: TWINKLE,
         duration: 0.75,
       },

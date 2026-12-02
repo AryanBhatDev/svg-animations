@@ -1,0 +1,7 @@
+{
+  "name": "bold",
+  "title": "Bold",
+  "tags": ["text", "strong", "format", "weight"],
+  "aliases": ["strong"],
+  "categories": ["Interface"]
+}

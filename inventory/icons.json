@@ -3490,7 +3490,7 @@
       ],
       "motion": "The wand flicks downward and back, casting",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "palette",
@@ -3511,7 +3511,7 @@
       ],
       "motion": "The palette tilts like it is being held and returns",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "pen-tool",
@@ -3531,7 +3531,7 @@
       ],
       "motion": "The nib dips down to the point and lifts back",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "type",
@@ -3551,7 +3551,7 @@
       ],
       "motion": "The T presses down and springs back up",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "bold",
@@ -3568,9 +3568,9 @@
       "aliases": [
         "strong"
       ],
-      "motion": "The B swells in scale and settles, heavier for a moment",
+      "motion": "The B swells a little from its baseline and settles back, as if set in bold",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "italic",
@@ -3589,7 +3589,7 @@
       ],
       "motion": "The I leans further and returns upright to its slant",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "underline",
