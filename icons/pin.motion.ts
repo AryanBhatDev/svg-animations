@@ -7,7 +7,11 @@ import type { IconMotionFile } from "@/lib/icons/source";
 // planted at its point, [12, 20.75], and only shortens along its own length
 // (an axis scale), so its top stays tucked under the head's base and its
 // stroke keeps its width. Then the head springs back up a hair past its
-// place and settles.
+// place and settles. An axis scale squashes round caps too, so the point is
+// a short fixed piece (a cap radius long) that holds still, and the scaled
+// needle's ends are tucked a cap radius in: its bottom cap ends on the
+// point's centre, under the fixed piece, and its top cap on the head base's
+// centre line (20.75 - 4s at scale s, where the base is), at any scale.
 //
 // Told apart from map-pin (it hops up and drops onto its point): this one is
 // pushed down, the needle going in.

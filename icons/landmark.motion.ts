@@ -19,7 +19,11 @@ const BACK: CubicBezier = [0.45, 0, 0.35, 1];
 
 const times = [0, 0.35, 0.72, 1];
 const ease = [PRESS, BACK, SWING_EASE];
-// Columns are 6.25 long; the beam comes down 1, then 0.15 past rest.
+// Columns span 6.25 between the beam's and the base's centre lines; the beam
+// comes down 1, then 0.15 past rest. A column's ends are tucked a cap radius
+// (0.75) inside that span, so its scaled round caps end exactly on the two
+// centre lines at any scale (17.5 - 6.25s at the top, where the beam is) and
+// never poke out of the beam or the base, at the overshoot or under a spring.
 const column = (n: number) => ({
   part: `column-${n}`,
   keyframes: { scaleY: [1, 1 - 1 / 6.25, 1 + 0.15 / 6.25, 1] },

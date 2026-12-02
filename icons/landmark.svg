@@ -6,15 +6,15 @@
     <path d="M4.75 11.25h14.5" />
   </g>
   <g data-part="column-1">
-    <path d="M6 11.25v6.25" />
+    <path d="M6 12v4.75" />
   </g>
   <g data-part="column-2">
-    <path d="M10 11.25v6.25" />
+    <path d="M10 12v4.75" />
   </g>
   <g data-part="column-3">
-    <path d="M14 11.25v6.25" />
+    <path d="M14 12v4.75" />
   </g>
   <g data-part="column-4">
-    <path d="M18 11.25v6.25" />
+    <path d="M18 12v4.75" />
   </g>
 </svg>

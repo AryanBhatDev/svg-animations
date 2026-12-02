@@ -9,7 +9,11 @@ import type { IconMotionFile } from "@/lib/icons/source";
 // along their own length: at the widest the stroke is about 2% heavier, too
 // little to see), and its outer edge slides out by exactly as much, so the
 // corners stay joined on every frame. The upright edges only translate, so
-// they keep their weight.
+// they keep their weight. The stretch would widen a slanted edge's outer
+// round cap too, bulging it out past the corner, so each slanted edge stops a
+// quarter unit short of its corner (on its own line, to the 0.05 grid): its
+// widened cap stays inside the upright edge's round cap, which makes the
+// corner on every frame.
 //
 // Timing: both panels open together (an in-out), hold open for a beat, fold
 // back a hair past flat with the folds and settle onto the static frame, so

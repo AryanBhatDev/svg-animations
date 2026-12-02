@@ -17,16 +17,32 @@ const SETTLE: CubicBezier = [0.3, 0.7, 0.3, 1];
 
 const times = [0, 0.35, 0.7, 1];
 const ease = [POP, DIP, SETTLE];
+// A scale along an arm would stretch its round caps too (pointed at 1.45,
+// blunt under a spring's dip), so each arm is a middle, its ends tucked a cap
+// radius in, that grows about the centre, and two rigid end pieces (a cap
+// radius long) that slide out and in with the tips (each arm is 5.5, half
+// 2.75). The middle's stretched caps always end on the end pieces' inner
+// ends, under them, and the tips stay true round caps.
+const grow = [1, 1.3, 0.92, 1];
+const tip = (sign: number) => grow.map((s) => sign * 2.75 * (s - 1));
 
 const motion: IconMotionFile = {
   parts: {
     "plus-h": { pivot: [18.75, 11] },
+    "plus-left": { pivot: [16, 11] },
+    "plus-right": { pivot: [21.5, 11] },
     "plus-v": { pivot: [18.75, 11] },
+    "plus-top": { pivot: [18.75, 8.25] },
+    "plus-bottom": { pivot: [18.75, 13.75] },
   },
   steps: [
     [
-      { part: "plus-h", keyframes: { scaleX: [1, 1.3, 0.92, 1] }, times, ease, duration: 0.6 },
-      { part: "plus-v", keyframes: { scaleY: [1, 1.3, 0.92, 1] }, times, ease, duration: 0.6 },
+      { part: "plus-h", keyframes: { scaleX: grow }, times, ease, duration: 0.6 },
+      { part: "plus-left", keyframes: { x: tip(-1) }, times, ease, duration: 0.6 },
+      { part: "plus-right", keyframes: { x: tip(1) }, times, ease, duration: 0.6 },
+      { part: "plus-v", keyframes: { scaleY: grow }, times, ease, duration: 0.6 },
+      { part: "plus-top", keyframes: { y: tip(-1) }, times, ease, duration: 0.6 },
+      { part: "plus-bottom", keyframes: { y: tip(1) }, times, ease, duration: 0.6 },
     ],
   ],
   // At 1.5 the arms grow 45%: the bar's right cap is half a unit inside the

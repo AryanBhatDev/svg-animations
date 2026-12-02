@@ -4,19 +4,19 @@
   <path d="M9 3.75V18" />
   <path d="M15 6v14.25" />
   <g data-part="left-top">
-    <path d="M3.25 6 9 3.75" />
+    <path d="M3.5 5.9 9 3.75" />
   </g>
   <g data-part="left-bottom">
-    <path d="M3.25 20.25 9 18" />
+    <path d="M3.5 20.15 9 18" />
   </g>
   <g data-part="left-edge">
     <path d="M3.25 6v14.25" />
   </g>
   <g data-part="right-top">
-    <path d="M15 6l5.75-2.25" />
+    <path d="M15 6l5.5-2.15" />
   </g>
   <g data-part="right-bottom">
-    <path d="M15 20.25 20.75 18" />
+    <path d="M15 20.25 20.5 18.1" />
   </g>
   <g data-part="right-edge">
     <path d="M20.75 3.75V18" />
