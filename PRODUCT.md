@@ -12,7 +12,7 @@ React and Next.js developers who build with shadcn/ui. They are mid-build on a p
 
 ## Product Purpose
 
-Quiver is a set of original animated icons, each handed over as one self-contained React file (`<Name>Icon`, for example `BellIcon`) whose only dependencies are `react` and `motion/react`. Every icon has one hand-designed motion that says what the icon means; developers tune its trigger (hover, click, in view, mount, manual), speed, intensity, Loop (Off, On or Infinite), size, stroke width and colour with live dials, and each icon shows only the dials its motion supports. Success is a developer going from "I need an animated bell" to a working component in their codebase in under a minute.
+Quiver is a set of original animated icons, each handed over as one self-contained React file (`<Name>Icon`, for example `BellIcon`) whose only dependencies are `react` and `motion/react`. Every icon has one hand-designed motion that says what the icon means; developers tune its trigger (hover, click, in view, mount, manual), duration, easing (its own authored eases, a typed cubic-bezier with a visible curve, or a spring), delay, intensity, Loop (Off, On, Infinite or a count) and repeat delay, size, stroke width (relative or absolute) and colour with live dials, and each icon shows only the dials its motion supports. Success is a developer going from "I need an animated bell" to a working component in their codebase in under a minute.
 
 ## Positioning
 

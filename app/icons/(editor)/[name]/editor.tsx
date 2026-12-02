@@ -1,28 +1,24 @@
 "use client";
-import "dialkit/styles.css";
-import "./editor.css";
 import { DialRoot, useDialKitController } from "dialkit";
 import { MotionConfig } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { IconConfig } from "@/lib/config";
 import type { IconEntry } from "@/lib/catalog";
-import type { IconSummary } from "@/lib/icon-search";
 import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
 import { configToSearchParams } from "@/lib/url-state";
 import { useUrlState } from "@/lib/url-state/use-url-state";
-import { IconList, IconListDialog } from "./icon-list";
-import { configFromPanel, panelAction, panelConfig, type PanelValues, panelValues } from "./panel";
+import { EditorIconDialog } from "../sidebar";
+import { configFromPanel, panelAction, panelConfig, panelLayout, type PanelValues, panelValues } from "./panel";
 import { Playground, type PlaygroundHandle } from "./playground";
 import { CodeSection } from "./code-section";
 
-// The editor. On desktop, three columns that run the page's full height: the
-// icon list, the main column (the playground at 80svh, then the code below it
-// on scroll) and the DialKit panel. The two side columns keep their content
-// stuck under the header, each scrolling on its own, so the list and the
-// controls stay at hand while you read the code. Below the desktop breakpoint
-// it stacks as playground, controls, code, and the icon list opens from a
-// button.
+// The editor page, beside the icon list its layout renders (../layout.tsx).
+// On desktop, two columns that run the page's full height: the main column
+// (the playground at 80svh, then the code below it on scroll) and the DialKit
+// panel, its content stuck under the header and scrolling on its own. Below
+// the desktop breakpoint it stacks as playground, controls, code, and the
+// icon list opens from a button.
 //
 // One DialKit panel with only the icon's supported dials. It always opens at
 // the icon's own defaults (or the shared link's config): the page keys the
@@ -38,9 +34,9 @@ export function Editor(props: EditorProps) {
   return <IconEditor key={bfcacheId} {...props} />;
 }
 
-type EditorProps = { icon: IconEntry; icons: readonly IconSummary[] };
+type EditorProps = { icon: IconEntry };
 
-function IconEditor({ icon, icons }: EditorProps) {
+function IconEditor({ icon }: EditorProps) {
   const { name, art, motion, defaults } = icon;
   // The icon's tuning, kept stable for the panel, the URL state and the memos.
   const tuning = useMemo(
@@ -56,35 +52,54 @@ function IconEditor({ icon, icons }: EditorProps) {
   const panelId = usePanelId();
   // Bumped by Reset: a fresh panel at the icon's defaults, as on a new visit.
   const [visit, setVisit] = useState(0);
-  const panel = useMemo(() => panelConfig(tuning), [tuning]);
+
+  // A config loaded into the panel (from the URL), shown until DialKit holds it.
+  const [hydrating, setHydrating] = useState<IconConfig | null>(null);
+  // Which conditional controls (Curve, Count) the panel shows, from the
+  // config it shows; DialKit keeps the other controls' values across a rebuild.
+  const [layout, setLayout] = useState(() => panelLayout(defaults));
+  const panel = useMemo(() => panelConfig(tuning, layout), [tuning, layout]);
   // (DialKit calls the latest `onAction` it was rendered with.)
   const dial = useDialKitController("Icon", panel, {
     id: `${panelId}-${visit}`,
     onAction: (path) => onPanelAction(path),
   });
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
-
-  // A config loaded into the panel (from the URL), shown until DialKit holds it.
-  const [hydrating, setHydrating] = useState<IconConfig | null>(null);
   const values = dial.values as PanelValues;
+
+  const paneled = useMemo(() => configFromPanel(values, tuning), [values, tuning]);
+  const config = hydrating ?? paneled;
+
+  const next = panelLayout(config);
+  if (next.custom !== layout.custom || next.count !== layout.count) setLayout(next);
 
   const { setValues } = dial;
   useEffect(() => {
     if (!hydrating) return;
+    // Wait for the panel to be rebuilt with the hydrated config's controls.
+    if (panelLayout(hydrating).custom !== layout.custom || panelLayout(hydrating).count !== layout.count) return;
     // (Cast: DialKit types a slider's update as its tuple config.)
     setValues(panelValues(hydrating, tuning) as Parameters<typeof setValues>[0]);
     // The external store (DialKit) now holds the config, so read from it again.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setHydrating(null);
-  }, [hydrating, setValues, tuning]);
+  }, [hydrating, layout, setValues, tuning]);
 
-  const paneled = useMemo(() => configFromPanel(values, tuning), [values, tuning]);
-  const config = hydrating ?? paneled;
+  // DialKit's curve takes any numbers (its spring sliders run 0 to 1, its
+  // Bézier field any four), so write the clamped easing back: the panel
+  // always shows the curve the icon plays. Its hidden duration follows Duration.
+  const shownCurve = values.Timing?.curve;
+  const wantedCurve = panelValues(paneled, tuning).Timing.curve;
+  const curveDrift = !hydrating && shownCurve && wantedCurve && JSON.stringify(shownCurve) !== JSON.stringify(wantedCurve);
+  useEffect(() => {
+    if (curveDrift && wantedCurve) setValues({ Timing: { curve: wantedCurve } } as Parameters<typeof setValues>[0]);
+  }, [curveDrift, wantedCurve, setValues]);
 
   /** Back to the icon's own defaults. */
   function reset() {
     setVisit((n) => n + 1);
     setHydrating(null);
+    setLayout(panelLayout(defaults));
   }
 
   const playground = useRef<PlaygroundHandle>(null);
@@ -101,13 +116,8 @@ function IconEditor({ icon, icons }: EditorProps) {
   useUrlState(config, setHydrating, tuning);
 
   return (
-    <div className="editor-shell grid flex-1 grid-cols-1 lg:grid-cols-[15rem_minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
-      <nav aria-label="Icons" className="hidden border-r border-line lg:row-span-2 lg:block">
-        <div className={`${SIDE_COLUMN} flex flex-col`}>
-          <IconList icons={icons} current={name} />
-        </div>
-      </nav>
-      <div className="flex h-[70svh] min-w-0 border-b border-line lg:col-start-2 lg:h-[80svh]">
+    <div className="grid min-w-0 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+      <div className="flex h-[70svh] min-w-0 border-b border-line lg:h-[80svh]">
         <Playground
           ref={playground}
           name={name}
@@ -117,16 +127,19 @@ function IconEditor({ icon, icons }: EditorProps) {
           onReset={isDefault ? undefined : reset}
           tools={
             <div className="lg:hidden">
-              <IconListDialog icons={icons} current={name} />
+              <EditorIconDialog />
             </div>
           }
         />
       </div>
       <aside
         aria-label="Controls"
-        className="border-b border-line lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:border-b-0 lg:border-l"
+        className="border-b border-line lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-b-0 lg:border-l"
       >
-        <div className={`editor-controls ${SIDE_COLUMN} lg:overflow-y-auto lg:overscroll-contain`}>
+        <div
+          className={`editor-controls ${SIDE_COLUMN} lg:overflow-y-auto lg:overscroll-contain`}
+          data-no-bounce={tuning.easing.bounce.max === 0 || undefined}
+        >
           {/* versions="menu": DialKit's default thumbnail gallery screenshots
               the whole page (every element's computed style, in one task)
               shortly after each panel mounts, freezing the editor for seconds
@@ -139,7 +152,7 @@ function IconEditor({ icon, icons }: EditorProps) {
           </MotionConfig>
         </div>
       </aside>
-      <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+      <div className="min-w-0 lg:col-start-1 lg:row-start-2">
         <CodeSection icon={icon} config={config} />
       </div>
     </div>

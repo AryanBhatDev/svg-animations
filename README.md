@@ -5,8 +5,8 @@ Every icon is drawn by Quiver on a 24 grid and carries one hand-authored
 motion that says what it means: a bell rings, a heart beats, a gear turns.
 Each motion starts and ends on the static icon and loops without a seam.
 
-On the site you browse the icons, tune one in the editor (trigger, speed,
-intensity, loop, size, stroke, colour) and take it away as a single
+On the site you browse the icons, tune one in the editor (trigger, duration, easing,
+delay, intensity, loop, size, stroke, colour) and take it away as a single
 self-contained component, either by copying the code or through the
 shadcn-compatible registry:
 

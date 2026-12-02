@@ -79,7 +79,7 @@ export default async function DocsPage() {
             Every Quiver icon is original art, drawn on a 24 × 24 grid with a {demo.strokeWidth}-pixel stroke and
             round caps and joins, in <Code>currentColor</Code>. Each one has a single animation designed for what
             it means: a bell rings, a gear turns, an arrow travels. The motion starts and ends on the icon&apos;s
-            static art, never leaves its 24 × 24 box, and loops with no visible seam. Tuning changes its speed,
+            static art, never leaves its 24 × 24 box, and loops with no visible seam. Tuning changes its duration, easing,
             reach and timing, never which parts move or in what order.
           </P>
           <RefTable

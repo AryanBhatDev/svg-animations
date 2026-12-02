@@ -11,6 +11,17 @@ const query = (page: Page) => Object.fromEntries(new URL(page.url()).searchParam
 /** The Loop dial: a select showing Off, On or Infinite. */
 const loopDial = (page: Page) => controls(page).getByRole("button", { name: /^Loop/ });
 
+/** The Easing dial: a select showing Authored or Custom. */
+const easingDial = (page: Page) => controls(page).getByRole("button", { name: /^Easing/ });
+
+/** The visible sliders' names, in panel order. */
+const sliderNames = async (page: Page) =>
+  controls(page)
+    .getByRole("slider")
+    .evaluateAll((sliders) => sliders.map((slider) => slider.getAttribute("aria-label")));
+
+const BELL_SLIDERS = ["Duration", "Delay", "Intensity", "Repeat Delay", "Size", "Stroke Width"];
+
 /** Picks a value from one of the panel's selects (Trigger, Loop). */
 async function choose(page: Page, select: string, option: string) {
   await controls(page).getByRole("button", { name: new RegExp(`^${select}`) }).click();
@@ -34,10 +45,8 @@ test("bell's editor shows one panel with only bell's dials", { tag: "@dev" }, as
   const panel = controls(page);
 
   await expect(panel.getByRole("button", { name: /^Trigger/ })).toBeVisible();
-  for (const slider of ["Duration", "Intensity", "Size", "Stroke Width"]) {
-    await expect(panel.getByRole("slider", { name: slider })).toBeVisible();
-  }
-  await expect(panel.getByRole("slider")).toHaveCount(4);
+  await expect(sliderNames(page)).resolves.toEqual(BELL_SLIDERS);
+  await expect(easingDial(page)).toContainText("Authored");
   await expect(loopDial(page)).toBeVisible();
   await expect(panel.getByRole("button", { name: "Colour" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Replay" })).toBeVisible();
@@ -378,4 +387,116 @@ test("at the largest zoom a big ringing bell is never cropped", async ({ page })
     return worst;
   });
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+// ---------------------------------------------------------------- Timing
+
+/** The Custom easing's curve (DialKit's transition control): its graph, Type and typed coordinates. */
+const curveGraph = (page: Page) => controls(page).locator(".dialkit-easing-curve");
+const bezierField = (page: Page) => controls(page).getByRole("textbox", { name: "Bézier coordinates" });
+const curveType = (page: Page, type: "Easing" | "Time" | "Physics") =>
+  controls(page).locator(".dialkit-segmented-button", { hasText: new RegExp(`^${type}$`) });
+
+test("each icon shows only its own dials: bell, a turn (settings), a zero-overshoot arrow", async ({ page }) => {
+  const kinds = [
+    { name: "bell", sliders: BELL_SLIDERS, bounce: true },
+    { name: "settings", sliders: ["Duration", "Delay", "Repeat Delay", "Size", "Stroke Width"], bounce: true },
+    { name: "arrow-right", sliders: BELL_SLIDERS, bounce: false },
+  ];
+  for (const kind of kinds) {
+    await page.goto(`/icons/${kind.name}`);
+    const panel = controls(page);
+    await expect(easingDial(page)).toContainText("Authored");
+    await expect.poll(() => sliderNames(page)).toEqual(kind.sliders);
+    await expect(panel.getByRole("radiogroup", { name: "Absolute Stroke Width" })).toBeVisible();
+    await expect(loopDial(page)).toBeVisible();
+    // Authored has no curve; Custom shows DialKit's curve, and never a second Duration.
+    await expect(curveGraph(page)).toHaveCount(0);
+    await choose(page, "Easing", "Custom");
+    await expect(curveGraph(page)).toBeVisible();
+    await expect(panel.getByRole("slider", { name: "Duration" })).toHaveCount(1);
+    await curveType(page, "Time").click();
+    await expect(panel.getByRole("slider", { name: "Bounce" })).toHaveCount(kind.bounce ? 1 : 0);
+    await expect(panel.getByRole("slider", { name: "Duration" })).toHaveCount(1);
+  }
+});
+
+test("a typed cubic-bezier redraws the curve and goes into the URL and code", async ({ page }) => {
+  await page.goto("/icons/bell");
+  await choose(page, "Easing", "Custom");
+  await expect(page).toHaveURL(/\/icons\/bell\?ease=0\.4,0,0\.2,1$/);
+  const before = await curveGraph(page).getAttribute("d");
+
+  await bezierField(page).fill("0.7, 0.1, 0.3, 0.95");
+  await bezierField(page).press("Enter");
+  await expect(page).toHaveURL(/\/icons\/bell\?ease=0\.7,0\.1,0\.3,0\.95$/);
+  await expect(bezierField(page)).toHaveValue("0.7, 0.1, 0.3, 0.95");
+  await expect(curveGraph(page)).not.toHaveAttribute("d", before!);
+  await expect(generated(page)).toContainText("0.7, 0.1, 0.3, 0.95");
+});
+
+test("Easing is Authored by default and again after Reset", async ({ page }) => {
+  await page.goto("/icons/bell?ease=spring:0.3");
+  await expect(easingDial(page)).toContainText("Custom");
+  await expect(controls(page).getByRole("slider", { name: "Bounce" })).toHaveAttribute("aria-valuenow", "0.3");
+  await controls(page).getByRole("button", { name: "Reset to default" }).click();
+  await expect(page).toHaveURL(/\/icons\/bell$/);
+  await expect(easingDial(page)).toContainText("Authored");
+  await expect(curveGraph(page)).toHaveCount(0);
+  await expect(controls(page).getByRole("slider", { name: "Bounce" })).toHaveCount(0);
+  await expect(generated(page)).toContainText('easing: "authored"');
+});
+
+test("Duration, Delay, Loop Count, Repeat delay, Absolute and a spring round-trip through the URL", async ({ page }) => {
+  await page.goto("/icons/bell?duration=1.2&ease=physics:300,30,1&delay=0.5&loop=4&repeatDelay=1.5&absolute=1");
+  const panel = controls(page);
+  for (let i = 0; i < 2; i++) {
+    await expect(panel.getByRole("slider", { name: "Duration" })).toHaveAttribute("aria-valuenow", "1.2");
+    await expect(panel.getByRole("slider", { name: "Delay", exact: true })).toHaveAttribute("aria-valuenow", "0.5");
+    await expect(loopDial(page)).toContainText("Count");
+    await expect(panel.getByRole("slider", { name: "Count" })).toHaveAttribute("aria-valuenow", "4");
+    await expect(panel.getByRole("slider", { name: "Repeat Delay" })).toHaveAttribute("aria-valuenow", "1.5");
+    await expect(
+      panel.getByRole("radiogroup", { name: "Absolute Stroke Width" }).getByRole("radio", { name: "On" }),
+    ).toBeChecked();
+    await expect(easingDial(page)).toContainText("Custom");
+    await expect(panel.getByRole("slider", { name: "Stiffness" })).toHaveAttribute("aria-valuenow", "300");
+    await expect(panel.getByRole("slider", { name: "Damping" })).toHaveAttribute("aria-valuenow", "30");
+    await expect
+      .poll(() => query(page))
+      .toEqual({ duration: "1.2", ease: "physics:300,30,1", delay: "0.5", loop: "4", repeatDelay: "1.5", absolute: "1" });
+    await page.reload();
+  }
+
+  // Tuned from the panel: Count moves the count; Off drops Count and the param.
+  const count = panel.getByRole("slider", { name: "Count" });
+  await count.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => query(page).loop).toBe("5");
+  await choose(page, "Loop", "Off");
+  await expect(count).toHaveCount(0);
+  await expect.poll(() => query(page).loop).toBeUndefined();
+});
+
+test("out-of-range timing in a link clamps to what the icon allows", async ({ page }) => {
+  await page.goto("/icons/arrow-right?ease=0.3,-2,0.2,3&duration=99&delay=-1&loop=50&repeatDelay=9");
+  await expect(easingDial(page)).toContainText("Custom");
+  await expect(bezierField(page)).toHaveValue("0.3, 0, 0.2, 1");
+  const max = await controls(page).getByRole("slider", { name: "Duration" }).getAttribute("aria-valuemax");
+  await expect.poll(() => query(page)).toEqual({ ease: "0.3,0,0.2,1", duration: max!, loop: "10", repeatDelay: "5" });
+
+  // The arrow can't overshoot at all: a spring loses its bounce.
+  await page.goto("/icons/arrow-right?ease=spring:0.9");
+  await expect.poll(() => query(page)).toEqual({ ease: "spring:0" });
+
+  // A curve typed into bell's panel past its limit is clamped there, in the field too.
+  await page.goto("/icons/bell");
+  await choose(page, "Easing", "Custom");
+  await bezierField(page).fill("0.3, -5, 0.2, 5");
+  await bezierField(page).press("Enter");
+  await expect.poll(() => query(page).ease).toMatch(/^0\.3,-[\d.]+,0\.2,[\d.]+$/);
+  const [, y1, , y2] = query(page).ease.split(",").map(Number);
+  expect(y1).toBeGreaterThan(-5);
+  expect(y2).toBeLessThan(5);
+  await expect(bezierField(page)).toHaveValue(query(page).ease.split(",").join(", "));
 });

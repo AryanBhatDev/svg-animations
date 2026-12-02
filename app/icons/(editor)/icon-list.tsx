@@ -21,11 +21,9 @@ import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 
 // The editor's virtualized, searchable sidebar of every icon, as a list (an
 // icon beside each name) or an icons-only grid (the name on hover or focus).
-// Every editor page is its own route, so the sidebar remounts on each switch;
-// the query and scroll positions live at module level to survive that.
+// The desktop sidebar is rendered by the editor's layout, so it stays mounted
+// across icon switches: its query, scroll and focus are plain component state.
 type View = "list" | "grid";
-let savedQuery = "";
-const savedScrollTop: Record<View, number | null> = { list: null, grid: null };
 
 // The view is a visitor preference, remembered across visits.
 const viewPreference = createStoredPreference<View>("quiver:icon-list-view", ["list", "grid"], "list");
@@ -99,6 +97,7 @@ export function IconList({
   current,
   density = "compact",
   autoFocus = false,
+  onChoose,
 }: {
   /** Every icon, in list order (from the server page). */
   icons: readonly IconSummary[];
@@ -107,10 +106,12 @@ export function IconList({
   /** `touch` gives larger rows and tiles (the phone dialog). */
   density?: keyof typeof SIZES;
   autoFocus?: boolean;
+  /** Called when an icon is chosen (the phone dialog closes). */
+  onChoose?: () => void;
 }) {
   const router = useRouter();
   const view = useView();
-  const [query, setQuery] = useState(() => savedQuery);
+  const [query, setQuery] = useState("");
   const search = useMemo(() => createIconSearch(icons), [icons]);
   const results = useMemo(() => search({ query }), [search, query]);
   const isGrid = view === "grid";
@@ -141,20 +142,17 @@ export function IconList({
     scrollRef: viewportRef,
   });
 
-  // Once the index arrives, and on each view switch once measured: restore
-  // that view's last scroll position if the current icon is in view there,
-  // otherwise centre the current icon.
-  const restored = useRef<View | null>(null);
+  // On first measure (a cold load) and on each view switch, before paint:
+  // centre the current icon. Choosing another icon from the list leaves the
+  // scroll exactly where it is (this effect only re-runs for a new view).
+  const centred = useRef<View | null>(null);
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
-    if (!viewport || !results.length || !columns || restored.current === view) return;
-    restored.current = view;
-    const height = viewport.clientHeight;
-    const saved = savedScrollTop[view];
+    if (!viewport || !results.length || !columns || centred.current === view) return;
+    centred.current = view;
+    if (currentIndex < 0) return;
     const rowTop = EDGE + Math.floor(currentIndex / columns) * stride;
-    const keep =
-      saved !== null && (currentIndex < 0 || (rowTop >= saved && rowTop + rowHeight <= saved + height));
-    viewport.scrollTop = keep ? (saved ?? 0) : Math.max(0, rowTop - height / 2 + rowHeight / 2);
+    viewport.scrollTop = Math.max(0, rowTop - viewport.clientHeight / 2 + rowHeight / 2);
   }, [results.length, currentIndex, columns, view, stride, rowHeight]);
 
   useEffect(() => {
@@ -186,8 +184,8 @@ export function IconList({
 
   /** Opens an icon's editor with its default settings (they never carry over). */
   function open(name: string) {
-    savedScrollTop[view] = viewportRef.current?.scrollTop ?? null;
-    router.push(editorHref(name), { scroll: false });
+    onChoose?.();
+    router.push(editorHref(name));
   }
 
   function onInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -266,7 +264,6 @@ export function IconList({
             type="search"
             value={query}
             onChange={(event) => {
-              savedQuery = event.target.value;
               setQuery(event.target.value);
               setActive(-1);
               hideTip();
@@ -286,8 +283,7 @@ export function IconList({
       <div
         ref={viewportRef}
         data-icon-scroller=""
-        onScroll={(event) => {
-          savedScrollTop[view] = event.currentTarget.scrollTop;
+        onScroll={() => {
           if (tip) hideTip();
         }}
         onKeyDown={onListKeyDown}
@@ -332,10 +328,7 @@ export function IconList({
                       if (isGrid) showTip(name, event.currentTarget);
                     }}
                     onBlur={isGrid ? hideTip : undefined}
-                    onNavigate={(event) => {
-                      event.preventDefault();
-                      open(name);
-                    }}
+                    onClick={onChoose}
                     // The current icon: a tinted row with its glyph in the accent.
                     className={`flex h-full items-center rounded-md text-ink-2 transition-[color,background-color,box-shadow] duration-120 ease-out-quint hover:bg-surface-2 hover:text-ink hover:duration-200 focus-visible:-outline-offset-2 aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-ink [&[aria-current=page]_svg]:text-accent ${
                       isGrid
@@ -399,7 +392,9 @@ export function IconListDialog({ icons, current }: { icons: readonly IconSummary
             Close
           </button>
         </div>
-        {open && <IconList icons={icons} current={current} density="touch" autoFocus />}
+        {open && (
+          <IconList icons={icons} current={current} density="touch" autoFocus onChoose={() => dialogRef.current?.close()} />
+        )}
       </dialog>
     </>
   );

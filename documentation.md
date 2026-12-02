@@ -110,14 +110,17 @@ app/
     page.tsx              /icons (server): every icon, its categories, the featured icons
     icon-browser.tsx      Search, categories, featured row, virtualized grid, hover previews
     icons.css             Browser-only hairline grids and tiles
-    [name]/
-      page.tsx            /icons/<name> (server): static params for every icon, real 404s
-      editor.tsx          Editor shell, DialKit wiring, URL hydration, reset
-      editor.css          Editor-only: full-width header, DialKit restyled with site tokens
-      panel.ts            Config <-> DialKit controls
-      playground.tsx      Stage, backgrounds, zoom, real-size strip, Reset and Replay
+    (editor)/             Route group: the editor shell, shared by every /icons/<name>
+      layout.tsx          Persistent shell: the icon list column; sends the icon summaries once
+      sidebar.tsx         Summaries context, the sidebar and phone dialog (current icon from the pathname)
       icon-list.tsx       Virtualized sidebar (list or grid) and the phone-width dialog
-      code-section.tsx    Installation (CLI | Manual) and Usage
+      editor.css          Editor-only: full-width header, DialKit restyled with site tokens
+      [name]/
+        page.tsx          /icons/<name> (server): static params for every icon, real 404s
+        editor.tsx        Editor page: DialKit wiring, URL hydration, reset
+        panel.ts          Config <-> DialKit controls
+        playground.tsx    Stage, backgrounds, zoom, real-size strip, Reset and Replay
+        code-section.tsx  Installation (CLI | Manual) and Usage
   docs/
     page.tsx              /docs (server): sections, examples generated at build time
     docs.css              Docs-only layout and reading styles
@@ -197,7 +200,7 @@ It rejects the category default: a gradient hero over a grid of same-size featur
 | `app/globals.css` | Every page | Tokens for both themes, stage backgrounds, the Tailwind `@theme` mapping, the type scale, layout tokens, `page-wrap` and `scrollbar-none` utilities, base styles, DialKit header offsets below `lg`, the shared component classes, DialKit versions hidden, DialKit focus ring |
 | `app/landing.css` | `/` only (imported by `app/page.tsx`) | Hero, product frame, hero entrance, icon wall, walkthrough, motion-tuning showcase (its classes keep the old `stack-*` prefix), close |
 | `app/icons/icons.css` | `/icons` only | Hairline grid frame and cells, tiles, category list |
-| `app/icons/[name]/editor.css` | Editor only (imported by `editor.tsx`) | Edge-to-edge header on desktop, DialKit variables mapped onto site tokens, DialKit control restyling |
+| `app/icons/(editor)/editor.css` | Editor only (imported by the editor layout) | Edge-to-edge header on desktop, DialKit variables mapped onto site tokens, DialKit control restyling |
 | `app/docs/docs.css` | `/docs` only | Grid, heading, prose, notes, code frames, reference tables, trigger demos, try-it card, rail and chip row |
 
 **Scoping rule.** Next keeps a page you leave mounted but hidden, so its CSS stays loaded. Every page stylesheet therefore uses only classes that exist on that page (`.hero`, `.l-*`, `.ib-*`, `.docs-*`, `.editor-*`). A bare element rule or a `body:has(...)` rule would leak onto later pages. The one `body:has(.editor-shell)` rule (in `editor.css`) is deliberate: it only matches while the editor's markup is in the document.
@@ -675,15 +678,16 @@ desktop (lg+)
 
 ### 6.3 Editor (`/icons/<name>`)
 
-**Route** (`app/icons/[name]/page.tsx`):
+**Route** (`app/icons/(editor)/[name]/page.tsx`, inside `app/icons/(editor)/layout.tsx`):
 
 - `generateStaticParams` covers every icon, so the build prerenders one editor per icon.
 - `ensureStatic = "navigation"` makes an unknown name a real 404 rather than a streamed 200.
 - `instant = false` makes a sidebar switch wait for the static page instead of flashing a Suspense fallback.
 - The metadata title is `<ComponentName> animated icon` (for example "BellIcon animated icon").
-- `<Editor key={name} icon={icon} icons={getIconSummaries()}>` is keyed, so nothing carries over between icons. The sidebar's names, tags, aliases and still art come from those summaries.
+- `<Editor key={name} icon={icon}>` is keyed, so nothing carries over between icons. The page carries only its own icon.
+- **The shell persists.** The route-group layout `app/icons/(editor)/layout.tsx` renders the icon list column and sends the icon summaries (names, tags, aliases, still art) once, through a context the phone dialog reads too. A layout never re-renders on navigation, so switching icons keeps the list's DOM node, scroll, search text and focus; only the page swaps. (A layout inside `[name]` would be a new instance per icon; the group keeps `/icons` free of the sidebar.)
 
-**Desktop layout (`lg` and up)**: one grid, `15rem | minmax(0,1fr) | 20rem`, with rows `auto | 1fr`.
+**Desktop layout (`lg` and up)**: the layout's grid `15rem | minmax(0,1fr)` (icon list, page); the page's own grid `minmax(0,1fr) | 20rem` with rows `auto | 1fr`.
 
 ```
 ┌─ header runs edge to edge (16 px padding) ───────────────────────────────────────┐
@@ -692,7 +696,7 @@ desktop (lg+)
 │      [≣][▦]  │ ┌─ stage (radius 12, hairline, card) ──────────┐ │ [   Replay      ] │
 │ [🔍 Search…] │ │ 8× preview · 24 px export   [↶ Reset][↻ Replay]│ │ [Reset to default]│
 │   arrow-right│ │                                              │ │ Trigger    Hover ▾│
-│ ▓ bell  ←acc │ │                   bell                       │ │ Speed     ▓░ 1.00 │
+│ ▓ bell  ←acc │ │                   bell                       │ │ ▾ Timing          │
 │   camera     │ │──────────────────────────────────────────────│ │ Intensity ▓░ 1.00 │
 │   …          │ │         bell16    bell24    bell48           │ │ Loop        Off ▾ │
 │ (virtualized,│ └──────────────────────────────────────────────┘ │ Size      ▓░ 24   │
@@ -721,8 +725,10 @@ desktop (lg+)
 
 #### Controls (`panel.ts`)
 
-One DialKit panel, "Icon": Replay, Reset to default, Trigger (Hover, Click, In view, Mount, Manual), Speed (0.5–2), Intensity (only when the motion file declares the dial; the icon's own range), Loop (only when declared, which needs a seamless motion; a select of Off, On and Infinite), Size (16–128), Stroke width (1–2.5) and a Colour folder. `panelConfig` builds the controls from the icon's tuning and `configFromPanel` maps values back through `fitConfig`, the same clamp the URL parser uses.
+One DialKit panel, "Icon": Replay, Reset to default, Trigger (Hover, Click, In view, Mount, Manual), a Timing folder (Duration, half to twice the icon's cycle; Easing, Authored or Custom; the Curve when Custom; Delay 0–5 s), Intensity (only when the motion file declares the dial; the icon's own range), Loop (only when declared, which needs a seamless motion; a select of Off, On, Infinite and Count, with a Count slider 2–10 when Count) and Repeat delay (0–5 s, with Loop), Size (16–128), Stroke width (1–2.5), Absolute stroke width and a Colour folder. `panelConfig` builds the controls from the icon's tuning and `configFromPanel` maps values back through `fitConfig`, the same clamp the URL parser uses.
 
+- **Easing.** Authored (the default, and what Reset returns to) plays the icon's own per-leg eases; DialKit has no such mode, so it is a select of its own. Custom reveals DialKit's transition control as "Curve": Easing (a cubic-bezier with DialKit's editable graph and a typed "Bézier coordinates" field), Time (spring Bounce) or Physics (Stiffness, Damping, Mass). Its numbers are clamped to the icon's safe overshoot and written back, so the panel shows what plays; an icon with no room to overshoot hides Bounce. Curve and Count come and go by rebuilding the panel config (`panelLayout`).
+- **One Duration.** DialKit's transition control has a duration slider of its own; `editor.css` hides it and the panel feeds it the config's Duration, so the Timing folder's Duration is the only one.
 - **Colour control.** DialKit would turn the string `currentColor` into a text field, so colour is a "Use Custom Color" toggle plus a swatch. On uses the swatch; off uses `currentColor`.
 - **Fresh on every visit.** The page keys the editor by icon, and the editor keys itself on `useRouter().bfcacheId`: a link (push or replace) opens it afresh at the icon's defaults or the link's params, while Back/Forward restores the page Cache Components kept.
 - **Reset to default** (stage button or panel) returns to the icon's defaults with a fresh panel id.
@@ -732,11 +738,11 @@ One DialKit panel, "Icon": Replay, Reset to default, Trigger (Hover, Click, In v
 
 - **Header.** A mono count ("12 icons" or "3 found"), the list/grid view switch (`Segmented` icon) and a search field.
 - **Views.** List rows are 36 px (44 px in the touch dialog) with a 16 px glyph and the name. The icon-only grid has 48 px tiles (56 px on touch) and 20 px glyphs; the name appears in a fixed-position ink tip kept on screen. The view is remembered in `localStorage["quiver:icon-list-view"]`.
-- **Current icon.** In the list it is a `--surface-2` row with 500 weight and an accent glyph. In the grid it gets an `--accent-soft` fill and an `--accent-line` inset ring. It is centred on open.
+- **Current icon.** In the list it is a `--surface-2` row with 500 weight and an accent glyph. In the grid it gets an `--accent-soft` fill and an `--accent-line` inset ring. It is centred on a cold load and on a view switch; choosing an icon from the list leaves the scroll where it is. It is marked `aria-current="page"`, read from the pathname.
 - **Scroller.** No visible scrollbar (`scrollbar-none`), a 10 px fade mask at the top and bottom, virtualized with 8 rows of overscan.
-- **Keyboard.** Roving tabindex. Arrow keys, PageUp/PageDown, Home and End. ArrowUp from the first row goes back to search; ArrowDown from search enters the list; Enter in search opens the first result. Query and scroll survive switching icons (module-level state).
-- **Opening.** Links prefetch on hover or focus. `open()` pushes `editorHref(name)` with no query, so a new icon opens untuned.
-- **Phone dialog.** A full-height `<dialog>` with its own 56 px title bar ("Icons" and "Close") and the touch-density list, focused on open. It is closed on unmount, so a hidden page can never leave the next one inert.
+- **Keyboard.** Roving tabindex. Arrow keys, PageUp/PageDown, Home and End. ArrowUp from the first row goes back to search; ArrowDown from search enters the list; Enter in search opens the first result. Query, scroll and focus survive switching icons because the list lives in the persistent layout (plain component state).
+- **Opening.** Links prefetch on hover or focus. Links push `editorHref(name)` with no query, so a new icon opens untuned.
+- **Phone dialog.** A full-height `<dialog>` with its own 56 px title bar ("Icons" and "Close") and the touch-density list, focused on open. Choosing an icon closes it, and it is closed on unmount, so a hidden page can never leave the next one inert.
 
 #### Code section (`code-section.tsx`)
 

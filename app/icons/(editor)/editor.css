@@ -246,3 +246,21 @@
   color: var(--muted);
   font-weight: 500;
 }
+
+/* ------------------------------------------------------------ Timing */
+
+/*
+ * Duration exists once, in the Timing folder. DialKit's transition control
+ * (the Custom easing's Curve) has a duration slider of its own, the last
+ * row of its column; the editor routes its value from Duration (panel.ts),
+ * so it is hidden here. The Timing folder's own Duration is a direct child
+ * of the folder, so it is untouched.
+ */
+.editor-controls .dialkit-folder-inner > div:not([class]) > .dialkit-slider-wrapper:has(> [role="slider"][aria-label="Duration"]) {
+  display: none;
+}
+
+/* An icon with no room to overshoot (an arrow) has no Bounce to tune: a time spring stays critically damped. */
+.editor-controls[data-no-bounce] .dialkit-slider-wrapper:has(> [role="slider"][aria-label="Bounce"]) {
+  display: none;
+}

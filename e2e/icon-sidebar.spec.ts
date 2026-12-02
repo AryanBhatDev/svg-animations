@@ -139,3 +139,81 @@ test("the phone-width dialog has the same toggle", async ({ page }) => {
   await bell.click();
   await expect(page).toHaveURL(/\/icons\/bell$/);
 });
+
+test("choosing another icon keeps the sidebar: same node, scroll, search and focus; only the editor changes", async ({
+  page,
+}) => {
+  await openEditor(page, "/icons/bell");
+  const nav = sidebar(page);
+  const scroller = nav.locator("[data-icon-scroller]");
+  const search = nav.getByRole("searchbox", { name: "Search icons" });
+  // Cold load: the current icon is scrolled into view.
+  await expect(nav.locator('a[aria-current="page"]')).toBeInViewport();
+
+  // Tag the list's DOM node: a remount would lose the tag.
+  await scroller.evaluate((element) => element.setAttribute("data-kept", "yes"));
+  await search.fill("a");
+  await scroller.evaluate((element) => (element.scrollTop = 600));
+  const link = nav.locator('a[data-index="20"]');
+  await expect(link).toBeInViewport();
+  const name = (await link.textContent())!;
+  expect(name).not.toBe("bell");
+
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`/icons/${name}$`));
+  await expect(page.getByRole("region", { name: "Playground" }).getByRole("img", { name, exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Code", exact: true })).toContainText(`${name}.tsx`);
+
+  await expect(scroller).toHaveAttribute("data-kept", "yes");
+  expect(await scroller.evaluate((element) => element.scrollTop)).toBe(600);
+  await expect(search).toHaveValue("a");
+  await expect(nav.locator('a[aria-current="page"]')).toHaveText(name);
+  await expect(nav.getByRole("link", { name, exact: true })).toBeFocused();
+  // The editor page itself holds one list's worth of nothing: only the layout's list.
+  await expect(page.locator("[data-icon-scroller]")).toHaveCount(1);
+});
+
+test("a keyboard Enter on an icon keeps focus on its link after the navigation", async ({ page }) => {
+  await openEditor(page, "/icons/bell");
+  const nav = sidebar(page);
+  await nav.getByRole("searchbox", { name: "Search icons" }).fill("wake");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/icons\/alarm-clock$/);
+  const link = nav.getByRole("link", { name: "alarm-clock", exact: true });
+  await expect(link).toHaveAttribute("aria-current", "page");
+  await expect(link).toBeFocused();
+});
+
+test("the list prefetches an icon on intent, not as rows scroll into view", async ({ page }) => {
+  const prefetched: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith("/icons/") && request.headers()["rsc"]) prefetched.push(url.pathname);
+  });
+  await openEditor(page, "/icons/bell");
+  const nav = sidebar(page);
+  await nav.locator("[data-icon-scroller]").evaluate((element) => (element.scrollTop = 2000));
+  await page.waitForTimeout(800);
+  expect(prefetched).toEqual([]);
+
+  const link = nav.locator("a[data-index]").filter({ visible: true }).nth(2);
+  const name = (await link.textContent())!;
+  await link.hover();
+  await expect.poll(() => prefetched).toContain(`/icons/${name}`);
+});
+
+test("the editor page carries only its own icon: the summaries come from the layout", async ({ page }) => {
+  await openEditor(page, "/icons/bell");
+  const nav = sidebar(page);
+  // An in-app switch fetches the new page's payload, which must not repeat every icon.
+  const payload = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === "/icons/check" && !!response.request().headers()["rsc"],
+  );
+  await nav.getByRole("searchbox", { name: "Search icons" }).fill("check");
+  await nav.getByRole("link", { name: "check", exact: true }).click();
+  await expect(page).toHaveURL(/\/icons\/check$/);
+  const body = await (await payload).text();
+  // Every other icon's name would appear if the summaries came along.
+  for (const other of ["alarm-clock", "umbrella", "piggy-bank"]) expect(body).not.toContain(`"${other}"`);
+});
