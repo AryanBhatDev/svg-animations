@@ -5821,7 +5821,7 @@
       ],
       "motion": "The headset tilts as if listening and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "message-typing",
@@ -5838,9 +5838,9 @@
       "aliases": [
         "typing-indicator"
       ],
-      "motion": "The bubble breathes in scale while someone types; seamless",
+      "motion": "The three dots inside the bubble bob up in turn, a typing indicator's wave; seamless",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "podcast",
@@ -5858,9 +5858,9 @@
       "aliases": [
         "episode"
       ],
-      "motion": "The rings pulse out from the microphone and settle",
+      "motion": "The sound rings push out to both sides of the mic, inner then outer, and settle",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "infinity",
@@ -5880,7 +5880,7 @@
       ],
       "motion": "The figure rocks gently side to side on its crossing; seamless",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "eraser",
@@ -5899,7 +5899,7 @@
       ],
       "motion": "The eraser rubs back and forth and returns",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     }
   ]
 }

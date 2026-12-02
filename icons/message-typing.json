@@ -1,0 +1,7 @@
+{
+  "name": "message-typing",
+  "title": "Typing",
+  "tags": ["typing", "composing", "chat", "indicator"],
+  "aliases": ["typing-indicator"],
+  "categories": ["Communication"]
+}
