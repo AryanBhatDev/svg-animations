@@ -3935,7 +3935,7 @@
       ],
       "motion": "The loops press inward toward the centre and spring back",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "toggle-right",
@@ -3954,7 +3954,7 @@
       ],
       "motion": "The knob slides to the other side and back",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "square-check",
@@ -3971,9 +3971,9 @@
       "aliases": [
         "checkbox"
       ],
-      "motion": "The check draws in one continuous stroke inside the box",
+      "motion": "The check is written in one continuous stroke and the box clicks in under it",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "circle-dot",
@@ -3992,7 +3992,7 @@
       ],
       "motion": "The inner dot pops in scale inside the ring and settles",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "thumbs-down",
@@ -4012,7 +4012,7 @@
       ],
       "motion": "The hand pumps down with a small twist and settles",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "smile",
@@ -4033,7 +4033,7 @@
       ],
       "motion": "The face tilts with a little bounce, laughing",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "trophy",

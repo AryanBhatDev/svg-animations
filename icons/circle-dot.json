@@ -1,0 +1,7 @@
+{
+  "name": "circle-dot",
+  "title": "Radio",
+  "tags": ["radio", "select", "option", "choice"],
+  "aliases": ["radio-button"],
+  "categories": ["Interface"]
+}

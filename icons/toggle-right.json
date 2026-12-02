@@ -1,0 +1,7 @@
+{
+  "name": "toggle-right",
+  "title": "Toggle",
+  "tags": ["switch", "on", "enable", "setting"],
+  "aliases": ["switch"],
+  "categories": ["Interface"]
+}
