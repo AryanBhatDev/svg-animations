@@ -20,7 +20,10 @@ test("the docs show the one-time @quiver-svg setup and installing icons by name"
 
 test("the docs describe the product it is: no retired words", async ({ page }) => {
   await page.goto("/docs");
-  expect(await page.locator("main").innerText()).not.toMatch(/lucide|layer|preset|tier|famil|fallback|\bmodes?\b/i);
+  // The icon list names the `layers` icon on a line of its own; that's a catalog
+  // name, not the old product's word.
+  const text = (await page.locator("main").innerText()).replace(/^layers$/gm, "");
+  expect(text).not.toMatch(/lucide|layer|preset|tier|famil|fallback|\bmodes?\b/i);
 });
 
 test("the docs cover the icons, the dials, Loop and configuration links", async ({ page }) => {

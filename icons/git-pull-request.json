@@ -1,0 +1,7 @@
+{
+  "name": "git-pull-request",
+  "title": "Pull Request",
+  "tags": ["pull-request", "review", "merge-request"],
+  "aliases": ["pr", "merge-request"],
+  "categories": ["Development"]
+}

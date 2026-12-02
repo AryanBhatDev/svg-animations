@@ -1,0 +1,7 @@
+{
+  "name": "git-merge",
+  "title": "Git Merge",
+  "tags": ["merge", "join", "version-control"],
+  "aliases": ["merge"],
+  "categories": ["Development"]
+}

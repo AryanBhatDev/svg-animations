@@ -91,7 +91,9 @@ const RETIRED = /lucide|layer|preset|tier|famil|fallback|\bmodes?\b/i;
 
 test("the landing describes the product it is: no retired words", async ({ page }) => {
   await page.goto("/");
-  expect(await page.locator("main").innerText()).not.toMatch(RETIRED);
+  // The icon list names the `layers` icon on a line of its own; that's a catalog
+  // name, not the old product's word.
+  expect((await page.locator("main").innerText()).replace(/^layers$/gm, "")).not.toMatch(RETIRED);
   expect(await page.title()).not.toMatch(RETIRED);
 });
 

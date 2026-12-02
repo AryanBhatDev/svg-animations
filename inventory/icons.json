@@ -3142,7 +3142,7 @@
       ],
       "motion": "The sheets spread apart vertically and stack back down",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "git-branch",
@@ -3161,7 +3161,7 @@
       ],
       "motion": "The branch swings out from the trunk and back",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "bug",
@@ -3179,9 +3179,9 @@
         "issue",
         "defect"
       ],
-      "motion": "The legs wiggle as the bug scurries a short way and stops",
+      "motion": "The legs wiggle as the bug scurries a short way, stops, and backs to its spot",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "git-commit",
@@ -3199,7 +3199,7 @@
       ],
       "motion": "The commit node pops up in scale on its line and settles",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "git-merge",
@@ -3217,7 +3217,7 @@
       ],
       "motion": "The side branch swings in toward the main line and back",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "git-pull-request",
@@ -3236,7 +3236,7 @@
       ],
       "motion": "The arrow travels along its line toward the target branch and returns",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "braces",
