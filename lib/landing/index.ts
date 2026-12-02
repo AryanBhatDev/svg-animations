@@ -23,7 +23,7 @@ export const SHOWCASE_ICON = "heart";
  * and the docs list them all).
  */
 export const MOTION_LINES: Record<string, string> = {
-  activity: "The pulse spike jumps higher once and settles.",
+  activity: "Runs back into the pen, then the pulse is traced out again from start to finish.",
   "alarm-clock": "The clock rattles on its feet, ringing, and falls quiet.",
   "alert-circle": "The exclamation mark jolts up and settles, demanding attention.",
   "alert-triangle": "The sign jolts side to side, a warning that wants attention.",

@@ -1948,7 +1948,7 @@
         "pulse",
         "heartbeat"
       ],
-      "motion": "The pulse spike jumps higher once and settles",
+      "motion": "The pulse line draws itself from start to finish in one continuous stroke",
       "batch": 3,
       "status": "done"
     },
