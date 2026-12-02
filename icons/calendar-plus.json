@@ -1,0 +1,7 @@
+{
+  "name": "calendar-plus",
+  "title": "Calendar Plus",
+  "tags": ["add-event", "new-event", "schedule"],
+  "aliases": ["add-event"],
+  "categories": ["Time"]
+}

@@ -4614,9 +4614,9 @@
       "aliases": [
         "add-event"
       ],
-      "motion": "The plus pops up in scale on the page and settles",
+      "motion": "The plus pops a quarter turn into place on the page and settles",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "landmark",
@@ -4636,7 +4636,7 @@
       ],
       "motion": "The building presses down on its columns and settles",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "piggy-bank",
@@ -4652,9 +4652,9 @@
       "aliases": [
         "savings"
       ],
-      "motion": "The pig rocks forward as a coin drops in and settles",
+      "motion": "A coin drops onto the slot and the pig rocks forward on its front feet, then settles",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "coins",
@@ -4671,9 +4671,9 @@
       "aliases": [
         "change"
       ],
-      "motion": "The top coin flips over once and lands",
+      "motion": "The top coin is tossed up off the stack, flips over once and lands",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "chart-candlestick",
@@ -4692,9 +4692,9 @@
         "stocks",
         "trading"
       ],
-      "motion": "The candles stretch and shrink in alternation and settle",
+      "motion": "The candles bob up and down in alternation, like a live price, and settle",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "gauge",
@@ -4715,7 +4715,7 @@
       ],
       "motion": "The needle swings up the dial and settles back",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "area-chart",

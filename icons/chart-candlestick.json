@@ -1,0 +1,7 @@
+{
+  "name": "chart-candlestick",
+  "title": "Candlestick Chart",
+  "tags": ["trading", "stocks", "market", "ohlc"],
+  "aliases": ["stocks", "trading"],
+  "categories": ["Charts", "Finance"]
+}
