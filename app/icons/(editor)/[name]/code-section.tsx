@@ -380,11 +380,16 @@ function CodeFrame({
   className?: string;
 }) {
   const shown = code ?? placeholder;
-  const html = useMemo(() => highlight(shown, lang), [shown, lang]);
-  const lines = shown.replace(/\n$/, "").split("\n").length;
+  const allLines = shown.replace(/\n$/, "").split("\n");
+  const lines = allLines.length;
   const folds = foldable && lines > FOLDED_LINES + 4;
   const [open, setOpen] = useState(false);
   const folded = folds && !open;
+  // Folded, only the visible lines are highlighted and rendered (site rules
+  // 15 and 34): a 400-line file would otherwise put thousands of token spans
+  // in the DOM, and re-highlight them all on every dial change.
+  const visible = folded ? allLines.slice(0, FOLDED_LINES).join("\n") : shown;
+  const html = useMemo(() => highlight(visible, lang), [visible, lang]);
   const frame = useRef<HTMLDivElement>(null);
   const preId = useId();
 

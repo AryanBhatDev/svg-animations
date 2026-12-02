@@ -3,5 +3,6 @@
   "title": "Mail",
   "tags": ["email", "envelope", "message", "inbox", "letter", "send"],
   "aliases": ["email", "envelope", "letter"],
-  "categories": ["Communication"]
+  "categories": ["Communication"],
+  "featured": true
 }

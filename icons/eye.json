@@ -3,5 +3,6 @@
   "title": "Eye",
   "tags": ["view", "see", "visible", "show", "watch", "preview", "look"],
   "aliases": ["view", "visible", "show"],
-  "categories": ["Interface"]
+  "categories": ["Interface"],
+  "featured": true
 }

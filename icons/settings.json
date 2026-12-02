@@ -3,5 +3,6 @@
   "title": "Settings",
   "tags": ["gear", "cog", "preferences", "options", "configuration", "system"],
   "aliases": ["gear", "cog", "preferences"],
-  "categories": ["Interface"]
+  "categories": ["Interface"],
+  "featured": true
 }

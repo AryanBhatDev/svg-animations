@@ -3,5 +3,6 @@
   "title": "Shopping cart",
   "tags": ["cart", "shop", "buy", "checkout", "basket", "store", "ecommerce"],
   "aliases": ["cart", "basket", "trolley"],
-  "categories": ["Commerce"]
+  "categories": ["Commerce"],
+  "featured": true
 }

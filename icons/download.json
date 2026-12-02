@@ -3,5 +3,6 @@
   "title": "Download",
   "tags": ["save", "import", "arrow", "down", "tray", "file"],
   "aliases": ["save", "import", "arrow-down-to-tray"],
-  "categories": ["Arrows", "Files", "Interface"]
+  "categories": ["Arrows", "Files", "Interface"],
+  "featured": true
 }

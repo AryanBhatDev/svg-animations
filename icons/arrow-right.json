@@ -3,5 +3,6 @@
   "title": "Arrow Right",
   "tags": ["arrow", "right", "next", "forward", "continue", "direction"],
   "aliases": ["next", "forward", "arrow-forward"],
-  "categories": ["Arrows", "Interface"]
+  "categories": ["Arrows", "Interface"],
+  "featured": true
 }
