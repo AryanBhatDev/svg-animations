@@ -1,0 +1,7 @@
+{
+  "name": "git-fork",
+  "title": "Git Fork",
+  "tags": ["fork", "copy-repo", "version-control"],
+  "aliases": ["fork"],
+  "categories": ["Development"]
+}

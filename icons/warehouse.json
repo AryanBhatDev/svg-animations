@@ -1,0 +1,7 @@
+{
+  "name": "warehouse",
+  "title": "Warehouse",
+  "tags": ["inventory", "stock", "storage", "fulfilment"],
+  "aliases": ["inventory"],
+  "categories": ["Commerce"]
+}

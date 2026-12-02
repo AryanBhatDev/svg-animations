@@ -5380,7 +5380,7 @@
       ],
       "motion": "The lines narrow in toward the centre and settle",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "heading",
@@ -5399,7 +5399,7 @@
       ],
       "motion": "The H stretches up and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "git-fork",
@@ -5417,7 +5417,7 @@
       ],
       "motion": "The two tines swing out from the stem and back",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "container",
@@ -5436,7 +5436,7 @@
       ],
       "motion": "The container lifts as if craned and sets down",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "brain",
@@ -5456,7 +5456,7 @@
       ],
       "motion": "The brain pulses in scale, thinking; seamless",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "cookie",
@@ -5475,7 +5475,7 @@
       ],
       "motion": "The cookie wobbles on its edge and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "accessibility",
@@ -5494,7 +5494,7 @@
       ],
       "motion": "The figure spreads its arms a little wider and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "languages",
@@ -5513,9 +5513,9 @@
         "translate",
         "i18n"
       ],
-      "motion": "The two glyphs swap places and return",
+      "motion": "The two glyphs circle round each other to swap corners, hold, and carry on round back to their own",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "party-popper",
@@ -5535,7 +5535,7 @@
       ],
       "motion": "The popper kicks back as the confetti bursts out and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "gem",
@@ -5552,9 +5552,9 @@
       "aliases": [
         "diamond"
       ],
-      "motion": "The gem turns a little with a glint and settles",
+      "motion": "The facets sweep across the gem as it turns a little in the light, and settle",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "handshake",
@@ -5574,7 +5574,7 @@
       ],
       "motion": "The clasped hands shake up and down once",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "graduation-cap",
@@ -5593,7 +5593,7 @@
       ],
       "motion": "The cap tips off the head a little and lands",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "newspaper",
@@ -5611,9 +5611,9 @@
       "aliases": [
         "news"
       ],
-      "motion": "The paper unfolds a little and folds back",
+      "motion": "The back page swings open a little from the fold and folds back",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "clipboard-check",
@@ -5632,7 +5632,7 @@
       ],
       "motion": "The check draws in one continuous stroke on the clipboard",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "list-todo",
@@ -5650,7 +5650,7 @@
       ],
       "motion": "The top box ticks with one continuous stroke as the list settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "sticky-note",
@@ -5667,9 +5667,9 @@
       "aliases": [
         "memo"
       ],
-      "motion": "The corner of the note curls up and settles",
+      "motion": "The note is lifted and pressed back on, sticking flat",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "shirt",
@@ -5689,7 +5689,7 @@
       ],
       "motion": "The shirt sways on its hanger and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "warehouse",
@@ -5708,7 +5708,7 @@
       ],
       "motion": "The roller door lifts a little and drops back",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "contrast",
@@ -5725,9 +5725,9 @@
       "aliases": [
         "appearance"
       ],
-      "motion": "The dark half rotates half a turn around the disc; seamless",
+      "motion": "The dark half turns once round the disc, like a dial run through the themes; seamless",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "cloud-sun",
@@ -5743,9 +5743,9 @@
       "aliases": [
         "partly-cloudy"
       ],
-      "motion": "The cloud drifts across the sun and back",
+      "motion": "The sun shines out from behind the cloud: its rays reach out and draw back",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "leaf",
@@ -5764,7 +5764,7 @@
       ],
       "motion": "The leaf sways on its stem and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "anchor",
@@ -5783,7 +5783,7 @@
       ],
       "motion": "The anchor swings on its ring and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "life-buoy",
@@ -5802,7 +5802,7 @@
       ],
       "motion": "The ring bobs on the water; seamless",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "headset",
@@ -5821,7 +5821,7 @@
       ],
       "motion": "The headset tilts as if listening and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "message-typing",
@@ -5838,9 +5838,9 @@
       "aliases": [
         "typing-indicator"
       ],
-      "motion": "The bubble breathes in scale while someone types; seamless",
+      "motion": "The three dots inside the bubble bob up in turn, a typing indicator's wave; seamless",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "podcast",
@@ -5858,9 +5858,9 @@
       "aliases": [
         "episode"
       ],
-      "motion": "The rings pulse out from the microphone and settle",
+      "motion": "The sound rings push out to both sides of the mic, inner then outer, and settle",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "infinity",
@@ -5880,7 +5880,7 @@
       ],
       "motion": "The figure rocks gently side to side on its crossing; seamless",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "eraser",
@@ -5899,7 +5899,7 @@
       ],
       "motion": "The eraser rubs back and forth and returns",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     }
   ]
 }
