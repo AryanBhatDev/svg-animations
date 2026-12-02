@@ -17,7 +17,7 @@ describe("Docs examples", () => {
 
     expect(config).toMatch(/^export const BellIconConfig: IconConfig = \{\n/);
     expect(config).toMatch(/\n\};$/);
-    expect(config).toContain('trigger: "hover"');
+    expect(config).toContain('trigger: "mount"');
     expect(await docsComponent()).toContain(config);
   });
 

@@ -12,9 +12,16 @@ describe("URL state", () => {
     expect(parse("")).toEqual(bell.defaults);
   });
 
+  it("opens an icon on Mount: a link without trigger plays on mount, Hover is written out", () => {
+    expect(parse("").trigger).toBe("mount");
+    expect(parse("trigger=mount").trigger).toBe("mount");
+    expect(configToSearchParams({ ...bell.defaults, trigger: "hover" }, bell)).toBe("trigger=hover");
+    expect(parse("trigger=hover").trigger).toBe("hover");
+  });
+
   it("round-trips a tuned config", () => {
     const tuned: IconConfig = {
-      trigger: "mount",
+      trigger: "hover",
       loop: true,
       duration: 0.6,
       easing: [0.4, 0, 0.2, 1],
@@ -28,7 +35,7 @@ describe("URL state", () => {
     };
     const query = configToSearchParams(tuned, bell);
     expect(query).toBe(
-      "trigger=mount&loop=1&duration=0.6&ease=0.4,0,0.2,1&delay=0.2&repeatDelay=1&intensity=0.75&size=48&stroke=2&absolute=1&color=ff6600",
+      "trigger=hover&loop=1&duration=0.6&ease=0.4,0,0.2,1&delay=0.2&repeatDelay=1&intensity=0.75&size=48&stroke=2&absolute=1&color=ff6600",
     );
     expect(parse(query)).toEqual(tuned);
   });
@@ -89,11 +96,11 @@ describe("URL state", () => {
   it("leaves out only the params at the icon's own defaults", () => {
     expect(configToSearchParams({ ...bell.defaults, duration: 1.2 }, bell)).toBe("duration=1.2");
     // An icon whose motion loops by default writes loop=0 when it is turned off.
-    const looping = tuningFor({ ...bell, defaults: { trigger: "mount", loop: true } });
+    const looping = tuningFor({ ...bell, defaults: { trigger: "click", loop: true } });
     expect(configToSearchParams(looping.defaults, looping)).toBe("");
     expect(configToSearchParams({ ...looping.defaults, loop: false }, looping)).toBe("loop=0");
     expect(parse("loop=0", looping).loop).toBe(false);
-    expect(parse("", looping)).toMatchObject({ trigger: "mount", loop: true });
+    expect(parse("", looping)).toMatchObject({ trigger: "click", loop: true });
   });
 
   it("writes Infinite as loop=infinite, and still reads the old loop=1 as On", () => {

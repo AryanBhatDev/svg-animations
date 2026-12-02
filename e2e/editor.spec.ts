@@ -126,7 +126,8 @@ test("Reset to default restores bell's defaults and clears the URL", async ({ pa
   await expect(panel.getByRole("slider", { name: "Size" })).toHaveAttribute("aria-valuenow", "24");
   await expect(panel.getByRole("slider", { name: "Duration" })).toHaveAttribute("aria-valuenow", "0.86");
   await expect(loopDial(page)).toContainText("Off");
-  await expect(code).toContainText('trigger: "hover"');
+  await expect(controls(page).getByRole("button", { name: /^Trigger/ })).toContainText("Mount");
+  await expect(code).toContainText('trigger: "mount"');
   await expect(code).toContainText("loop: false");
   await expect(code).toContainText('color: "currentColor"');
 
@@ -143,8 +144,8 @@ test("the panel's Replay rings the playground's bell", async ({ page }) => {
   await page.goto("/icons/bell");
   const body = page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell", exact: true }).locator('[data-part="body"]');
   await expect(body).toHaveCount(1);
-  // Hover trigger: nothing has played yet, so the bell hasn't swung.
-  await expect(body).not.toHaveAttribute("style", /rotate\(/);
+  // Mount trigger: the bell rings once as the editor opens, then rests.
+  await expect(body).toHaveAttribute("style", /rotate\(0deg\)|^((?!rotate).)*$/);
   // The largest swing over the next 1.5 s, sampled every frame.
   const peak = body.evaluate(async (el) => {
     let peak = 0;
@@ -187,9 +188,11 @@ test("a shared link opens with its values in the panel, and survives a refresh",
 test("Loop Infinite: the URL and code carry it, and the bell rings on after the hover ends", async ({ page }) => {
   await page.goto("/icons/bell");
   await expect(loopDial(page)).toContainText("Off");
+  // Mount is the default trigger; a hover loop is a tuning, so the URL carries it.
+  await choose(page, "Trigger", "Hover");
   await choose(page, "Loop", "Infinite");
   await expect(loopDial(page)).toContainText("Infinite");
-  await expect(page).toHaveURL(/\/icons\/bell\?loop=infinite$/);
+  await expect(page).toHaveURL(/\/icons\/bell\?trigger=hover&loop=infinite$/);
   await unfold(page);
   await expect(generated(page)).toContainText('loop: "infinite"');
 
@@ -648,3 +651,24 @@ for (const name of ["bell", "settings", "loader"]) {
     expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01);
   });
 }
+
+test("the editor opens an icon on Mount: the bell rings once with no hover", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __peak: number };
+    w.__peak = 0;
+    const tick = () => {
+      const body = document.querySelector(`[aria-label="Playground"] svg [data-part="body"]`);
+      if (body) {
+        const t = getComputedStyle(body).transform;
+        const m = t === "none" ? new DOMMatrix() : new DOMMatrix(t);
+        w.__peak = Math.max(w.__peak, Math.abs((Math.atan2(m.b, m.a) * 180) / Math.PI));
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await page.goto("/icons/bell");
+  await expect(controls(page).getByRole("button", { name: /^Trigger/ })).toContainText("Mount");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __peak: number }).__peak)).toBeGreaterThan(5);
+  await expect(page).toHaveURL(/\/icons\/bell$/);
+});

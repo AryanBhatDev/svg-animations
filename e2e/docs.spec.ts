@@ -13,7 +13,7 @@ test("the docs show the one-time @quiver-svg setup and installing icons by name"
     "npx shadcn@latest add @quiver-svg/bell",
   );
   await expect(install.getByLabel("Tuned install command", { exact: true })).toHaveText(
-    /^npx shadcn@latest add ".+\/r\/bell\.json\?trigger=mount&loop=1"$/,
+    /^npx shadcn@latest add ".+\/r\/bell\.json\?loop=1"$/,
   );
   await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
 });
@@ -51,9 +51,9 @@ test("the docs cover the icons, the dials, Loop and configuration links", async 
 test("the docs' example configuration link opens the editor tuned", async ({ page }) => {
   await page.goto("/docs");
   const link = page.locator("#urls").getByRole("link", { name: /\/icons\/bell\?/ });
-  await expect(link).toHaveAttribute("href", "/icons/bell?trigger=mount&loop=infinite&duration=0.6");
+  await expect(link).toHaveAttribute("href", "/icons/bell?trigger=hover&loop=infinite&duration=0.6");
   await link.click();
-  await expect(page).toHaveURL(/\/icons\/bell\?trigger=mount&loop=infinite&duration=0\.6$/);
+  await expect(page).toHaveURL(/\/icons\/bell\?trigger=hover&loop=infinite&duration=0\.6$/);
   const controls = page.getByRole("complementary", { name: "Controls" });
   await expect(controls).toContainText("Infinite");
   await expect(controls).toContainText("0.60");

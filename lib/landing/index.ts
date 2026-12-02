@@ -346,8 +346,8 @@ export function heroConfig(
   };
 }
 
-/** The triggers the walkthrough offers. */
-export const WALKTHROUGH_TRIGGERS = ["hover", "click", "mount"] as const satisfies readonly Trigger[];
+/** The triggers the walkthrough offers, the default (Mount) first. */
+export const WALKTHROUGH_TRIGGERS = ["mount", "hover", "click"] as const satisfies readonly Trigger[];
 
 /** The showcase's three intensities: one authored motion, three ways it can be tuned. */
 export const SHOWCASE_STEPS = [

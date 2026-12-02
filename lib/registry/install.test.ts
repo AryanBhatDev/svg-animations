@@ -13,9 +13,9 @@ import {
   registryTemplate,
 } from "@/lib/registry";
 
-/** An icon's defaults, and the same icon tuned to play on mount. */
+/** An icon's defaults (it plays on mount), and the same icon tuned to play on hover. */
 const bell: IconConfig = { ...BASE_CONFIG, duration: 0.86 };
-const onMount: IconConfig = { ...bell, trigger: "mount" };
+const onHover: IconConfig = { ...bell, trigger: "hover" };
 const site = "https://quiver-svg.com";
 
 describe("namespace setup", () => {
@@ -52,9 +52,9 @@ describe("install command", () => {
   });
 
   it("installs a tuned config from its direct URL, quoted for the shell", () => {
-    expect(installsByName(onMount, { defaults: bell })).toBe(false);
-    expect(installCommand({ name: "bell", config: onMount, defaults: bell, siteUrl: site })).toBe(
-      `npx shadcn@latest add "https://quiver-svg.com/r/bell.json?trigger=mount"`,
+    expect(installsByName(onHover, { defaults: bell })).toBe(false);
+    expect(installCommand({ name: "bell", config: onHover, defaults: bell, siteUrl: site })).toBe(
+      `npx shadcn@latest add "https://quiver-svg.com/r/bell.json?trigger=hover"`,
     );
   });
 
@@ -65,8 +65,8 @@ describe("install command", () => {
       yarn: "yarn dlx shadcn@latest add @quiver-svg/bell",
       bun: "bunx --bun shadcn@latest add @quiver-svg/bell",
     });
-    expect(installCommand({ name: "bell", config: onMount, defaults: bell, siteUrl: site }, "pnpm")).toBe(
-      `pnpm dlx shadcn@latest add "https://quiver-svg.com/r/bell.json?trigger=mount"`,
+    expect(installCommand({ name: "bell", config: onHover, defaults: bell, siteUrl: site }, "pnpm")).toBe(
+      `pnpm dlx shadcn@latest add "https://quiver-svg.com/r/bell.json?trigger=hover"`,
     );
   });
 
@@ -82,8 +82,8 @@ describe("install command", () => {
 
 describe("registry item URL", () => {
   it("carries the share-link query, ignores a trailing slash and falls back to localhost", () => {
-    expect(registryItemUrl({ name: "bell", config: onMount, defaults: bell, siteUrl: "https://quiver-svg.com/" })).toBe(
-      "https://quiver-svg.com/r/bell.json?trigger=mount",
+    expect(registryItemUrl({ name: "bell", config: onHover, defaults: bell, siteUrl: "https://quiver-svg.com/" })).toBe(
+      "https://quiver-svg.com/r/bell.json?trigger=hover",
     );
     expect(registryItemUrl({ name: "bell", config: bell, defaults: bell })).toBe("http://localhost:3000/r/bell.json");
   });

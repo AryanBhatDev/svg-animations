@@ -32,7 +32,7 @@ export const isLoop = (value: unknown): value is Loop =>
 
 /** Every icon's defaults, except Duration (each icon's own cycle); an icon's motion file may override any field. */
 export const BASE_CONFIG: Omit<IconConfig, "duration"> = {
-  trigger: "hover",
+  trigger: "mount",
   loop: false,
   easing: "authored",
   delay: 0,

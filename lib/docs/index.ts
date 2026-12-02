@@ -291,7 +291,7 @@ export const loopRest = `Every loop rests on the static frame for repeatDelay se
 
 /** The configuration link's query params. */
 export const urlParamRows: { name: string; value: string; detail: string }[] = [
-  { name: "trigger", value: "hover | click | in-view | mount | manual", detail: "The trigger." },
+  { name: "trigger", value: "hover | click | in-view | mount | manual", detail: `The trigger. Left out when it is ${BASE_CONFIG.trigger}, the default.` },
   { name: "loop", value: "0 | 1 | infinite | 2 to 10", detail: "Loop: Off, On, Infinite or a count." },
   { name: "duration", value: "the icon's range", detail: "Seconds per cycle; left out, the icon's own." },
   {
@@ -313,4 +313,4 @@ export const urlParamRows: { name: string; value: string; detail: string }[] = [
 ];
 
 /** The docs' example configuration: the docs icon on mount, looping forever, 0.6 s a cycle. */
-export const exampleConfig: IconConfig = { ...defaults, trigger: "mount", loop: "infinite", duration: 0.6 };
+export const exampleConfig: IconConfig = { ...defaults, trigger: "hover", loop: "infinite", duration: 0.6 };
