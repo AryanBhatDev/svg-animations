@@ -265,7 +265,7 @@ export const MOTION_LINES: Record<string, string> = {
   sliders: "The knobs glide along their tracks in opposite directions and back.",
   smartphone: "The phone buzzes side to side, vibrating.",
   smile: "The face tips back and chuckles twice, laughing.",
-  snowflake: "The flake turns one arm round, in place.",
+  snowflake: "Draws back into its centre, then every arm and branch grows out to its tips together.",
   sparkles: "The big sparkle twinkles, dipping a touch smaller as it turns a quarter.",
   "square-check": "The tick is written in one stroke and the box clicks in under it.",
   star: "The star pops up with a small twist and settles, earned.",
