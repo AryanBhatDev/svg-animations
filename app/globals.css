@@ -125,6 +125,15 @@
   color: var(--stage-ink);
 }
 
+/* A theme switch changes every colour in one frame (setTheme in lib/theme.ts
+   holds this class for two frames), so per-element transitions don't ripple. */
+.theme-swap,
+.theme-swap *,
+.theme-swap *::before,
+.theme-swap *::after {
+  transition: none !important;
+}
+
 /* `dark:` follows the theme attribute, not the OS preference. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -229,6 +238,19 @@
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* On touch layouts, an invisible ::after grows a small control's hit area to
+   44 x 44 around its centre (rule 31), with no visual change. */
+@utility hit-area {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc(50% - 1.375rem));
+    }
   }
 }
 
@@ -474,6 +496,21 @@
     }
   }
 
+  /* Touch layouts: every switch button is at least 44px wide, and an
+     invisible ::after takes its hit area to 44px tall without moving the frame. */
+  @media (pointer: coarse) {
+    .segmented > button {
+      position: relative;
+      min-width: 2.75rem;
+    }
+
+    .segmented > button::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc(50% - 1.375rem)) 0;
+    }
+  }
+
   /* Square, icon-only buttons (the editor sidebar's list/grid switch). */
   .segmented-icon > button {
     display: grid;
@@ -566,6 +603,13 @@
     content: "";
     position: absolute;
     inset: -4px 0;
+  }
+
+  /* 44px on touch layouts. */
+  @media (pointer: coarse) {
+    .chip::before {
+      inset: -6px 0;
+    }
   }
 
   .chip:hover {

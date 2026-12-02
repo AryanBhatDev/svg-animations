@@ -7,7 +7,7 @@ import { IconWall } from "@/components/landing/icon-wall";
 import { TuningShowcase } from "@/components/landing/tuning-showcase";
 import { Walkthrough } from "@/components/landing/walkthrough";
 import { ArrowLink } from "@/components/site/arrow-link";
-import { getAllIcons, getIcon, type IconEntry } from "@/lib/catalog";
+import { getIcon, getIconPreviews, type IconEntry } from "@/lib/catalog";
 import { LANDING_ICON, type LandingIcon, PICK_ICONS, SHOWCASE_ICON } from "@/lib/landing";
 import { editorHref } from "@/lib/url-state";
 import { site } from "@/lib/site";
@@ -36,7 +36,14 @@ function landingIcon({ name, title, art, motion, defaults, ranges, dials }: Icon
 export default function Home() {
   // Client components get only the icons they show.
   const picks = PICK_ICONS.map((name) => landingIcon(getIcon(name)!));
-  const wall = getAllIcons().map(landingIcon);
+  // The wall gets only what a tile plays (no search terms, no tuning).
+  const wall = getIconPreviews().map(({ name, title, art, motion, defaults }) => ({
+    name,
+    title,
+    art,
+    motion,
+    ...(defaults && { defaults }),
+  }));
   const main = landingIcon(getIcon(LANDING_ICON)!);
   const showcase = landingIcon(getIcon(SHOWCASE_ICON)!);
 

@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { InterfaceIcon } from "@/components/site/interface-icon";
-import type { Category, IconEntry } from "@/lib/catalog";
+import type { Category } from "@/lib/catalog";
 import { AnimatedIcon, type IconHandle } from "@/lib/engine";
-import { createIconSearch } from "@/lib/icon-search";
+import { createIconSearch, type IconPreview, previewConfig } from "@/lib/icon-search";
+import { useSearchShortcut } from "@/lib/search-shortcut";
 import { editorHref } from "@/lib/url-state";
 import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 
@@ -36,10 +37,10 @@ const numberFormat = new Intl.NumberFormat("en");
 let lastScroll = -Infinity;
 const SCROLL_QUIET_MS = 150;
 
-type FeaturedIcon = { icon: IconEntry; caption?: string };
+type FeaturedIcon = { icon: IconPreview; caption?: string };
 
 type IconBrowserProps = {
-  icons: readonly IconEntry[];
+  icons: readonly IconPreview[];
   categories: readonly Category[];
   featured: readonly FeaturedIcon[];
 };
@@ -312,18 +313,8 @@ function EmptyState({
 function SearchField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const input = useRef<HTMLInputElement>(null);
 
-  // "/" jumps to the search from anywhere on the page, unless typing elsewhere.
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
-      event.preventDefault();
-      input.current?.focus();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  // "/" or Cmd/Ctrl+K jumps to the search from anywhere on the page.
+  useSearchShortcut(input);
 
   return (
     <div className="relative basis-full sm:max-w-md sm:flex-1 sm:basis-auto">
@@ -397,7 +388,7 @@ function CategoryButton({
   );
 }
 
-function IconGrid({ icons, reduceMotion }: { icons: readonly IconEntry[]; reduceMotion: boolean }) {
+function IconGrid({ icons, reduceMotion }: { icons: readonly IconPreview[]; reduceMotion: boolean }) {
   const { containerRef, columns, start, end, offset, totalHeight } = useVirtualGrid({
     count: icons.length,
     rowHeight: TILE_HEIGHT,
@@ -441,7 +432,7 @@ function IconTile({
   reduceMotion,
   caption,
 }: {
-  icon: IconEntry;
+  icon: IconPreview;
   size: number;
   reduceMotion: boolean;
   /** A featured tile's caption (the icon's title). */
@@ -449,7 +440,7 @@ function IconTile({
 }) {
   const ref = useRef<IconHandle>(null);
   // Played once by the tile's hover intent (manual), never looping.
-  const previewConfig = useMemo(() => ({ ...icon.defaults, trigger: "manual" as const, loop: false }), [icon.defaults]);
+  const config = useMemo(() => previewConfig(icon), [icon]);
   const intent = useRef<ReturnType<typeof setTimeout>>(undefined);
   /** Whether this hover has already started the preview (it plays once per visit). */
   const previewed = useRef(false);
@@ -495,7 +486,7 @@ function IconTile({
           ref={ref}
           art={icon.art}
           motion={icon.motion}
-          config={previewConfig}
+          config={config}
           size={size}
           aria-hidden
           focusable="false"

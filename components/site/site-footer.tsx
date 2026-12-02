@@ -20,7 +20,7 @@ export function SiteFooter() {
                 <li key={href}>
                   <Link
                     href={href}
-                    className="inline-flex h-9 items-center rounded-md text-sm text-muted transition-colors hover:text-ink"
+                    className="inline-flex h-9 min-w-11 items-center rounded-md text-sm text-muted transition-colors hover:text-ink [@media(pointer:coarse)]:h-11"
                   >
                     {label}
                   </Link>

@@ -15,8 +15,24 @@ export function getTheme(): Theme {
     : "dark";
 }
 
+/** Swaps in flight; the last one to finish lets transitions run again. */
+let swaps = 0;
+
+/**
+ * Switches the theme in one frame: `theme-swap` on <html> holds every
+ * transition off (globals.css) until two frames after the colours change, so
+ * elements with their own colour transitions don't ripple into the new theme.
+ */
 export function setTheme(theme: Theme) {
-  document.documentElement.setAttribute("data-theme", theme);
+  const html = document.documentElement;
+  html.classList.add("theme-swap");
+  swaps++;
+  html.setAttribute("data-theme", theme);
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      if (--swaps === 0) html.classList.remove("theme-swap");
+    }),
+  );
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {

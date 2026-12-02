@@ -224,6 +224,14 @@
     width: 2.75rem;
     height: 2.75rem;
   }
+
+  /* DialKit's switch buttons sit edge to edge and its pill is measured from
+     them, so only their height grows: an invisible 44px hit area. */
+  .hero-dials .dialkit-segmented-button::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc(50% - 1.375rem)) 0;
+  }
 }
 
 .hero-frame__body {

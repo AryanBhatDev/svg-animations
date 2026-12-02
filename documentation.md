@@ -346,7 +346,7 @@ Under reduced motion buttons and link cards lose their transform (no press scale
 
 **`.kbd`.** 22 px key cap, mono 12 px, 2 px bottom border.
 
-**Chip (`.chip`).** 32 px pill with a 40 px hit area (a `::before` extends 4 px up and down), `--line-strong` border, 13 px/500 `ink-2` text. Selected (`aria-pressed`, `aria-current="true"` or `data-selected`) gives an `--accent-line` border, `--accent-soft` fill and ink text.
+**Chip (`.chip`).** 32 px pill with a 40 px hit area, 44 px on coarse pointers (a `::before` extends 4 px, or 6 px, up and down), `--line-strong` border, 13 px/500 `ink-2` text. Selected (`aria-pressed`, `aria-current="true"` or `data-selected`) gives an `--accent-line` border, `--accent-soft` fill and ink text.
 
 **Card (`.card`, `.card-link`).** Hairline border, radius lg, surface fill, card elevation. `.card-link` firms its border, turns `--surface-2` and raises on hover, and presses to 0.98.
 
@@ -417,7 +417,7 @@ The landing hero's DialKit panel keeps DialKit's default look apart from hiding 
 - **Pre-paint restore.** An inline script in `<head>` (`themeScript` from `lib/theme.ts`) reads `localStorage["quiver-theme"]` and sets `data-theme` before first paint. `<html>` carries `suppressHydrationWarning` for this.
 - **`dark:` variant.** `@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *))` makes Tailwind's `dark:` follow the attribute.
 - **JS consumers** (DialKit's `theme` prop, the playground background, the theme toggle) use `useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME)`. `subscribeTheme` is a MutationObserver on the attribute.
-- **Toggle.** `setTheme` writes the attribute and storage. During the switch the button's transition is set to `none` for two frames, so the button flips with the page instead of fading from its old colour.
+- **Toggle.** `setTheme` writes the attribute and storage, and holds `theme-swap` on `<html>` for two frames. That class turns every transition off (`globals.css`), so the whole page, the button included, changes colour in one frame instead of rippling.
 - **Theme colour.** The landing page sets `viewport.themeColor` to `#0b0c0e`.
 
 ### 4.13 Accessibility conventions
@@ -426,7 +426,7 @@ The landing hero's DialKit panel keeps DialKit's default look apart from hiding 
 - Landmarks: header, `nav[aria-label="Main"]`, main, footer with `nav[aria-label="Footer"]`. The editor uses `nav[aria-label="Icons"]` and `aside[aria-label="Controls"]`, and the docs have their own navigations.
 - Toggle groups use `role="group"` with `aria-label` and `aria-pressed`. Install tabs are a real ARIA tablist with arrow keys and roving `tabIndex`.
 - Live regions: result counts on `/icons` and in the sidebar, and "Copied".
-- Touch targets are 44 px on coarse pointers (`.btn`, `.segmented-compact`, hero picks, `/icons` fields).
+- Touch targets are 44 px on coarse pointers (`.btn`, `.segmented-compact`, hero picks, `/icons` fields). Where the visual stays smaller, the hit area grows instead: `.segmented > button` gets a 44 px minimum width and an invisible 44 px-tall `::after`, `.chip::before` extends 6 px, the hero's DialKit switches get a 44 px-tall `::after`, and the `hit-area` utility (hero Replay and Open, the walkthrough's "Open in editor", docs heading anchors) grows an `::after` to 44 x 44 around the control's centre.
 - `/` focuses the `/icons` search from anywhere and Escape clears it. The sidebar has arrow keys, PageUp/PageDown, Home and End.
 - Reduced motion is honoured by icons, chrome and the hero entrance (section 4.10).
 - Decorative SVGs are `aria-hidden`. Live icons that carry meaning have `role="img"` and an `aria-label`.
@@ -512,7 +512,7 @@ The site is its own user: `SITE_ICONS` animate through the same Engine a visitor
 
 ### 6.1 Landing (`/`)
 
-`app/page.tsx` is a server component. It reads the icons it shows from the catalog (`getIcon`, `getAllIcons`) and passes each client demo only what it needs (`LandingIcon`: name, title, art, motion, defaults, ranges, dials). The demo data lives in `lib/landing/index.ts`: `PICK_ICONS` (bell, settings, heart, download, mail, rocket), `LANDING_ICON` (bell), `SHOWCASE_ICON` (heart), `WALKTHROUGH_TRIGGERS`, `SHOWCASE_STEPS` and `MOTION_LINES`, one sentence per icon on what its motion does, shared with the docs. Every demo config is a real `IconConfig`, and every "Open in editor" link is `landingEditorHref(icon, config)`, so opening a demo shows exactly what was on screen.
+`app/page.tsx` is a server component. It reads the icons it shows from the catalog (`getIcon`, `getIconPreviews`) and passes each client demo only what it needs: the hero, walkthrough and showcase get a `LandingIcon` (name, title, art, motion, defaults, ranges, dials); the wall gets a `WallIcon` per catalog icon (name, title, art, motion, and only the defaults that differ from `BASE_CONFIG`), so the route's payload stays small (site rules 13 and 14). The demo data lives in `lib/landing/index.ts`: `PICK_ICONS` (bell, settings, heart, download, mail, rocket), `LANDING_ICON` (bell), `SHOWCASE_ICON` (heart), `WALKTHROUGH_TRIGGERS`, `SHOWCASE_STEPS` and `MOTION_LINES`, one sentence per icon on what its motion does, shared with the docs. Every demo config is a real `IconConfig`, and every "Open in editor" link is `landingEditorHref(icon, config)`, so opening a demo shows exactly what was on screen.
 
 Title: "Quiver: animated icons for React", with an Open Graph title and description and a `summary_large_image` Twitter card (no image yet). `viewport.themeColor` is `#0b0c0e`.
 
@@ -626,7 +626,7 @@ desktop (lg+)
 
 ### 6.2 Icon browser (`/icons`)
 
-`app/icons/page.tsx` passes every `IconEntry`, the categories in use (`getCategories()`: the fixed list, filtered to those at least one icon belongs to) and the featured icons (captioned with their titles) to the client `IconBrowser`. Title: "Icons".
+`app/icons/page.tsx` passes every icon's preview data (`getIconPreviews()`: an `IconPreview` is the list summary plus the motion and only the defaults that differ from `BASE_CONFIG`; tiles play `previewConfig(icon)`), the categories in use (`getCategories()`: the fixed list, filtered to those at least one icon belongs to) and the featured icons (the same preview objects, captioned with their titles, so the payload carries each icon once) to the client `IconBrowser`. Title: "Icons".
 
 ```
 desktop (lg+)
@@ -655,7 +655,7 @@ desktop (lg+)
 
 **Tiles** (`.ib-tile`). A flex column, centred. On hover or focus the surface turns `--surface` over 200 ms (120 ms out), the mono name turns ink, and a corner arrow-up-right ("opens in the editor") fades in. Only the glyph wrapper scales to 0.98 on press. Long names wrap at hyphens onto at most two lines.
 
-**Sticky toolbar.** It sticks under the header and bleeds to the screen edges with a hairline inset to the gutter. It holds the search (full width on phones, up to 28rem from `sm`, 44 px tall, a `/` key cap on fine pointers and a clear button once there is text), a category `<select>` below `lg`, the selected category chip at `lg` (removable) and a result summary in mono 12 px, `aria-live`.
+**Sticky toolbar.** It sticks under the header and bleeds to the screen edges with a hairline inset to the gutter. It holds the search (full width on phones, up to 28rem from `sm`, 44 px tall, a `/` key cap on fine pointers and a clear button once there is text; `/` and Cmd/Ctrl+K focus it through `useSearchShortcut` in `lib/search-shortcut.ts`), a category `<select>` below `lg`, the selected category chip at `lg` (removable) and a result summary in mono 12 px, `aria-live`.
 
 **Category rail** (`lg`). A 13rem column, sticky at `header-h + 5.75rem`, scrolling on its own up to the viewport. Rows are 32 px. The selected row is `--surface-2` and 500 weight, and its count turns accent.
 
@@ -865,7 +865,7 @@ Every icon is three files in one flat folder, `icons/`, named by its kebab-case 
 
 **The index.** `scripts/build-icons.mjs` (`npm run icons:build`, run before dev, build and test) runs that check on every icon and writes `lib/icons/sources.generated.ts` (`ICON_SOURCES`: each icon's svg, metadata and motion). It fails on any problem.
 
-**The catalog** (`lib/catalog`). It reads every source through `readIcon`, adds its tuning (`tuningFor`), and sorts by name. `IconEntry` is the metadata, the art, the motion, the dials, and its defaults and ranges. It exposes `getAllIcons()`, `getIcon(name)`, `getIconSummaries()` (list data for client lists), `getCategories()` and `getFeaturedIcons()`.
+**The catalog** (`lib/catalog`). It reads every source through `readIcon`, adds its tuning (`tuningFor`), and sorts by name. `IconEntry` is the metadata, the art, the motion, the dials, and its defaults and ranges. It exposes `getAllIcons()`, `getIcon(name)`, `getIconSummaries()` (list data for client lists), `getIconPreviews()` (summaries plus motion and own defaults, for hover-preview grids), `getCategories()` and `getFeaturedIcons()`.
 
 **Normalising art.** `npm run icons:normalize -- icons/<name>.svg` (`scripts/normalize-icon.mjs` over `lib/icons/normalize.ts`) rewrites art into the format in place: it snaps coordinates to the 0.05 grid, strips editor attributes, ids and metadata, bakes translate and scale transforms, keeps the `data-part` groups and writes the root as the format asks. `--check` only reports (exit 1 if a file would change); `--stdout` prints the result.
 

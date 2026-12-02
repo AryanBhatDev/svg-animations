@@ -3,8 +3,9 @@
 // and checked against the format on load, so an invalid icon fails the build.
 // Import it from Server Components, route handlers and generateStaticParams,
 // then pass only the icons a client component shows down to it.
-import { type IconTuning, tuningFor } from "@/lib/config";
-import type { IconSummary } from "@/lib/icon-search";
+import { BASE_CONFIG, type IconTuning, tuningFor } from "@/lib/config";
+import type { IconConfig } from "@/lib/engine";
+import type { IconPreview, IconSummary } from "@/lib/icon-search";
 import { ICON_SOURCES } from "@/lib/icons/sources.generated";
 import { CATEGORIES, type Category, type IconSource, readIcon } from "@/lib/icons/source";
 
@@ -35,6 +36,28 @@ export function getIconSummaries(): IconSummary[] {
     categories,
     art,
   }));
+}
+
+/** The defaults an icon sets beyond BASE_CONFIG (none for most icons). */
+function ownDefaults(defaults: IconConfig): Partial<IconConfig> | undefined {
+  const own = Object.fromEntries(
+    Object.entries(defaults).filter(([key, value]) => value !== BASE_CONFIG[key as keyof IconConfig]),
+  );
+  return Object.keys(own).length ? own : undefined;
+}
+
+const previews: IconPreview[] = icons.map(({ name, title, tags, aliases, categories, art, motion, defaults }) => {
+  const own = ownDefaults(defaults);
+  return { name, title, tags, aliases, categories, art, motion, ...(own && { defaults: own }) };
+});
+
+/**
+ * Every icon's hover-preview data (summary, motion, own defaults), for client
+ * grids that list them all. The same objects on every call, so a payload that
+ * lists an icon twice references it once.
+ */
+export function getIconPreviews(): readonly IconPreview[] {
+  return previews;
 }
 
 /** Looks up an icon by its name (aliases are not resolved). */

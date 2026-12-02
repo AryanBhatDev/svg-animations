@@ -129,7 +129,7 @@ export function Walkthrough({ icons }: { icons: readonly LandingIcon[] }) {
             role="img"
             aria-label={`${name} icon, on ${trigger}`}
           />
-          <Link href={landingEditorHref(current, config)} prefetch={false} className="link walk-open text-label">
+          <Link href={landingEditorHref(current, config)} prefetch={false} className="link walk-open hit-area text-label">
             Open in editor
           </Link>
         </div>
