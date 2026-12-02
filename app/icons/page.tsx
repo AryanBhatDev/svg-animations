@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { getCategories, getFeaturedIcons, getIconPreviews } from "@/lib/catalog";
+import { pageMetadata } from "@/lib/seo";
 import { IconBrowser } from "./icon-browser";
 import "./icons.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Icons",
   description: "Browse every Quiver icon, preview its motion on hover and open it in the editor.",
-};
+  path: "/icons",
+});
 
 export default function IconsPage() {
   // The grid gets each icon's preview data only, and the featured row
