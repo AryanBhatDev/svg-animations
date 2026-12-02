@@ -5708,7 +5708,7 @@
       ],
       "motion": "The roller door lifts a little and drops back",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "contrast",
@@ -5725,9 +5725,9 @@
       "aliases": [
         "appearance"
       ],
-      "motion": "The dark half rotates half a turn around the disc; seamless",
+      "motion": "The dark half turns once round the disc, like a dial run through the themes; seamless",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "cloud-sun",
@@ -5743,9 +5743,9 @@
       "aliases": [
         "partly-cloudy"
       ],
-      "motion": "The cloud drifts across the sun and back",
+      "motion": "The sun shines out from behind the cloud: its rays reach out and draw back",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "leaf",
@@ -5764,7 +5764,7 @@
       ],
       "motion": "The leaf sways on its stem and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "anchor",
@@ -5783,7 +5783,7 @@
       ],
       "motion": "The anchor swings on its ring and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "life-buoy",
@@ -5802,7 +5802,7 @@
       ],
       "motion": "The ring bobs on the water; seamless",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "headset",
