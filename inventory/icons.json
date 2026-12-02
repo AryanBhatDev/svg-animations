@@ -4053,7 +4053,7 @@
       ],
       "motion": "The cup lifts up in triumph and sets down",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "crown",
@@ -4074,7 +4074,7 @@
       ],
       "motion": "The crown hops and lands with a small tilt",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "flame",
@@ -4094,7 +4094,7 @@
       ],
       "motion": "The flame flickers, swaying and stretching; seamless",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "puzzle",
@@ -4114,7 +4114,7 @@
       ],
       "motion": "The piece slides out of its socket and clicks back in",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "bot",
@@ -4135,7 +4135,7 @@
       ],
       "motion": "The head tilts curiously and the antenna bobs with it as one piece, then settles",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "workflow",
@@ -4152,9 +4152,9 @@
       "aliases": [
         "automation"
       ],
-      "motion": "The connector nodes slide along their path one step and back",
+      "motion": "A token slides along the connector to the next step and back",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "webhook",

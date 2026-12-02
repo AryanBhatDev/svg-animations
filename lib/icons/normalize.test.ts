@@ -49,6 +49,12 @@ describe("normalizeIcon", () => {
     ]);
   });
 
+  it("keeps a space between a repeated command's whole number and the next's leading dot", () => {
+    // "3 .25" must not become "3.25": that merges two numbers into one.
+    const d = "M0 0c.5 1.5 1.25 2.5 2.25 3 .25-3 1.5-5.5 3.25-7.75";
+    expect(body(normalizeIcon(wrap(`<path d="${d}" />`)).svg)).toEqual([`<path d="${d}" />`]);
+  });
+
   it("bakes translate and scale transforms into the coordinates, through groups", () => {
     const { svg } = normalizeIcon(
       wrap(

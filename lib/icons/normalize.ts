@@ -213,12 +213,19 @@ function transformPath(segments: Segment[], t: Affine): Segment[] {
 }
 
 function writePath(segments: Segment[]): string {
-  return segments
-    .map(({ command, args, implicit }) => {
-      const body = joinCompact(args);
-      return implicit ? (/^[-.]/.test(body) ? body : ` ${body}`) : command + body;
-    })
-    .join("");
+  let out = "";
+  for (const { command, args, implicit } of segments) {
+    const body = joinCompact(args);
+    if (!implicit) out += command + body;
+    else {
+      // A repeat glues on only where a reader still splits the numbers: a sign,
+      // or a leading dot after a number that already has its own dot.
+      const last = out.match(/(?:\d*\.)?\d+$/)?.[0] ?? "";
+      const glued = body.startsWith("-") || (body.startsWith(".") && last.includes("."));
+      out += (glued ? "" : " ") + body;
+    }
+  }
+  return out;
 }
 
 /** Snaps a path's numbers (never its arc flags). */
