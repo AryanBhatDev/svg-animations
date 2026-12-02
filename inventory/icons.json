@@ -5611,9 +5611,9 @@
       "aliases": [
         "news"
       ],
-      "motion": "The paper unfolds a little and folds back",
+      "motion": "The back page swings open a little from the fold and folds back",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "clipboard-check",
@@ -5632,7 +5632,7 @@
       ],
       "motion": "The check draws in one continuous stroke on the clipboard",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "list-todo",
@@ -5650,7 +5650,7 @@
       ],
       "motion": "The top box ticks with one continuous stroke as the list settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "sticky-note",
@@ -5667,9 +5667,9 @@
       "aliases": [
         "memo"
       ],
-      "motion": "The corner of the note curls up and settles",
+      "motion": "The note is lifted and pressed back on, sticking flat",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "shirt",
@@ -5689,7 +5689,7 @@
       ],
       "motion": "The shirt sways on its hanger and settles",
       "batch": 10,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "warehouse",

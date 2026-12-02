@@ -1,0 +1,7 @@
+{
+  "name": "sticky-note",
+  "title": "Sticky Note",
+  "tags": ["note", "memo", "reminder"],
+  "aliases": ["memo"],
+  "categories": ["Files", "Interface"]
+}
