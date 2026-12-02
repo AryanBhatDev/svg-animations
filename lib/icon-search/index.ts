@@ -17,10 +17,13 @@ export type IconSummary = SearchableIcon & { title: string; art: ArtNode[] };
 
 /**
  * What a hover-preview tile needs of an icon: its summary, its motion, and
- * only the defaults that differ from BASE_CONFIG (most icons have none), so a
- * page listing every icon serializes as little as it can.
+ * only the defaults that differ from BASE_CONFIG (its own Duration, rarely
+ * more), so a page listing every icon serializes as little as it can.
  */
-export type IconPreview = IconSummary & { motion: IconMotion; defaults?: Partial<IconConfig> };
+export type IconPreview = IconSummary & {
+  motion: IconMotion;
+  defaults: Partial<IconConfig> & Pick<IconConfig, "duration">;
+};
 
 /** The config a preview tile plays: the icon's defaults, started by the tile itself, once. */
 export function previewConfig({ defaults }: Pick<IconPreview, "defaults">): IconConfig {

@@ -38,18 +38,28 @@ export function getIconSummaries(): IconSummary[] {
   }));
 }
 
-/** The defaults an icon sets beyond BASE_CONFIG (none for most icons). */
-function ownDefaults(defaults: IconConfig): Partial<IconConfig> | undefined {
+/**
+ * The defaults an icon sets beyond BASE_CONFIG: always its Duration (its own
+ * cycle, which BASE_CONFIG can't hold), plus anything its motion file overrides.
+ */
+function ownDefaults(defaults: IconConfig): IconPreview["defaults"] {
+  const base: Partial<IconConfig> = BASE_CONFIG;
   const own = Object.fromEntries(
-    Object.entries(defaults).filter(([key, value]) => value !== BASE_CONFIG[key as keyof IconConfig]),
+    Object.entries(defaults).filter(([key, value]) => value !== base[key as keyof IconConfig]),
   );
-  return Object.keys(own).length ? own : undefined;
+  return { ...own, duration: defaults.duration };
 }
 
-const previews: IconPreview[] = icons.map(({ name, title, tags, aliases, categories, art, motion, defaults }) => {
-  const own = ownDefaults(defaults);
-  return { name, title, tags, aliases, categories, art, motion, ...(own && { defaults: own }) };
-});
+const previews: IconPreview[] = icons.map(({ name, title, tags, aliases, categories, art, motion, defaults }) => ({
+  name,
+  title,
+  tags,
+  aliases,
+  categories,
+  art,
+  motion,
+  defaults: ownDefaults(defaults),
+}));
 
 /**
  * Every icon's hover-preview data (summary, motion, own defaults), for client
