@@ -65,7 +65,8 @@ const shapesOf = (svg: Element) =>
   );
 const artShapes = bell.art.flatMap(([, , children]) => (children ?? []).map(([, attrs]) => attrs.d));
 
-describe("bell: generated file", () => {
+// Type-checking a whole generated file takes 2–3 s on an idle machine; leave room under load.
+describe("bell: generated file", { timeout: 20_000 }, () => {
   it("compiles with only react and motion/react, and type-checks strictly", async () => {
     const { source, imports, BellIcon } = await compileBell();
     expect(typeof BellIcon).toBe("object");

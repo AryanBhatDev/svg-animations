@@ -9,7 +9,8 @@ const bell = getIcon("bell")!;
 const generate = (config = bell.defaults) =>
   generateComponent({ name: "bell", art: bell.art, motion: bell.motion, config });
 
-describe("registry item", () => {
+// Type-checking a whole generated file takes 2–3 s on an idle machine; leave room under load.
+describe("registry item", { timeout: 20_000 }, () => {
   it("is a shadcn registry:component holding the icon's generated TypeScript component", async () => {
     const item = await registryItem("bell", new URLSearchParams("trigger=mount&loop=1&color=10B981"));
     expect(item).toEqual({
