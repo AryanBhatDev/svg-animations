@@ -41,7 +41,8 @@ export function posesOf(track: MotionTrack, intensity: number, samples = 48): Po
     const v = a + (b - a) * p;
     if (key === "turn") return v * 360;
     const rest = key.startsWith("scale") ? 1 : 0;
-    return rest + (v - rest) * amplitude;
+    // A fixed key plays as designed at any intensity (see frames.ts).
+    return rest + (v - rest) * (track.fixed?.includes(key as "x") ? 1 : amplitude);
   };
   const poses: Pose[] = [];
   for (let leg = 0; leg < legs; leg += 1) {

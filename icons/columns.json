@@ -1,0 +1,7 @@
+{
+  "name": "columns",
+  "title": "Columns",
+  "tags": ["layout", "split", "panes", "view"],
+  "aliases": ["split-view"],
+  "categories": ["Interface"]
+}

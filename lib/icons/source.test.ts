@@ -140,4 +140,15 @@ describe("icon source: motion", () => {
     const motion = { ...swing("body"), intensity: { min: 0.5, max: 3 } };
     expect(validateMotion(motion, art).join()).toMatch(/box/);
   });
+
+  it("checks the box with a track's fixed keys as designed, the way they play", () => {
+    // A slide of 3 stays inside the box; scaled by 2 it would carry the bell out.
+    const slide = (fixed?: "x"[]): IconMotionFile => ({
+      ...swing("body"),
+      steps: [[{ part: "body", keyframes: { x: [0, 3, 0], y: [0, -0.5, 0] }, fixed, duration: 0.6 }]],
+      intensity: { min: 0.5, max: 2 },
+    });
+    expect(validateMotion(slide(), art).join()).toMatch(/box/);
+    expect(validateMotion(slide(["x"]), art)).toEqual([]);
+  });
 });

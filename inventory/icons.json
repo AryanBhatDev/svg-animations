@@ -3702,7 +3702,7 @@
       ],
       "motion": "One card hops from its column to the next and back",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "columns",
@@ -3721,7 +3721,7 @@
       ],
       "motion": "The middle divider slides to one side and back",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "file-plus",
@@ -3740,7 +3740,7 @@
       ],
       "motion": "The plus pops up in scale on the page and settles",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "file-check",
@@ -3759,7 +3759,7 @@
       ],
       "motion": "The check draws in one continuous stroke on the page",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "file-search",
@@ -3778,7 +3778,7 @@
       ],
       "motion": "The small glass scans across the page and back",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "folder-plus",
@@ -3797,7 +3797,7 @@
       ],
       "motion": "The plus pops up in scale on the folder and settles",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "file-image",
