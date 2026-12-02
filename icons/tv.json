@@ -1,0 +1,7 @@
+{
+  "name": "tv",
+  "title": "TV",
+  "tags": ["television", "screen", "watch", "streaming"],
+  "aliases": ["television"],
+  "categories": ["Media", "Devices"]
+}

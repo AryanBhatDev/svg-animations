@@ -4949,7 +4949,7 @@
       ],
       "motion": "The antenna sways and the waves push out; seamless",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "film",
@@ -4966,9 +4966,9 @@
       "aliases": [
         "movie"
       ],
-      "motion": "The strip slides one frame along; seamless",
+      "motion": "The strip slides down one frame through the gate; seamless",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "tv",
@@ -4988,7 +4988,7 @@
       ],
       "motion": "The screen bulges slightly forward and settles, switching on",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "router",
@@ -5007,7 +5007,7 @@
       ],
       "motion": "The antennas sway together and settle",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "fast-forward",
@@ -5023,9 +5023,9 @@
       "aliases": [
         "seek-forward"
       ],
-      "motion": "The two triangles push forward together and back",
+      "motion": "The two triangles surge forward, the front one pulling ahead, and fall back together",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "rewind",
@@ -5041,9 +5041,9 @@
       "aliases": [
         "seek-back"
       ],
-      "motion": "The two triangles push back together and return",
+      "motion": "The two triangles surge back, the front one pulling ahead, and return together",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "plane",
