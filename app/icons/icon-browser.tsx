@@ -494,8 +494,10 @@ function IconTile({
       </span>
       {caption ? (
         <>
-          <span className="ib-name mt-4 font-mono text-xs">{icon.name}</span>
-          <span className="mt-1 text-sm text-ink-2" aria-hidden>
+          {/* One line each, so every tile in the twelve-across row keeps its
+              glyph at the same height (a long name like shopping-cart truncates). */}
+          <span className="ib-name mt-4 max-w-full truncate font-mono text-xs">{icon.name}</span>
+          <span className="mt-1 max-w-full truncate text-sm text-ink-2" aria-hidden>
             {caption}
           </span>
         </>

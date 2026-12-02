@@ -198,6 +198,12 @@
   .editor-controls .dialkit-button:active {
     transform: none;
   }
+  /* DialKit's select list paints its first frame at its `initial` scale and
+     rise before Motion's reduced-motion instant transition lands: hold it
+     still so it only fades. (Portaled, so not under .editor-controls.) */
+  .dialkit-select-dropdown {
+    transform: none !important;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
