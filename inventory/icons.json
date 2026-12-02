@@ -4385,9 +4385,9 @@
       "aliases": [
         "temperature"
       ],
-      "motion": "The thermometer rises a little in scale from the bulb and settles, warming",
+      "motion": "The mercury rises up the tube and settles back, warming",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "umbrella",
@@ -4406,7 +4406,7 @@
       ],
       "motion": "The canopy rocks on its handle and settles",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "sunrise",
@@ -4425,7 +4425,7 @@
       ],
       "motion": "The sun rises above the horizon and sinks back",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "sunset",
@@ -4444,7 +4444,7 @@
       ],
       "motion": "The sun sinks below the horizon and rises back",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "snowflake",
@@ -4463,7 +4463,7 @@
       ],
       "motion": "The flake turns one arm-step; seamless (six-fold symmetric)",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "droplet",
@@ -4481,9 +4481,9 @@
         "water",
         "drop"
       ],
-      "motion": "The drop falls a little and squashes on landing, then settles",
+      "motion": "The drop lifts, falls back and bounces on landing, then settles",
       "batch": 8,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "alarm-clock",
