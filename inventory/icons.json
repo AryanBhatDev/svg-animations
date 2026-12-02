@@ -3256,7 +3256,7 @@
       ],
       "motion": "The braces squeeze in toward each other and spring back",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "server",
@@ -3277,7 +3277,7 @@
       ],
       "motion": "The status lights blink off and on together; seamless",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "hard-drive",
@@ -3295,7 +3295,7 @@
       ],
       "motion": "The drive hums with a small vibration",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "cpu",
@@ -3316,7 +3316,7 @@
       ],
       "motion": "The pins pulse outward from the chip and settle, working",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "cloud-off",
@@ -3335,7 +3335,7 @@
       ],
       "motion": "The cloud sags and settles back, out of reach",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "keyboard",
@@ -3352,9 +3352,9 @@
       "aliases": [
         "typing"
       ],
-      "motion": "The keys press down together and spring back",
+      "motion": "A few keys tap down in a quick typing run, then the space bar, each springing back",
       "batch": 6,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "mouse-pointer",

@@ -1,0 +1,7 @@
+{
+  "name": "cpu",
+  "title": "CPU",
+  "tags": ["processor", "chip", "compute", "hardware"],
+  "aliases": ["processor", "chip"],
+  "categories": ["Devices", "Development"]
+}

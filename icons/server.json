@@ -1,0 +1,7 @@
+{
+  "name": "server",
+  "title": "Server",
+  "tags": ["rack", "hosting", "backend", "infrastructure"],
+  "aliases": ["rack", "backend"],
+  "categories": ["Development", "Devices"]
+}

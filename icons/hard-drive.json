@@ -1,0 +1,7 @@
+{
+  "name": "hard-drive",
+  "title": "Hard Drive",
+  "tags": ["storage", "disk", "drive"],
+  "aliases": ["disk"],
+  "categories": ["Devices"]
+}
