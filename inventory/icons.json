@@ -5286,9 +5286,9 @@
       "aliases": [
         "announce"
       ],
-      "motion": "The horn pushes forward and back, announcing",
+      "motion": "The megaphone thrusts forward with a lift as it calls out, and settles back",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "rss",
@@ -5305,9 +5305,9 @@
       "aliases": [
         "feed"
       ],
-      "motion": "The arcs swell outward from the dot and settle",
+      "motion": "The arcs swell outward from the dot in turn, a new post going out, and settle",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "voicemail",
@@ -5323,9 +5323,9 @@
       "aliases": [
         "voice-message"
       ],
-      "motion": "The two reels roll a turn together; seamless",
+      "motion": "The two reels turn once together as the tape plays; seamless",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "phone-off",
@@ -5341,9 +5341,9 @@
       "aliases": [
         "hang-up"
       ],
-      "motion": "The handset drops down and rests",
+      "motion": "The handset is hung up: it drops onto the cradle, rests, and lifts back",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "unlink",
@@ -5359,9 +5359,9 @@
       "aliases": [
         "break-link"
       ],
-      "motion": "The two halves of the link pull apart and come back",
+      "motion": "The halves sag apart at the break, like a snapped bridge, and lift back",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "align-center",

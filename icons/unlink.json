@@ -1,0 +1,7 @@
+{
+  "name": "unlink",
+  "title": "Unlink",
+  "tags": ["break-link", "disconnect", "remove-link"],
+  "aliases": ["break-link"],
+  "categories": ["Interface"]
+}

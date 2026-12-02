@@ -1,0 +1,7 @@
+{
+  "name": "voicemail",
+  "title": "Voicemail",
+  "tags": ["message", "audio", "recording"],
+  "aliases": ["voice-message"],
+  "categories": ["Communication"]
+}
