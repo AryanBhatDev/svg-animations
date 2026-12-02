@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }) => {
 
 /** Waits out the settle window, then the longest task since the last call. */
 async function longestTaskAfterOpening(page: Page) {
-  await expect(page.getByRole("region", { name: "Code" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Code", exact: true })).toBeVisible();
   await page.waitForTimeout(SETTLE_MS);
   // A frozen main thread answers only once the task ends, so it is counted.
   return page.evaluate(() => {

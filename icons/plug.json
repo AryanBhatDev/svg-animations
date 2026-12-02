@@ -1,0 +1,7 @@
+{
+  "name": "plug",
+  "title": "Plug",
+  "tags": ["connect", "integration", "power", "socket"],
+  "aliases": ["connect", "socket"],
+  "categories": ["Devices", "Development"]
+}

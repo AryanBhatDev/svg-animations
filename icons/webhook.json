@@ -1,0 +1,7 @@
+{
+  "name": "webhook",
+  "title": "Webhook",
+  "tags": ["api", "integration", "callback", "event"],
+  "aliases": ["api", "callback"],
+  "categories": ["Development"]
+}

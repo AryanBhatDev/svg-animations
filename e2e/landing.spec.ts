@@ -27,7 +27,7 @@ test("the walkthrough's package manager is the editor's too, and is remembered",
   const walkthrough = page.locator("#how-it-works");
   await walkthrough.getByRole("group", { name: "Package manager" }).getByRole("button", { name: "bun" }).click();
   await page.goto("/icons/bell");
-  const cli = page.getByRole("region", { name: "Code" }).getByRole("tabpanel", { name: "CLI" });
+  const cli = page.getByRole("region", { name: "Code", exact: true }).getByRole("tabpanel", { name: "CLI" });
   await expect(cli.getByLabel("Install command", { exact: true })).toHaveText(/^bunx --bun shadcn@latest add/);
   await page.goto("/");
   await expect(walkthrough.getByLabel("Install command")).toContainText(/bunx --bun shadcn@latest add/);

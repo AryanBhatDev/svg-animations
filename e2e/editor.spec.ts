@@ -4,7 +4,7 @@ test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
 const controls = (page: Page) => page.getByRole("complementary", { name: "Controls" });
 /** The generated component (not the install/usage snippets), once current. */
-const generated = (page: Page) => page.getByRole("region", { name: "Code" }).locator('pre[aria-busy="false"] code');
+const generated = (page: Page) => page.getByRole("region", { name: "Code", exact: true }).locator('pre[aria-busy="false"] code');
 /** The URL's query as a plain object. */
 const query = (page: Page) => Object.fromEntries(new URL(page.url()).searchParams);
 
@@ -59,7 +59,7 @@ test("bell's editor shows one panel with only bell's dials", { tag: "@dev" }, as
 
 test("tuning a dial updates the URL in place and the code, and the code copies", async ({ page }) => {
   await page.goto("/icons/bell");
-  const codePanel = page.getByRole("region", { name: "Code" });
+  const codePanel = page.getByRole("region", { name: "Code", exact: true });
   const code = generated(page);
   await expect(code).toContainText("size: 24");
 
@@ -296,7 +296,7 @@ test("a link back to a tuned editor opens it afresh at the link's config", async
 
 test("the default config installs by name through the @quiver-svg namespace", async ({ page, baseURL }) => {
   await page.goto("/icons/bell");
-  const cli = page.getByRole("region", { name: "Code" }).getByRole("tabpanel", { name: "CLI" });
+  const cli = page.getByRole("region", { name: "Code", exact: true }).getByRole("tabpanel", { name: "CLI" });
   // Without NEXT_PUBLIC_SITE_URL the template points at the page's own origin.
   await expect(cli.getByLabel("Registry setup command", { exact: true })).toHaveText(
     `npx shadcn@latest registry add @quiver-svg=${baseURL}/r/{name}.json`,
@@ -309,7 +309,7 @@ test("the default config installs by name through the @quiver-svg namespace", as
 
 test("a tuned config installs from its direct URL and follows the package manager", async ({ page, baseURL }) => {
   await page.goto("/icons/bell?trigger=click");
-  const codePanel = page.getByRole("region", { name: "Code" });
+  const codePanel = page.getByRole("region", { name: "Code", exact: true });
   const cli = codePanel.getByRole("tabpanel", { name: "CLI" });
   const command = cli.getByLabel("Install command", { exact: true });
   await expect(command).toHaveText(`npx shadcn@latest add "${baseURL}/r/bell.json?trigger=click"`);
@@ -332,7 +332,7 @@ test("a tuned config installs from its direct URL and follows the package manage
 
 test("the install tabs work from the keyboard, the file switches language, and the long file folds", async ({ page }) => {
   await page.goto("/icons/bell");
-  const codePanel = page.getByRole("region", { name: "Code" });
+  const codePanel = page.getByRole("region", { name: "Code", exact: true });
   await codePanel.getByRole("tab", { name: "CLI" }).focus();
   await page.keyboard.press("ArrowRight");
   const manualTab = codePanel.getByRole("tab", { name: "Manual" });

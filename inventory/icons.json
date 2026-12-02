@@ -4174,7 +4174,7 @@
       ],
       "motion": "The three hooks turn one third of a turn around the centre; seamless",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "plug",
@@ -4195,7 +4195,7 @@
       ],
       "motion": "The plug pushes forward into the socket and back",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "qr-code",
@@ -4215,7 +4215,7 @@
       ],
       "motion": "The code pulses in scale once, as if being scanned",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "barcode",
@@ -4234,7 +4234,7 @@
       ],
       "motion": "A scan line sweeps across the bars and back",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "ticket",
@@ -4254,7 +4254,7 @@
       ],
       "motion": "The ticket tilts as if torn at the stub and settles",
       "batch": 7,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "badge-percent",
