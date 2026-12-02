@@ -5062,7 +5062,7 @@
       ],
       "motion": "The plane climbs along its nose and glides back",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "car",
@@ -5079,9 +5079,9 @@
       "aliases": [
         "vehicle"
       ],
-      "motion": "The car rolls forward and rocks to a stop on its suspension",
+      "motion": "The car drives over a bump: the front wheel lifts, then the rear, the body pitching on its springs, and settles",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "bike",
@@ -5097,9 +5097,9 @@
       "aliases": [
         "bicycle"
       ],
-      "motion": "The bike rolls forward a little and back",
+      "motion": "The bike pops a small wheelie on its back wheel and lands",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "route",
@@ -5118,7 +5118,7 @@
       ],
       "motion": "The dot travels along the winding path and back",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "crosshair",
@@ -5136,9 +5136,9 @@
       "aliases": [
         "locate"
       ],
-      "motion": "The crosshair zooms in on its centre and settles",
+      "motion": "The crosshair hunts off its centre and swings back to lock onto it",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "mountain",
@@ -5157,7 +5157,7 @@
       ],
       "motion": "The peaks shift as if seen while walking past and settle",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "signpost",
