@@ -4833,7 +4833,7 @@
       ],
       "motion": "A scan line sweeps up the print and back",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "scan-face",
@@ -4851,7 +4851,7 @@
       ],
       "motion": "The scan brackets close in on the face and open again",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "shield-alert",
@@ -4870,7 +4870,7 @@
       ],
       "motion": "The shield shakes in a short warning jolt",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "siren",
@@ -4889,7 +4889,7 @@
       ],
       "motion": "The light swings left and right as if spinning; seamless",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "ban",
@@ -4908,9 +4908,9 @@
         "block",
         "forbidden"
       ],
-      "motion": "The circle shakes once side to side, refusing",
+      "motion": "The slash wags side to side across the circle, refusing, and settles",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "cast",
@@ -4930,7 +4930,7 @@
       ],
       "motion": "The waves push outward from the corner and settle",
       "batch": 9,
-      "status": "planned"
+      "status": "done"
     },
     {
       "name": "radio",

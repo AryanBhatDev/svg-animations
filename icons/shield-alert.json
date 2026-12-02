@@ -1,0 +1,7 @@
+{
+  "name": "shield-alert",
+  "title": "Shield Alert",
+  "tags": ["threat", "vulnerability", "risk", "breach"],
+  "aliases": ["threat"],
+  "categories": ["Security"]
+}

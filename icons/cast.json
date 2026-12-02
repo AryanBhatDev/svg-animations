@@ -1,0 +1,7 @@
+{
+  "name": "cast",
+  "title": "Cast",
+  "tags": ["chromecast", "stream", "screen", "mirror"],
+  "aliases": ["chromecast"],
+  "categories": ["Media", "Devices"]
+}
