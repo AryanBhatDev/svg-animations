@@ -136,3 +136,6 @@ export function useShownVisit(key: string) {
 }
 
 export const visitKey = (name: string, visit: string) => `${name}\u0000${visit}`;
+
+/** Whether a visit key carries its real visit (not hydration's unknown one). */
+export const knownVisit = (key: string) => !key.endsWith("\u0000");
