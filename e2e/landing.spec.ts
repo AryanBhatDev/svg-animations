@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// The landing page's live demos: the walkthrough's install command follows
-// the picks, and the page never scrolls sideways.
+// The landing page: the hero's visual slot, the live demos (the walkthrough's
+// install command follows the picks), and the page never scrolls sideways.
 
 test("the walkthrough's install command follows the trigger you pick", async ({ page }) => {
   await page.goto("/");
@@ -68,13 +68,43 @@ test("the walkthrough's manual tab shows the generated component", async ({ page
   );
 });
 
-test("the hero mini-editor has no versions UI", async ({ page }) => {
+// The hero keeps one fixed-size box for its visual (the Rive how-to animation,
+// #57), with a static poster in it from the first paint, so nothing moves.
+for (const [width, height, expected] of [
+  [1440, 900, { width: 560, height: 420 }],
+  [390, 844, { width: 350, height: 262.5 }],
+] as const) {
+  test(`the hero's visual slot is ${expected.width} x ${expected.height} from the first paint at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/", { waitUntil: "load" });
+    const slot = page.locator("[data-hero-visual]");
+    const first = (await slot.boundingBox())!;
+    await page.waitForLoadState("networkidle");
+    const settled = (await slot.boundingBox())!;
+    for (const box of [first, settled]) {
+      expect(box.width).toBeCloseTo(expected.width, 0);
+      expect(box.height).toBeCloseTo(expected.height, 0);
+    }
+    // Nothing on the first screen shifted while the page loaded and hydrated.
+    const shift = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          let total = 0;
+          new PerformanceObserver((list) => {
+            for (const e of list.getEntries() as unknown as { value: number }[]) total += e.value;
+          }).observe({ type: "layout-shift", buffered: true });
+          setTimeout(() => resolve(total), 300);
+        }),
+    );
+    expect(shift).toBeLessThan(0.001);
+  });
+}
+
+test("the hero's visual is decorative: hidden from assistive tech, nothing in it focusable", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".hero-dials").getByRole("slider").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Save version" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /^All versions/ })).toHaveCount(0);
-  await expect(page.getByRole("listbox", { name: "Versions" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Versions" })).toHaveCount(0);
+  const slot = page.locator("[data-hero-visual]");
+  await expect(slot).toHaveAttribute("aria-hidden", "true");
+  await expect(slot.locator("a, button, input, [tabindex]")).toHaveCount(0);
 });
 
 for (const width of [1440, 1024, 768, 390, 320]) {
@@ -95,18 +125,6 @@ test("the landing describes the product it is: no retired words", async ({ page 
   // name, not the old product's word.
   expect((await page.locator("main").innerText()).replace(/^layers$/gm, "")).not.toMatch(RETIRED);
   expect(await page.title()).not.toMatch(RETIRED);
-});
-
-test("the hero lets you pick several icons, each captioned with its own motion", async ({ page }) => {
-  await page.goto("/");
-  const picks = page.locator(".hero-picks").getByRole("button");
-  expect(await picks.count()).toBeGreaterThanOrEqual(4);
-  const caption = page.locator(".hero-motion");
-  const first = await caption.innerText();
-  await page.locator(".hero-picks").getByRole("button", { name: "Settings" }).click();
-  await expect(caption).toContainText("settings");
-  await expect(caption).not.toHaveText(first);
-  await expect(page.getByRole("img", { name: "Settings icon" })).toBeVisible();
 });
 
 test("every wall tile names what its icon's motion does", async ({ page }) => {
@@ -133,7 +151,7 @@ for (const theme of ["light", "dark"] as const) {
     await page.addInitScript((t) => localStorage.setItem("quiver-theme", t), theme);
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    for (const icon of [page.locator(".hero-icon"), page.locator(".wall-icon").first(), page.locator(".showcase-icon").first()]) {
+    for (const icon of [page.locator(".hero-poster svg").first(), page.locator(".wall-icon").first(), page.locator(".showcase-icon").first()]) {
       const [stroke, background] = await icon.evaluate((svg) => [
         getComputedStyle(svg).color,
         getComputedStyle(document.body).backgroundColor,

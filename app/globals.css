@@ -1,112 +1,6 @@
 @import "tailwindcss";
 
-/*
- * Quiver's visual system. Every colour, radius, shadow and type size lives
- * here; components use the Tailwind utilities mapped in @theme below
- * (bg-surface, text-ink-2, border-line, rounded-lg, shadow-card, text-label
- * ...) or the shared component classes at the end of this file (.btn,
- * .field, .chip, .card, .code-block ...). Never hard-code a colour.
- *
- * A cool, almost colourless ink scale (hue 265) drawn in 1px hairlines, so
- * the icons stay the only thing that moves. --accent (a vermilion, the
- * fletching red) is the one accent: the primary button, the focus ring,
- * selected state and the active-link mark. Never a large field, never a
- * gradient. Contrast is guarded by test/theme-tokens.test.ts.
- *
- * Dark is the server-rendered default. <html data-theme="dark|light"> selects the set;
- * the inline script in app/layout.tsx applies the saved choice, else the system's.
- */
-:root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  /* Grounds, from the page to the most raised control. */
-  --bg: oklch(0.145 0.004 265);
-  --surface: oklch(0.175 0.005 265);
-  --surface-2: oklch(0.21 0.006 265);
-  --surface-3: oklch(0.25 0.007 265);
-  /* Hairlines: dividers, then control borders. */
-  --line: oklch(0.96 0.005 265 / 0.08);
-  --line-strong: oklch(0.96 0.005 265 / 0.14);
-  /* Text: headings and controls, reading text, meta and labels. */
-  --ink: oklch(0.97 0.003 265);
-  --ink-2: oklch(0.83 0.006 265);
-  --muted: oklch(0.68 0.008 265);
-  /* The one accent. */
-  --accent: oklch(0.72 0.17 40);
-  --accent-ink: oklch(0.18 0.03 40);
-  --accent-soft: oklch(0.72 0.17 40 / 0.12);
-  --accent-line: oklch(0.72 0.17 40 / 0.45);
-  /* Elevation: a hairline of light on top, a soft offset drop below. */
-  --elev-card: inset 0 1px 0 oklch(1 0 0 / 0.04);
-  --elev-raised:
-    inset 0 1px 0 oklch(1 0 0 / 0.05), 0 1px 2px oklch(0 0 0 / 0.3),
-    0 16px 32px -16px oklch(0 0 0 / 0.6);
-  --elev-pop:
-    inset 0 1px 0 oklch(1 0 0 / 0.06), 0 2px 4px oklch(0 0 0 / 0.25),
-    0 32px 64px -24px oklch(0 0 0 / 0.7);
-  /* The dotted stage behind live icons. */
-  --dot: oklch(0.96 0.005 265 / 0.1);
-  --checker-a: oklch(0.175 0.005 265);
-  --checker-b: oklch(0.21 0.006 265);
-  --checker-ink: oklch(0.97 0.003 265);
-  /* Syntax colours for code frames: the accent for keywords, a cool blue
-     for strings, ink for names, grey for punctuation. */
-  --code-keyword: oklch(0.76 0.14 40);
-  --code-string: oklch(0.8 0.08 230);
-  --code-entity: oklch(0.97 0.003 265);
-  --code-class: oklch(0.86 0.07 300);
-  --code-property: oklch(0.8 0.06 200);
-  --code-comment: oklch(0.64 0.008 265);
-  --code-sign: oklch(0.67 0.008 265);
-}
-
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: oklch(1 0 0);
-  --surface: oklch(0.985 0.002 265);
-  --surface-2: oklch(0.965 0.003 265);
-  --surface-3: oklch(0.935 0.004 265);
-  --line: oklch(0.2 0.01 265 / 0.09);
-  --line-strong: oklch(0.2 0.01 265 / 0.16);
-  --ink: oklch(0.18 0.006 265);
-  --ink-2: oklch(0.33 0.008 265);
-  --muted: oklch(0.48 0.01 265);
-  --accent: oklch(0.55 0.2 35);
-  --accent-ink: oklch(0.99 0.005 35);
-  --accent-soft: oklch(0.55 0.2 35 / 0.08);
-  --accent-line: oklch(0.55 0.2 35 / 0.35);
-  --elev-card: 0 1px 2px oklch(0.2 0.01 265 / 0.04);
-  --elev-raised: 0 1px 2px oklch(0.2 0.01 265 / 0.05), 0 16px 32px -18px oklch(0.2 0.01 265 / 0.18);
-  --elev-pop: 0 1px 2px oklch(0.2 0.01 265 / 0.05), 0 32px 64px -28px oklch(0.2 0.01 265 / 0.25);
-  --dot: oklch(0.2 0.01 265 / 0.12);
-  --checker-a: oklch(1 0 0);
-  --checker-b: oklch(0.955 0.003 265);
-  --checker-ink: oklch(0.18 0.006 265);
-  --code-keyword: oklch(0.5 0.18 35);
-  --code-string: oklch(0.47 0.12 240);
-  --code-entity: oklch(0.18 0.006 265);
-  --code-class: oklch(0.45 0.14 300);
-  --code-property: oklch(0.45 0.08 210);
-  --code-comment: oklch(0.5 0.01 265);
-  --code-sign: oklch(0.48 0.01 265);
-}
-
-/*
- * The editor playground's backgrounds. Light and dark are fixed (they are for
- * judging contrast, not theming); the checkerboard follows the site theme.
- * The icon's currentColor is the stage ink.
- */
-.stage[data-bg="light"] {
-  --stage-ink: oklch(0.18 0.006 265);
-  --stage-muted: oklch(0.48 0.01 265);
-  background: oklch(1 0 0);
-}
-
-.stage[data-bg="dark"] {
-  --stage-ink: oklch(0.97 0.003 265);
-  --stage-muted: oklch(0.68 0.008 265);
-  background: oklch(0.145 0.004 265);
-}
+@import "./tokens.css";
 
 /* A quiet dot grid: the landing's stages and product frames. */
 .stage[data-bg="dots"] {
@@ -136,93 +30,6 @@
 
 /* `dark:` follows the theme attribute, not the OS preference. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-
-@theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-surface-3: var(--surface-3);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-ink: var(--ink);
-  --color-ink-2: var(--ink-2);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-soft: var(--accent-soft);
-  --color-accent-line: var(--accent-line);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  /* The accent voice: Instrument Serif italic, one phrase per display heading at most. */
-  --font-serif: var(--font-instrument-serif);
-
-  /* One radius family: chips (sm), controls (md), cards and code (lg), product frames (xl). */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
-
-  --shadow-card: var(--elev-card);
-  --shadow-raised: var(--elev-raised);
-  --shadow-pop: var(--elev-pop);
-
-  /* Type scale. Marketing: display (the landing h1), title (a marketing
-     section). Pages: h1 (page title), h2 (section), h3, lead, label. Display
-     sizes are set tight; tracking never goes below -0.04em. */
-  --text-display: clamp(2.75rem, 1.5rem + 4.6vw, 5rem);
-  --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.04em;
-  --text-display--font-weight: 600;
-  --text-title: clamp(2rem, 1.35rem + 2.4vw, 3.25rem);
-  --text-title--line-height: 1.05;
-  --text-title--letter-spacing: -0.035em;
-  --text-title--font-weight: 600;
-  --text-h1: clamp(2.125rem, 1.5rem + 2.2vw, 3.25rem);
-  --text-h1--line-height: 1.05;
-  --text-h1--letter-spacing: -0.035em;
-  --text-h1--font-weight: 600;
-  --text-h2: clamp(1.5rem, 1.3rem + 0.7vw, 1.875rem);
-  --text-h2--line-height: 1.2;
-  --text-h2--letter-spacing: -0.025em;
-  --text-h2--font-weight: 600;
-  --text-h3: 1.0625rem;
-  --text-h3--line-height: 1.4;
-  --text-h3--letter-spacing: -0.015em;
-  --text-h3--font-weight: 600;
-  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  --text-lead--line-height: 1.55;
-  --text-label: 0.8125rem;
-  --text-label--line-height: 1.25rem;
-
-  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/*
- * The site header's height: the one number every offset under the sticky
- * header is built from (header row, page-level scroll padding, sticky
- * elements' `top`, viewport-height layouts). Use `var(--header-h)`, e.g.
- * `top-(--header-h)` or `h-[calc(100dvh-var(--header-h))]`, never 3.5rem.
- */
-:root {
-  --header-h: 3.5rem;
-  /* The page's side gutter: 20px on a phone, 32 on a tablet, 40 from 1024. */
-  --gut: 1.25rem;
-  /* Vertical rhythm for marketing sections: generous, Linear/Stripe-like. */
-  --section-y: clamp(5.5rem, 3.5rem + 6vw, 9.5rem);
-}
-
-@media (min-width: 40rem) {
-  :root {
-    --gut: 2rem;
-  }
-}
-
-@media (min-width: 64rem) {
-  :root {
-    --gut: 2.5rem;
-  }
-}
 
 /*
  * The one content column for the header, every page and the footer: 1152px
@@ -365,10 +172,10 @@
     white-space: nowrap;
     user-select: none;
     transition:
-      transform 150ms var(--ease-out-quint),
-      background-color 150ms var(--ease-out-quint),
-      border-color 150ms var(--ease-out-quint),
-      color 150ms var(--ease-out-quint);
+      transform var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
   .btn:disabled,
@@ -378,8 +185,8 @@
   }
 
   .btn:active {
-    transform: translateY(0) scale(0.98);
-    transition-duration: 80ms;
+    transform: translateY(0) scale(var(--motion-press-scale));
+    transition-duration: var(--duration-instant);
   }
 
   /* The main action: the only filled accent in a view. */
@@ -457,9 +264,9 @@
     font-size: 0.875rem;
     color: var(--muted);
     transition:
-      background-color 150ms var(--ease-out-quint),
-      color 150ms var(--ease-out-quint),
-      box-shadow 150ms var(--ease-out-quint);
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
   }
 
   .segmented > button:hover {
@@ -532,9 +339,9 @@
     color: var(--ink);
     box-shadow: var(--elev-card);
     transition:
-      border-color 150ms var(--ease-out-quint),
-      background-color 150ms var(--ease-out-quint),
-      box-shadow 150ms var(--ease-out-quint);
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
   }
 
   .field::placeholder {
@@ -594,9 +401,9 @@
     font-weight: 500;
     color: var(--ink-2);
     transition:
-      background-color 150ms var(--ease-out-quint),
-      border-color 150ms var(--ease-out-quint),
-      color 150ms var(--ease-out-quint);
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
   .chip::before {
@@ -636,10 +443,10 @@
   /* A card that is a link: its border firms up and it raises. */
   .card-link {
     transition:
-      transform 180ms var(--ease-out-quint),
-      border-color 180ms var(--ease-out-quint),
-      background-color 180ms var(--ease-out-quint),
-      box-shadow 180ms var(--ease-out-quint);
+      transform var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
   }
 
   .card-link:focus-visible {
@@ -648,8 +455,8 @@
   }
 
   .card-link:active {
-    transform: translateY(0) scale(0.98);
-    transition-duration: 80ms;
+    transform: translateY(0) scale(var(--motion-press-scale));
+    transition-duration: var(--duration-instant);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -682,7 +489,7 @@
     text-decoration-color: var(--line-strong);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;
-    transition: text-decoration-color 150ms var(--ease-out-quint);
+    transition: text-decoration-color var(--duration-fast) var(--ease-out);
   }
 
   .link:hover {

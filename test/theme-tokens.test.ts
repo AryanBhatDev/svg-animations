@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Guards the colour tokens in app/globals.css against contrast regressions.
+// Guards the colour tokens in app/tokens.css against contrast regressions.
 // Thresholds are WCAG 2.x: 7:1 for body text, 4.5:1 for secondary text and
 // labels on fills, 3:1 for UI parts (focus ring, selected marks).
 
-const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
+const css = readFileSync(join(process.cwd(), "app/tokens.css"), "utf8");
 
 function block(selector: string) {
   const start = css.indexOf(`${selector} {`);
@@ -19,10 +19,15 @@ function block(selector: string) {
 
 type Rgba = [number, number, number, number];
 
-/** oklch(L C H [/ A]) → linear sRGB plus alpha. */
+/** #rrggbb[aa] or oklch(L C H [/ A]) → linear sRGB plus alpha. */
 function parse(value: string): Rgba {
+  const hex = value.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/i);
+  if (hex) {
+    const channel = (i: number) => toLinear(parseInt(hex[1].slice(i, i + 2), 16) / 255);
+    return [channel(0), channel(2), channel(4), hex[2] ? parseInt(hex[2], 16) / 255 : 1];
+  }
   const m = value.match(/^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\s*\)$/);
-  if (!m) throw new Error(`not an oklch colour: ${value}`);
+  if (!m) throw new Error(`not a hex or oklch colour: ${value}`);
   const [L, C, H] = [Number(m[1]), Number(m[2]), (Number(m[3]) * Math.PI) / 180];
   const a = C * Math.cos(H);
   const b = C * Math.sin(H);

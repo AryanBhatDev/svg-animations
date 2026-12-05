@@ -93,7 +93,7 @@ export function Walkthrough({ icons }: { icons: readonly LandingIcon[] }) {
                 aria-label={item.name}
                 title={item.name}
                 onClick={() => change(setName)(item.name)}
-                className="hero-pick pick"
+                className="pick"
               >
                 <StaticIcon art={item.art} size={20} />
               </button>

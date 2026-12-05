@@ -102,7 +102,8 @@ icons/                    Icon sources, one flat folder: <name>.svg, <name>.json
 
 app/
   layout.tsx              Root layout: fonts, theme script, hero-entrance script, header, <main>, footer
-  globals.css             The design system: tokens, Tailwind theme, shared component classes
+  tokens.css              The one token module: colours (both themes), type, radius, motion, Tailwind @theme
+  globals.css             Imports tokens.css; base styles, utilities, shared component classes
   landing.css             Landing-only layout and the hero entrance
   page.tsx                Landing (server): reads the shown icons from the catalog, renders client demos
   favicon.ico, icon.svg, apple-icon.png  The Quiver mark (scripts/build-favicons.mjs writes them)
@@ -191,7 +192,7 @@ It rejects the category default: a gradient hero over a grid of same-size featur
 
 **The visual rules in one place:**
 
-- **Colour.** A cool, almost colourless ink scale (hue 265, chroma at most 0.006) and one accent, a vermilion (the "fletching red"). The accent is for the primary button, the focus ring, the nav indicator, selected marks and at most one word of emphasis per section. It never fills a large area and is never a gradient.
+- **Colour.** A near-neutral graphite scale and one ember accent (values and rules in DESIGN.md). The accent is for the primary button, the focus ring, the nav indicator, selected marks and at most one word of emphasis per section. It never fills a large area and is never a gradient.
 - **Lines over boxes.** 1 px hairlines (ink at 8–10%) carry the structure. Grids are drawn with hairlines, not as cards with shadows.
 - **Depth.** Cards get a hairline plus an inset top highlight in dark, or a 1 px soft drop in light. The one strong shadow (`--elev-pop`) belongs to the hero's product frame.
 - **Type.** Geist for everything and Geist Mono for code, commands and numbers in data. Instrument Serif italic is the only accent voice: at most one phrase per display heading, never body text, never UI.
@@ -201,7 +202,8 @@ It rejects the category default: a gradient hero over a grid of same-size featur
 
 | File | Scope | Contents |
 |---|---|---|
-| `app/globals.css` | Every page | Tokens for both themes, stage backgrounds, the Tailwind `@theme` mapping, the type scale, layout tokens, `page-wrap` and `scrollbar-none` utilities, base styles, DialKit header offsets below `lg`, the shared component classes, DialKit versions hidden, DialKit focus ring |
+| `app/tokens.css` | Every page | Every token for both themes, the fixed stage grounds, the Tailwind `@theme` mapping, the type scale, layout and motion tokens |
+| `app/globals.css` | Every page | Imports tokens.css; dot and checker stages, `page-wrap` and `scrollbar-none` utilities, base styles, DialKit header offsets below `lg`, the shared component classes, DialKit versions hidden, DialKit focus ring |
 | `app/landing.css` | `/` only (imported by `app/page.tsx`) | Hero, product frame, hero entrance, icon wall, walkthrough, motion-tuning showcase (its classes keep the old `stack-*` prefix), close |
 | `app/icons/icons.css` | `/icons` only | Hairline grid frame and cells, tiles, category list |
 | `app/icons/(editor)/editor.css` | Editor only (imported by the editor layout) | Edge-to-edge header on desktop, DialKit variables mapped onto site tokens, DialKit control restyling |
@@ -213,37 +215,9 @@ It rejects the category default: a gradient hero over a grid of same-size featur
 
 ### 4.3 Colour tokens
 
-All colours are OKLCH. `<html data-theme="dark|light">` selects the set. `:root` is also the dark set, so dark is what renders before any attribute is read.
+Every token (colour for both themes, type scale, spacing, radius, elevation, motion) is defined once in `app/tokens.css`, imported by `app/globals.css`. **DESIGN.md** at the repo root documents each value, its role and the rules for using it; read it before changing anything visual. Colours are hex (`#rrggbbaa` for hairlines and washes). `<html data-theme="dark|light">` selects the set; `:root` is also the dark set, so dark is what renders before the theme script runs.
 
-| Token | Dark | Light | Use |
-|---|---|---|---|
-| `--bg` | `oklch(.145 .004 265)` | `oklch(1 0 0)` (white) | Page ground, code frame body, wall and grid tiles |
-| `--surface` | `oklch(.175 .005 265)` | `oklch(.985 .002 265)` | Cards, panels, bands, code frame bars |
-| `--surface-2` | `oklch(.21 .006 265)` | `oklch(.965 .003 265)` | Raised or hovered controls, inline code |
-| `--surface-3` | `oklch(.25 .007 265)` | `oklch(.935 .004 265)` | Pressed and selected controls |
-| `--line` | `oklch(.96 .005 265 / .08)` | `oklch(.2 .01 265 / .09)` | Dividers, hairline grids |
-| `--line-strong` | `oklch(.96 .005 265 / .14)` | `oklch(.2 .01 265 / .16)` | Control borders |
-| `--ink` | `oklch(.97 .003 265)` | `oklch(.18 .006 265)` | Headings, controls, strong text |
-| `--ink-2` | `oklch(.83 .006 265)` | `oklch(.33 .008 265)` | Reading text |
-| `--muted` | `oklch(.68 .008 265)` | `oklch(.48 .01 265)` | Meta, labels, captions only |
-| `--accent` | `oklch(.72 .17 40)` | `oklch(.55 .2 35)` | Primary button, focus ring, indicators, selected marks |
-| `--accent-ink` | `oklch(.18 .03 40)` | `oklch(.99 .005 35)` | Text on the accent |
-| `--accent-soft` | accent at 12% | accent at 8% | Selection wash, slider fill while dragging |
-| `--accent-line` | accent at 45% | accent at 35% | Border of selected chips and tiles |
-| `--dot` | ink at 10% | ink at 12% | The dotted stage pattern |
-| `--checker-a` / `-b` / `-ink` | surface / surface-2 / ink | white / `oklch(.955…)` / ink | Checkerboard stage |
-
-**Elevation tokens** (mapped to `shadow-card`, `shadow-raised`, `shadow-pop`):
-
-| Token | Dark | Light | Used on |
-|---|---|---|---|
-| `--elev-card` | inset 1 px top highlight at 4% | `0 1px 2px` at 4% | `.card`, `.field`, `.code-block`, notes, selected segment |
-| `--elev-raised` | highlight, `0 1px 2px`, `0 16px 32px -16px` | soft two-layer drop | `.card-link:hover`, the walkthrough panel |
-| `--elev-pop` | highlight, `0 2px 4px`, `0 32px 64px -24px` | soft two-layer drop | Hero product frame, DialKit dropdowns, the sidebar tip |
-
-**Syntax colours** (`--code-*`, mapped to sugar-high's `--sh-*` inside `.code-block pre`). Keywords use the accent hue (dark `oklch(.76 .14 40)`), strings a cool blue, class names a violet, properties a teal. Entities use ink, and comments and punctuation use a grey. Identifiers and JSX literals use `--ink-2`.
-
-**Selection and caret.** `::selection` is the accent at 30% with ink text. Inputs and textareas use an accent caret.
+`scripts/build-tokens.mjs` (run by `predev`, `prebuild` and `pretest`) mirrors the colours into `lib/design/tokens.generated.ts` for code that cannot read CSS variables: the Open Graph images (`lib/og.tsx`), `THEME_COLORS` (`lib/seo.ts`) and the favicon script. `lib/design/tokens.test.ts` fails if the mirror or DESIGN.md drifts from `app/tokens.css`.
 
 ### 4.4 Stages
 
@@ -260,44 +234,13 @@ The playground's background defaults to the current site theme (`light` or `dark
 
 ### 4.5 Typography
 
-**Faces** are loaded with `next/font/google` in `app/layout.tsx` and exposed as CSS variables:
+**Faces** are loaded with `next/font/google` in `app/layout.tsx`: Geist (`font-sans`, interface and reading), Instrument Serif roman and italic (`font-display`, display and title headlines only) and Geist Mono (`font-mono`, code). The type scale (`text-display`, `text-title`, `text-h1`, `text-h2`, `text-h3`, `text-lead`, `text-body`, `text-label`, `text-micro`) is in the `@theme` block of `app/tokens.css`; DESIGN.md gives each level its role.
 
-| Variable | Face | Tailwind | Use |
-|---|---|---|---|
-| `--font-geist-sans` | Geist | `font-sans` | All UI and text. Body uses `font-feature-settings: "ss01", "cv11"`. |
-| `--font-geist-mono` | Geist Mono | `font-mono` | Code, commands, icon names, counts, data |
-| `--font-instrument-serif` | Instrument Serif 400 italic | `font-serif` | One accent phrase per display heading |
-
-The serif accent appears as `.l-serif` (landing), `.ib-serif` (`/icons`) and `.docs-h1__accent` (`/docs`). Each sets it about 1.08–1.1 em with slightly looser tracking, so it sits on Geist's x-height.
-
-**Type scale** (`@theme` in `globals.css`, used as `text-display`, `text-title`, `text-h1`…):
-
-| Token | Size | Line height | Tracking | Weight | Use |
-|---|---|---|---|---|---|
-| `display` | `clamp(2.75rem, 1.5rem + 4.6vw, 5rem)` (44–80 px) | 1 | -0.04em | 600 | Landing h1 |
-| `title` | `clamp(2rem, 1.35rem + 2.4vw, 3.25rem)` (32–52 px) | 1.05 | -0.035em | 600 | Landing section titles |
-| `h1` | `clamp(2.125rem, 1.5rem + 2.2vw, 3.25rem)` (34–52 px) | 1.05 | -0.035em | 600 | Page titles (`/icons`) |
-| `h2` | `clamp(1.5rem, 1.3rem + .7vw, 1.875rem)` (24–30 px) | 1.2 | -0.025em | 600 | Sections |
-| `h3` | 1.0625rem (17 px) | 1.4 | -0.015em | 600 | Sub-sections, step titles |
-| `lead` | `clamp(1.0625rem, 1rem + .3vw, 1.25rem)` (17–20 px) | 1.55 | | | Intros |
-| `label` | 0.8125rem (13 px) | 1.25rem | | | Labels, meta, captions |
-
-Page-specific sizes: the docs h1 is `clamp(2.25rem, 1.7rem + 2.2vw, 3.125rem)` with -0.04em tracking, the docs h2 `clamp(1.5rem, 1.35rem + .5vw, 1.75rem)`, docs body text 16 px at line height 1.75, and landing `.l-sub` 17 px at 1.6.
-
-**Global text rules.** `h1–h3` use `text-wrap: balance`. Leads and subs use `text-wrap: pretty`. Tables, `dd` and `.tabular` use tabular numerals. `code, kbd, pre, samp` use Geist Mono with ligatures off. Tracking never goes below -0.04em.
+**Global text rules.** `h1–h3` use `text-wrap: balance`. Leads and subs use `text-wrap: pretty`. Tables, `dd` and `.tabular` use tabular numbers.
 
 ### 4.6 Radii
 
-One radius family, overriding Tailwind's defaults:
-
-| Token | Value | Use |
-|---|---|---|
-| `rounded-sm` | 6 px | Chips' inner marks, `kbd`, inline code, category rows, tips |
-| `rounded-md` | 8 px | Buttons, fields, segmented controls |
-| `rounded-lg` | 12 px | Cards, code frames, notes, hairline grids, the playground stage |
-| `rounded-xl` | 16 px | Product frames (hero frame, walkthrough panel) |
-| `rounded-2xl` | 20 px | Available, currently unused |
-| `999px` / `rounded-full` | | Chips, the pause button, step numbers |
+One family, in `app/tokens.css`: `rounded-sm` (6px, chips), `rounded-md` (8px, controls), `rounded-lg` (12px, cards and code), `rounded-xl` (16px, product frames), `rounded-2xl` (24px, the hero stage).
 
 ### 4.7 Layout tokens and breakpoints
 
@@ -374,7 +317,7 @@ Under reduced motion buttons and link cards lose their transform (no press scale
 | `ThemeToggle` | Quiet icon button. The incoming icon (sun or moon) plays its motion once through the Engine. |
 | `SiteFooter` | Brand and description, a "Product" link list, an "Original icons" line, `quiver-svg.com` |
 | `FooterHeight` | Publishes the footer's height as `--footer-h` on `<html>` with a ResizeObserver |
-| `BrandLink` / `LogoMark` | Logo (an arrow in flight, `--accent-ink` on a 7 px-radius accent tile) plus "Quiver" at 15 px/600 |
+| `BrandLink` / `LogoMark` | Logo (the Q mark from `lib/brand-mark.ts`, `--accent-ink` on a 6 px-radius accent tile; `variant="glyph"` draws it in currentColor) plus "Quiver" at 15 px/600 |
 | `ArrowLink` | A CTA link with a trailing arrow: the library's own arrow-right (`SITE_ICONS["arrow-right"]`), which travels when a mouse hovers the link or keyboard focus lands on it |
 | `CodeBlock` | The site's one code frame: bar (label or controls), `CopyButton`, focusable `pre`, optional `after` slot |
 | `CopyButton` | Quiet button that copies exactly the shown text. Disabled while there is no text. On success the library's check (`SITE_ICONS.check`) is written on in the accent and the label reads "Copied" for 1.6 s (`aria-live="polite"`). Icon-only under 380 px. |
@@ -440,7 +383,7 @@ The landing hero's DialKit panel keeps DialKit's default look apart from hiding 
 
 ### 4.14 Contrast is tested
 
-`test/theme-tokens.test.ts` parses the OKLCH tokens in `globals.css` for both themes, converts them to sRGB, composites translucent tokens and asserts WCAG ratios:
+`test/theme-tokens.test.ts` parses the colour tokens in `app/tokens.css` for both themes, converts them to sRGB, composites translucent tokens and asserts WCAG ratios:
 
 | Pair | Minimum |
 |---|---|
@@ -1183,7 +1126,7 @@ Run `npm run engine:runtime` and `npm run icons:build` yourself before calling `
 
 ### Maintenance recipes
 
-- **Edit the design system.** Change tokens in `globals.css` for both themes and run the contrast test. Add a page-specific rule only to that page's stylesheet, using that page's class prefix. After editing CSS, Turbopack's cache has sometimes served stale styles: stop the server, delete `.next/dev` and `.next/cache`, and restart.
+- **Edit the design system.** Change tokens in `app/tokens.css` for both themes, update DESIGN.md, and run `npm test` (contrast and mirror checks). Add a page-specific rule only to that page's stylesheet, using that page's class prefix. After editing CSS, Turbopack's cache has sometimes served stale styles: stop the server, delete `.next/dev` and `.next/cache`, and restart.
 - **Edit the runtime.** Keep the region rules (section 9), run `npm run engine:runtime` and commit the snapshots.
 - **Add or change an icon.** See section 10.
 - **Add a config field.** Add the type in the runtime, the default in `lib/config`, a URL param (omitted at default; an invalid value falls back to the default), a panel control using `RANGES`, and its docs rows.

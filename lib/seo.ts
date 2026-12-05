@@ -4,12 +4,13 @@
 // the site name, locale and card type.
 import type { Metadata } from "next";
 import type { IconEntry } from "@/lib/catalog";
+import { THEME } from "@/lib/design/tokens.generated";
 import { MOTION_LINES } from "@/lib/icons/motion-lines.generated";
 import { site } from "@/lib/site";
 import { SITE_URL } from "@/lib/site-url";
 
-/** The page background of each theme (--bg in app/globals.css, as hex), for browser chrome. */
-export const THEME_COLORS = { dark: "#090a0c", light: "#ffffff" } as const;
+/** The page background of each theme (--bg in app/tokens.css), for browser chrome. */
+export const THEME_COLORS = { dark: THEME.dark.bg, light: THEME.light.bg } as const;
 
 export const OPEN_GRAPH_BASE = {
   siteName: site.name,

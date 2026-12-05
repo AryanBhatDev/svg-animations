@@ -1,22 +1,24 @@
 // Shared pieces of the Open Graph images (app/opengraph-image.tsx and
 // app/icons/(editor)/[name]/opengraph-image.tsx). They render through
 // next/og's ImageResponse (Satori), so: inline styles, flexbox only, and the
-// site's dark palette as hex (Satori has no oklch). The face is ImageResponse's
-// built-in Geist, the site's own sans.
+// site's dark palette as hex, mirrored from app/tokens.css. The face is
+// ImageResponse's built-in Geist, the site's own sans.
 import type { ReactNode } from "react";
+import { MARK_PATH, TILE_RADIUS } from "@/lib/brand-mark";
+import { THEME } from "@/lib/design/tokens.generated";
 import { ICON_SOURCES } from "@/lib/icons/sources.generated";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-/** The dark theme's tokens (app/globals.css), as hex. */
+/** The dark theme's tokens (app/tokens.css). */
 export const OG = {
-  bg: "#090a0c",
-  surface: "#0f1013",
-  line: "rgba(244, 245, 247, 0.09)",
-  ink: "#f4f5f7",
-  muted: "#96989d",
-  accent: "#fb794a",
-  accentInk: "#1d0d07",
+  bg: THEME.dark.bg,
+  surface: THEME.dark.surface,
+  line: THEME.dark.line,
+  ink: THEME.dark.ink,
+  muted: THEME.dark.muted,
+  accent: THEME.dark.accent,
+  accentInk: THEME.dark["accent-ink"],
 } as const;
 
 /** An icon's still art as an SVG data URI, stroked in `color` at `size` px. */
@@ -35,12 +37,8 @@ export function OgBrand() {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
       <svg width="48" height="48" viewBox="0 0 24 24">
-        <rect width="24" height="24" rx="7" fill={OG.accent} />
-        <g fill="none" stroke={OG.accentInk} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M7 17 16.5 7.5" />
-          <path d="M11 7h6v6" />
-          <path d="M7 13v4h4" />
-        </g>
+        <rect width="24" height="24" rx={TILE_RADIUS} fill={OG.accent} />
+        <path fill={OG.accentInk} d={MARK_PATH} />
       </svg>
       <div style={{ fontSize: 34, color: OG.ink, letterSpacing: "-0.02em" }}>Quiver</div>
     </div>

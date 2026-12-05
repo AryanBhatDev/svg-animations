@@ -9,7 +9,6 @@
 .hero,
 .l-sec {
   --head-gap: clamp(2.5rem, 1.5rem + 3vw, 4rem);
-  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
 }
 
@@ -30,15 +29,6 @@
 }
 
 /* ------------------------------------------------------------------- type */
-.l-display {
-  max-width: 13ch;
-  font-size: var(--text-display);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-
 .l-title {
   max-width: 20ch;
   font-size: var(--text-title);
@@ -105,231 +95,140 @@
 }
 
 /* ------------------------------------------------------------------- hero */
+/* Copy on the left, the visual slot on the right (stacked below 64rem), the
+   four facts on one hairline row under both. Flat ground, no texture. */
 .hero {
-  padding-top: clamp(4rem, 2rem + 6vw, 7.5rem);
-  padding-bottom: clamp(4rem, 2rem + 5vw, 6.5rem);
-  overflow: clip;
+  padding-top: clamp(3.5rem, 1.5rem + 5vw, 6rem);
+  padding-bottom: clamp(3.5rem, 1.5rem + 4vw, 5rem);
 }
 
-/* A faint dot field behind the hero's top, fading out: the stage's material. */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 38rem;
-  background: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0) 0 0 / 24px 24px;
-  mask-image: radial-gradient(ellipse 70% 100% at 50% 0%, black, transparent 75%);
-  pointer-events: none;
-}
-
-.hero > .wrap {
-  position: relative;
-}
-
-.hero-intro {
+.hero-grid {
   display: grid;
-  gap: 1.75rem;
+  gap: 3rem;
 }
 
 @media (min-width: 64rem) {
-  .hero-intro {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: end;
-    gap: 4rem;
+  /* On a wide screen the hero is the first screen, and ends at the fold. */
+  .hero {
+    display: grid;
+    min-height: calc(100svh - var(--header-h));
+    align-content: center;
   }
 
-  .hero-side {
-    padding-bottom: 0.5rem;
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr) 35rem;
+    align-items: center;
+    column-gap: 4rem;
+    row-gap: 4rem;
   }
 
-  .hero-side .l-btn-row {
-    margin-top: 1.75rem;
+  .hero-specs {
+    grid-column: 1 / -1;
   }
 }
 
-.hero-media {
-  margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
+/* The site's one display headline: Instrument Serif at 400, one italic phrase. */
+.hero-title {
+  max-width: 12ch;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+  color: var(--ink);
+  text-wrap: balance;
 }
 
-/* The product frame: the mini-editor, the one raised surface on the page. */
-.hero-frame {
+.hero-title em {
+  font-style: italic;
+}
+
+.hero-copy .l-lead {
+  margin-top: 1.5rem;
+}
+
+/* The visual slot: one fixed size at every width (4:3, 560px at most), set by
+   CSS alone so it is reserved before anything in it loads (#57: Rive). */
+.hero-visual {
+  position: relative;
+  width: min(100%, 35rem);
+  aspect-ratio: 4 / 3;
+  container-type: inline-size;
   overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-xl);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2xl);
   background: var(--surface);
-  box-shadow: var(--elev-pop);
+  box-shadow: var(--elev-raised);
 }
 
-.hero-frame__bar {
+/* The static poster: the icon browser, searched for "bell", bell picked. */
+.hero-poster {
   display: flex;
-  height: 3.25rem;
-  align-items: center;
-  gap: 0.25rem;
-  border-bottom: 1px solid var(--line);
-  padding-inline: 0.5rem;
-}
-
-.hero-picks {
-  display: flex;
-  gap: 2px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-/* An icon choice: quiet until picked, then a raised chip with an accent dot. */
-.hero-pick {
-  position: relative;
-  display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
-  flex-shrink: 0;
-  place-items: center;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  color: var(--muted);
-  transition:
-    background-color 150ms var(--ease-out-quint),
-    border-color 150ms var(--ease-out-quint),
-    color 150ms var(--ease-out-quint),
-    box-shadow 150ms var(--ease-out-quint);
-}
-
-.hero-pick:hover {
-  background: var(--surface-2);
-  color: var(--ink);
-}
-
-.hero-pick[aria-pressed="true"] {
-  border-color: var(--line-strong);
-  background: var(--bg);
-  color: var(--ink);
-  box-shadow: var(--elev-card);
-}
-
-.hero-pick[aria-pressed="true"]::after {
-  content: "";
-  position: absolute;
-  bottom: -0.4375rem;
-  left: 50%;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--accent);
-  translate: -50% 0;
-}
-
-@media (pointer: coarse) {
-  .hero-pick {
-    width: 2.75rem;
-    height: 2.75rem;
-  }
-
-  /* DialKit's switch buttons sit edge to edge and its pill is measured from
-     them, so only their height grows: an invisible 44px hit area. */
-  .hero-dials .dialkit-segmented-button::after {
-    content: "";
-    position: absolute;
-    inset: min(0px, calc(50% - 1.375rem)) 0;
-  }
-}
-
-.hero-frame__body {
-  display: grid;
-}
-
-@media (min-width: 48rem) {
-  .hero-frame__body {
-    grid-template-columns: minmax(0, 1fr) 18rem;
-  }
-}
-
-.hero-stage {
-  position: relative;
-  display: flex;
-  min-height: 22rem;
+  height: 100%;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  gap: clamp(0.75rem, 3%, 1rem);
+  padding: clamp(1rem, 5%, 1.5rem);
 }
 
-.hero-icon {
-  width: clamp(104px, 10vw + 40px, 144px);
-  height: auto;
-  /* A new pick arrives in 120ms (opacity only, so reduced motion keeps it),
-     just before it plays. */
-  animation: l-swap 120ms var(--ease-out-quint) both;
-}
-
-/* From half opacity, so no frame shows an empty stage. */
-@keyframes l-swap {
-  from {
-    opacity: 0.5;
-  }
-}
-
-/* The catalog's own line for the motion on show. */
-.hero-motion {
-  position: absolute;
-  right: 1.25rem;
-  bottom: 1.125rem;
-  left: 1.25rem;
+.hero-poster__search {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.625rem;
-  font-size: 0.8125rem;
-  line-height: 1.5;
+  height: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  padding-inline: 0.75rem;
+  font-size: var(--text-label);
+  color: var(--ink);
+}
+
+.hero-poster__glyph {
   color: var(--muted);
 }
 
-.hero-motion > .font-mono {
-  color: var(--ink);
-  font-size: 0.75rem;
+.hero-poster__search kbd {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0 0.375rem;
+  font-family: inherit;
+  font-size: var(--text-micro);
+  line-height: 1.25rem;
+  color: var(--muted);
 }
 
-.hero-dials {
-  min-width: 0;
-  border-top: 1px solid var(--line);
-  padding: 0.5rem;
-}
-
-@media (min-width: 48rem) {
-  .hero-dials {
-    border-top: 0;
-    border-left: 1px solid var(--line);
-  }
-}
-
-/* The mini-editor keeps DialKit's dials; its copy toolbar belongs to the
-   full editor. (Versions are hidden everywhere: see globals.css.) */
-.hero-dials .dialkit-panel-toolbar {
-  display: none;
-}
-
-.hero-frame__cmd {
-  display: flex;
-  min-height: 3rem;
-  align-items: center;
-  gap: 0.625rem;
-  border-top: 1px solid var(--line);
-  background: var(--bg);
-  padding-left: 1.125rem;
-  padding-right: 0.375rem;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.8125rem;
-}
-
-.hero-cmd__prompt {
-  color: var(--accent);
-}
-
-.hero-cmd {
-  min-width: 0;
+.hero-poster__grid {
+  display: grid;
   flex: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 1px;
   overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--line);
+}
+
+.hero-poster__grid > li {
+  display: grid;
+  place-items: center;
+  background: var(--surface);
   color: var(--ink);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+/* The picked tile: a wash and an edge, never a fill (The One Ember Rule). The
+   wash is an inset shadow so it sits on the tile's ground, not the grid lines. */
+.hero-poster__grid > li[data-current] {
+  box-shadow:
+    inset 0 0 0 1px var(--accent-line),
+    inset 0 0 0 100vmax var(--accent-soft);
+}
+
+.hero-poster__grid svg {
+  width: clamp(1.25rem, 6cqi, 2rem);
+  height: auto;
 }
 
 /* What you get: four plain facts on one hairline row. */
@@ -337,10 +236,15 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem 2rem;
-  margin-top: 2.5rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
   color: var(--muted);
+}
+
+.hero-specs > li {
+  text-wrap: pretty;
 }
 
 .hero-specs strong {
@@ -359,89 +263,35 @@
   }
 }
 
-/* The hero's one entrance: the h1's words rise out of their masks, then the
-   lead, buttons and frame fade up. Once, on load; never under reduced motion. */
-.l-word {
-  display: inline-block;
-  overflow: clip;
-  overflow-clip-margin: 0.14em;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-  vertical-align: top;
+/* The hero's one entrance, once on load: headline, lead, buttons, visual and
+   facts rise var(--motion-distance) and fade in, 50ms apart, each over
+   --duration-slow. Reduced motion collapses the distance to 0, so they only
+   fade. The facts animate last: their animationend clears html.m-enter
+   (app/layout.tsx). */
+html.m-enter .hero[data-enter] .hero-enter {
+  animation: l-enter var(--duration-slow) var(--ease-out) both;
 }
 
-.l-word > * {
-  display: inline-block;
+html.m-enter .hero[data-enter] .l-lead.hero-enter {
+  animation-delay: 50ms;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html.m-enter .hero[data-enter] .l-word > * {
-    animation: l-rise 900ms var(--ease-enter) both;
-  }
-
-  html.m-enter .hero[data-enter] .l-word:nth-child(2) > * {
-    animation-delay: 40ms;
-  }
-
-  html.m-enter .hero[data-enter] .l-word:nth-child(3) > * {
-    animation-delay: 80ms;
-  }
-
-  html.m-enter .hero[data-enter] .l-word:nth-child(n + 4) > * {
-    animation-delay: 120ms;
-  }
-
-  html.m-enter .hero[data-enter] .l-word:has(.l-serif) > * {
-    animation-delay: 200ms;
-  }
-
-  html.m-enter .hero[data-enter] .hero-rise {
-    animation: l-fade 560ms var(--ease-enter) 260ms both;
-  }
-
-  /* The frame is large: it rises without the blur. */
-  html.m-enter .hero[data-enter] .hero-media {
-    animation: l-lift 560ms var(--ease-enter) 360ms both;
-  }
-
-  html.m-enter .hero[data-enter] .hero-specs {
-    animation-delay: 460ms;
-  }
+html.m-enter .hero[data-enter] .l-btn-row.hero-enter {
+  animation-delay: 100ms;
 }
 
-/* Reduced motion: nothing travels or blurs; the lead, buttons and frame
-   only fade in, quickly, so the page still arrives rather than pops. */
-@media (prefers-reduced-motion: reduce) {
-  html.m-enter .hero[data-enter] .hero-rise,
-  html.m-enter .hero[data-enter] .hero-media {
-    animation: l-appear 300ms ease-out both;
-  }
+html.m-enter .hero[data-enter] .hero-media {
+  animation-delay: 150ms;
 }
 
-@keyframes l-appear {
+html.m-enter .hero[data-enter] .hero-specs {
+  animation-delay: 200ms;
+}
+
+@keyframes l-enter {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes l-rise {
-  from {
-    transform: translateY(105%);
-  }
-}
-
-@keyframes l-lift {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-@keyframes l-fade {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-    filter: blur(4px);
+    transform: translateY(var(--motion-distance));
   }
 }
 
@@ -618,8 +468,53 @@
   flex-wrap: wrap;
 }
 
+/* An icon choice: quiet until picked, then a raised chip with an accent dot. */
 .pick {
-  border-color: var(--line);
+  position: relative;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.pick:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.pick[aria-pressed="true"] {
+  border-color: var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: var(--elev-card);
+}
+
+.pick[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: -0.4375rem;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  translate: -50% 0;
+}
+
+@media (pointer: coarse) {
+  .pick {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 
 .walk-panel {

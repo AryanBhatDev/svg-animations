@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Fragment } from "react";
 import { CloseInstall } from "@/components/landing/close-install";
-import { HeroEditor } from "@/components/landing/hero-editor";
+import { HeroVisual } from "@/components/landing/hero-visual";
 import { IconWall } from "@/components/landing/icon-wall";
 import { TuningShowcase } from "@/components/landing/tuning-showcase";
 import { Walkthrough } from "@/components/landing/walkthrough";
@@ -51,30 +50,28 @@ export default function Home() {
     <>
       <JsonLd data={websiteJsonLd()} />
       <section className="hero" data-enter aria-labelledby="hero-h">
-        <div className="wrap">
-          <div className="hero-intro">
-            <h1 id="hero-h" className="l-display">
-              <Words text="Icons that move" /> <Words text="like they mean it" serif />
+        <div className="wrap hero-grid">
+          <div className="hero-copy">
+            <h1 id="hero-h" className="hero-title hero-enter">
+              Animated icons that move <em>like they mean it</em>
             </h1>
-            <div className="hero-side">
-              <p className="l-lead hero-rise">
-                Every icon is drawn with one motion designed for what it is. Tune it with dials, then add it to
-                your React app with one command.
-              </p>
-              <div className="l-btn-row hero-rise">
-                <ArrowLink href="/icons" className="btn btn-primary">
-                  Browse icons
-                </ArrowLink>
-                <Link href="/docs" className="btn btn-secondary">
-                  Read the docs
-                </Link>
-              </div>
+            <p className="l-lead hero-enter">
+              {wall.length} original icons for React, each drawn with one motion designed for what it is. Tune it
+              with dials, then add it to your app with one command.
+            </p>
+            <div className="l-btn-row hero-enter">
+              <ArrowLink href="/icons" className="btn btn-primary">
+                Browse icons
+              </ArrowLink>
+              <Link href="/docs" className="btn btn-secondary">
+                Read the docs
+              </Link>
             </div>
           </div>
-          <div className="hero-media" id="try-it">
-            <HeroEditor icons={picks} />
+          <div className="hero-enter hero-media">
+            <HeroVisual />
           </div>
-          <ul className="hero-specs hero-rise" aria-label="What you get">
+          <ul className="hero-specs hero-enter" aria-label="What you get">
             <li>
               <strong>{wall.length}</strong> original animated icons
             </li>
@@ -164,14 +161,4 @@ export default function Home() {
       </section>
     </>
   );
-}
-
-/** The h1's words, each in a mask it rises out of on load (landing.css); `serif` sets them in the accent voice. */
-function Words({ text, serif = false }: { text: string; serif?: boolean }) {
-  return text.split(" ").map((word, i, all) => (
-    <Fragment key={i}>
-      <span className="l-word">{serif ? <em className="l-serif">{word}</em> : <span>{word}</span>}</span>
-      {i < all.length - 1 && " "}
-    </Fragment>
-  ));
 }
