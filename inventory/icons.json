@@ -5900,6 +5900,94 @@
       "motion": "The eraser rubs back and forth and returns",
       "batch": 10,
       "status": "done"
+    },
+    {
+      "name": "wrench",
+      "title": "Wrench",
+      "categories": [
+        "Interface",
+        "Development"
+      ],
+      "tags": [
+        "tool",
+        "spanner",
+        "fix",
+        "repair",
+        "maintenance",
+        "settings"
+      ],
+      "aliases": [
+        "spanner"
+      ],
+      "motion": "The wrench pulls a bolt tighter about its jaw and swings back",
+      "batch": 11,
+      "status": "done"
+    },
+    {
+      "name": "hammer",
+      "title": "Hammer",
+      "categories": [
+        "Interface",
+        "Development"
+      ],
+      "tags": [
+        "tool",
+        "build",
+        "construction",
+        "nail",
+        "fix",
+        "repair"
+      ],
+      "aliases": [
+        "mallet"
+      ],
+      "motion": "The hammer is raised from the grip and strikes, with a small rebound",
+      "batch": 11,
+      "status": "done"
+    },
+    {
+      "name": "coffee",
+      "title": "Coffee",
+      "categories": [
+        "Commerce"
+      ],
+      "tags": [
+        "cup",
+        "mug",
+        "drink",
+        "cafe",
+        "break",
+        "tea",
+        "steam"
+      ],
+      "aliases": [
+        "cup",
+        "mug"
+      ],
+      "motion": "The steam over the cup wafts side to side",
+      "batch": 11,
+      "status": "done"
+    },
+    {
+      "name": "fan",
+      "title": "Fan",
+      "categories": [
+        "Devices"
+      ],
+      "tags": [
+        "cooling",
+        "air",
+        "ventilation",
+        "propeller",
+        "blades",
+        "spin"
+      ],
+      "aliases": [
+        "cooling"
+      ],
+      "motion": "The rotor spins one whole turn, up to speed and down",
+      "batch": 11,
+      "status": "done"
     }
   ]
 }

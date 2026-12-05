@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <g data-part="rotor">
+    <circle cx="12" cy="12" r="2" />
+    <path d="M11.05 10.25C8.75 8 9 3.5 12 3.5C14.25 3.5 14.5 7.25 12.95 10.25" />
+    <path d="M14 12.05C17.1 11.2 20.85 13.65 19.35 16.25C18.25 18.2 14.85 16.55 13.05 13.7" />
+    <path d="M10.95 13.7C10.15 16.8 6.15 18.85 4.65 16.25C3.5 14.3 6.65 12.2 10 12.05" />
+  </g>
+</svg>
