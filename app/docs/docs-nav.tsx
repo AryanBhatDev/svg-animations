@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { InterfaceIcon } from "@/components/site/interface-icon";
+import { sectionNumber } from "./prose";
 
 type Section = { id: string; label: string };
 
@@ -45,6 +47,32 @@ function useCurrentSection(sections: readonly Section[]) {
   return current;
 }
 
+/** The numbered section links, marked current by weight and an ember tick. */
+function SectionLinks({
+  sections,
+  current,
+  onChoose,
+}: {
+  sections: readonly Section[];
+  current: string;
+  onChoose?: () => void;
+}) {
+  return (
+    <ol className="docs-toc">
+      {sections.map(({ id, label }, index) => (
+        <li key={id}>
+          <a href={`#${id}`} aria-current={current === id ? "true" : undefined} onClick={onChoose}>
+            <span className="docs-toc__num" aria-hidden="true">
+              {sectionNumber(index)}
+            </span>
+            {label}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** "On this page": the sticky rail beside the article, from `lg`. */
 export function DocsNav({ sections }: { sections: readonly Section[] }) {
   const current = useCurrentSection(sections);
@@ -54,50 +82,56 @@ export function DocsNav({ sections }: { sections: readonly Section[] }) {
       <p id="docs-nav-heading" className="docs-rail__title">
         On this page
       </p>
-      <ul>
-        {sections.map(({ id, label }) => (
-          <li key={id}>
-            <a href={`#${id}`} aria-current={current === id ? "true" : undefined}>
-              {label}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <SectionLinks sections={sections} current={current} />
     </nav>
   );
 }
 
 /**
- * "On this page" under `lg`: a row of chips that sticks under the header and
- * keeps the current section's chip in view.
+ * "On this page" under `lg`: a bar that sticks under the header, naming the
+ * section being read. It opens the sections in a full-screen dialog;
+ * choosing one closes it and goes there.
  */
-export function DocsChips({ sections }: { sections: readonly Section[] }) {
+export function DocsMobileNav({ sections }: { sections: readonly Section[] }) {
   const current = useCurrentSection(sections);
-  const row = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const index = Math.max(0, sections.findIndex(({ id }) => id === current));
 
+  // Next keeps a page you leave mounted but hidden; a modal dialog left open
+  // there would make the next page inert.
   useEffect(() => {
-    const scroller = row.current;
-    const chip = scroller?.querySelector<HTMLElement>(`[href="#${current}"]`);
-    if (!scroller || !chip) return;
-    // Scroll the row only (never the page): centre the chip where it can be.
-    const left = chip.offsetLeft - (scroller.clientWidth - chip.offsetWidth) / 2;
-    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    scroller.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
-  }, [current]);
+    const element = dialog.current;
+    return () => element?.close();
+  }, []);
 
   return (
-    <nav aria-label="On this page" className="docs-chips lg:hidden">
-      <div ref={row} className="docs-chips__row scrollbar-none">
-        <ul>
-          {sections.map(({ id, label }) => (
-            <li key={id}>
-              <a href={`#${id}`} className="chip" aria-current={current === id ? "true" : undefined}>
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <nav aria-label="On this page" className="docs-mnav lg:hidden">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        className="docs-mnav__bar"
+        onClick={() => dialog.current?.showModal()}
+      >
+        <span className="docs-mnav__label">On this page</span>
+        <span className="docs-mnav__current">
+          <span className="docs-toc__num" aria-hidden="true">
+            {sectionNumber(index)}
+          </span>
+          <span className="truncate">{sections[index]?.label}</span>
+        </span>
+        <InterfaceIcon name="chevron-down" className="docs-mnav__chevron size-4" />
+      </button>
+      <dialog ref={dialog} aria-labelledby="docs-mnav-title" className="docs-sheet">
+        <div className="docs-sheet__head">
+          <h2 id="docs-mnav-title" className="docs-sheet__title">
+            On this page
+          </h2>
+          <button type="button" onClick={() => dialog.current?.close()} className="btn btn-quiet px-3">
+            Close
+          </button>
+        </div>
+        <SectionLinks sections={sections} current={current} onChoose={() => dialog.current?.close()} />
+      </dialog>
     </nav>
   );
 }

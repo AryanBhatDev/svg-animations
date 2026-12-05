@@ -83,7 +83,7 @@ export function Walkthrough({ icons }: { icons: readonly LandingIcon[] }) {
       <ol className="steps">
         <li>
           <h3 className="l-h3">Pick an icon</h3>
-          <p>Search them all by name, tag or alias.</p>
+          <p>In the library, search every icon by name, tag or alias.</p>
           <div role="group" aria-label="Icon" className="step-row">
             {icons.map((item) => (
               <button
@@ -101,7 +101,7 @@ export function Walkthrough({ icons }: { icons: readonly LandingIcon[] }) {
           </div>
         </li>
         <li>
-          <h3 className="l-h3">Tune its motion</h3>
+          <h3 className="l-h3">Choose the trigger</h3>
           <p>Each icon has one motion of its own. Choose what starts it; the editor adds duration, easing, intensity and loop.</p>
           <div className="step-row">
             <Segmented label="Trigger" options={TRIGGER_OPTIONS} value={trigger} onChange={change(setTrigger)} />
@@ -110,14 +110,14 @@ export function Walkthrough({ icons }: { icons: readonly LandingIcon[] }) {
         <li>
           <h3 className="l-h3">Install it</h3>
           <p>
-            The shadcn CLI writes the component into your project and adds motion, its one dependency. Or
-            copy the file.
+            The shadcn CLI writes one file into your project and adds motion, its one dependency. Or copy the
+            file by hand.
           </p>
         </li>
       </ol>
 
       <div data-ui className="walk-panel card">
-        <div className="walk-preview stage" data-bg="dots">
+        <div className="walk-preview">
           <AnimatedIcon
             key={key}
             ref={icon}
