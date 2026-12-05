@@ -299,7 +299,7 @@ export function IconList({
         className={`scrollbar-none min-h-0 flex-1 overflow-y-auto overscroll-contain py-2 ${inset} [mask-image:linear-gradient(to_bottom,transparent,#000_10px,#000_calc(100%-10px),transparent)]`}
       >
         {!loaded ? null : !results.length ? (
-          <p className="px-2.5 py-2 text-sm text-muted">No icons match “{query.trim()}”.</p>
+          <p className="px-2.5 py-2 text-sm text-muted [overflow-wrap:anywhere]">No icons match “{query.trim()}”.</p>
         ) : (
           <ul ref={containerRef} data-columns={columns || undefined} className="relative" style={{ height: totalHeight }}>
             {items.map((i) => {

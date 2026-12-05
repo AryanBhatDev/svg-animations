@@ -200,7 +200,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
           )}
           <p
             aria-live="polite"
-            className="shrink-0 font-mono text-xs text-muted tabular-nums sm:ml-auto"
+            className="min-w-0 font-mono text-xs text-muted tabular-nums [overflow-wrap:anywhere] sm:ml-auto"
           >
             {summary}
           </p>
@@ -290,7 +290,7 @@ function EmptyState({
       <span className="flex size-11 items-center justify-center rounded-lg border border-line bg-surface text-muted shadow-card">
         <InterfaceIcon name="search-x" className="size-5" />
       </span>
-      <h3 className="mt-5 text-h3 text-balance">
+      <h3 className="mt-5 max-w-full text-h3 text-balance [overflow-wrap:anywhere]">
         {query ? <>No icon matches “{query}”</> : "No icons here"}
         {categoryTitle && <span className="text-muted"> in {categoryTitle}</span>}
       </h3>
