@@ -56,8 +56,8 @@ export default function Home() {
               Animated icons that move <em>like they mean it</em>
             </h1>
             <p className="l-lead hero-enter">
-              {count} original icons for React, each drawn with one motion designed for what it is. Tune it
-              with dials, then add it to your app with one command.
+              Original icons for React, each drawn with one motion designed for what it is. Tune it with
+              dials, then add it to your app with one command.
             </p>
             <div className="l-btn-row hero-enter">
               <ArrowLink href="/icons" className="btn btn-primary">

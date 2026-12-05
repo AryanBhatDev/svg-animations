@@ -14,8 +14,12 @@ export function SiteFooter() {
             <BrandLink />
             <p className="mt-1 text-label text-pretty text-muted">{site.description}</p>
           </div>
-          <nav aria-label="Footer">
-            <h2 className="text-micro font-medium text-ink">Product</h2>
+          {/* A label, not a heading: the footer is page chrome, not a section
+              of the page's outline. */}
+          <nav aria-labelledby="footer-nav">
+            <p id="footer-nav" className="text-micro font-medium text-ink">
+              Product
+            </p>
             <ul className="mt-2 flex flex-col">
               {navLinks.map(({ href, label }) => (
                 <li key={href}>
@@ -31,7 +35,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <div className="flex flex-col gap-1 border-t border-line py-6 text-micro text-muted sm:flex-row sm:justify-between">
-          <p>Original icons, drawn and animated by {site.name}.</p>
+          <p>Drawn and animated by {site.name}.</p>
           <p>quiver-svg.com</p>
         </div>
       </div>
