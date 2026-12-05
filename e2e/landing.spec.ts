@@ -133,7 +133,7 @@ for (const theme of ["light", "dark"] as const) {
     await page.addInitScript((t) => localStorage.setItem("quiver-theme", t), theme);
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    for (const icon of [page.locator(".hero-icon"), page.locator(".wall-icon").first(), page.locator(".stack-icon").first()]) {
+    for (const icon of [page.locator(".hero-icon"), page.locator(".wall-icon").first(), page.locator(".showcase-icon").first()]) {
       const [stroke, background] = await icon.evaluate((svg) => [
         getComputedStyle(svg).color,
         getComputedStyle(document.body).backgroundColor,
