@@ -2,6 +2,7 @@
 import {
   type ReactNode,
   type Ref,
+  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -12,6 +13,7 @@ import { InterfaceIcon } from "@/components/site/interface-icon";
 import { Segmented } from "@/components/site/segmented";
 import { AnimatedIcon, type ArtNode, componentName, type IconHandle, type IconMotion } from "@/lib/engine";
 import { useTheme } from "@/lib/use-theme";
+import { knownVisit } from "./editor-store";
 
 type Background = "light" | "dark" | "checker";
 type Zoom = "fit" | "1" | "2" | "4";
@@ -51,6 +53,7 @@ export type PlaygroundHandle = { replay: () => void };
  */
 export function Playground({
   ref,
+  visit,
   name,
   art,
   motion,
@@ -59,6 +62,11 @@ export function Playground({
   tools,
 }: {
   ref?: Ref<PlaygroundHandle>;
+  /**
+   * Which arrival at the icon this is (editor-store's visit key): each new one
+   * plays the icon once, from rest. Empty while hydrating, before it is known.
+   */
+  visit: string;
   name: string;
   art: ArtNode[];
   motion: IconMotion;
@@ -89,6 +97,20 @@ export function Playground({
     });
   }
   useImperativeHandle(ref, () => ({ replay }));
+
+  // Every arrival plays the icon once, whatever its trigger: a click in the
+  // list, the /icons grid, Back or Forward, a load, or a return to an icon
+  // already seen. The stage persists across icons, so the Engine's own Mount
+  // trigger fires only on the editor's first load; this covers the rest.
+  // (Hydration renders a visit without its bfcache id; the real one follows
+  // at once, so that render's arrival is left to it.)
+  const replayRef = useRef(replay);
+  useLayoutEffect(() => {
+    replayRef.current = replay;
+  });
+  useEffect(() => {
+    if (knownVisit(visit)) replayRef.current();
+  }, [visit]);
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
