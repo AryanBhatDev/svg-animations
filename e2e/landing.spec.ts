@@ -115,8 +115,8 @@ test("every wall tile names what its icon's motion does", async ({ page }) => {
   const count = await tiles.count();
   expect(count).toBeGreaterThanOrEqual(12);
   for (let i = 0; i < count; i++) {
-    // "<name>: <a sentence about its motion> Open in the editor"
-    expect(await tiles.nth(i).getAttribute("aria-label")).toMatch(/^[a-z-]+: [A-Z][^]*\. Open in the editor$/);
+    // "<name>: <a sentence about its motion> Open in the editor" (a line may end in ? or !)
+    expect(await tiles.nth(i).getAttribute("aria-label")).toMatch(/^[a-z-]+: [A-Z][^]*[.?!] Open in the editor$/);
   }
 });
 
