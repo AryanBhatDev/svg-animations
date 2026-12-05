@@ -3,25 +3,27 @@ import "dialkit/styles.css";
 import { DialRoot, useDialKit } from "dialkit";
 import { InterfaceIcon } from "@/components/site/interface-icon";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CopyButton } from "@/components/site/copy-button";
 import { StaticIcon } from "@/components/site/static-icon";
-import type { Range } from "@/lib/config";
+import { slider } from "@/lib/config";
 import { AnimatedIcon, type IconHandle, usePrefersReducedMotion } from "@/lib/engine";
-import { heroConfig, type LandingIcon, landingEditorHref, MOTION_LINES } from "@/lib/landing";
+import { MOTION_LINES } from "@/lib/icons/motion-lines.generated";
+import { heroConfig, type LandingIcon, landingEditorHref } from "@/lib/landing";
 import { installCommand } from "@/lib/registry";
 import { usePackageManager } from "@/lib/registry/use-package-manager";
 import { useSiteUrl } from "@/lib/registry/use-site-url";
-import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
+import { useTheme } from "@/lib/use-theme";
 
-// The editor's own dials, on the icon's ranges, so "Open in editor" is lossless.
-const dial = (value: number, { min, max, step }: Range) => [value, min, max, step] as [number, number, number, number];
-
-/** The hero's dials for an icon: duration, then intensity and loop where its motion supports them. */
+/**
+ * The hero's dials for an icon: duration, then intensity and loop where its
+ * motion supports them. They are the editor's own sliders on the icon's
+ * ranges, so "Open in editor" is lossless.
+ */
 function heroDials({ defaults, ranges, dials }: LandingIcon) {
   return {
-    duration: dial(defaults.duration, ranges.duration),
-    ...(dials.intensity && { intensity: dial(defaults.intensity, ranges.intensity) }),
+    duration: slider(defaults.duration, ranges.duration),
+    ...(dials.intensity && { intensity: slider(defaults.intensity, ranges.intensity) }),
     ...(dials.loop && { loop: !!defaults.loop }),
   };
 }
@@ -42,7 +44,7 @@ export function HeroEditor({ icons }: { icons: readonly LandingIcon[] }) {
     intensity?: number;
     loop?: boolean;
   };
-  const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
+  const theme = useTheme();
   const icon = useRef<IconHandle>(null);
   // Built on the first icon's cycle: untouched, every icon plays its own.
   const duration = values.duration === dialConfig.duration[0] ? undefined : values.duration;
@@ -118,7 +120,6 @@ export function HeroEditor({ icons }: { icons: readonly LandingIcon[] }) {
         </button>
         <Link
           href={landingEditorHref(current, config)}
-          prefetch={false}
           className="btn btn-quiet hit-area h-9 gap-1.5 px-3 max-sm:w-9 max-sm:px-0"
           aria-label={`Open the ${label.toLowerCase()} in the editor`}
         >
