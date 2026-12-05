@@ -4112,7 +4112,7 @@
         "plugin",
         "extension"
       ],
-      "motion": "The right jigsaw piece is lifted off its tab and pressed back in with a click",
+      "motion": "The right jigsaw piece slides out along the tongue's axis and is pushed back in, clicking home",
       "batch": 7,
       "status": "done"
     },
@@ -4538,7 +4538,7 @@
       "aliases": [
         "pending"
       ],
-      "motion": "The glass turns over half a revolution; seamless (two-fold symmetric)",
+      "motion": "The glass turns over with its sand, and the grains run back down through the neck one by one; seamless",
       "batch": 8,
       "status": "done"
     },
@@ -4811,7 +4811,7 @@
       "aliases": [
         "identity"
       ],
-      "motion": "The card is flashed: it lifts with a small tilt and returns",
+      "motion": "The card holds still while its details are drawn in order: the person's head and shoulders, then the two text lines",
       "batch": 8,
       "status": "done"
     },
@@ -5079,7 +5079,7 @@
       "aliases": [
         "vehicle"
       ],
-      "motion": "The car drives over a bump: the front wheel lifts, then the rear, the body pitching on its springs, and settles",
+      "motion": "The car drives forward a little, stops, and backs into its spot",
       "batch": 9,
       "status": "done"
     },

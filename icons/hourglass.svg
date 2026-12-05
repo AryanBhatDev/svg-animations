@@ -2,4 +2,13 @@
   <g data-part="glass">
     <path d="M6 3h12M6 21h12M7.25 3v1.75c0 3.5 4.75 4.25 4.75 7.25s-4.75 3.75-4.75 7.25V21M16.75 3v1.75c0 3.5-4.75 4.25-4.75 7.25s4.75 3.75 4.75 7.25V21" />
   </g>
+  <g data-part="sand-1">
+    <path d="M10 18.95v.1" />
+  </g>
+  <g data-part="sand-2">
+    <path d="M12 18.95v.1" />
+  </g>
+  <g data-part="sand-3">
+    <path d="M14 18.95v.1" />
+  </g>
 </svg>
