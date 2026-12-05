@@ -7,18 +7,26 @@ import { InterfaceIcon } from "./interface-icon";
 /**
  * A quiet copy control for code frames (.code-block__bar). `label` names what
  * is copied; with no `text` yet (code still generating) it is disabled.
+ * When the clipboard refuses (permission denied, an insecure context), it
+ * says "Copy failed" for the same beat instead of failing silently.
  */
 export function CopyButton({ text, label }: { text: string | undefined; label: string }) {
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const copied = state === "copied";
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   async function copy() {
     if (text === undefined) return;
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
+    let next: typeof state = "copied";
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      next = "failed";
+    }
+    setState(next);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), 1600);
+    timer.current = setTimeout(() => setState("idle"), 1600);
   }
 
   return (
@@ -34,7 +42,7 @@ export function CopyButton({ text, label }: { text: string | undefined; label: s
       ) : (
         <InterfaceIcon name="copy" size={14} />
       )}
-      <span aria-live="polite" className="max-[380px]:sr-only">{copied ? "Copied" : "Copy"}</span>
+      <span aria-live="polite" className="max-[380px]:sr-only">{copied ? "Copied" : state === "failed" ? "Copy failed" : "Copy"}</span>
       <span className="sr-only"> {label}</span>
     </button>
   );
