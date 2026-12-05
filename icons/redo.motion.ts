@@ -1,35 +1,39 @@
 import type { CubicBezier } from "@/lib/engine";
-import { SWING_EASE } from "@/lib/engine/runtime-constants.generated";
 import type { IconMotionFile } from "@/lib/icons/source";
 
-// redo: it steps forward again. The hooked arrow (head, shaft and hook) is the
-// actor; there is no stage (undo mirrored). It swings forward along its own
-// curve: a turn clockwise about the hook's centre, [9.5, 14], so the head
-// swings forward and down the way the arrow travels, then it swings home, a
-// hair past, and settles.
+// redo: it takes the step forward again. The hooked arrow (head, shaft and
+// hook, one part) is the actor; there is no stage. It steps the way its head
+// points: a small draw back, a step forward to the right, a beat where it
+// stands, then it walks back to its place. A straight move, no turn, so it
+// never reads as a refresh or repeat going round, and the whole arrow moves,
+// not just its head (reply's reach).
 //
-// Timing: the step forward is an impulse (fast off the mark, slowing at its
-// furthest point); the return is a sine in-out and the last leg eases onto
-// the static frame, so a loop repeats with no seam.
-const STEP: CubicBezier = [0.2, 0.85, 0.3, 1];
+// Timing: an in-out draw back, an impulse step (fast off the mark, slowing
+// into place), a short hold, an in-out walk back and an ease-out onto the
+// static frame, so a loop repeats with no seam. A translate only, so no
+// stroke changes weight.
+const WIND: CubicBezier = [0.45, 0, 0.55, 1];
+const STEP: CubicBezier = [0.16, 1, 0.3, 1];
+const BACK: CubicBezier = [0.45, 0, 0.35, 1];
+const SETTLE: CubicBezier = [0.3, 0.7, 0.3, 1];
 
 const motion: IconMotionFile = {
   parts: {
-    arrow: { pivot: [9.5, 14] },
+    arrow: { pivot: [12, 12] },
   },
   steps: [
     [
       {
         part: "arrow",
-        keyframes: { rotate: [0, 16, -2.5, 0] },
-        times: [0, 0.4, 0.78, 1],
-        ease: [STEP, SWING_EASE, SWING_EASE],
-        duration: 0.7,
+        keyframes: { x: [0, -0.35, 1.5, 1.5, -0.12, 0] },
+        times: [0, 0.18, 0.46, 0.58, 0.88, 1],
+        ease: [WIND, STEP, WIND, BACK, SETTLE],
+        duration: 0.75,
       },
     ],
   ],
-  // At 2 (32°) the head's tip (stroke included) stays over half a unit
-  // inside the box's right side.
+  // At 2 the head's tip (stroke included) is three quarters of a unit inside
+  // the box's right side.
   intensity: { min: 0.5, max: 2 },
   seamless: true,
   dials: { intensity: true, loop: true },

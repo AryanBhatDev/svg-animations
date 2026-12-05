@@ -1,39 +1,35 @@
 import type { CubicBezier } from "@/lib/engine";
 import type { IconMotionFile } from "@/lib/icons/source";
 
-// mountain: it is passed on a walk. The two peaks are the actors; the ground
-// line is the stage and holds still. Seen as you walk, near things slip by
-// faster than far ones: the small near peak slides 1.25 to the right along
-// the ground, the tall far peak (with its snow line) only 0.5, so the valley
-// between their feet opens a little, then both drift back and settle where
-// they started. Their feet slide along the ground line (the near peak's right
-// foot runs a quarter past its end). Translates only, so no stroke changes
-// weight.
+// mountain: clouds drift past the peaks. The mountains (the ground line, the
+// far peak with its snow line and the near peak) are the stage and stand
+// still; the actors are the two clouds in the sky: the larger `cloud` beside
+// the far peak, over the near one, and the small `puff` up on the left. The
+// wind carries both to the right and back, the far puff less than the near
+// cloud (parallax, so the sky has depth). Neither crosses a peak: the cloud
+// drifts away from the far peak's slope and stays well above the near peak;
+// the puff stops over a unit clear of the summit.
 //
-// The near peak moves right of the far one (never toward it), so the slopes
-// never cross; the shift is the parallax of a walk to the left.
-//
-// Timing: a walk past is steady, so both legs are long in-outs, and the last
-// eases onto the static frame, so a loop passes again with no seam.
+// Timing: one slow sine in-out out and back, the puff a beat behind the
+// cloud, each easing onto the static frame, so a loop repeats with no seam.
 const DRIFT: CubicBezier = [0.45, 0, 0.55, 1];
-const SETTLE: CubicBezier = [0.35, 0, 0.3, 1];
-const times = [0, 0.45, 1];
-const ease = [DRIFT, SETTLE];
+const times = [0, 0.5, 1];
+const ease = [DRIFT, DRIFT];
 
 const motion: IconMotionFile = {
   parts: {
-    far: { pivot: [8.75, 19.25] },
-    near: { pivot: [18, 19.25] },
+    cloud: { pivot: [17.1, 7.25] },
+    puff: { pivot: [5.65, 5.35] },
   },
   steps: [
     [
-      { part: "far", keyframes: { x: [0, 0.5, 0] }, times, ease, duration: 0.9 },
-      { part: "near", keyframes: { x: [0, 1.25, 0] }, times, ease, duration: 0.9 },
+      { part: "cloud", keyframes: { x: [0, 1.25, 0] }, times, ease, duration: 0.9 },
+      { part: "puff", keyframes: { x: [0, 0.5, 0] }, times, ease, duration: 0.8, delay: 0.1 },
     ],
   ],
-  // At 1.2 the near peak's right foot slides to 22.25, half a unit past the
-  // ground line's end; its cap stays well inside the box.
-  intensity: { min: 0.5, max: 1.2 },
+  // At 1.5 the cloud's right end (stroke included) is over a unit
+  // inside the box, and the puff is still clear of the far peak's summit.
+  intensity: { min: 0.5, max: 1.5 },
   seamless: true,
   dials: { intensity: true, loop: true },
 };

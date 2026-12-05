@@ -1493,7 +1493,7 @@
       "aliases": [
         "step-forward"
       ],
-      "motion": "The hooked arrow swings forward along its curve and returns",
+      "motion": "The whole arrow steps forward the way it points, stands a beat and walks back; no turn",
       "batch": 3,
       "status": "done"
     },
@@ -2702,7 +2702,7 @@
         "invoice",
         "bill"
       ],
-      "motion": "The receipt feeds downward a little and returns, being printed",
+      "motion": "The slip winds up into the slot, then is fed out at the printer's pace, its lines coming out of the slot in turn",
       "batch": 5,
       "status": "done"
     },
@@ -2950,7 +2950,7 @@
       "aliases": [
         "forward-message"
       ],
-      "motion": "The arrow draws back, then flicks forward from the foot of its curve and settles",
+      "motion": "The arrow draws on from the foot of its curve to its head, the message running forward",
       "batch": 5,
       "status": "done"
     },
@@ -4112,7 +4112,7 @@
         "plugin",
         "extension"
       ],
-      "motion": "The piece slides out of its socket and clicks back in",
+      "motion": "The right jigsaw piece is lifted off its tab and pressed back in with a click",
       "batch": 7,
       "status": "done"
     },
@@ -5155,7 +5155,7 @@
       "aliases": [
         "peak"
       ],
-      "motion": "The peaks shift as if seen while walking past and settle",
+      "motion": "The mountains stand still while two clouds drift past them on the wind and back",
       "batch": 9,
       "status": "done"
     },

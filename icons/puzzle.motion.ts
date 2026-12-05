@@ -1,41 +1,48 @@
 import type { CubicBezier } from "@/lib/engine";
 import type { IconMotionFile } from "@/lib/icons/source";
 
-// puzzle: the piece is taken out and clicked back. Two interlocking pieces:
-// the left one (with the round tab) is the stage and holds still; the right
-// one (with the socket) is the actor. At rest they share one edge (the right
-// piece's socket edge lies on the left piece's tab edge, same colour, so it
-// reads as one line). The right piece slides out to the right, so the tab
-// and the socket show as two nested curves, holds, then is pushed back and
-// clicks home: it arrives with speed, jolts a hair past the seam and settles
-// onto it. A translate only, so no stroke changes weight.
+// puzzle: a piece is snapped in. Two jigsaw pieces, each with an outer knob
+// (the left piece's on top, the right piece's underneath), interlock along
+// the middle edge: the left piece's tab sits in the right piece's socket. The
+// left piece is the stage and holds still; the right piece is the actor. It
+// is picked up off the table (lifted towards you: it grows a little), held,
+// then pressed down into place with a click: a small squash under the thumb
+// and a settle.
 //
-// Timing: the slide out is an in-out; the hold is linear and short; the
-// push back is an ease-in (it snaps into place); the click settles onto the
-// static frame with an ease-out, so a loop repeats with no seam.
-const OUT: CubicBezier = [0.45, 0, 0.25, 1];
-const HOLD: CubicBezier = [0, 0, 1, 1];
-const SNAP: CubicBezier = [0.6, 0, 0.9, 0.55];
+// The pivot is the tab's own centre, [13.2, 12]: the socket is a circle about
+// it, so as the piece grows and squashes the socket stays concentric with the
+// tab and its outline never cuts across it (sliding a necked tab out
+// sideways, or tipping the piece, would). Elsewhere the shared edge only
+// moves a fraction of a unit (under 0.2 at intensity 1.5), inside the stroke
+// it shares with the left piece. The stroke grows with the lifted piece (10%
+// at intensity 1): a piece nearer the eye.
+//
+// Timing: an ease-out lift, a hold, an ease-in press (falling into the
+// click), and an ease-out settle onto the static frame, so a loop repeats
+// with no seam.
+const LIFT: CubicBezier = [0.25, 0.6, 0.35, 1];
+const HOLD: CubicBezier = [0.45, 0, 0.55, 1];
+const PRESS: CubicBezier = [0.55, 0, 0.9, 0.6];
 const SETTLE: CubicBezier = [0.2, 0.7, 0.3, 1];
 
 const motion: IconMotionFile = {
   parts: {
-    piece: { pivot: [12, 12] },
+    piece: { pivot: [13.2, 12] },
   },
   steps: [
     [
       {
         part: "piece",
-        keyframes: { x: [0, 1.5, 1.4, -0.12, 0] },
-        times: [0, 0.36, 0.5, 0.78, 1],
-        ease: [OUT, HOLD, SNAP, SETTLE],
-        duration: 0.75,
+        keyframes: { scale: [1, 1.1, 1.1, 0.96, 1] },
+        times: [0, 0.34, 0.5, 0.74, 1],
+        ease: [LIFT, HOLD, PRESS, SETTLE],
+        duration: 0.8,
       },
     ],
   ],
-  // At 1.75 the pulled-out piece's right edge (stroke included) is about a
-  // third of a unit inside the box.
-  intensity: { min: 0.5, max: 1.75 },
+  // At 1.5 the lifted piece's far corner (stroke included) stays over a unit
+  // inside the box.
+  intensity: { min: 0.5, max: 1.5 },
   seamless: true,
   dials: { intensity: true, loop: true },
 };

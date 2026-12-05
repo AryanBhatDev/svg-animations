@@ -2,10 +2,19 @@
   <path d="M3.75 3.75h16.5" />
   <path d="M6 3.75v2.5" />
   <path d="M18 3.75v2.5" />
-  <g data-part="paper">
-    <path d="M6 4.25v16l2-1.25 2 1.25 2-1.25 2 1.25 2-1.25 2 1.25V4.25" />
+  <g data-part="slip">
+    <path d="M6 3.75v16.5M18 3.75v16.5" />
+  </g>
+  <g data-part="edge">
+    <path d="M6 20.25l2-1.25 2 1.25 2-1.25 2 1.25 2-1.25 2 1.25" />
+  </g>
+  <g data-part="line-1">
     <path d="M9 8.5h6" />
+  </g>
+  <g data-part="line-2">
     <path d="M9 12h6" />
+  </g>
+  <g data-part="line-3">
     <path d="M9 15.5h3.5" />
   </g>
 </svg>
