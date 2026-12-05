@@ -1,36 +1,47 @@
 import type { CubicBezier } from "@/lib/engine";
-import { SWING_EASE } from "@/lib/engine/runtime-constants.generated";
 import type { IconMotionFile } from "@/lib/icons/source";
 
-// reply: it answers back. The arrow (head, shaft and the curve it comes up
-// from, one part) is the actor; there is no stage. As undo's arrow does, it
-// swings back along its own curve: a turn counter-clockwise about the
-// curve's centre, [15, 15], so the head swings back and down the way the
-// arrow travels, then it swings home, a hair past, and settles.
+// reply: it answers back. The curve the arrow comes up from is the message
+// being answered, the stage, and holds still; the actor is the arrowhead with
+// the front of its shaft (one part), which overlaps the shaft's still run.
+// The reply is sent back the way it came: the head draws back a hair, then
+// shoots out left, back towards the sender, stretching the shaft (the moving
+// run slides out of the still one, so the line never breaks), and eases home.
 //
-// Timing: the swing back is an impulse (fast off the mark, slowing at its
-// furthest point); the return is a sine in-out and the last leg eases onto
-// the static frame, so a loop repeats with no seam.
-const STEP: CubicBezier = [0.2, 0.85, 0.3, 1];
+// Told apart from undo (the whole hooked arrow swings back along its curve)
+// and from forward and send (they go away to the right, or fly off): the
+// message stays where it is and only the answer reaches back to the left.
+//
+// Joins: at rest and at every reach the moving run still overlaps the still
+// run (by at least half a unit at intensity 1.25), so no cap shows in the
+// line; a translate only, so no stroke changes weight.
+//
+// Timing: an in-out wind-up, a steep ease-out thrust (an impulse), an in-out
+// return a hair past and an ease-out onto the static frame, so a loop repeats
+// with no seam.
+const WIND: CubicBezier = [0.45, 0, 0.55, 1];
+const THRUST: CubicBezier = [0.16, 1, 0.3, 1];
+const RETURN: CubicBezier = [0.45, 0, 0.35, 1];
+const SETTLE: CubicBezier = [0.3, 0.7, 0.3, 1];
 
 const motion: IconMotionFile = {
   parts: {
-    arrow: { pivot: [15, 15] },
+    head: { pivot: [4.5, 10.5] },
   },
   steps: [
     [
       {
-        part: "arrow",
-        keyframes: { rotate: [0, -16, 2.5, 0] },
-        times: [0, 0.4, 0.78, 1],
-        ease: [STEP, SWING_EASE, SWING_EASE],
-        duration: 0.7,
+        part: "head",
+        keyframes: { x: [0, 0.4, -2, 0.2, 0] },
+        times: [0, 0.2, 0.5, 0.82, 1],
+        ease: [WIND, THRUST, RETURN, SETTLE],
+        duration: 0.75,
       },
     ],
   ],
-  // At 2 (32°) the head's tip (stroke included) stays over 2 units inside
-  // the box's left side and the curve's foot over 2.5 inside the right.
-  intensity: { min: 0.5, max: 2 },
+  // At 1.25 the head reaches 2.5 left; its run still overlaps the still run
+  // by half a unit, and the tip stays well inside the box.
+  intensity: { min: 0.5, max: 1.25 },
   seamless: true,
   dials: { intensity: true, loop: true },
 };

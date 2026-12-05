@@ -2167,7 +2167,7 @@
       "aliases": [
         "mobile"
       ],
-      "motion": "The phone buzzes side to side, vibrating",
+      "motion": "The phone wakes: the bar slides up to the top as the notch and the apps appear one by one",
       "batch": 4,
       "status": "done"
     },
@@ -2742,7 +2742,7 @@
         "shop",
         "storefront"
       ],
-      "motion": "The awning flutters down and back",
+      "motion": "The door swings open on its hinge, stands open a beat, and swings shut",
       "batch": 5,
       "status": "done"
     },
@@ -2931,7 +2931,7 @@
       "aliases": [
         "respond"
       ],
-      "motion": "The arrow swings back along its curve and returns",
+      "motion": "The arrowhead shoots back out to the left, towards the sender, and eases home",
       "batch": 5,
       "status": "done"
     },
@@ -3468,7 +3468,7 @@
         "ai",
         "magic"
       ],
-      "motion": "The large sparkle twinkles, shrinking and swelling with a twist; seamless",
+      "motion": "The glints go out, then grow back from specks one after another, twinkling as they land; seamless",
       "batch": 6,
       "status": "done"
     },
@@ -5667,7 +5667,7 @@
       "aliases": [
         "memo"
       ],
-      "motion": "The note is lifted and pressed back on, sticking flat",
+      "motion": "The note is peeled up by its corner and pressed back flat, sticking with a little settle",
       "batch": 10,
       "status": "done"
     },
