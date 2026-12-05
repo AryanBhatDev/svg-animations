@@ -93,6 +93,23 @@ describe("frameAt", () => {
     expect(frameAt({ motion, art }, 0.625).a.draw![0]).toBeCloseTo(0.5);
     expect(frameAt({ motion, art }, 1).a.draw).toEqual([1]);
   });
+
+  it("clears a stroke from its start with an onward retract, then draws it from its start", () => {
+    const motion: IconMotion = {
+      parts: { a: {} },
+      steps: [
+        [{ part: "a", draw: true, retract: { duration: 0.2, ease: [0, 0, 1, 1], onward: true }, duration: 0.6, ease: [0, 0, 1, 1] }],
+      ],
+      seamless: true,
+    };
+    const art = [["g", { "data-part": "a" }, [["path", { d: "M4 4h4" }]]]] as never;
+    expect(frameAt({ motion, art }, 0).a.draw).toEqual([1]);
+    expect(frameAt({ motion, art }, 0.125).a.draw![0]).toBeCloseTo(0.5);
+    expect(frameAt({ motion, art }, 0.125).a.drawFromEnd).toEqual([true]);
+    expect(frameAt({ motion, art }, 0.625).a.draw![0]).toBeCloseTo(0.5);
+    expect(frameAt({ motion, art }, 0.625).a.drawFromEnd).toEqual([false]);
+    expect(frameAt({ motion, art }, 1).a.draw).toEqual([1]);
+  });
 });
 
 describe("frameAt: tuned easing and duration", () => {

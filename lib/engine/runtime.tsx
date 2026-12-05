@@ -136,8 +136,12 @@ export type MotionTrack = TrackTiming &
          * Starts on the full stroke and first takes it back from its tip over
          * `duration` seconds (the draw rewound), then draws it: a draw that
          * starts on the static frame. `duration` comes before the track's own.
+         * `onward` clears it the way it draws instead, from where the draw
+         * starts towards its tip, so the whole cycle runs one way (a growth
+         * from a focal point: the old growth leaves at the tips as the new
+         * one starts from the centre).
          */
-        retract?: { duration: number; ease?: CubicBezier };
+        retract?: { duration: number; ease?: CubicBezier; onward?: boolean };
         keyframes?: undefined;
       }
   );
@@ -735,7 +739,9 @@ export function useIcon(
               // The retract is the draw rewound: its easing is given as it runs in time.
               const backEase = ease !== "authored" ? customEase(ease, time(retract.duration)) : (retract.ease ?? RETRACT_EASE);
               const back = { duration: time(retract.duration), ease: reverseEase(backEase) };
-              return play(drawStroke(animate, shape, back, delay, { off: true, fromEnd }))
+              // Cleared onward, what is left runs to the far end: the draw from that end, rewound.
+              const clearFrom = retract.onward ? !fromEnd : fromEnd;
+              return play(drawStroke(animate, shape, back, delay, { off: true, fromEnd: clearFrom }))
                 .then(() => (current() ? draw(0) : undefined))
                 .then(() => settle(shape));
             }),

@@ -20,13 +20,15 @@ export function FrameSvg({
   size?: number;
   className?: string;
 } & Record<`data-${string}`, string | number>) {
-  const shape = ([tag, attrs]: ArtNode, key: number, draw?: number) => {
+  const shape = ([tag, attrs]: ArtNode, key: number, draw?: number, fromEnd?: boolean) => {
     if (draw === undefined || draw >= 1) return createElement(tag, { key, ...attrs });
     return createElement(tag, {
       key,
       ...attrs,
       pathLength: 1,
       strokeDasharray: `${draw} 2`,
+      // A share that runs to the shape's end starts that far before it.
+      strokeDashoffset: fromEnd ? draw - 1 : undefined,
       visibility: draw <= 0 ? "hidden" : undefined,
     });
   };
@@ -54,7 +56,7 @@ export function FrameSvg({
         const pivot = icon.motion.parts[name]?.pivot ?? [12, 12];
         return (
           <g key={i} data-part={name} transform={pose && partTransform(pivot, pose)}>
-            {children.map((child, k) => shape(child, k, pose?.draw?.[k]))}
+            {children.map((child, k) => shape(child, k, pose?.draw?.[k], pose?.drawFromEnd?.[k]))}
           </g>
         );
       })}
