@@ -5,7 +5,9 @@ import type { IconMotionFile } from "@/lib/icons/source";
 // It draws back a hair along its heading, flies off forwards and up the way
 // its nose points (up and to the right, at 45°), floats at the end of the
 // throw, and glides back home onto its rest spot. x and y share the keys, so
-// it travels exactly along its heading.
+// it travels exactly along its heading. The crease runs from the rounded
+// nose's apex (on the outline's centre line, not the curve's control point)
+// to the fold, so neither of its round caps pokes past the outline.
 //
 // Timing: a small anticipation, an impulse launch (fast, slowing as it goes),
 // a floating beat, and a long in-out glide onto the static frame, so a loop

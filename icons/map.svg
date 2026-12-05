@@ -3,22 +3,14 @@
   <path d="M9 18l6 2.25" />
   <path d="M9 3.75V18" />
   <path d="M15 6v14.25" />
-  <g data-part="left-top">
-    <path d="M3.25 6 9 3.75" />
+  <path d="M9 3.75 4.7 5.45" />
+  <path d="M9 18l-4.3 1.7" />
+  <path d="M15 6l4.3-1.7" />
+  <path d="M15 20.25l4.3-1.7" />
+  <g data-part="left">
+    <path d="M7.55 4.3 3.25 6v14.25l4.3-1.7" />
   </g>
-  <g data-part="left-bottom">
-    <path d="M3.25 20.25 9 18" />
-  </g>
-  <g data-part="left-edge">
-    <path d="M3.25 6v14.25" />
-  </g>
-  <g data-part="right-top">
-    <path d="M15 6l5.75-2.25" />
-  </g>
-  <g data-part="right-bottom">
-    <path d="M15 20.25 20.75 18" />
-  </g>
-  <g data-part="right-edge">
-    <path d="M20.75 3.75V18" />
+  <g data-part="right">
+    <path d="M16.45 19.7l4.3-1.7V3.75l-4.3 1.7" />
   </g>
 </svg>

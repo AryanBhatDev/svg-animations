@@ -1,15 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
   <circle cx="6" cy="12" r="2.75" />
+  <path d="M8.85 10.4 13.2 7.9" />
+  <path d="M8.85 13.6l4.35 2.5" />
   <g data-part="top">
     <circle cx="17.5" cy="5.5" r="2.75" />
+    <path d="M10.3 9.6l4.35-2.5" />
   </g>
   <g data-part="bottom">
     <circle cx="17.5" cy="18.5" r="2.75" />
-  </g>
-  <g data-part="top-spoke">
-    <path d="M8.4 10.65L15.1 6.85" />
-  </g>
-  <g data-part="bottom-spoke">
-    <path d="M8.4 13.35L15.1 17.15" />
+    <path d="M10.3 14.4l4.35 2.5" />
   </g>
 </svg>

@@ -1,38 +1,30 @@
 import type { CubicBezier } from "@/lib/engine";
-import { SWING_EASE } from "@/lib/engine/runtime-constants.generated";
 import type { IconMotionFile } from "@/lib/icons/source";
 
-// infinity: it goes on forever. The figure of eight on its side (one
-// continuous loop, one part) is the actor; there is no stage. It rocks
-// gently side to side on its crossing, [12, 12], like a see-saw that never
-// stops: down to the left, across to the right, and back level. The rock is
-// small and even, an endless sway rather than a struck swing.
+// infinity: the endless loop is drawn. The figure of eight on its side is one
+// continuous stroke, authored from its crossing [12, 12]: up round the right
+// loop, back through the crossing, round the left loop and home to the
+// crossing, the way a hand writes ∞ without lifting the pen. It starts on the
+// static frame: the loop first runs back from its end into the pen (the
+// stroke rewound, never wiped), then is written out again in one stroke from
+// start to finish, ending on the closed figure.
 //
-// Timing: a sine ease out of rest, a pendulum swing across, and an ease back
-// to level onto the static frame. The rock is symmetric about level, so a
-// loop repeats as one continuous sway with no seam.
-const OUT: CubicBezier = [0.37, 0, 0.63, 1];
-const HOME: CubicBezier = [0.37, 0, 0.3, 1];
+// Timing: the retract is short and gathers speed (an ease-in, 0.15 s); the
+// writing runs at a nearly steady pace, easing only at its ends, as a pen
+// going round and round (0.75 s, activity's pace for a path of about the
+// same length). Each cycle starts and ends full, so a loop repeats with no
+// seam.
+const RETRACT: CubicBezier = [0.55, 0, 1, 0.45];
+const WRITE: CubicBezier = [0.4, 0, 0.4, 1];
 
 const motion: IconMotionFile = {
   parts: {
     infinity: { pivot: [12, 12] },
   },
-  steps: [
-    [
-      {
-        part: "infinity",
-        keyframes: { rotate: [0, -6, 6, 0] },
-        times: [0, 0.25, 0.75, 1],
-        ease: [OUT, SWING_EASE, HOME],
-        duration: 0.9,
-      },
-    ],
-  ],
-  // At 2 (12°) the loops' outer ends (stroke included) stay inside the box.
-  intensity: { min: 0.5, max: 2 },
+  steps: [[{ part: "infinity", draw: true, retract: { duration: 0.15, ease: RETRACT }, duration: 0.75, ease: WRITE }]],
   seamless: true,
-  dials: { intensity: true, loop: true },
+  // A draw has no amplitude to scale.
+  dials: { intensity: false, loop: true },
 };
 
 export default motion;

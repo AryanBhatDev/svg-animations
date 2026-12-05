@@ -795,7 +795,7 @@
       "aliases": [
         "share-nodes"
       ],
-      "motion": "The two outer nodes pulse outward from the hub and settle, passing it on",
+      "motion": "The two outer nodes push outward from the hub along their spokes and settle, passing it on; the spokes telescope so they always end at each circle's edge",
       "batch": 1,
       "status": "done"
     },
@@ -2524,7 +2524,7 @@
       "aliases": [
         "atlas"
       ],
-      "motion": "The folded panels unfold a little and fold back",
+      "motion": "The outer panels slide out along their slanted edges, unfolding a little, and fold back; the edges telescope so nothing passes the folds",
       "batch": 4,
       "status": "done"
     },
@@ -3101,7 +3101,7 @@
       "aliases": [
         "random"
       ],
-      "motion": "The two crossing arrows slide past each other along their paths, each the way it points, and settle back",
+      "motion": "Each arrow draws from its origin along its crossing path to its end, arrowhead last, both at once; seamless (starts and ends on the full arrows)",
       "batch": 5,
       "status": "done"
     },
@@ -5552,7 +5552,7 @@
       "aliases": [
         "diamond"
       ],
-      "motion": "The facets sweep across the gem as it turns a little in the light, and settle",
+      "motion": "The gem draws itself from start to finish, outline then girdle then facets, as one continuous stroke; seamless (starts and ends on the full gem)",
       "batch": 10,
       "status": "done"
     },
@@ -5878,7 +5878,7 @@
         "unlimited",
         "endless"
       ],
-      "motion": "The figure rocks gently side to side on its crossing; seamless",
+      "motion": "The loop draws from its crossing round both lobes and back, one continuous stroke; seamless (starts and ends on the full figure)",
       "batch": 10,
       "status": "done"
     },
