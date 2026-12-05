@@ -29,23 +29,21 @@
 }
 
 /* ------------------------------------------------------------------- type */
+/* A marketing section's headline: the title level, Instrument Serif at 400,
+   with its italic on one phrase at most (DESIGN.md). */
 .l-title {
-  max-width: 20ch;
+  max-width: 18ch;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
   font-size: var(--text-title);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
+  font-weight: 400;
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
   color: var(--ink);
+  text-wrap: balance;
 }
 
-/* The accent voice: Instrument Serif italic, one phrase per heading. It is
-   set a touch larger and looser, so it sits on Geist's x-height. */
-.l-serif {
-  font-family: var(--font-serif), ui-serif, Georgia, serif;
-  font-size: 1.08em;
+.l-title em {
   font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.02em;
 }
 
 .l-lead {
@@ -59,8 +57,8 @@
 .l-sub {
   max-width: 34rem;
   margin-top: 1.25rem;
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  font-size: var(--text-lead);
+  line-height: 1.55;
   color: var(--ink-2);
   text-wrap: pretty;
 }
@@ -296,50 +294,26 @@ html.m-enter .hero[data-enter] .hero-specs {
 }
 
 /* ------------------------------------------------------------------- wall */
-.wall-controls {
-  display: flex;
-  max-width: 100%;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.wall-chips {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
+/* The "See all" link sits on the head's baseline, at the column's right edge. */
+.l-more {
+  display: inline-flex;
+  min-height: 2.75rem;
   align-items: center;
   gap: 0.375rem;
-}
-
-.wall-or {
   white-space: nowrap;
-  padding-inline: 0.375rem 0.125rem;
-  font-size: 0.8125rem;
-  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: 500;
 }
 
-@media (max-width: 47.99rem) {
-  .wall-controls {
-    align-items: flex-start;
-  }
-
-  .wall-chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    mask-image: linear-gradient(to right, black calc(100% - 2rem), transparent);
-    padding-right: 2rem;
-  }
-}
-
-/* A hairline grid: the 1px gaps show the line colour behind the tiles. */
+/* A hairline grid of 24: the 1px gaps show the line colour behind the tiles.
+   4, 6 and 8 across all divide 24, so no row is ever left half full. */
 .icon-wall {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--line);
 }
 
@@ -362,68 +336,101 @@ html.m-enter .hero[data-enter] .hero-specs {
   place-items: center;
   background: var(--bg);
   color: var(--ink);
-  transition: background-color 120ms var(--ease-out-quint);
-}
-
-/* Arrive in 200ms, leave in 120ms. */
-.wall-tile:hover,
-.wall-tile:focus-visible {
-  background: var(--surface);
-  transition-duration: 200ms;
+  transition: background-color var(--duration-instant) var(--ease-out);
 }
 
 .wall-tile:focus-visible {
   outline-offset: -2px;
 }
 
+.wall-icon {
+  width: clamp(24px, 28%, 36px);
+  height: auto;
+}
+
+/* Every tile names its icon in the quiet voice; the one last played (or
+   pointed at) firms to ink and wears the accent mark. */
 .wall-name {
   position: absolute;
-  bottom: 0.625rem;
-  left: 0.75rem;
-  right: 0.75rem;
+  right: 0.625rem;
+  bottom: 0.5rem;
+  left: 0.625rem;
   overflow: hidden;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.6875rem;
+  font-size: var(--text-micro);
+  line-height: 1rem;
   color: var(--muted);
-  opacity: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: opacity 120ms var(--ease-out-quint);
+  transition: color var(--duration-instant) var(--ease-out);
 }
 
-.wall-tile:hover .wall-name,
-.wall-tile:focus-visible .wall-name,
-.wall-tile[data-current] .wall-name {
-  opacity: 1;
-  transition-duration: 200ms;
+.wall-tile[data-current] .wall-name,
+.wall-tile:focus-visible .wall-name {
+  color: var(--ink);
 }
 
-/* The tile the wall last played wears the accent dot. */
 .wall-tile[data-current]::after {
   content: "";
   position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
+  top: 0.625rem;
+  right: 0.625rem;
   width: 4px;
   height: 4px;
   border-radius: 50%;
   background: var(--accent);
 }
 
-.wall-caption {
-  display: flex;
-  min-height: 1.5rem;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  margin-top: 1.25rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--muted);
+/* Hover arrives in 150ms and leaves in 120ms; touch never sticks on it. */
+@media (hover: hover) {
+  .wall-tile:hover {
+    background: var(--surface);
+    transition-duration: var(--duration-fast);
+  }
+
+  .wall-tile:hover .wall-name {
+    color: var(--ink);
+  }
 }
 
-.wall-caption > .font-mono {
+/* Below 30rem a tile is too small for a name: the caption names it instead. */
+@media (max-width: 29.99rem) {
+  .wall-name {
+    display: none;
+  }
+}
+
+/* The caption and the pause button keep one fixed line, so nothing below
+   moves when the caption changes or the button hides (reduced motion). */
+.wall-foot {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.wall-caption {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 0.75rem;
+  overflow: hidden;
+  font-size: var(--text-label);
+  line-height: 1.25rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.wall-caption > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wall-caption__name {
+  font-family: var(--font-mono), ui-monospace, monospace;
   color: var(--ink);
-  font-size: 0.8125rem;
 }
 
 /* ------------------------------------------------------------ walkthrough */
@@ -432,16 +439,34 @@ html.m-enter .hero[data-enter] .hero-specs {
   gap: 3rem;
 }
 
+/* Every split's right column is the hero visual's width (35rem) on the
+   column's right edge, so the hero, the walkthrough, the close and the footer
+   share one split line. */
 @media (min-width: 64rem) {
   .split {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 1fr) 35rem;
     gap: 4rem;
   }
 }
 
+.steps {
+  counter-reset: step;
+}
+
+/* Each step opens on a hairline and its number, in the mono voice. */
 .steps > li {
+  counter-increment: step;
   border-top: 1px solid var(--line-strong);
-  padding-block: 1.5rem 2rem;
+  padding-block: 1.25rem 2rem;
+}
+
+.steps > li::before {
+  content: counter(step, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--text-micro);
+  color: var(--muted);
 }
 
 .steps > li:first-child {
@@ -451,9 +476,10 @@ html.m-enter .hero[data-enter] .hero-specs {
 .steps > li > p {
   max-width: 30rem;
   margin-top: 0.375rem;
-  font-size: 0.9375rem;
+  font-size: var(--text-body);
   line-height: 1.6;
   color: var(--ink-2);
+  text-wrap: pretty;
 }
 
 .step-row {
@@ -472,8 +498,8 @@ html.m-enter .hero[data-enter] .hero-specs {
 .pick {
   position: relative;
   display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
   flex-shrink: 0;
   place-items: center;
   border: 1px solid var(--line);
@@ -483,12 +509,19 @@ html.m-enter .hero[data-enter] .hero-specs {
     background-color var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out),
     color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
+    box-shadow var(--duration-fast) var(--ease-out),
+    scale var(--duration-instant) var(--ease-out);
 }
 
-.pick:hover {
-  background: var(--surface-2);
-  color: var(--ink);
+.pick:active {
+  scale: var(--motion-press-scale);
+}
+
+@media (hover: hover) {
+  .pick:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
 }
 
 .pick[aria-pressed="true"] {
@@ -522,7 +555,7 @@ html.m-enter .hero[data-enter] .hero-specs {
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  border-color: var(--line-strong);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-xl);
   background: var(--bg);
   box-shadow: var(--elev-raised);
@@ -531,10 +564,11 @@ html.m-enter .hero[data-enter] .hero-specs {
 .walk-preview {
   position: relative;
   display: flex;
-  height: 13rem;
+  height: 14rem;
   align-items: center;
   justify-content: center;
   border-bottom: 1px solid var(--line);
+  color: var(--ink);
 }
 
 .walk-icon {
@@ -559,11 +593,11 @@ html.m-enter .hero[data-enter] .hero-specs {
 .walk-bar .segmented > button {
   height: 2rem;
   padding-inline: 0.625rem;
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
 }
 
 .walk-file {
-  font-size: 0.75rem;
+  font-size: var(--text-micro);
 }
 
 .walk-code {
@@ -603,46 +637,86 @@ html.m-enter .hero[data-enter] .hero-specs {
 }
 
 /* --------------------------------------------------------------- showcase */
-.showcase-grid {
+/* Three intensities side by side in one hairline frame, at every width, so
+   the comparison reads across, on one clock. */
+.showcase {
   display: grid;
-  gap: 0.75rem;
-}
-
-@media (min-width: 48rem) {
-  .showcase-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-  }
-}
-
-.showcase-card {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
   overflow: hidden;
-  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--line);
 }
 
-.showcase-card__head {
+.showcase-cell {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  border-bottom: 1px solid var(--line);
-  padding: 0.875rem 1rem;
-}
-
-.showcase-card__head > p {
-  font-size: 0.8125rem;
-  color: var(--muted);
+  min-width: 0;
+  flex-direction: column;
+  background: var(--bg);
 }
 
 .showcase-stage {
   display: grid;
-  height: 12rem;
+  aspect-ratio: 1;
   place-items: center;
+  color: var(--ink);
+}
+
+@media (min-width: 48rem) {
+  .showcase-stage {
+    aspect-ratio: 4 / 3;
+  }
 }
 
 .showcase-icon {
-  width: 88px;
+  width: clamp(44px, 32%, 96px);
   height: auto;
+}
+
+.showcase-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.125rem 1rem;
+  border-top: 1px solid var(--line);
+  padding: 0.875rem 1rem;
+}
+
+.showcase-label__title {
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.showcase-label__value {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--text-micro);
+  color: var(--muted);
+}
+
+/* The authored motion, as drawn, wears the accent mark. */
+.showcase-cell[data-step="drawn"] .showcase-label__title::after {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-left: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+
+@media (max-width: 29.99rem) {
+  .showcase-label {
+    flex-direction: column;
+    padding: 0.75rem 0.625rem;
+  }
+
+  .showcase-label__value {
+    white-space: nowrap;
+  }
 }
 
 /* ------------------------------------------------------------------ close */
@@ -668,8 +742,8 @@ html.m-enter .hero[data-enter] .hero-specs {
 
 @media (min-width: 64rem) {
   .close-grid {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-    align-items: end;
+    grid-template-columns: minmax(0, 1fr) 35rem;
+    align-items: start;
     gap: 4rem;
   }
 }
@@ -681,12 +755,15 @@ html.m-enter .hero[data-enter] .hero-specs {
 }
 
 .close-credit {
-  font-size: 0.875rem;
+  max-width: var(--measure);
+  font-size: var(--text-body);
   line-height: 1.6;
-  color: var(--muted);
+  color: var(--ink-2);
+  text-wrap: pretty;
 }
 
 .close-install pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+

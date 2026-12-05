@@ -66,20 +66,17 @@ export function TuningShowcase({ icon, children }: { icon: LandingIcon; children
         {children}
         <PauseButton paused={paused} onToggle={() => setPaused(!paused)} label="motion demo" className="shrink-0" />
       </div>
-      <div ref={grid} data-ui className="fill showcase-grid">
+      <div ref={grid} data-ui className="showcase">
         {stages.map((stage, i) => (
-          <div
+          <figure
             key={stage.title}
-            className="showcase-card card"
+            className="showcase-cell"
+            data-step={stage.intensity === 1 ? "drawn" : undefined}
             onPointerEnter={() => {
               if (running) play();
             }}
           >
-            <div className="showcase-card__head">
-              <h3 className="l-h3">{stage.title}</h3>
-              <p>{stage.detail}</p>
-            </div>
-            <div className="showcase-stage stage" data-bg="dots">
+            <div className="showcase-stage">
               <AnimatedIcon
                 key={String(running)}
                 ref={(handle) => {
@@ -88,13 +85,17 @@ export function TuningShowcase({ icon, children }: { icon: LandingIcon; children
                 art={icon.art}
                 motion={icon.motion}
                 config={stage.config}
-                size={112}
+                size={96}
                 className="showcase-icon"
                 role="img"
                 aria-label={`${icon.name} icon, ${stage.detail.toLowerCase()}`}
               />
             </div>
-          </div>
+            <figcaption className="showcase-label">
+              <span className="showcase-label__title">{stage.title}</span>
+              <span className="showcase-label__value">{stage.detail}</span>
+            </figcaption>
+          </figure>
         ))}
       </div>
     </>

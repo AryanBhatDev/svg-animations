@@ -41,8 +41,9 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/");
     const close = page.locator("#get-started");
-    // One primary action per view: the hero has Browse icons, the close does not.
-    await expect(close.getByRole("link", { name: "Browse icons" })).toHaveCount(0);
+    // The last screen ends on an action: one primary (its own view, apart from the hero's).
+    await expect(close.locator(".btn-primary")).toHaveCount(1);
+    await expect(close.getByRole("link", { name: "Find an icon" })).toHaveAttribute("href", "/icons");
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const footer = page.getByRole("contentinfo");
     await expect
@@ -136,6 +137,39 @@ test("every wall tile names what its icon's motion does", async ({ page }) => {
     // "<name>: <a sentence about its motion> Open in the editor" (a line may end in ? or !)
     expect(await tiles.nth(i).getAttribute("aria-label")).toMatch(/^[a-z-]+: [A-Z][^]*[.?!] Open in the editor$/);
   }
+});
+
+test("the wall shows a curated few and links to the whole library", async ({ page }) => {
+  await page.goto("/");
+  const motion = page.locator("#motion");
+  await expect(motion.locator(".icon-wall a")).toHaveCount(24);
+  await expect(motion.getByRole("link", { name: "See all 304 icons" })).toHaveAttribute("href", "/icons");
+});
+
+for (const width of [1440, 390]) {
+  test(`the wall's wave and beat move nothing around them at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const wall = page.locator(".icon-wall");
+    await wall.scrollIntoViewIfNeeded();
+    const next = page.locator("#how-it-works");
+    const before = (await next.boundingBox())!.y;
+    // Through the wave and two beats.
+    await page.waitForTimeout(3600);
+    expect(Math.abs((await next.boundingBox())!.y - before)).toBeLessThanOrEqual(0.5);
+    await expect(wall.locator("[data-current]")).toHaveCount(1);
+  });
+}
+
+test("under reduced motion the wall has no pause control and nothing plays by itself", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const motion = page.locator("#motion");
+  await motion.locator(".icon-wall").scrollIntoViewIfNeeded();
+  await expect(motion.getByRole("button", { name: /icon wall/ })).toHaveCount(0);
+  await page.waitForTimeout(3200);
+  // The beat never moved the mark off the first tile.
+  await expect(motion.locator(".wall-tile").first()).toHaveAttribute("data-current", "");
 });
 
 test("the motion-tuning slot shows one authored motion at three intensities", async ({ page }) => {

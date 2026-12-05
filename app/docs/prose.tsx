@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { CodeBlock as Frame } from "@/components/site/code-block";
 import { type CodeLang, highlight } from "@/lib/code";
 
@@ -48,9 +48,16 @@ export function CodeBlock({ label, aria = label, children }: { label: string; ar
   );
 }
 
+/** "01", "02"…: the docs' section numbers, shared by the headings, the rail and the phone list. */
+export function sectionNumber(index: number): string {
+  return String(index + 1).padStart(2, "0");
+}
+
 /**
  * A reference table set in hairlines: a name column (mono, with an optional
- * type under it) and a description. A `dl`, with a visual header row.
+ * type under it) and a description. A `dl` laid out as a grid, its `dt`/`dd`
+ * pairs the rows (no wrapper per row: the icon list alone has 300+), with a
+ * visual header row.
  */
 export function RefTable({
   head,
@@ -65,15 +72,15 @@ export function RefTable({
         <span>{head[0]}</span>
         <span>{head[1]}</span>
       </div>
-      <dl>
+      <dl className="docs-table__body">
         {rows.map((row) => (
-          <div key={row.key} className="docs-table__row">
+          <Fragment key={row.key}>
             <dt>
-              <span className="docs-table__name">{row.name}</span>
+              {row.name}
               {row.type && <span className="docs-table__type">{row.type}</span>}
             </dt>
             <dd>{row.detail}</dd>
-          </div>
+          </Fragment>
         ))}
       </dl>
     </div>

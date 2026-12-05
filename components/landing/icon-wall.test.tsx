@@ -7,16 +7,21 @@ const prefetch = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch }) }));
 
 const bell = getIcon("bell")!;
-const tile = (name: string, title: string): WallIcon => ({ ...bell, name, title });
+const tile = (name: string, line: string): WallIcon => ({ ...bell, name, line });
 
 describe("IconWall", () => {
-  it("names a tile with no motion line by its title, as its own sentence", () => {
-    render(<IconWall icons={[tile("not-in-catalog", "Bell")]}>Wall</IconWall>);
-    expect(screen.getByRole("link", { name: "not-in-catalog: Bell. Open in the editor" })).toBeTruthy();
+  it("names each tile by its icon and the motion line the server sent", () => {
+    render(<IconWall icons={[tile("bell", "It rings.")]} />);
+    expect(screen.getByRole("link", { name: "bell: It rings. Open in the editor" })).toBeTruthy();
+  });
+
+  it("shows every tile's name, so the grid reads without hovering", () => {
+    render(<IconWall icons={[tile("bell", "It rings."), tile("mail", "It is sent.")]} />);
+    expect(screen.getByText("mail")).toBeTruthy();
   });
 
   it("prefetches a tile's editor page when the pointer or focus reaches it", () => {
-    render(<IconWall icons={[tile("bell", "Bell")]}>Wall</IconWall>);
+    render(<IconWall icons={[tile("bell", "It rings.")]} />);
     const link = screen.getByRole("link", { name: /^bell:/ });
     fireEvent.pointerEnter(link);
     expect(prefetch).toHaveBeenCalledWith("/icons/bell");
