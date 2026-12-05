@@ -157,6 +157,7 @@ function IconEditor({ icon, visitKey: visit }: { icon: IconEntry; visitKey: stri
       <div className="flex h-[70svh] min-w-0 border-b border-line lg:h-[80svh]">
         <Playground
           ref={playground}
+          visit={visit}
           name={name}
           art={art}
           motion={motion}

@@ -672,3 +672,78 @@ test("the editor opens an icon on Mount: the bell rings once with no hover", asy
   await expect.poll(() => page.evaluate(() => (window as unknown as { __peak: number }).__peak)).toBeGreaterThan(5);
   await expect(page).toHaveURL(/\/icons\/bell$/);
 });
+
+/**
+ * Watches the playground's main icon every frame: records which icon (by its
+ * heading) was seen moving since the last `resetPlays`, and whether it is
+ * still now.
+ */
+async function watchPlays(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __moved: Record<string, boolean>; __still: boolean };
+    w.__moved = {};
+    w.__still = true;
+    const tick = () => {
+      const name = document.querySelector('[aria-label="Playground"] h1')?.textContent ?? "";
+      const svg = document.querySelector(`[aria-label="Playground"] svg[aria-label="${CSS.escape(name)}"]`);
+      let still = true;
+      for (const part of svg?.querySelectorAll("[data-part]") ?? []) {
+        const t = getComputedStyle(part).transform;
+        if (t !== "none" && !new DOMMatrix(t).isIdentity) still = false;
+      }
+      w.__still = still;
+      if (!still) w.__moved[name] = true;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/** Forgets earlier plays, once the icon on show is at rest. */
+async function resetPlays(page: Page) {
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __still: boolean }).__still), { timeout: 5000 }).toBe(true);
+  await page.evaluate(() => {
+    (window as unknown as { __moved: Record<string, boolean> }).__moved = {};
+  });
+}
+
+/** The icon on show is `name`, and it played since the last `resetPlays`. */
+async function expectPlayed(page: Page, name: string) {
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+  await expect
+    .poll(() => page.evaluate((n) => (window as unknown as { __moved: Record<string, boolean> }).__moved[n] === true, name), {
+      timeout: 5000,
+    })
+    .toBe(true);
+}
+
+test("every arrival at an icon plays it once: a, b, a again, Back and Forward", async ({ page }) => {
+  await watchPlays(page);
+  await page.goto("/icons/bell");
+  await expectPlayed(page, "bell");
+
+  await resetPlays(page);
+  await openFromSidebar(page, "settings");
+  await expectPlayed(page, "settings");
+
+  await resetPlays(page);
+  await openFromSidebar(page, "bell");
+  await expectPlayed(page, "bell");
+
+  await resetPlays(page);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/icons\/settings$/);
+  await expectPlayed(page, "settings");
+
+  await resetPlays(page);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/icons\/bell$/);
+  await expectPlayed(page, "bell");
+
+  // Out to the /icons grid and back into an icon already seen.
+  await resetPlays(page);
+  await page.goto("/icons");
+  await page.getByRole("link", { name: "settings", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/icons\/settings$/);
+  await expectPlayed(page, "settings");
+});
