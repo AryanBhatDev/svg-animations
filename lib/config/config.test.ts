@@ -2,7 +2,7 @@
 // fitConfig/fitEasing, which keep any candidate inside them.
 import { describe, expect, it } from "vitest";
 import { getIcon } from "@/lib/catalog";
-import { durationRange, easingRanges, fitConfig, fitEasing, isLoop, tuningFor } from "@/lib/config";
+import { durationRange, easingRanges, fitConfig, fitEasing, isLoop, slider, tuningFor } from "@/lib/config";
 import { ENGINE_LIMITS } from "@/lib/engine/runtime";
 
 const bell = getIcon("bell")!;
@@ -77,5 +77,11 @@ describe("fitEasing", () => {
     expect(stiff.damping).toBe(100);
     expect(stiff.stiffness).toBeLessThan(1000);
     expect(stiff.damping / (2 * Math.sqrt(stiff.stiffness * stiff.mass))).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("slider", () => {
+  it("is the editor's DialKit slider tuple over a range: value, min, max, step", () => {
+    expect(slider(1.2, { min: 0.5, max: 2, step: 0.05 })).toEqual([1.2, 0.5, 2, 0.05]);
   });
 });

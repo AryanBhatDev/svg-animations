@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useSyncExternalStore } from "react";
+import { useRef } from "react";
 import { AnimatedIcon, type IconHandle } from "@/lib/engine";
 import { SITE_ICONS } from "@/lib/site-icons";
-import { DEFAULT_THEME, getTheme, setTheme, subscribeTheme } from "@/lib/theme";
+import { setTheme } from "@/lib/theme";
+import { useTheme } from "@/lib/use-theme";
 
 export function ThemeToggle() {
-  const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
+  const theme = useTheme();
   const next = theme === "dark" ? "light" : "dark";
   const sun = useRef<IconHandle>(null);
   const moon = useRef<IconHandle>(null);

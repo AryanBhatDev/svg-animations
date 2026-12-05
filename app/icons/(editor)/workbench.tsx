@@ -1,14 +1,13 @@
 "use client";
 import { DialRoot, useDialKitController } from "dialkit";
 import { MotionConfig } from "motion/react";
-import { usePathname } from "next/navigation";
-import { use, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { use, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { IconConfig } from "@/lib/config";
 import type { IconEntry } from "@/lib/catalog";
-import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
+import { useTheme } from "@/lib/use-theme";
 import { configFromSearchParams, configToSearchParams } from "@/lib/url-state";
 import { useUrlState } from "@/lib/url-state/use-url-state";
-import { EditorIconDialog, IconSummaries } from "./sidebar";
+import { EditorIconDialog, IconSummaries, useCurrentIcon } from "./sidebar";
 import { useEditorVisit, useShownVisit, visitKey } from "./editor-store";
 import {
   configFromPanel,
@@ -34,8 +33,7 @@ import { CodeSection } from "./code-section";
 // the desktop breakpoint it stacks as playground, controls, code, and the
 // icon list opens from a button.
 export function EditorWorkbench() {
-  const pathname = usePathname();
-  const name = decodeURIComponent(pathname.split("/").filter(Boolean)[1] ?? "");
+  const name = useCurrentIcon();
   const known = use(IconSummaries).some((icon) => icon.name === name);
   // (A hidden or not-found tree: nothing to edit.)
   if (!known) return null;
@@ -89,7 +87,7 @@ function IconEditor({ icon, visitKey: visit }: { icon: IconEntry; visitKey: stri
     id: PANEL_ID,
     onAction: (path) => onPanelAction(path),
   });
-  const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
+  const theme = useTheme();
   const values = dial.values as PanelValues;
 
   const paneled = useMemo(() => configFromPanel(values, tuning), [values, tuning]);

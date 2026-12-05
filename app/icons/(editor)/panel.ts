@@ -23,15 +23,10 @@ import {
   type IconTuning,
   LOOP_COUNTS,
   type Loop,
-  type Range,
+  slider,
   type Trigger,
   TRIGGERS,
 } from "@/lib/config";
-
-type Slider = [number, number, number, number];
-
-/** A DialKit slider over one of the icon's ranges (the URL state clamps into the same ones). */
-const slider = (value: number, { min, max, step }: Range): Slider => [value, min, max, step];
 
 /** The swatch shown while "Use Custom Color" is off, until one is picked. */
 const FALLBACK_SWATCH = "#10b981";

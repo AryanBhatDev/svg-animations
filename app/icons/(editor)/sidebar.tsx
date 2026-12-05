@@ -14,7 +14,7 @@ export function IconSummariesProvider({ icons, children }: { icons: readonly Ico
 }
 
 /** The icon whose editor is open: `/icons/<name>`. */
-function useCurrentIcon() {
+export function useCurrentIcon() {
   const pathname = usePathname();
   return decodeURIComponent(pathname.split("/").filter(Boolean)[1] ?? "");
 }

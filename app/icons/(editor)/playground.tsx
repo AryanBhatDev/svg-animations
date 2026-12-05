@@ -6,13 +6,12 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import type { IconConfig } from "@/lib/config";
 import { InterfaceIcon } from "@/components/site/interface-icon";
 import { Segmented } from "@/components/site/segmented";
 import { AnimatedIcon, type ArtNode, componentName, type IconHandle, type IconMotion } from "@/lib/engine";
-import { DEFAULT_THEME, getTheme, subscribeTheme } from "@/lib/theme";
+import { useTheme } from "@/lib/use-theme";
 
 type Background = "light" | "dark" | "checker";
 type Zoom = "fit" | "1" | "2" | "4";
@@ -69,7 +68,7 @@ export function Playground({
   /** Extra toolbar content, e.g. the phone-width icon list button. */
   tools?: ReactNode;
 }) {
-  const theme = useSyncExternalStore(subscribeTheme, getTheme, () => DEFAULT_THEME);
+  const theme = useTheme();
   const [background, setBackground] = useState<Background | null>(null);
   const [zoom, setZoom] = useState<Zoom>("fit");
   const stageRef = useRef<HTMLDivElement>(null);

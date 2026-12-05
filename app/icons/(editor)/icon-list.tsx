@@ -35,7 +35,7 @@ const VIEW_OPTIONS: SegmentedOption<View>[] = [
   { value: "grid", name: "Grid view", label: <InterfaceIcon name="layout-grid" className="size-4" /> },
 ];
 
-/** "1 icon", "2,151 icons". */
+/** "1 icon", "300 icons". */
 const plural = (count: number, word: string) => `${count.toLocaleString("en")} ${word}${count === 1 ? "" : "s"}`;
 
 /** Rows rendered above and below the visible window. */
@@ -99,7 +99,7 @@ export function IconList({
   autoFocus = false,
   onChoose,
 }: {
-  /** Every icon, in list order (from the server page). */
+  /** Every icon, in list order (from the editor layout). */
   icons: readonly IconSummary[];
   /** The icon whose editor is open. */
   current: string;
