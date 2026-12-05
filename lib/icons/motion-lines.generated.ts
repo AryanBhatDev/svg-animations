@@ -242,7 +242,7 @@ export const MOTION_LINES: Record<string, string> = {
   "sliders": "The settings are adjusted.",
   "smartphone": "It vibrates.",
   "smile": "A laugh.",
-  "snowflake": "A crystal turning as it floats.",
+  "snowflake": "The crystal forms.",
   "sparkles": "The big one twinkles.",
   "square-check": "The box is ticked.",
   "star": "Earned.",

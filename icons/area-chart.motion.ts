@@ -8,8 +8,16 @@ import type { IconMotionFile } from "@/lib/icons/source";
 // the way down to the baseline (the area emptying), then rises back up past
 // its place, the area filling, and settles. The line moves whole (a
 // translate), and the sides are vertical and only stretch along their own
-// length from the baseline, so no stroke changes weight; their caps are hidden
-// under the line's and the baseline's round caps.
+// length from the baseline, so no stroke changes weight. A scaleY stretches a
+// side's round caps too, so a side ending on the line's end point would poke
+// its stretched cap past the line's cap whenever it grows (the overshoot, and
+// far more under a spring). Each side's ends are tucked 0.4 inside instead: at
+// scale s its top cap reaches 0.35s past the line's end, inside the line's
+// round cap up to s ≈ 2.1 (a spring:1 at max intensity reaches 1.9), and its
+// bottom cap stays inside the baseline's stroke just as far. A full cap
+// radius (0.75) would hold at any scale but pinch a notch into all four
+// corners at rest, where the side's cap and the line's (or baseline's) cap
+// sit a radius apart; at 0.4 the pinch is under 0.03.
 //
 // Told apart from line-chart (the line redrawn) and bar-chart (bars sink and
 // grow one after another): one level, the whole area, drops and rises.

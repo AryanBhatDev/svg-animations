@@ -46,9 +46,9 @@ Source: `PRODUCT.md` and spec #33 (`gh issue view 33`), delivered by tickets #34
 
 **Brand commitments.** The name is Quiver, the domain quiver-svg.com and the registry namespace `@quiver-svg`. The code is closed source: there are no GitHub links or MIT notices. Every icon is drawn by Quiver, so there is no third-party credit. Icon motion must mean something: one semantic motion per icon, seamless loops, no part-by-part draw-on, no broken strokes and no snap-back. The owner's quality bar is nan.fyi and svg.guide.
 
-**Evidence rules.** The site shows the live icons, real generated code and real install commands. It never quotes an icon count in copy, because the count changes with every batch (the `/icons` lead and counters compute it). It has no testimonials, user counts, customer logos, benchmarks or press, and none may be invented. Pricing (none is planned) and an Open Graph image are undecided.
+**Evidence rules.** The site shows the live icons, real generated code and real install commands. It never types an icon count into copy: every count and category list on the site is computed from the catalog (the `/icons` lead and counters, the landing specs, the docs' icon section). It has no testimonials, user counts, customer logos, benchmarks or press, and none may be invented. Pricing (none is planned) and an Open Graph image are undecided.
 
-**The icons today.** A first slice of 12: bell, settings, arrow-right, heart, search, download, mail, check, eye, rocket, camera and shopping-cart. More follow in reviewed batches.
+**The icons today.** 300 icons in 15 categories (Arrows, Interface, Communication, Files, Media, Commerce, Finance, Devices, Weather, Charts, Security, People, Maps, Time and Development), built in reviewed batches (spec #33). Twelve are featured: bell, settings, arrow-right, heart, search, download, mail, check, eye, rocket, camera and shopping-cart.
 
 **The four surfaces and their modes:**
 
@@ -639,14 +639,14 @@ desktop (lg+)
 ```
 desktop (lg+)
 ┌──────────────────────────── page-wrap, pt 80 px ────────────────────────────┐
-│ Every Quiver icon, in motion  (h1, 7/12)    12 icons, each with one motion  │
+│ Every Quiver icon, in motion  (h1, 7/12)    300 icons, each with one motion │
 │                                             designed for what it shows…     │
 │ Featured                                               Hover one to see it move │
 │ ┌──────┐                                                                    │
 │ │ bell │  144 px cells: glyph, mono name, caption (title)                   │
 │ └──────┘                                                                    │
 │ ┌─ sticky toolbar (top: header, bleeds to screen edge, --bg, hairline) ────┐│
-│ │ [🔍 Search by name, tag or alias        /]                    12 icons   ││
+│ │ [🔍 Search by name, tag or alias        /]                    300 icons  ││
 │ └──────────────────────────────────────────────────────────────────────────┘│
 │ Categories         ┌────────┬────────┬────────┬────────┬────────┬────────┐  │
 │ All icons      12  │  →     │  🔔    │  📷    │  ✓     │  ⤓     │  👁    │  │ 116 px rows
@@ -697,7 +697,7 @@ desktop (lg+)
 ```
 ┌─ header runs edge to edge (16 px padding) ───────────────────────────────────────┐
 ├──────────────┬─────────────────────────────────────────────┬────────────────────┤
-│ 12 icons     │ bell  <BellIcon />  [Light|Dark|Checker][Fit|1×|2×|4×] │ Icon   [⧉]  │
+│ 300 icons    │ bell  <BellIcon />  [Light|Dark|Checker][Fit|1×|2×|4×] │ Icon   [⧉]  │
 │      [≣][▦]  │ ┌─ stage (radius 12, hairline, card) ──────────┐ │ [   Replay      ] │
 │ [🔍 Search…] │ │ 8× preview · 24 px export   [↶ Reset][↻ Replay]│ │ [Reset to default]│
 │   arrow-right│ │                                              │ │ Trigger    Hover ▾│
@@ -730,7 +730,7 @@ desktop (lg+)
 
 #### Controls (`panel.ts`)
 
-One DialKit panel, "Icon": Replay, Reset to default, Trigger (Hover, Click, In view, Mount, Manual), a Timing folder (Duration, half to twice the icon's cycle; Easing, Authored or Custom; the Curve when Custom; Delay 0–5 s), Intensity (only when the motion file declares the dial; the icon's own range), Loop (only when declared, which needs a seamless motion; a select of Off, On, Infinite and Count, with a Count slider 2–10 when Count) and Repeat delay (0–5 s, default 0.6, shown only while Loop is not Off), Size (16–128), Stroke width (1–2.5), Absolute stroke width and a Colour folder. `panelConfig` builds the controls from the icon's tuning and `configFromPanel` maps values back through `fitConfig`, the same clamp the URL parser uses.
+One DialKit panel, "Icon": Replay, Reset to default, Trigger (Hover, Click, In view, Mount, Manual; Mount is the default, so an icon opens playing once and Reset returns to Mount), a Timing folder (Duration, half to twice the icon's cycle; Easing, Authored or Custom; the Curve when Custom; Delay 0–5 s), Intensity (only when the motion file declares the dial; the icon's own range), Loop (only when declared, which needs a seamless motion; a select of Off, On, Infinite and Count, with a Count slider 2–10 when Count) and Repeat delay (0–5 s, default 0.6, shown only while Loop is not Off), Size (16–128), Stroke width (1–2.5), Absolute stroke width and a Colour folder. `panelConfig` builds the controls from the icon's tuning and `configFromPanel` maps values back through `fitConfig`, the same clamp the URL parser uses.
 
 - **Easing.** Authored (the default, and what Reset returns to) plays the icon's own per-leg eases; DialKit has no such mode, so it is a select of its own. Custom reveals DialKit's transition control as "Curve": Easing (a cubic-bezier with DialKit's editable graph and a typed "Bézier coordinates" field), Time (spring Bounce) or Physics (Stiffness, Damping, Mass). Its numbers are clamped to the icon's safe overshoot and written back, so the panel shows what plays; an icon with no room to overshoot hides Bounce. Curve, Count and Repeat delay come and go by rebuilding the panel config (`panelLayout`).
 - **One Duration.** DialKit's transition control has a duration slider of its own; `editor.css` hides it and the panel feeds it the config's Duration, so the Timing folder's Duration is the only one.
@@ -743,7 +743,7 @@ One DialKit panel, "Icon": Replay, Reset to default, Trigger (Hover, Click, In v
 
 #### Icon list (`icon-list.tsx`)
 
-- **Header.** A mono count ("12 icons" or "3 found"), the list/grid view switch (`Segmented` icon) and a search field.
+- **Header.** A mono count ("300 icons" or "3 found"), the list/grid view switch (`Segmented` icon) and a search field.
 - **Views.** List rows are 36 px (44 px in the touch dialog) with a 16 px glyph and the name. The icon-only grid has 48 px tiles (56 px on touch) and 20 px glyphs; the name appears in a fixed-position ink tip kept on screen. The view is remembered in `localStorage["quiver:icon-list-view"]`.
 - **Current icon.** In the list it is a `--surface-2` row with 500 weight and an accent glyph. In the grid it gets an `--accent-soft` fill and an `--accent-line` inset ring. It is centred on a cold load and on a view switch; choosing an icon from the list leaves the scroll where it is. It is marked `aria-current="page"`, read from the pathname.
 - **Scroller.** No visible scrollbar (`scrollbar-none`), a 10 px fade mask at the top and bottom, virtualized with 8 rows of overscan.
@@ -814,7 +814,7 @@ lg (1024–1279): 11rem rail │ article (max 44rem); try-it card closes the art
 | `#ref` | Ref control | `play()`, `stop()` and `reset()` through a ref |
 | `#reduced-motion` | Reduced motion | The icon rests on its static frame; `ignoreReducedMotion` |
 | `#dials` | The dials | `dialRows`: what each editor dial does, in the panel's order |
-| `#urls` | Configuration links | `urlParamRows` and the example link `/icons/bell?trigger=mount&loop=infinite&duration=0.6` (`exampleConfig`) |
+| `#urls` | Configuration links | `urlParamRows` and the example link `/icons/bell?trigger=hover&loop=infinite&duration=0.6` (`exampleConfig`) |
 
 - **Grid** (`docs.css`): 48 px column gap. Below `xl` the article caps its children at 44rem. At `xl` the article is 40rem. Each section has a hairline top and 40 px padding; its h2 has a `#` anchor that appears on hover or focus.
 - **Reading primitives** (`prose.tsx`): `P` (16 px, line height 1.75), `Code`, `Note` (a hairline card with a bold leading label), `CodeBlock` (a "Terminal" label means shell highlighting with an unselectable `$ ` prompt, so Copy copies only the command) and `RefTable` (a `dl` set in hairlines with a mono name column).
@@ -934,9 +934,9 @@ Every loop rests `repeatDelay` seconds on the static frame between cycles (0.6 s
 
 **Easing.** A custom easing eases every leg (each keyframe to the next, and every draw and retract) alike; keyframe values and `times` stay as designed. A cubic-bezier goes to Motion as is. A time spring (`bounce`) is a closed-form damped spring timed to settle within each leg; a physics spring runs at its own pace and holds once settled, or is quickened to settle within the leg. Both always end exactly on the keyframe. A looping spin (Loop On or Infinite on a turn-only motion) stays linear. **Overshoot safety:** each icon's `overshoot` (the share of a leg an easing may go past its keyframes, 0–1) is measured from its art (`safeOvershoot` in `lib/icons/outline.ts`, with 0.05 viewBox units to spare) and written into its motion; `safeEasing(easing, overshoot)` clamps a bezier's y values, a spring's bounce and a physics spring's damping to it, in the runtime (props), `fitConfig` (URL and panel) and the sampler. The build and the frame e2e check every icon under worst-case easings.
 
-**`lib/config`.** `BASE_CONFIG` (`Omit<IconConfig, "duration">`) is every icon's default (hover, loop off, authored easing, delay 0, repeat delay 0.6, intensity 1, size 24, stroke 1.5, absolute stroke off, `currentColor`); `tuningFor` adds the icon's own `duration`, and an icon's motion file may override any field. `RANGES` holds the fixed ranges above. `tuningFor(icon)` returns `IconTuning`: `{ defaults, ranges, dials, overshoot, easing }` — its defaults, its ranges (duration from its cycle, intensity from its motion), its dials (`repeatDelay` follows `loop`), its measured overshoot and the easing ranges it allows (`easingRanges(overshoot)`). `clampToRange` clamps and snaps a value the way DialKit's sliders do. `fitConfig(candidate, tuning)` turns candidate values from anywhere into a config the icon can show: invalid values fall back to the default, numbers are clamped and snapped, dials the icon doesn't show (Intensity, Loop, Repeat delay) stay at its defaults, a count is clamped (`fitLoop`) and an easing is clamped to the icon's overshoot (`fitEasing`). The panel and the URL parser both use it.
+**`lib/config`.** `BASE_CONFIG` (`Omit<IconConfig, "duration">`) is every icon's default (trigger mount, loop off, authored easing, delay 0, repeat delay 0.6, intensity 1, size 24, stroke 1.5, absolute stroke off, `currentColor`); `tuningFor` adds the icon's own `duration`, and an icon's motion file may override any field. `RANGES` holds the fixed ranges above. `tuningFor(icon)` returns `IconTuning`: `{ defaults, ranges, dials, overshoot, easing }` — its defaults, its ranges (duration from its cycle, intensity from its motion), its dials (`repeatDelay` follows `loop`), its measured overshoot and the easing ranges it allows (`easingRanges(overshoot)`). `clampToRange` clamps and snaps a value the way DialKit's sliders do. `fitConfig(candidate, tuning)` turns candidate values from anywhere into a config the icon can show: invalid values fall back to the default, numbers are clamped and snapped, dials the icon doesn't show (Intensity, Loop, Repeat delay) stay at its defaults, a count is clamped (`fitLoop`) and an easing is clamped to the icon's overshoot (`fitEasing`). The panel and the URL parser both use it.
 
-**URL** (`lib/url-state`). `configToSearchParams(config, tuning)` writes `trigger`, `loop` (`0`, `1`, `infinite` or a count), `duration` (seconds), `ease` (`0.4,0,0.2,1`, `spring:0.3` or `physics:300,20,1`, commas and colons raw; left out when authored), `delay`, `repeatDelay`, `intensity`, `size`, `stroke`, `absolute=1` and `color` (hex without `#`, or `currentColor`), each left out at the icon's default, so an untuned icon has an empty query. `configFromSearchParams(params, tuning)` never throws: unknown params (the old `speed` among them) are ignored, bad values fall back to the default and out-of-range ones clamp, through `fitConfig`. `encodeEasing` and `parseEasing` handle `ease`. `editorHref(name, query)` builds every editor link. Example: `/icons/bell?trigger=mount&loop=infinite&duration=0.6`.
+**URL** (`lib/url-state`). `configToSearchParams(config, tuning)` writes `trigger`, `loop` (`0`, `1`, `infinite` or a count), `duration` (seconds), `ease` (`0.4,0,0.2,1`, `spring:0.3` or `physics:300,20,1`, commas and colons raw; left out when authored), `delay`, `repeatDelay`, `intensity`, `size`, `stroke`, `absolute=1` and `color` (hex without `#`, or `currentColor`), each left out at the icon's default, so an untuned icon has an empty query (Mount is the default trigger: a link without `trigger` opens on Mount, and `trigger=hover` is written when Hover is chosen). `configFromSearchParams(params, tuning)` never throws: unknown params (the old `speed` among them) are ignored, bad values fall back to the default and out-of-range ones clamp, through `fitConfig`. `encodeEasing` and `parseEasing` handle `ease`. `editorHref(name, query)` builds every editor link. Example: `/icons/bell?trigger=hover&loop=infinite&duration=0.6`.
 
 ---
 
@@ -1050,7 +1050,7 @@ npx shadcn@latest add @quiver-svg/bell @quiver-svg/heart
 npx shadcn@latest search @quiver-svg -q bell
 
 # a tuned icon installs from its URL (quoted: ? is a glob in zsh, & backgrounds the command)
-npx shadcn@latest add "https://quiver-svg.com/r/bell.json?trigger=mount&loop=infinite"
+npx shadcn@latest add "https://quiver-svg.com/r/bell.json?trigger=hover&loop=infinite"
 ```
 
 ```tsx

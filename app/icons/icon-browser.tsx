@@ -479,7 +479,9 @@ function IconTile({
       onPointerLeave={leave}
       // A click focuses the link too: do not restart a preview already playing.
       onFocus={() => previewed.current || preview()}
-      className="ib-tile group px-2"
+      // Twelve across at xl leaves a featured tile 96 px: a narrower inset and
+      // a step-smaller caption keep the longest one (shopping-cart) whole.
+      className={caption ? "ib-tile group px-2 xl:px-1" : "ib-tile group px-2"}
     >
       <span className="ib-glyph">
         <AnimatedIcon
@@ -495,9 +497,9 @@ function IconTile({
       {caption ? (
         <>
           {/* One line each, so every tile in the twelve-across row keeps its
-              glyph at the same height (a long name like shopping-cart truncates). */}
-          <span className="ib-name mt-4 max-w-full truncate font-mono text-xs">{icon.name}</span>
-          <span className="mt-1 max-w-full truncate text-sm text-ink-2" aria-hidden>
+              glyph at the same height; xl steps the type down so all twelve fit. */}
+          <span className="ib-name mt-4 max-w-full truncate font-mono text-xs xl:text-[0.6875rem]">{icon.name}</span>
+          <span className="mt-1 max-w-full truncate text-sm text-ink-2 xl:text-[0.8125rem]" aria-hidden>
             {caption}
           </span>
         </>

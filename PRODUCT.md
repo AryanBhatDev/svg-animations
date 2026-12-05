@@ -43,7 +43,7 @@ Every icon gets one motion that means something, designed for each icon (gears t
 
 ## Evidence on Hand
 
-- Quiver's own original icons (a first slice of 12: bell, settings, arrow-right, heart, search, download, mail, check, eye, rocket, camera, shopping-cart; more follow in reviewed batches), each with a live, real animation that can be shown on any page. Don't quote an icon count on the site: it changes with every batch.
+- Quiver's own original icons: 300 in 15 categories (Arrows, Interface, Communication, Files, Media, Commerce, Finance, Devices, Weather, Charts, Security, People, Maps, Time, Development), each with a live, real animation that can be shown on any page. Twelve are featured (bell, settings, arrow-right, heart, search, download, mail, check, eye, rocket, camera, shopping-cart). On the site, quote the count and categories only from the catalog (computed), never as a typed number.
 - Real generated code and real install commands from the Engine.
 - No testimonials, user counts, logos of customers, benchmarks or press. Do not fabricate any.
 

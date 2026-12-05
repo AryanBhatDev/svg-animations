@@ -2,9 +2,21 @@
   <circle cx="9" cy="8" r="3.5" />
   <path d="M3 20v-.75a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4V20" />
   <g data-part="plus-h">
-    <path d="M16 11h5.5" />
+    <path d="M16.75 11h4" />
+  </g>
+  <g data-part="plus-left">
+    <path d="M16 11h.75" />
+  </g>
+  <g data-part="plus-right">
+    <path d="M21.5 11h-.75" />
   </g>
   <g data-part="plus-v">
-    <path d="M18.75 8.25v5.5" />
+    <path d="M18.75 9v4" />
+  </g>
+  <g data-part="plus-top">
+    <path d="M18.75 8.25v.75" />
+  </g>
+  <g data-part="plus-bottom">
+    <path d="M18.75 13.75v-.75" />
   </g>
 </svg>

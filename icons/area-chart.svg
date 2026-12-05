@@ -5,9 +5,9 @@
     <path d="M7.75 13l3.5-4 3 3 5-5" />
   </g>
   <g data-part="side-1">
-    <path d="M7.75 17v-4" />
+    <path d="M7.75 16.6v-3.2" />
   </g>
   <g data-part="side-2">
-    <path d="M19.25 17V7" />
+    <path d="M19.25 16.6V7.4" />
   </g>
 </svg>

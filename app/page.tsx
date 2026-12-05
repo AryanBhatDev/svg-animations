@@ -7,7 +7,7 @@ import { IconWall } from "@/components/landing/icon-wall";
 import { TuningShowcase } from "@/components/landing/tuning-showcase";
 import { Walkthrough } from "@/components/landing/walkthrough";
 import { ArrowLink } from "@/components/site/arrow-link";
-import { getIcon, getIconPreviews, type IconEntry } from "@/lib/catalog";
+import { getCategories, getIcon, getIconPreviews, type IconEntry } from "@/lib/catalog";
 import { LANDING_ICON, type LandingIcon, PICK_ICONS, SHOWCASE_ICON } from "@/lib/landing";
 import { editorHref } from "@/lib/url-state";
 import { JsonLd } from "@/components/site/json-ld";
@@ -76,7 +76,7 @@ export default function Home() {
           </div>
           <ul className="hero-specs hero-rise" aria-label="What you get">
             <li>
-              <strong>Original</strong> animated icons
+              <strong>{wall.length}</strong> original animated icons
             </li>
             <li>
               <strong>One file</strong> per icon, yours to edit
@@ -98,7 +98,8 @@ export default function Home() {
               A bell rings. A gear turns. <em className="l-serif">An arrow travels.</em>
             </h2>
             <p className="l-sub">
-              Each icon moves the way it is used, with one motion authored for it. Hover a tile, or open it in
+              {wall.length} icons in {getCategories().length} categories, each moving the way it is used, with one
+              motion authored for it. Hover a tile, or open it in
               the editor.
             </p>
           </IconWall>
