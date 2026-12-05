@@ -610,7 +610,7 @@ function IconTile({
           <span className="ib-title mt-4 max-w-full truncate" aria-hidden>
             {caption}
           </span>
-          <span className="ib-name mt-0.5 max-w-full truncate font-mono text-[0.6875rem]">{icon.name}</span>
+          <span className="ib-name mt-0.5 max-w-full truncate font-mono text-caption">{icon.name}</span>
         </>
       ) : (
         <span className="ib-name mt-3.5 min-h-8 font-mono text-xs">{icon.name}</span>

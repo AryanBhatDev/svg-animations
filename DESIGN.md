@@ -79,12 +79,18 @@ typography:
     fontWeight: 500
     lineHeight: "1rem"
     letterSpacing: "0.01em"
+  caption:
+    fontFamily: "Geist Mono, ui-monospace, monospace"
+    fontSize: "0.6875rem"
+    fontWeight: 400
+    lineHeight: "1rem"
   code:
     fontFamily: "Geist Mono, ui-monospace, monospace"
     fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.7
 rounded:
+  xs: "4px"
   sm: "6px"
   md: "8px"
   lg: "12px"
@@ -191,7 +197,7 @@ Three faces, all from the approved list, loaded through `next/font`.
 
 ### Hierarchy
 
-`display` > `title` > `h1` > `h2` > `h3` > `lead` > `body` > `label` > `micro`. One `display` per site (the landing hero). A page uses `h1` for its title, never `display`. Body copy is `body` or `lead`; UI text is `label`; legal and meta is `micro`.
+`display` > `title` > `h1` > `h2` > `h3` > `lead` > `body` > `label` > `micro` > `caption`. One `display` per site (the landing hero). A page uses `h1` for its title, never `display`. Body copy is `body` or `lead`; UI text is `label`; legal and meta is `micro`. `caption` (11 px) is Geist Mono only: icon names under grid tiles and the editor's tabular read-outs; it is the floor, and never carries a sentence.
 
 **The Contrast of Voices Rule.** The serif is a headline voice only. It never appears in buttons, navigation, labels, tables, code or body text, and never at weight other than 400.
 
@@ -209,7 +215,7 @@ Depth is a hairline plus a soft shadow, never a heavy border. Cards carry `shado
 
 ## Shapes
 
-One radius family: 6 px chips, 8 px controls, 12 px cards and code frames, 16 px product frames, 24 px the hero stage. Corners nest: an inner radius is the outer minus the padding.
+One radius family: 4 px marks inside a control (a segmented switch's chip, a colour swatch), 6 px chips, 8 px controls, 12 px cards and code frames, 16 px product frames, 24 px the hero stage. Corners nest: an inner radius is the outer minus the padding.
 
 ### The brand mark
 

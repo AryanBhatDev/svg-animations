@@ -243,7 +243,7 @@ export function IconList({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className={`flex flex-col gap-2 pt-4 ${inset}`}>
         <div className="flex items-center justify-between gap-2 pl-1.5">
-          <p aria-hidden="true" className="font-mono text-micro text-muted tabular-nums">
+          <p aria-hidden="true" className="font-mono text-caption text-muted tabular-nums">
             {query
                 ? `${results.length.toLocaleString("en")} found`
                 : plural(total, "icon")}
