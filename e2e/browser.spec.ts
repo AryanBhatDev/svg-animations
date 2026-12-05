@@ -167,6 +167,36 @@ test("the keyboard: / jumps to the search, Tab reaches bell and plays its previe
   await expect(page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell", exact: true })).toBeVisible();
 });
 
+test("the grid is one Tab stop that the arrow keys, Home and End move through", async ({ page }) => {
+  await page.goto("/icons");
+  const links = grid(page).getByRole("link");
+  await expect(links.nth(5)).toBeVisible();
+  const columns = Number(
+    await grid(page).evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length),
+  );
+  const focused = () => page.evaluate(() => (document.activeElement as HTMLElement).dataset.index);
+
+  // Only one tile takes Tab.
+  expect(await grid(page).locator('a:not([tabindex="-1"])').count()).toBe(1);
+  await links.first().focus();
+  await page.keyboard.press("ArrowRight");
+  expect(await focused()).toBe("1");
+  await page.keyboard.press("ArrowDown");
+  expect(await focused()).toBe(String(1 + columns));
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowUp");
+  expect(await focused()).toBe("0");
+  expect(await grid(page).locator('a:not([tabindex="-1"])').count()).toBe(1);
+
+  // End scrolls the last icon into view and focuses it; Home comes back.
+  await page.keyboard.press("End");
+  await expect.poll(async () => Number(await focused())).toBeGreaterThan(200);
+  await expect(page.locator(":focus")).toBeInViewport();
+  await page.keyboard.press("Home");
+  await expect.poll(focused).toBe("0");
+  await expect(links.first()).toBeInViewport();
+});
+
 test("the page's RSC payload carries no motion and stays under 40 KB gzip; the motion comes in one static file", async ({ request }) => {
   const rsc = await request.get("/icons", { headers: { RSC: "1" } });
   expect(rsc.headers()["content-type"]).toContain("text/x-component");

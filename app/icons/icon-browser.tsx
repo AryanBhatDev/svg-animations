@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createElement, type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createElement, type ReactNode, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useReducedMotion } from "motion/react";
 import { InterfaceIcon } from "@/components/site/interface-icon";
 import type { Category } from "@/lib/catalog";
@@ -12,6 +12,7 @@ import { useSearchShortcut } from "@/lib/search-shortcut";
 import { loadPreviewMotions, usePreviewMotion } from "./use-preview-motion";
 import { editorHref } from "@/lib/url-state";
 import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
+import { gridMove } from "./grid-keys";
 
 // Tiles start the preview themselves (on pointer enter and on focus), so the
 // icon's own trigger is switched off.
@@ -19,6 +20,8 @@ import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 /** Grid cell height in px; cells draw their own hairlines, so there is no gap. */
 const TILE_HEIGHT = 116;
 const TILE_MIN_WIDTH = 112;
+/** What covers the top of the window over the grid: the site header and the sticky toolbar. */
+const GRID_TOP_CLEARANCE = 56 + 92;
 /** Tiles rendered before the grid has measured itself (server render, first paint). */
 const FALLBACK_COUNT = 60;
 /**
@@ -419,18 +422,70 @@ function IconGrid({ icons, reduceMotion }: { icons: readonly IconSummary[]; redu
     minItemWidth: TILE_MIN_WIDTH,
   });
   const measured = columns > 0;
+  const first = measured ? start : 0;
   const visible = measured ? icons.slice(start, end) : icons.slice(0, FALLBACK_COUNT);
+
+  // One Tab stop (site rule 29): the tile last focused, or the first one
+  // drawn when that one has scrolled out of the virtual window.
+  const [active, setActive] = useState(0);
+  const tabStop = active >= first && active < first + visible.length ? active : first;
+  const pendingFocus = useRef<number | null>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const frameRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      frame.current = element;
+      containerRef(element);
+    },
+    [containerRef],
+  );
+
+  const tileAt = (index: number) =>
+    frame.current?.querySelector<HTMLAnchorElement>(`[data-index="${index}"]`) ?? null;
+
+  // A tile reached by key may only be drawn once the window has scrolled to it.
+  useEffect(() => {
+    const index = pendingFocus.current;
+    if (index === null) return;
+    const tile = tileAt(index);
+    if (!tile) return;
+    pendingFocus.current = null;
+    tile.focus({ preventScroll: true });
+  });
+
+  const indexOf = (target: EventTarget) => Number((target as HTMLElement).closest("[data-index]")?.getAttribute("data-index"));
+
+  function onKeyDown(event: React.KeyboardEvent<HTMLUListElement>) {
+    const index = indexOf(event.target);
+    if (Number.isNaN(index) || !measured || event.altKey || event.metaKey || event.ctrlKey) return;
+    const pageRows = Math.max(1, Math.floor((window.innerHeight - GRID_TOP_CLEARANCE) / TILE_HEIGHT) - 1);
+    const next = gridMove(event.key, index, { count: icons.length, columns, pageRows });
+    if (next === null) return;
+    event.preventDefault();
+    // Bring the tile's row into view under the sticky toolbar, then focus it.
+    const top = (frame.current?.getBoundingClientRect().top ?? 0) + Math.floor(next / columns) * TILE_HEIGHT;
+    if (top < GRID_TOP_CLEARANCE) window.scrollBy(0, top - GRID_TOP_CLEARANCE);
+    else if (top + TILE_HEIGHT > window.innerHeight) window.scrollBy(0, top + TILE_HEIGHT - window.innerHeight);
+    setActive(next);
+    const tile = tileAt(next);
+    if (tile) tile.focus({ preventScroll: true });
+    else pendingFocus.current = next;
+  }
 
   // The frame's border adds 2px; the last row's own bottom line hides under
   // it (.ib-cells), so the frame is the rows' height plus one.
   return (
     <div
-      ref={containerRef}
+      ref={frameRef}
       className="ib-frame"
       style={measured ? { height: totalHeight + 1 } : undefined}
     >
       <ul
         aria-label="Icons"
+        onKeyDown={onKeyDown}
+        onFocus={(event) => {
+          const index = indexOf(event.target);
+          if (!Number.isNaN(index)) setActive(index);
+        }}
         className="ib-cells grid"
         style={{
           gridAutoRows: TILE_HEIGHT,
@@ -440,9 +495,9 @@ function IconGrid({ icons, reduceMotion }: { icons: readonly IconSummary[]; redu
           transform: measured ? `translateY(${offset}px)` : undefined,
         }}
       >
-        {visible.map((icon) => (
+        {visible.map((icon, i) => (
           <li key={icon.name}>
-            <IconTile icon={icon} size={28} reduceMotion={reduceMotion} />
+            <IconTile icon={icon} size={28} reduceMotion={reduceMotion} index={first + i} tabStop={first + i === tabStop} />
           </li>
         ))}
       </ul>
@@ -455,12 +510,18 @@ function IconTile({
   size,
   reduceMotion,
   caption,
+  index,
+  tabStop = true,
 }: {
   icon: IconSummary;
   size: number;
   reduceMotion: boolean;
   /** A featured tile's caption (the icon's title). */
   caption?: string;
+  /** The tile's place in a key-navigable grid (IconGrid). */
+  index?: number;
+  /** Whether Tab reaches this tile (the grid's one roving stop). */
+  tabStop?: boolean;
 }) {
   const ref = useRef<IconHandle>(null);
   // The motion arrives with the page's one lazy fetch; until then the tile
@@ -515,6 +576,8 @@ function IconTile({
     <Link
       href={href}
       prefetch={false}
+      data-index={index}
+      tabIndex={tabStop ? undefined : -1}
       onPointerEnter={(event) => (event.pointerType === "mouse" ? settle() : preview())}
       onPointerMove={(event) => event.pointerType === "mouse" && settle()}
       onPointerLeave={leave}
