@@ -18,12 +18,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// The accent voice: one italic phrase in a display heading, never body or UI.
+// The display voice (font-display): display and title headlines in roman, one
+// italic phrase at most. Never body or UI. Tokens: app/tokens.css.
 const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
   subsets: ["latin"],
   weight: "400",
-  style: "italic",
+  style: ["normal", "italic"],
 });
 
 const defaultTitle = `${site.name}: original animated icons for React`;

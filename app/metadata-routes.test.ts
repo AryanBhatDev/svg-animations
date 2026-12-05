@@ -52,8 +52,8 @@ describe("manifest.webmanifest", () => {
   });
 
   it("uses the dark theme's colours", () => {
-    expect(m.background_color).toBe("#090a0c");
-    expect(m.theme_color).toBe("#090a0c");
+    expect(m.background_color).toBe("#0a0a0b");
+    expect(m.theme_color).toBe("#0a0a0b");
   });
 
   it("offers the scalable icon and the touch icon", () => {
