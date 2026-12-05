@@ -1,40 +1,43 @@
 import type { CubicBezier } from "@/lib/engine";
-import { SWING_EASE } from "@/lib/engine/runtime-constants.generated";
 import type { IconMotionFile } from "@/lib/icons/source";
 
-// umbrella: it is held up against the weather. The umbrella (canopy, shaft,
-// hook and tip, one rigid part) is the actor; there is no stage. It rocks on
-// its handle: the pivot is where the hand holds it, the foot of the shaft
-// above the hook, [12, 19], so the canopy sways wide overhead while the hook
-// barely moves, as a gust tips an umbrella in the hand and it rights itself.
+// umbrella: it is opened. The shaft, the hook and the tip are the stage and
+// hold still; the canopy is the actor, as two halves (each half of the dome
+// with its own scallops, meeting on the shaft), both hinged at the tip
+// ([12, 3]) where the ribs meet. It starts on the static frame, open: the
+// halves fold down against the shaft, the umbrella closed, then spring open
+// again, the ribs flung out a little past open and settling, ending on the
+// open static art.
 //
-// Timing: a held umbrella sways like an inverted pendulum that the hand damps,
-// so the swings decay over even beats; the gust's first push leaves rest at
-// speed and slows to its peak (a sine ease-out), every later leg is a sine
-// in-out, and the last eases onto the static frame. Told from bell (which
-// hangs and rings from its crown): this tips from below and settles in fewer,
-// slower swings.
-const GUST: CubicBezier = [0.61, 1, 0.88, 1];
+// Rigid halves turning about the tip keep every stroke's weight; folded, the
+// scallops cross over the shaft like gathered cloth.
+//
+// Timing: the fold is quick and gathers (an in-out), a short hold closed,
+// then the push open is an impulse (a steep ease-out) a few degrees past
+// open, and the ribs settle back onto the static frame, so a loop repeats
+// with no seam. Closed is closed: the fold is not scaled, so there is no
+// Intensity dial.
+const FOLD: CubicBezier = [0.5, 0, 0.5, 1];
+const HOLD: CubicBezier = [0, 0, 1, 1];
+const OPEN: CubicBezier = [0.16, 1, 0.3, 1];
+const SETTLE: CubicBezier = [0.4, 0, 0.3, 1];
+
+const times = [0, 0.3, 0.42, 0.8, 1];
+const ease = [FOLD, HOLD, OPEN, SETTLE];
 
 const motion: IconMotionFile = {
   parts: {
-    umbrella: { pivot: [12, 19] },
+    left: { pivot: [12, 3] },
+    right: { pivot: [12, 3] },
   },
   steps: [
     [
-      {
-        part: "umbrella",
-        keyframes: { rotate: [0, 7, -4.5, 2, 0] },
-        times: [0, 0.25, 0.5, 0.75, 1],
-        ease: [GUST, SWING_EASE, SWING_EASE, SWING_EASE],
-        duration: 0.85,
-      },
+      { part: "left", keyframes: { rotate: [0, -30, -30, 3, 0] }, times, ease, duration: 0.9 },
+      { part: "right", keyframes: { rotate: [0, 30, 30, -3, 0] }, times, ease, duration: 0.9 },
     ],
   ],
-  // At 1.5 the canopy's left corner swings to 1.1 inside the box's edge.
-  intensity: { min: 0.5, max: 1.5 },
   seamless: true,
-  dials: { intensity: true, loop: true },
+  dials: { intensity: false, loop: true },
 };
 
 export default motion;

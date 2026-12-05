@@ -4252,7 +4252,7 @@
         "pass",
         "admission"
       ],
-      "motion": "The ticket tilts as if torn at the stub and settles",
+      "motion": "The stub tears off along the perforation, comes away, and is put back",
       "batch": 7,
       "status": "done"
     },
@@ -4385,7 +4385,7 @@
       "aliases": [
         "temperature"
       ],
-      "motion": "The mercury rises up the tube and settles back, warming",
+      "motion": "The mercury drops into the bulb and slowly rises up the tube to its reading",
       "batch": 8,
       "status": "done"
     },
@@ -4404,7 +4404,7 @@
       "aliases": [
         "insurance"
       ],
-      "motion": "The canopy rocks on its handle and settles",
+      "motion": "The canopy folds shut against the shaft and springs open again, ending open",
       "batch": 8,
       "status": "done"
     },
@@ -4423,7 +4423,7 @@
       "aliases": [
         "dawn"
       ],
-      "motion": "The sun rises above the horizon and sinks back",
+      "motion": "The sun dips to the horizon and slowly climbs back up into the sky",
       "batch": 8,
       "status": "done"
     },
@@ -4442,7 +4442,7 @@
       "aliases": [
         "dusk"
       ],
-      "motion": "The sun sinks below the horizon and rises back",
+      "motion": "The sun slowly sinks down to the horizon, rests, and is lifted back",
       "batch": 8,
       "status": "done"
     },
@@ -4577,7 +4577,7 @@
       "aliases": [
         "wristwatch"
       ],
-      "motion": "The face twists on the wrist and settles",
+      "motion": "The hands go round on the still dial, the minute hand twice to the hour hand's once; seamless",
       "batch": 8,
       "status": "done"
     },

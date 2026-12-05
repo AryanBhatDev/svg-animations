@@ -1,40 +1,43 @@
 import type { CubicBezier } from "@/lib/engine";
 import type { IconMotionFile } from "@/lib/icons/source";
 
-// sunrise: the sun comes up. The half sun (its arc and four rays, one part)
-// is the actor; the horizon and the up arrow are the stage and hold still. The
-// sun rises 1.5 straight up, toward the arrow, holds a beat, and sinks back to
-// its place above the horizon.
+// sunrise: the sun comes up over the horizon. The horizon line is the stage
+// and holds still; the sun (its disc and the five rays of its upper half, one
+// part) is the actor. No arrow: the sun's own climb says which way the day
+// goes. It starts on the static frame, up in the sky: it first dips down to
+// the horizon, quickly, as if still in the dawn, rests there a beat, then
+// climbs slowly up into the sky, a touch past its place, and settles there.
 //
-// It stays in the box with no clipping: it moves up into the open space under
-// the arrow and never reaches it, so nothing crosses the horizon or the arrow.
-// A translate only, so no stroke changes weight.
+// The sun carries rays only above its middle, so on the horizon nothing
+// crosses the line: at its lowest the disc stops 0.75 above it. A translate
+// only, so no stroke changes weight.
 //
-// Timing: the sun climbs out of the dawn slowly at first and coasts up (an
-// in-out weighted to the climb), holds, then eases back down onto the static
-// frame. Told from sunset, which goes down first (a slow, heavy sink toward the
-// horizon) and comes back up: here the first move is up, the arrow's way.
-const RISE: CubicBezier = [0.5, 0, 0.2, 1];
+// Timing: the dip is short (an in-out, a fifth of the cycle), the climb is
+// the long, slow beat that coasts up (a gentle ease-out), and the last leg
+// eases onto the static frame, so a loop repeats with no seam. Told from
+// sunset (same art), which spends its time sinking and comes back up quickly.
+const DIP: CubicBezier = [0.5, 0, 0.5, 1];
 const HOLD: CubicBezier = [0, 0, 1, 1];
-const BACK: CubicBezier = [0.4, 0, 0.3, 1];
+const CLIMB: CubicBezier = [0.35, 0, 0.25, 1];
+const SETTLE: CubicBezier = [0.4, 0, 0.3, 1];
 
 const motion: IconMotionFile = {
   parts: {
-    sun: { pivot: [12, 18] },
+    sun: { pivot: [12, 10.5] },
   },
   steps: [
     [
       {
         part: "sun",
-        keyframes: { y: [0, -1.5, -1.5, 0] },
-        times: [0, 0.45, 0.6, 1],
-        ease: [RISE, HOLD, BACK],
-        duration: 0.85,
+        keyframes: { y: [0, 3.25, 3.25, -0.3, 0] },
+        times: [0, 0.2, 0.3, 0.85, 1],
+        ease: [DIP, HOLD, CLIMB, SETTLE],
+        duration: 0.95,
       },
     ],
   ],
-  // At 1.5 the sun's top is 0.5 under the arrow's foot.
-  intensity: { min: 0.5, max: 1.5 },
+  // At 1.1 the disc's lowest edge still stops 0.4 above the horizon's stroke.
+  intensity: { min: 0.5, max: 1.1 },
   seamless: true,
   dials: { intensity: true, loop: true },
 };

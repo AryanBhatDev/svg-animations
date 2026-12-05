@@ -1,42 +1,31 @@
 import type { CubicBezier } from "@/lib/engine";
 import type { IconMotionFile } from "@/lib/icons/source";
 
-// thermometer: it warms. The mercury (one line from deep in the bulb up the
-// tube) is the actor; the glass (tube and bulb, one outline) is the stage and
-// holds still. The mercury rises 2 up the tube, holds a beat at the warmer
-// reading, and settles back down to where it was.
+// thermometer: the temperature goes up. The glass (tube and bulb, one
+// outline) and the pool of mercury in the bulb are the stage and hold still;
+// the column of mercury above the pool is the actor. It starts on the static
+// frame: the column first drops back into the bulb (cooled), then climbs
+// slowly up the tube, as the reading rises, and stops at its static level.
 //
-// The column moves whole (a translate), so its line keeps its weight: no
-// scale thickens the stroke or stretches its caps. Its foot starts 1 above the
-// bulb's floor, so even at full rise it is still inside the bulb and the
-// column reads as mercury climbing out of it, not a stick lifting.
+// The column is drawn up from the pool (a draw from its foot, the path runs
+// bottom to top), so its line keeps its weight and the reading's top is
+// always a round cap; the pool's stroke overlaps the column's foot, so the
+// bulb is never empty.
 //
-// Timing: a reading climbs and settles smoothly, so both legs are in-out (the
-// climb a little quicker than the fall back) with a short hold at the top.
-// The track ends at rest, so a loop warms again with no seam.
-const CLIMB: CubicBezier = [0.45, 0, 0.25, 1];
-const HOLD: CubicBezier = [0, 0, 1, 1];
-const SETTLE: CubicBezier = [0.4, 0, 0.3, 1];
+// Timing: the drop is short and gathers (an ease-in, 0.2 s); the climb is
+// slow and steady, easing only into the reading (0.75 s). Each cycle starts
+// and ends at the static level, so a loop repeats with no seam.
+const DROP: CubicBezier = [0.55, 0, 1, 0.45];
+const CLIMB: CubicBezier = [0.35, 0, 0.3, 1];
 
 const motion: IconMotionFile = {
   parts: {
-    mercury: { pivot: [12, 18.5] },
+    mercury: { pivot: [12, 16] },
   },
-  steps: [
-    [
-      {
-        part: "mercury",
-        keyframes: { y: [0, -2, -2, 0] },
-        times: [0, 0.4, 0.55, 1],
-        ease: [CLIMB, HOLD, SETTLE],
-        duration: 0.85,
-      },
-    ],
-  ],
-  // At 1.75 the column's top cap stays 2 under the tube's inner top.
-  intensity: { min: 0.5, max: 1.75 },
+  steps: [[{ part: "mercury", draw: true, retract: { duration: 0.2, ease: DROP }, duration: 0.75, ease: CLIMB }]],
   seamless: true,
-  dials: { intensity: true, loop: true },
+  // A draw has no amplitude to scale.
+  dials: { intensity: false, loop: true },
 };
 
 export default motion;

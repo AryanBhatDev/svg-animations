@@ -1,44 +1,35 @@
 import type { CubicBezier } from "@/lib/engine";
-import { SWING_EASE } from "@/lib/engine/runtime-constants.generated";
 import type { IconMotionFile } from "@/lib/icons/source";
 
-// watch: a glance at the time. The whole watch (face, hands and strap, one
-// part) is the actor; there is no stage. The wrist turns to bring the face
-// round to the eye: the watch twists counter-clockwise about the face's
-// centre ([12, 12]), holds there a moment as it is read, and turns back,
-// overshooting a little and settling.
+// watch: the hands go round. The case, the face and the strap are the stage
+// and hold still; the two hands are the actors, both turning clockwise about
+// the face's centre ([12, 12]), as when the watch is set and time is wound
+// on: the long minute hand goes round twice while the short hour hand goes
+// round once, so the two hands part, cross and meet again.
 //
-// Told apart from alarm-clock (a fast, even rattle) by its single twist and
-// hold, and from clock, timer and history (the hands move, the case holds)
-// because here the case moves and the hands ride along.
+// Told apart from clock (only its minute hand sweeps once) by both hands
+// moving at their own rates, and from alarm-clock (the case rattles) because
+// here the case never moves.
 //
-// Timing: the twist is quick and coasts (an ease-out), the hold drifts back a
-// degree, the return swings past rest and settles onto the static frame, so a
-// loop repeats with no seam. A strap is never stretched: it only turns.
-const TWIST: CubicBezier = [0.3, 0.1, 0.2, 1];
-const HOLD: CubicBezier = [0.4, 0, 0.6, 1];
-const RETURN: CubicBezier = [0.5, 0, 0.4, 1];
+// Timing: one driven wind, picking up from standstill and braking to a stop
+// (an in-out), the same ease for both hands so they start and stop together.
+// Whole turns end on the static frame exactly, so a loop repeats with no
+// seam. A turn never scales, so there is no Intensity dial.
+const WIND: CubicBezier = [0.55, 0, 0.35, 1];
 
 const motion: IconMotionFile = {
   parts: {
-    watch: { pivot: [12, 12] },
+    minute: { pivot: [12, 12] },
+    hour: { pivot: [12, 12] },
   },
   steps: [
     [
-      {
-        part: "watch",
-        keyframes: { rotate: [0, -16, -14, 3, 0] },
-        times: [0, 0.3, 0.5, 0.82, 1],
-        ease: [TWIST, HOLD, RETURN, SWING_EASE],
-        duration: 0.85,
-      },
+      { part: "minute", keyframes: { turn: [0, 2] }, duration: 1.1, ease: WIND },
+      { part: "hour", keyframes: { turn: [0, 1] }, duration: 1.1, ease: WIND },
     ],
   ],
-  // Every point of the watch lies within 10.6 of the pivot, so any angle
-  // stays in the box; past 2 the twist would read as a spin, not a glance.
-  intensity: { min: 0.5, max: 2 },
   seamless: true,
-  dials: { intensity: true, loop: true },
+  dials: { intensity: false, loop: true },
 };
 
 export default motion;

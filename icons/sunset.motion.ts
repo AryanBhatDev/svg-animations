@@ -1,39 +1,41 @@
 import type { CubicBezier } from "@/lib/engine";
 import type { IconMotionFile } from "@/lib/icons/source";
 
-// sunset: the sun goes down. The half sun (its arc and four rays, one part) is
-// the actor; the horizon and the down arrow are the stage and hold still. The
-// sun sinks 1.5 straight down toward the horizon, the arrow's way, rests there
-// a beat, and rises back to its place.
+// sunset: the sun goes down to the horizon. The horizon line is the stage and
+// holds still; the sun (its disc and the five rays of its upper half, one
+// part) is the actor. No arrow: the sun's own sinking says which way the day
+// goes. It sinks slowly and heavily down to the horizon, rests on it a beat,
+// and is lifted back up to its place in the sky.
 //
-// It stays in the box with no clipping: it sinks into the gap above the
-// horizon and stops short of it, so nothing crosses the line. A translate
+// The sun carries rays only above its middle, so on the horizon nothing
+// crosses the line: at its lowest the disc stops 0.75 above it. A translate
 // only, so no stroke changes weight.
 //
-// Timing: a setting sun sinks heavily, slow to start and gathering into the
-// horizon (an in-out weighted to the end), rests, then lifts back gently onto
-// the static frame. Told from sunrise, which goes up first.
+// Timing: the sink is the long beat, slow to start and gathering into the
+// horizon (an in-out weighted to the end); the lift back is short and eases
+// onto the static frame, so a loop repeats with no seam. Told from sunrise
+// (same art), which dips quickly and spends its time climbing.
 const SINK: CubicBezier = [0.6, 0, 0.4, 1];
 const HOLD: CubicBezier = [0, 0, 1, 1];
 const BACK: CubicBezier = [0.4, 0, 0.3, 1];
 
 const motion: IconMotionFile = {
   parts: {
-    sun: { pivot: [12, 18] },
+    sun: { pivot: [12, 10.5] },
   },
   steps: [
     [
       {
         part: "sun",
-        keyframes: { y: [0, 1.5, 1.5, 0] },
-        times: [0, 0.5, 0.62, 1],
+        keyframes: { y: [0, 3.25, 3.25, 0] },
+        times: [0, 0.6, 0.72, 1],
         ease: [SINK, HOLD, BACK],
-        duration: 0.9,
+        duration: 0.95,
       },
     ],
   ],
-  // At 1.25 the level rays and the arc's feet stop 0.6 above the horizon.
-  intensity: { min: 0.5, max: 1.25 },
+  // At 1.1 the disc's lowest edge still stops 0.4 above the horizon's stroke.
+  intensity: { min: 0.5, max: 1.1 },
   seamless: true,
   dials: { intensity: true, loop: true },
 };
