@@ -108,6 +108,13 @@
 }
 
 @media (min-width: 64rem) {
+  /* On a wide screen the hero is the first screen, and ends at the fold. */
+  .hero {
+    display: grid;
+    min-height: calc(100svh - var(--header-h));
+    align-content: center;
+  }
+
   .hero-grid {
     grid-template-columns: minmax(0, 1fr) 35rem;
     align-items: center;
@@ -234,6 +241,10 @@
   font-size: var(--text-label);
   line-height: var(--text-label--line-height);
   color: var(--muted);
+}
+
+.hero-specs > li {
+  text-wrap: pretty;
 }
 
 .hero-specs strong {
@@ -457,8 +468,53 @@ html.m-enter .hero[data-enter] .hero-specs {
   flex-wrap: wrap;
 }
 
+/* An icon choice: quiet until picked, then a raised chip with an accent dot. */
 .pick {
-  border-color: var(--line);
+  position: relative;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.pick:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.pick[aria-pressed="true"] {
+  border-color: var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: var(--elev-card);
+}
+
+.pick[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: -0.4375rem;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  translate: -50% 0;
+}
+
+@media (pointer: coarse) {
+  .pick {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 
 .walk-panel {

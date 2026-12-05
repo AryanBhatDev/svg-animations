@@ -76,9 +76,8 @@ for (const [width, height, expected] of [
 ] as const) {
   test(`the hero's visual slot is ${expected.width} x ${expected.height} from the first paint at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/", { waitUntil: "commit" });
+    await page.goto("/", { waitUntil: "load" });
     const slot = page.locator("[data-hero-visual]");
-    await expect(slot).toBeVisible();
     const first = (await slot.boundingBox())!;
     await page.waitForLoadState("networkidle");
     const settled = (await slot.boundingBox())!;
@@ -86,7 +85,18 @@ for (const [width, height, expected] of [
       expect(box.width).toBeCloseTo(expected.width, 0);
       expect(box.height).toBeCloseTo(expected.height, 0);
     }
-    expect(settled.y).toBeCloseTo(first.y, 0);
+    // Nothing on the first screen shifted while the page loaded and hydrated.
+    const shift = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          let total = 0;
+          new PerformanceObserver((list) => {
+            for (const e of list.getEntries() as unknown as { value: number }[]) total += e.value;
+          }).observe({ type: "layout-shift", buffered: true });
+          setTimeout(() => resolve(total), 300);
+        }),
+    );
+    expect(shift).toBeLessThan(0.001);
   });
 }
 

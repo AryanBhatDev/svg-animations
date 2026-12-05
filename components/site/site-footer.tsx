@@ -8,7 +8,8 @@ export function SiteFooter() {
     <footer className="border-t border-line">
       <FooterHeight />
       <div className="page-wrap">
-        <div className="grid gap-8 py-12 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-12">
+        {/* From lg, the nav starts on the landing hero's split line (its 35rem visual column). */}
+        <div className="grid gap-8 py-12 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-12 lg:grid-cols-[minmax(0,1fr)_35rem] lg:gap-16">
           <div className="max-w-xs">
             <BrandLink />
             <p className="mt-1 text-label text-pretty text-muted">{site.description}</p>

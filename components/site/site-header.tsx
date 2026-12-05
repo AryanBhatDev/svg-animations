@@ -19,7 +19,10 @@ export function SiteHeader() {
           <NavLinks />
         </nav>
         <span aria-hidden="true" className="mx-1 h-5 w-px bg-line-strong" />
-        <ThemeToggle />
+        {/* The toggle's glyph, not its 40px (44px on touch) box, meets the column's right edge. */}
+        <span className="-mr-[11px] flex [@media(pointer:coarse)]:-mr-[13px]">
+          <ThemeToggle />
+        </span>
       </div>
     </header>
   );
