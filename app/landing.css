@@ -479,6 +479,7 @@ html.m-enter .hero[data-enter] .hero-specs {
   font-size: var(--text-body);
   line-height: 1.6;
   color: var(--ink-2);
+  text-wrap: pretty;
 }
 
 .step-row {
@@ -758,6 +759,7 @@ html.m-enter .hero[data-enter] .hero-specs {
   font-size: var(--text-body);
   line-height: 1.6;
   color: var(--ink-2);
+  text-wrap: pretty;
 }
 
 .close-install pre {

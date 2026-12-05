@@ -11,6 +11,9 @@
 .docs {
   --docs-top: calc(var(--header-h) + 2.5rem);
   --docs-measure: 40rem;
+  /* Running text stops near 80 characters (16px Geist); frames, tables and
+     the head keep the wider measure. */
+  --docs-prose: 35rem;
   --docs-name-col: 11.5rem;
   /* The phone's section bar: 48px under the header. */
   --docs-bar-h: 3rem;
@@ -171,7 +174,7 @@
 
 /* --------------------------------------------------------------- body */
 .docs-p {
-  max-width: var(--docs-measure);
+  max-width: var(--docs-prose);
   margin-bottom: 1rem;
   font-size: 1rem;
   line-height: 1.7;
@@ -185,7 +188,7 @@
 }
 
 .docs-list {
-  max-width: var(--docs-measure);
+  max-width: var(--docs-prose);
   margin-bottom: 1.25rem;
   padding-left: 1.25rem;
   list-style: disc;
@@ -217,7 +220,7 @@
 
 /* A note: a left rule in the accent's line, its label leading. */
 .docs-note {
-  max-width: var(--docs-measure);
+  max-width: var(--docs-prose);
   margin-block: 1.5rem;
   border-left: 2px solid var(--accent-line);
   padding: 0.125rem 0 0.125rem 1rem;
@@ -641,7 +644,10 @@
 }
 
 /* The sections dialog: full screen, rows of 48px. It enters with a short
-   rise and fade; under reduced motion --motion-distance is 0, so it fades. */
+   rise and fade over --duration-slow (the dialog token); under reduced
+   motion --motion-distance is 0, so it only fades. It closes without an exit:
+   the sheet is opaque and covers the page, so a fade-out would hold a blank
+   layer over the section the reader just chose. */
 .docs-sheet {
   margin: 0;
   width: 100%;
@@ -654,8 +660,8 @@
   opacity: 1;
   translate: 0 0;
   transition:
-    opacity var(--duration-base) var(--ease-out),
-    translate var(--duration-base) var(--ease-out);
+    opacity var(--duration-slow) var(--ease-out),
+    translate var(--duration-slow) var(--ease-out);
 }
 
 @starting-style {

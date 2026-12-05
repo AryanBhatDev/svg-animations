@@ -104,6 +104,16 @@ test.describe("on a phone", () => {
     await expect(open).toBeFocused();
   });
 
+  test("under reduced motion the sections dialog only fades in, it does not travel", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/docs");
+    await sectionsButton(page).click();
+    const dialog = page.getByRole("dialog", { name: "On this page" });
+    await expect(dialog).toBeVisible();
+    // Mid-entrance the sheet already sits at its resting place: no rise.
+    expect(await dialog.evaluate((el) => getComputedStyle(el).translate)).toMatch(/^(none|0px( 0px)?)$/);
+  });
+
   test("the page never scrolls sideways", async ({ page }) => {
     await page.goto("/docs");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

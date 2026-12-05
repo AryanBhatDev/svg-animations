@@ -131,8 +131,9 @@ export default function Home() {
                 The intensity dial tunes <em>one motion</em>
               </h2>
               <p className="l-sub">
-                The dials tune a motion; they never replace it. The {showcase.name} beats the same lub-dub at every
-                intensity, softer or stronger, and always comes to rest on its static art.{" "}
+                Turn it down and the {showcase.name} beats softer; turn it up and it beats harder. It is the same{" "}
+                <span className="whitespace-nowrap">lub-dub</span> either way, and it always comes to rest on its
+                static art.{" "}
                 <Link href={editorHref(showcase.name)} className="link">
                   Open the {showcase.name} in the editor
                 </Link>
