@@ -211,15 +211,15 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
             aria-labelledby="categories-heading"
             className="sticky top-[calc(var(--header-h)+5.75rem)] hidden max-h-[calc(100dvh-var(--header-h)-7rem)] self-start overflow-y-auto overscroll-contain [scrollbar-width:thin] lg:block"
           >
-            <h3
-              id="categories-heading"
-              className="mb-2 flex items-baseline justify-between pr-2.5 pl-3 text-label font-medium text-ink"
-            >
-              Categories
-              <span className="font-mono text-xs font-normal text-muted tabular-nums">
+            {/* The count sits beside the heading, not in it: the nav is named "Categories". */}
+            <div className="mb-2 flex items-baseline justify-between pr-2.5 pl-3">
+              <h3 id="categories-heading" className="text-label font-medium text-ink">
+                Categories
+              </h3>
+              <span aria-hidden="true" className="font-mono text-xs font-normal text-muted tabular-nums">
                 {categories.length}
               </span>
-            </h3>
+            </div>
             <ul className="flex flex-col gap-px">
               <CategoryButton
                 title="All icons"

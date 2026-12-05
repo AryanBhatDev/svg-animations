@@ -15,19 +15,11 @@
 
 /* ------------------------------------------------------------ Sidebar */
 
-/* The current row's ember mark, as on the /icons categories (.ib-cat). */
-.editor-row {
-  position: relative;
-}
-
-.editor-row[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  inset-block: 0.625rem;
-  left: 0;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--accent);
+/* The current row's ember mark is its own glyph, set in the accent as in the
+   grid view (with weight and a raised ground). A bar down the row's edge
+   would side-tab a rounded box. */
+.editor-row[aria-current="page"] svg {
+  color: var(--accent);
 }
 
 /* --------------------------------------------------------- Playground */
@@ -127,6 +119,23 @@
 
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   font-feature-settings: "tnum";
+}
+
+/* Touch: every row is a full 44px target, so Off | On, the colour field and
+   the sliders each take a thumb without landing on a neighbour. */
+@media (pointer: coarse) {
+  .editor-controls .dialkit-root[data-theme] {
+    --dial-row-height: 44px;
+  }
+
+  /* Off | On fill the row's height (the chip follows) and each is 44px wide. */
+  .editor-controls .dialkit-labeled-control .dialkit-segmented {
+    align-self: stretch;
+  }
+
+  .editor-controls .dialkit-segmented-button {
+    min-width: 2.75rem;
+  }
 }
 
 /* The panel is the column itself: no card, no glass. */
@@ -258,7 +267,7 @@
 }
 
 .editor-controls .dialkit-segmented-button {
-  font-size: 0.75rem;
+  font-size: var(--text-micro);
 }
 
 /* Actions (Replay, Reset to default): hairline buttons, not grey slabs. */
@@ -325,6 +334,19 @@
 .editor-controls .dialkit-color-swatch {
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* Touch: the swatch grows an invisible 44px hit area around its 20px chip. */
+@media (pointer: coarse) {
+  .editor-controls .dialkit-color-swatch {
+    position: relative;
+  }
+
+  .editor-controls .dialkit-color-swatch::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem;
+  }
 }
 
 .editor-controls .dialkit-select-dropdown {

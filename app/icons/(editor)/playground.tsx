@@ -162,7 +162,7 @@ export function Playground({
             row takes its own height, so the icon never runs under the buttons and
             the caption wraps beside them; from sm it floats over the stage. */}
         <div className="pointer-events-none z-10 flex shrink-0 items-center justify-between gap-2 p-2.5 sm:absolute sm:inset-x-0 sm:top-0">
-          <p className="min-w-0 pl-1.5 font-mono text-[0.6875rem] leading-4 text-balance text-(--stage-muted) tabular-nums">
+          <p className="min-w-0 pl-1.5 font-mono text-micro leading-4 text-balance text-(--stage-muted) tabular-nums">
             <span className="whitespace-nowrap">
               {shownScale}× preview{capped && ` (${zoom}× would crop)`}
             </span>
@@ -230,7 +230,7 @@ export function Playground({
                   role="img"
                 />
               </div>
-              <span aria-hidden="true" className="font-mono text-[0.6875rem] text-(--stage-muted) tabular-nums">
+              <span aria-hidden="true" className="font-mono text-micro text-(--stage-muted) tabular-nums">
                 {stripSize} px
               </span>
             </li>
@@ -240,7 +240,7 @@ export function Playground({
 
       {/* On phones, one row of 44 px targets under the stage, by the thumb;
           from sm they join the title row (editor.css). */}
-      <div className="playground-switches flex items-center justify-between gap-2">
+      <div className="playground-switches flex flex-wrap items-center justify-between gap-2">
         <Segmented
           label="Background"
           options={BACKGROUNDS}

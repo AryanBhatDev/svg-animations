@@ -243,7 +243,7 @@ export function IconList({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className={`flex flex-col gap-2 pt-4 ${inset}`}>
         <div className="flex items-center justify-between gap-2 pl-1.5">
-          <p aria-hidden="true" className="font-mono text-[0.6875rem] text-muted tabular-nums">
+          <p aria-hidden="true" className="font-mono text-micro text-muted tabular-nums">
             {query
                 ? `${results.length.toLocaleString("en")} found`
                 : plural(total, "icon")}
@@ -335,9 +335,8 @@ export function IconList({
                     }}
                     onBlur={isGrid ? hideTip : undefined}
                     onClick={onChoose}
-                    // The current icon: set in weight on a raised ground. A row
-                    // carries the ember mark at its edge, as the /icons
-                    // categories do (editor.css); a grid cell an ember wash.
+                    // The current icon: set in weight on a raised ground, its
+                    // glyph in ember (editor.css); a grid cell adds an ember wash.
                     className={`flex h-full items-center text-ink-2 transition-[color,background-color,box-shadow] duration-120 ease-out-quint hover:bg-surface-2 hover:text-ink hover:duration-200 focus-visible:-outline-offset-2 aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-ink ${
                       isGrid
                         ? "justify-center rounded-md aria-[current=page]:bg-accent-soft aria-[current=page]:shadow-[inset_0_0_0_1px_var(--accent-line)] [&[aria-current=page]_svg]:text-accent"
