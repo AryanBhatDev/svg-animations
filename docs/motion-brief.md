@@ -38,7 +38,9 @@ owner's taste check in the editor.
    on the static frame between cycles (`repeatDelay`, 0.6 s by default); a motion that only turns spins on at an even speed with
    no rest (a symmetry step too: a gear stepping one tooth spins on, one
    tooth per cycle's length); a draw starts and ends on the full mark (a
-   short `retract` rewinds it from its tip, then it is written again), never
+   short `retract` rewinds it from its tip, then it is written again; a growth
+   from a focal point clears it `onward` instead, from the centre out, so the
+   whole cycle runs outward), never
    wiping to empty.
 5. **Ends on the static frame.** Every track's keyframes start and end at
    rest (0, or 1 for a scale). A `turn` ends on a whole turn, or on a step of
