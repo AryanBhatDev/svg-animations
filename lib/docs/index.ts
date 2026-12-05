@@ -3,7 +3,7 @@
 // every snippet against it), so the docs cannot drift from the export.
 import { getAllIcons, getIcon } from "@/lib/catalog";
 import { BASE_CONFIG, LOOP_COUNTS, RANGES } from "@/lib/config";
-import { MOTION_LINES } from "@/lib/landing";
+import { MOTION_LINES } from "@/lib/icons/motion-lines.generated";
 import {
   componentName,
   generateComponent,

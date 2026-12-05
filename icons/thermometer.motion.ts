@@ -22,7 +22,7 @@ const motion: IconMotionFile = {
   parts: {
     mercury: { pivot: [12, 16] },
   },
-  steps: [[{ part: "mercury", draw: true, retract: { duration: 0.2, ease: DROP }, duration: 0.75, ease: CLIMB }]],
+  steps: [[{ part: "mercury", draw: true, retract: { duration: 0.18, ease: DROP }, duration: 0.72, ease: CLIMB }]],
   seamless: true,
   // A draw has no amplitude to scale.
   dials: { intensity: false, loop: true },

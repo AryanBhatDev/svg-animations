@@ -24,8 +24,8 @@ const motion: IconMotionFile = {
   },
   steps: [
     [
-      { part: "minute", keyframes: { turn: [0, 2] }, duration: 1.1, ease: WIND },
-      { part: "hour", keyframes: { turn: [0, 1] }, duration: 1.1, ease: WIND },
+      { part: "minute", keyframes: { turn: [0, 2] }, duration: 0.9, ease: WIND },
+      { part: "hour", keyframes: { turn: [0, 1] }, duration: 0.9, ease: WIND },
     ],
   ],
   seamless: true,

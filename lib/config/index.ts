@@ -47,6 +47,10 @@ export const BASE_CONFIG: Omit<IconConfig, "duration"> = {
 /** A numeric field's range, and the step its slider moves in. */
 export type Range = { min: number; max: number; step: number };
 
+/** A DialKit slider over a range: the tuple the editor's and the hero's dials take. */
+export type Slider = [value: number, min: number, max: number, step: number];
+export const slider = (value: number, { min, max, step }: Range): Slider => [value, min, max, step];
+
 /** The numeric fields, which have ranges. */
 export type NumericField = "duration" | "delay" | "repeatDelay" | "intensity" | "size" | "strokeWidth";
 

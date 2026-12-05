@@ -132,7 +132,7 @@ export default function Home() {
                 Each motion is authored once, for its icon, and the dials only tune it. The {showcase.name} beats
                 the same lub-dub at every intensity, softer or stronger, and always comes to rest on its static
                 art.{" "}
-                <Link href={editorHref(showcase.name)} prefetch={false} className="link">
+                <Link href={editorHref(showcase.name)} className="link">
                   Open the {showcase.name} in the editor
                 </Link>
               </p>

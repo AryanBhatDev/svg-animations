@@ -7,7 +7,13 @@ describe("Docs icon list", () => {
   it("says what every icon's motion does", () => {
     const rows = iconRows();
     expect(rows.map((row) => row.name)).toEqual(getAllIcons().map((icon) => icon.name));
-    for (const row of rows) expect(row.motion, row.name).toMatch(/^[A-Z].+\.$/);
+    for (const row of rows) expect(row.motion, row.name).toMatch(/^[A-Z].*[.?!]$/);
+  });
+
+  it("describes the motion each icon's own file authors, not a stale copy", () => {
+    const motionOf = (name: string) => iconRows().find((row) => row.name === name)?.motion;
+    expect(motionOf("store")).toBe("The door opens.");
+    expect(motionOf("sunrise")).toBe("The sun comes up over the horizon.");
   });
 });
 

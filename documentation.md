@@ -920,7 +920,7 @@ Every icon declares the Loop dial. None overrides the base defaults today.
 | `intensity` | The icon's own range, step 0.05; 1 moves as designed. Fixed at 1 when the motion has no range. |
 | `size` | 16–128, step 1 |
 | `strokeWidth` | 1–2.5, step 0.25 |
-| `absoluteStrokeWidth` | `boolean`, default `false`; the stroke is `strokeWidth × 24 / size` viewBox units, so it stays `strokeWidth` pixels wide at any size (like Lucide) |
+| `absoluteStrokeWidth` | `boolean`, default `false`; the stroke is `strokeWidth × 24 / size` viewBox units, so it stays `strokeWidth` pixels wide at any size |
 | `color` | `currentColor` or any CSS colour (the editor and URL carry hex) |
 
 **Loop.**

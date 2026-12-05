@@ -93,6 +93,17 @@ describe("icon source: motion", () => {
     dials: { intensity: true, loop: true },
   });
 
+  it("holds the designed cycle to 400–900 ms (the motion brief's Short rule)", () => {
+    const lasting = (duration: number): IconMotionFile => ({
+      ...swing("body"),
+      steps: [[{ part: "body", keyframes: { rotate: [0, 8, 0] }, duration }]],
+    });
+    expect(validateMotion(lasting(0.4), art)).toEqual([]);
+    expect(validateMotion(lasting(0.9), art)).toEqual([]);
+    expect(validateMotion(lasting(1.1), art).join()).toMatch(/400–900 ms/);
+    expect(validateMotion(lasting(0.3), art).join()).toMatch(/400–900 ms/);
+  });
+
   it("rejects a missing motion file", () => {
     expect(validateMotion(undefined, art).length).toBeGreaterThan(0);
   });

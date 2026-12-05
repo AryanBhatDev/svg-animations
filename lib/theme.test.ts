@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, renderHook } from "@testing-library/react";
 import { getTheme, setTheme, themeScript } from "./theme";
+import { useTheme } from "./use-theme";
 
 describe("themeScript (runs in <head> before first paint)", () => {
   let light = false;
@@ -101,5 +103,17 @@ describe("setTheme", () => {
     expect(html.classList.contains("theme-swap")).toBe(true);
     nextFrame();
     expect(html.classList.contains("theme-swap")).toBe(false);
+  });
+});
+
+describe("useTheme", () => {
+  it("reads the page's theme and follows every change to it", async () => {
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => cb(0));
+    document.documentElement.setAttribute("data-theme", "dark");
+    const { result } = renderHook(() => useTheme());
+    expect(result.current).toBe("dark");
+    await act(async () => setTheme("light"));
+    expect(result.current).toBe("light");
+    vi.unstubAllGlobals();
   });
 });

@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatedIcon, type IconHandle, usePrefersReducedMotion } from "@/lib/engine";
 import { type IconPreview, previewConfig } from "@/lib/icon-search";
-import { MOTION_LINES } from "@/lib/landing";
+import { MOTION_LINES } from "@/lib/icons/motion-lines.generated";
 import { editorHref } from "@/lib/url-state";
 import { PauseButton } from "./pause-button";
 
@@ -22,6 +23,7 @@ export type WallIcon = Pick<IconPreview, "name" | "title" | "art" | "motion" | "
  */
 export function IconWall({ icons, children }: { icons: readonly WallIcon[]; children: ReactNode }) {
   const refs = useRef<(IconHandle | null)[]>([]);
+  const router = useRouter();
   const wall = useRef<HTMLUListElement>(null);
   const [paused, setPaused] = useState(false);
   const [current, setCurrent] = useState(0);
@@ -57,7 +59,11 @@ export function IconWall({ icons, children }: { icons: readonly WallIcon[]; chil
     return () => clearInterval(timer);
   }, [resting, reduced, icons.length]);
 
+  // A long list doesn't prefetch every tile; a tile prefetches its editor page
+  // once the pointer or focus reaches it (site rule 12).
   function play(i: number) {
+    const icon = icons[i];
+    if (icon) router.prefetch(editorHref(icon.name));
     setCurrent(i);
     if (!resting) refs.current[i]?.play();
   }
@@ -80,7 +86,7 @@ export function IconWall({ icons, children }: { icons: readonly WallIcon[]; chil
               prefetch={false}
               className="wall-tile"
               data-current={i === current ? "" : undefined}
-              aria-label={`${icon.name}: ${MOTION_LINES[icon.name] ?? icon.title} Open in the editor`}
+              aria-label={`${icon.name}: ${MOTION_LINES[icon.name] ?? `${icon.title}.`} Open in the editor`}
               onPointerEnter={() => play(i)}
               onFocus={() => play(i)}
             >

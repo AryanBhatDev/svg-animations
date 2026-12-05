@@ -115,8 +115,8 @@ test("every wall tile names what its icon's motion does", async ({ page }) => {
   const count = await tiles.count();
   expect(count).toBeGreaterThanOrEqual(12);
   for (let i = 0; i < count; i++) {
-    // "<name>: <a sentence about its motion> Open in the editor"
-    expect(await tiles.nth(i).getAttribute("aria-label")).toMatch(/^[a-z-]+: [A-Z][^]*\. Open in the editor$/);
+    // "<name>: <a sentence about its motion> Open in the editor" (a line may end in ? or !)
+    expect(await tiles.nth(i).getAttribute("aria-label")).toMatch(/^[a-z-]+: [A-Z][^]*[.?!] Open in the editor$/);
   }
 });
 
@@ -133,7 +133,7 @@ for (const theme of ["light", "dark"] as const) {
     await page.addInitScript((t) => localStorage.setItem("quiver-theme", t), theme);
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    for (const icon of [page.locator(".hero-icon"), page.locator(".wall-icon").first(), page.locator(".stack-icon").first()]) {
+    for (const icon of [page.locator(".hero-icon"), page.locator(".wall-icon").first(), page.locator(".showcase-icon").first()]) {
       const [stroke, background] = await icon.evaluate((svg) => [
         getComputedStyle(svg).color,
         getComputedStyle(document.body).backgroundColor,

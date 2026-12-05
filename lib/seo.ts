@@ -72,7 +72,7 @@ export function iconDescription(icon: Pick<IconEntry, "name" | "title" | "tags">
     .join(" ");
 }
 
-const organization = { "@type": "Organization", name: site.name, url: site.url };
+const organization = { "@type": "Organization", name: site.name, url: `${SITE_URL}/` };
 
 /**
  * The landing page's structured data: the site itself. No SearchAction: /icons

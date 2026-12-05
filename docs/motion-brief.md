@@ -10,7 +10,7 @@ owner's taste check in the editor.
 ## Brief
 
 **Verdict:** animate.
-**Trigger:** hover by default; also click, in-view, mount or manual (the editor's Trigger control), with Loop as a separate on/off dial.
+**Trigger:** mount by default (the owner's choice: a freshly installed icon plays once when it mounts); also hover, click, in-view or manual (the editor's Trigger control), with Loop as a separate on/off dial.
 **Frequency:** an icon is hovered occasionally, in a browser, a grid or a product UI → short, subtle motion is fine; nothing is keyboard-triggered.
 **Purpose:** the motion says what the icon *means*: a bell rings, a heart beats, a wheel is pushed. If a motion would only decorate, it is redesigned until it means something.
 
@@ -74,3 +74,6 @@ owner's taste check in the editor.
    motion of the thing they switch off.
 10. **A draw is only ever a mark being made** (a check written), never parts
    drawn on one after another.
+   *Named exception:* `id-card`, by the owner's request: its details are
+   filled in as a hand fills in a card (head, shoulders, then the lines), one
+   continuous stroke drawn in order.
