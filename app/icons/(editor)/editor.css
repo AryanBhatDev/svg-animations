@@ -218,6 +218,32 @@
   transition-duration: 80ms;
 }
 
+/* The panel's two actions (Replay, Reset to default) share one row at the
+   top, a compact pair rather than two full-width slabs; every other row keeps
+   the full width. */
+.editor-controls .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner {
+  flex-flow: row wrap;
+}
+
+.editor-controls .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner > * {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.editor-controls .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner > .dialkit-button {
+  flex: 1 1 0;
+  height: var(--dial-row-height);
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+/* A full touch target where the pointer is a finger. */
+@media (pointer: coarse) {
+  .editor-controls .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner > .dialkit-button {
+    height: 44px;
+  }
+}
+
 .editor-controls .dialkit-color-swatch {
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px var(--line-strong);
