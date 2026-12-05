@@ -335,11 +335,13 @@ export function IconList({
                     }}
                     onBlur={isGrid ? hideTip : undefined}
                     onClick={onChoose}
-                    // The current icon: a tinted row with its glyph in the accent.
-                    className={`flex h-full items-center rounded-md text-ink-2 transition-[color,background-color,box-shadow] duration-120 ease-out-quint hover:bg-surface-2 hover:text-ink hover:duration-200 focus-visible:-outline-offset-2 aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-ink [&[aria-current=page]_svg]:text-accent ${
+                    // The current icon: set in weight on a raised ground. A row
+                    // carries the ember mark at its edge, as the /icons
+                    // categories do (editor.css); a grid cell an ember wash.
+                    className={`flex h-full items-center text-ink-2 transition-[color,background-color,box-shadow] duration-120 ease-out-quint hover:bg-surface-2 hover:text-ink hover:duration-200 focus-visible:-outline-offset-2 aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-ink ${
                       isGrid
-                        ? "justify-center aria-[current=page]:bg-accent-soft aria-[current=page]:shadow-[inset_0_0_0_1px_var(--accent-line)]"
-                        : "gap-2.5 px-2.5 text-[0.8125rem] tracking-[-0.003em]"
+                        ? "justify-center rounded-md aria-[current=page]:bg-accent-soft aria-[current=page]:shadow-[inset_0_0_0_1px_var(--accent-line)] [&[aria-current=page]_svg]:text-accent"
+                        : "editor-row gap-2.5 rounded-sm px-2.5 text-[0.8125rem] tracking-[-0.003em]"
                     }`}
                   >
                     <Glyph art={art} size={glyphSize} />
