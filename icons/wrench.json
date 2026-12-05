@@ -1,0 +1,7 @@
+{
+  "name": "wrench",
+  "title": "Wrench",
+  "tags": ["tool", "spanner", "fix", "repair", "maintenance", "settings"],
+  "aliases": ["spanner"],
+  "categories": ["Interface", "Development"]
+}
