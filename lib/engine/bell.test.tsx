@@ -91,6 +91,13 @@ describe("bell: generated file", { timeout: 20_000 }, () => {
     expect(await prettier.format(source, { parser: "babel-ts" })).toBe(source);
   });
 
+  it("credits no other icon set, in TypeScript or JavaScript", async () => {
+    for (const language of ["ts", "js"] as const) {
+      const { source } = await compileBell(BASE, language);
+      expect(source).not.toMatch(/lucide/i);
+    }
+  });
+
   it("writes its tuned config, and props override it", async () => {
     const { source } = await compileBell({ ...BASE, duration: 0.6, color: "#ff0000" });
     expect(source).toContain("duration: 0.6");

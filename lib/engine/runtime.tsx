@@ -75,7 +75,7 @@ export type IconConfig = {
   intensity: number;
   size: number;
   strokeWidth: number;
-  /** Keeps the stroke `strokeWidth` pixels wide at any size (like Lucide's absoluteStrokeWidth). */
+  /** Keeps the stroke `strokeWidth` pixels wide at any size. */
   absoluteStrokeWidth: boolean;
   /** "currentColor" or any CSS colour. */
   color: string;
@@ -602,7 +602,7 @@ export function useIcon(
   const restSeconds = Math.max(0, finite(repeatDelay, 0));
   const range = iconMotion.intensity ?? { min: 1, max: 1 };
   const amount = clamp(intensity, range.min, range.max);
-  // Lucide's absoluteStrokeWidth: the stroke stays `strokeWidth` pixels wide at any size.
+  // absoluteStrokeWidth: the stroke stays `strokeWidth` pixels wide at any size.
   const stroke =
     absoluteStrokeWidth && Number(size) > 0 ? (Number(strokeWidth) * 24) / Number(size) : strokeWidth;
 
