@@ -72,7 +72,7 @@ test("the walkthrough's manual tab shows the generated component", async ({ page
 // The hero keeps one fixed-size box for its visual (the Rive how-to animation,
 // #57), with a static poster in it from the first paint, so nothing moves.
 for (const [width, height, expected] of [
-  [1440, 900, { width: 560, height: 420 }],
+  [1440, 900, { width: 564, height: 423 }],
   [390, 844, { width: 350, height: 262.5 }],
 ] as const) {
   test(`the hero's visual slot is ${expected.width} x ${expected.height} from the first paint at ${width}px`, async ({ page }) => {

@@ -2,7 +2,7 @@ import { StaticIcon } from "@/components/site/static-icon";
 import { getIcon } from "@/lib/catalog";
 
 /**
- * The hero's visual slot: one fixed-size box (4:3, 560 x 420 px at most, the
+ * The hero's visual slot: one fixed-size box (4:3, 564 x 423 px at most, the
  * column's full width below that) whose size comes from CSS alone, so it is
  * reserved before anything loads and never shifts the page (landing.css,
  * `.hero-visual`). It is decorative: the hero's copy says what it shows.

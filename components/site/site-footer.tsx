@@ -8,11 +8,11 @@ export function SiteFooter() {
     <footer className="border-t border-line">
       <FooterHeight />
       <div className="page-wrap">
-        {/* From lg, the nav starts on the landing hero's split line (its 35rem visual column). */}
-        <div className="grid gap-8 py-12 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-12 lg:grid-cols-[minmax(0,1fr)_35rem] lg:gap-16">
-          <div className="max-w-xs">
+        {/* From lg, the nav starts on the landing's split line: the 12-column grid's middle line. */}
+        <div className="grid gap-8 py-12 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-12 lg:grid-cols-[minmax(0,1fr)_calc(50%-0.75rem)] lg:gap-x-[calc((100%-16.5rem)/12+3rem)] lg:gap-y-16">
+          <div>
             <BrandLink />
-            <p className="mt-1 text-label text-pretty text-muted">{site.description}</p>
+            <p className="mt-1 max-w-xs text-label text-pretty text-muted">{site.description}</p>
           </div>
           {/* A label, not a heading: the footer is page chrome, not a section
               of the page's outline. */}
