@@ -1,66 +1,89 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatedIcon, type IconHandle, usePrefersReducedMotion } from "@/lib/engine";
 import { type IconPreview, previewConfig } from "@/lib/icon-search";
-import { MOTION_LINES } from "@/lib/icons/motion-lines.generated";
+import { waveDelays } from "@/lib/landing";
 import { editorHref } from "@/lib/url-state";
 import { PauseButton } from "./pause-button";
 
 /** Milliseconds between the wall playing one more icon, in its own motion. */
-const BEAT = 1100;
+const BEAT = 1400;
+/** The entrance wave: the last diagonal starts this long after the first. */
+const WAVE = 720;
+/** The beat takes over this long after the wave's last diagonal starts. */
+const AFTER_WAVE = 1600;
 
-/** What a wall tile needs of an icon (the server page sends nothing more). */
-export type WallIcon = Pick<IconPreview, "name" | "title" | "art" | "motion" | "defaults">;
+/** What a wall tile needs of an icon, plus the line naming its motion (the server sends nothing more). */
+export type WallIcon = Pick<IconPreview, "name" | "title" | "art" | "motion" | "defaults"> & { line: string };
+
+/** How many columns the grid is laid out in right now (it changes at breakpoints). */
+function columnsOf(grid: HTMLElement): number {
+  return getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+}
 
 /**
  * A hairline grid of live icons through the Engine, each on its own authored
- * motion: one plays every beat, any plays on hover or focus, and the caption
- * names what it does. Every tile opens its icon in the editor at its defaults.
- * Under reduced motion nothing plays by itself; the pause button stops the
- * wall, and it stops by itself off screen.
+ * motion. The first time the grid comes into view the icons play once in a
+ * diagonal wave from the top-left; after that one plays every beat, any plays
+ * on hover or focus, and the caption names what the last one did. Every tile
+ * opens its icon in the editor at its defaults. Under reduced motion nothing
+ * plays by itself; the pause button stops the wall, and it rests off screen.
  */
-export function IconWall({ icons, children }: { icons: readonly WallIcon[]; children: ReactNode }) {
+export function IconWall({ icons }: { icons: readonly WallIcon[] }) {
   const refs = useRef<(IconHandle | null)[]>([]);
   const router = useRouter();
   const wall = useRef<HTMLUListElement>(null);
   const [paused, setPaused] = useState(false);
   const [current, setCurrent] = useState(0);
+  const [waved, setWaved] = useState(false);
   const reduced = usePrefersReducedMotion();
   // The wall plays its tiles itself (manual), once each, never looping.
-  const configs = useMemo(
-    () => icons.map(previewConfig),
-    [icons],
-  );
+  const configs = useMemo(() => icons.map(previewConfig), [icons]);
 
   // Off screen the wall rests, so it costs nothing while you read elsewhere.
-  const [offscreen, setOffscreen] = useState(false);
+  // It counts as on screen once a third of it shows, so the wave is seen.
+  const [offscreen, setOffscreen] = useState(true);
   useEffect(() => {
     const el = wall.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => setOffscreen(!entry.isIntersecting));
+    if (!el || typeof IntersectionObserver === "undefined") return setOffscreen(false);
+    const observer = new IntersectionObserver(([entry]) => setOffscreen(!entry.isIntersecting), {
+      threshold: 0.33,
+    });
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
   const resting = paused || offscreen;
 
-  // The beat: one more icon plays its motion, so the wall is alive without
+  // The entrance, once: every icon plays its own motion in a diagonal wave.
+  // Leaving or pausing mid-wave cancels what hasn't started, and the remount
+  // below brings the rest to their static frame.
+  useEffect(() => {
+    const el = wall.current;
+    if (waved || resting || reduced || !el || !icons.length) return;
+    const delays = waveDelays(icons.length, columnsOf(el), WAVE);
+    const timers = delays.map((delay, i) => setTimeout(() => refs.current[i]?.play(), delay));
+    timers.push(setTimeout(() => setWaved(true), WAVE + AFTER_WAVE));
+    return () => timers.forEach(clearTimeout);
+  }, [waved, resting, reduced, icons.length]);
+
+  // The beat: one more icon plays its motion, so the wall stays alive without
   // moving all at once.
   useEffect(() => {
-    if (resting || reduced || !icons.length) return;
+    if (!waved || resting || reduced || !icons.length) return;
     let i = 0;
     const timer = setInterval(() => {
       // A stride that is prime to the tile count visits every tile once per round.
-      i = (i + 11) % icons.length;
+      i = (i + 7) % icons.length;
       setCurrent(i);
       refs.current[i]?.play();
     }, BEAT);
     return () => clearInterval(timer);
-  }, [resting, reduced, icons.length]);
+  }, [waved, resting, reduced, icons.length]);
 
-  // A long list doesn't prefetch every tile; a tile prefetches its editor page
-  // once the pointer or focus reaches it (site rule 12).
+  // A tile prefetches its editor page once the pointer or focus reaches it
+  // (site rule 12), and plays.
   function play(i: number) {
     const icon = icons[i];
     if (icon) router.prefetch(editorHref(icon.name));
@@ -71,22 +94,16 @@ export function IconWall({ icons, children }: { icons: readonly WallIcon[]; chil
   const shown = icons[current] ?? icons[0];
 
   return (
-    <>
-      <div className="l-head l-head--split">
-        <div>{children}</div>
-        <div className="wall-controls">
-          <PauseButton paused={paused} onToggle={() => setPaused(!paused)} label="icon wall" className="shrink-0" />
-        </div>
-      </div>
+    <div className="wall">
       <ul ref={wall} data-ui className="icon-wall">
         {icons.map((icon, i) => (
-          <li key={icon.name} className="min-h-0">
+          <li key={icon.name}>
             <Link
               href={editorHref(icon.name)}
               prefetch={false}
               className="wall-tile"
               data-current={i === current ? "" : undefined}
-              aria-label={`${icon.name}: ${MOTION_LINES[icon.name] ?? `${icon.title}.`} Open in the editor`}
+              aria-label={`${icon.name}: ${icon.line} Open in the editor`}
               onPointerEnter={() => play(i)}
               onFocus={() => play(i)}
             >
@@ -98,21 +115,26 @@ export function IconWall({ icons, children }: { icons: readonly WallIcon[]; chil
                 art={icon.art}
                 motion={icon.motion}
                 config={configs[i]}
-                size={28}
+                size={32}
                 className="wall-icon"
                 aria-hidden="true"
               />
-              <span className="wall-name">{icon.name}</span>
+              <span className="wall-name" aria-hidden="true">
+                {icon.name}
+              </span>
             </Link>
           </li>
         ))}
       </ul>
-      {shown && (
-        <p className="wall-caption" aria-hidden="true">
-          <span className="font-mono">{shown.name}</span>
-          {MOTION_LINES[shown.name] ?? shown.title}
-        </p>
-      )}
-    </>
+      <div className="wall-foot">
+        {shown && (
+          <p className="wall-caption" aria-hidden="true">
+            <span className="wall-caption__name">{shown.name}</span>
+            <span>{shown.line}</span>
+          </p>
+        )}
+        <PauseButton paused={paused} onToggle={() => setPaused(!paused)} label="icon wall" className="shrink-0" />
+      </div>
+    </div>
   );
 }

@@ -7,7 +7,8 @@ import { TuningShowcase } from "@/components/landing/tuning-showcase";
 import { Walkthrough } from "@/components/landing/walkthrough";
 import { ArrowLink } from "@/components/site/arrow-link";
 import { getCategories, getIcon, getIconPreviews, type IconEntry } from "@/lib/catalog";
-import { LANDING_ICON, type LandingIcon, PICK_ICONS, SHOWCASE_ICON } from "@/lib/landing";
+import { LANDING_ICON, type LandingIcon, PICK_ICONS, SHOWCASE_ICON, WALL_ICONS } from "@/lib/landing";
+import { MOTION_LINES } from "@/lib/icons/motion-lines.generated";
 import { editorHref } from "@/lib/url-state";
 import { JsonLd } from "@/components/site/json-ld";
 import { pageMetadata, websiteJsonLd } from "@/lib/seo";
@@ -35,14 +36,13 @@ function landingIcon({ name, title, art, motion, defaults, ranges, dials, oversh
 export default function Home() {
   // Client components get only the icons they show.
   const picks = PICK_ICONS.map((name) => landingIcon(getIcon(name)!));
-  // The wall gets only what a tile plays (no search terms, no tuning).
-  const wall = getIconPreviews().map(({ name, title, art, motion, defaults }) => ({
-    name,
-    title,
-    art,
-    motion,
-    ...(defaults && { defaults }),
-  }));
+  const count = getIconPreviews().length;
+  // The wall gets a curated few, and only what a tile plays (no search terms,
+  // no tuning) plus the line naming its motion.
+  const wall = WALL_ICONS.map((name) => {
+    const { title, art, motion, defaults } = getIcon(name)!;
+    return { name, title, art, motion, ...(defaults && { defaults }), line: MOTION_LINES[name] ?? `${title}.` };
+  });
   const main = landingIcon(getIcon(LANDING_ICON)!);
   const showcase = landingIcon(getIcon(SHOWCASE_ICON)!);
 
@@ -56,7 +56,7 @@ export default function Home() {
               Animated icons that move <em>like they mean it</em>
             </h1>
             <p className="l-lead hero-enter">
-              {wall.length} original icons for React, each drawn with one motion designed for what it is. Tune it
+              {count} original icons for React, each drawn with one motion designed for what it is. Tune it
               with dials, then add it to your app with one command.
             </p>
             <div className="l-btn-row hero-enter">
@@ -73,7 +73,7 @@ export default function Home() {
           </div>
           <ul className="hero-specs hero-enter" aria-label="What you get">
             <li>
-              <strong>{wall.length}</strong> original animated icons
+              <strong>{count}</strong> original animated icons
             </li>
             <li>
               <strong>One file</strong> per icon, yours to edit
@@ -90,16 +90,21 @@ export default function Home() {
 
       <section className="l-sec" id="motion" aria-labelledby="motion-h">
         <div className="wrap">
-          <IconWall icons={wall}>
-            <h2 id="motion-h" className="l-title">
-              A bell rings. A gear turns. <em className="l-serif">An arrow travels.</em>
-            </h2>
-            <p className="l-sub">
-              {wall.length} icons in {getCategories().length} categories, each moving the way it is used, with one
-              motion authored for it. Hover a tile, or open it in
-              the editor.
-            </p>
-          </IconWall>
+          <div className="l-head l-head--row">
+            <div>
+              <h2 id="motion-h" className="l-title">
+                Each icon moves <em>the way it is used</em>
+              </h2>
+              <p className="l-sub">
+                {count} icons in {getCategories().length} categories, and each has one motion authored for it: a
+                bell rings, a gear turns, an arrow travels. Hover a tile to play it, or open it in the editor.
+              </p>
+            </div>
+            <ArrowLink href="/icons" className="link l-more">
+              See all {count} icons
+            </ArrowLink>
+          </div>
+          <IconWall icons={wall} />
         </div>
       </section>
 
@@ -107,11 +112,11 @@ export default function Home() {
         <div className="wrap">
           <div className="l-head">
             <h2 id="how-h" className="l-title">
-              From pick to install in <em className="l-serif">one command</em>
+              From pick to install in <em>one command</em>
             </h2>
             <p className="l-sub">
-              The shadcn CLI writes the component into your project and adds motion, its one dependency. Or copy
-              the file.
+              The same three steps as the editor: pick an icon, choose what starts its motion, and copy the
+              command that puts it in your project.
             </p>
           </div>
           <Walkthrough icons={picks} />
@@ -123,12 +128,11 @@ export default function Home() {
           <TuningShowcase icon={showcase}>
             <div>
               <h2 id="tuning-h" className="l-title">
-                One motion, tuned to taste.
+                The intensity dial tunes <em>one motion</em>
               </h2>
               <p className="l-sub">
-                Each motion is authored once, for its icon, and the dials only tune it. The {showcase.name} beats
-                the same lub-dub at every intensity, softer or stronger, and always comes to rest on its static
-                art.{" "}
+                The dials tune a motion; they never replace it. The {showcase.name} beats the same lub-dub at every
+                intensity, softer or stronger, and always comes to rest on its static art.{" "}
                 <Link href={editorHref(showcase.name)} className="link">
                   Open the {showcase.name} in the editor
                 </Link>
@@ -140,21 +144,27 @@ export default function Home() {
 
       <section className="l-sec l-close" id="get-started" aria-labelledby="close-h">
         <div className="wrap close-grid">
-          <div>
+          <div className="close-copy">
             <h2 id="close-h" className="l-title">
-              Add an animated icon <em className="l-serif">to your app</em>
+              Add your first icon <em>in a minute</em>
             </h2>
             <p className="l-sub">
               No account and nothing to sign. Install from the shadcn registry, or copy the file from the editor.
             </p>
+            <div className="l-btn-row">
+              <ArrowLink href="/icons" className="btn btn-primary">
+                Find an icon
+              </ArrowLink>
+              <Link href="/docs" className="btn btn-secondary">
+                Read the props
+              </Link>
+            </div>
           </div>
           <div className="close-body">
             <CloseInstall name={main.name} label={`Install the ${main.name} with npm`} />
             <p className="close-credit">
-              Every file takes trigger, loop, duration, easing, delay, intensity, size, colour and stroke width as props.{" "}
-              <Link href="/docs" className="link">
-                Read the props
-              </Link>
+              Every file takes trigger, loop, duration, easing, delay, intensity, size, colour and stroke width as
+              props.
             </p>
           </div>
         </div>

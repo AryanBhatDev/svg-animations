@@ -47,3 +47,31 @@ export const SHOWCASE_STEPS = [
   { title: "As drawn", detail: "Intensity 1", intensity: 1 },
   { title: "Stronger", detail: "Intensity 1.5", intensity: 1.5 },
 ] as const;
+
+/**
+ * The landing wall: a short, curated set rather than the whole library (the
+ * full set lives on /icons). Neighbours differ in category and in the kind of
+ * motion, so the wave and the beat read as many motions, not one repeated.
+ */
+export const WALL_ICONS = [
+  "bell", "send", "settings", "cloud-rain", "heart", "download", "lock", "compass",
+  "refresh-cw", "battery-charging", "trash", "sparkles", "search", "wifi", "rocket", "copy",
+  "hourglass", "thumbs-up", "sun", "upload", "check-circle", "play", "mail", "loader",
+] as const;
+
+/**
+ * When each tile of a grid starts in a diagonal wave from the top-left: a
+ * diagonal plays together, and the gaps between diagonals shrink as the wave
+ * travels (an ease-out on the delays), so it reads as one gesture, not a
+ * metronome. The last diagonal starts at `total` ms.
+ */
+export function waveDelays(count: number, columns: number, total: number): number[] {
+  const cols = Math.max(1, Math.min(columns, count));
+  const rows = Math.ceil(count / cols);
+  const last = cols - 1 + rows - 1;
+  return Array.from({ length: count }, (_, i) => {
+    if (last === 0) return 0;
+    const t = (Math.floor(i / cols) + (i % cols)) / last;
+    return Math.round(total * (1 - (1 - t) ** 2));
+  });
+}
