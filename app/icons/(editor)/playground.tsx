@@ -18,10 +18,20 @@ import { knownVisit } from "./editor-store";
 type Background = "light" | "dark" | "checker";
 type Zoom = "fit" | "1" | "2" | "4";
 
-const BACKGROUNDS: { value: Background; label: string }[] = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "checker", label: "Checker" },
+/** A background's swatch, then its name (from sm; phones show the swatch alone). */
+function backgroundLabel(value: Background, name: string) {
+  return (
+    <span className="flex items-center gap-2">
+      <span aria-hidden="true" data-bg={value} className="stage bg-swatch" />
+      <span className="max-sm:sr-only">{name}</span>
+    </span>
+  );
+}
+
+const BACKGROUNDS: { value: Background; label: ReactNode }[] = [
+  { value: "light", label: backgroundLabel("light", "Light") },
+  { value: "dark", label: backgroundLabel("dark", "Dark") },
+  { value: "checker", label: backgroundLabel("checker", "Checker") },
 ];
 
 const ZOOMS: { value: Zoom; label: string }[] = [
@@ -135,44 +145,24 @@ export function Playground({
   const shownScale = Math.round(scale * 10) / 10;
 
   return (
-    <section aria-label="Playground" className="flex min-w-0 flex-1 flex-col gap-3 px-(--gut) pt-4 pb-5 lg:px-4 lg:pb-4">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
-        <div className="mr-auto flex min-w-0 items-baseline gap-2.5">
-          <h1 className="truncate text-[0.9375rem] leading-6 font-semibold tracking-[-0.01em] text-ink">{name}</h1>
-          <span aria-hidden="true" className="hidden truncate font-mono text-xs text-muted sm:inline">
-            {`<${componentName(name)} />`}
-          </span>
-        </div>
-        {tools}
-        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-        <Segmented
-          label="Background"
-          options={BACKGROUNDS}
-          value={background ?? theme}
-          onChange={setBackground}
-          size="compact"
-          className="max-sm:grid max-sm:flex-auto max-sm:grid-cols-3"
-        />
-        <Segmented
-          label="Preview zoom"
-          options={ZOOMS}
-          value={zoom}
-          onChange={setZoom}
-          size="compact"
-          className="max-sm:grid max-sm:flex-auto max-sm:grid-cols-4"
-        />
-        </div>
+    <section aria-label="Playground" className="playground min-w-0 flex-1 px-(--gut) pt-4 pb-5 lg:px-6 lg:pt-5 lg:pb-6">
+      <div className="playground-title flex min-w-0 items-baseline gap-2.5">
+        <h1 className="truncate text-[0.9375rem] leading-6 font-semibold tracking-[-0.01em] text-ink">{name}</h1>
+        <span aria-hidden="true" className="truncate font-mono text-xs text-muted">
+          {`<${componentName(name)} />`}
+        </span>
       </div>
+      {tools && <div className="playground-tools">{tools}</div>}
 
       <div
         data-bg={background ?? theme}
-        className="stage relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line shadow-card"
+        className="playground-stage stage relative flex min-h-0 flex-col overflow-hidden rounded-xl border border-line shadow-card"
       >
         {/* The caption and the actions share the stage's top row. On phones the
             row takes its own height, so the icon never runs under the buttons and
             the caption wraps beside them; from sm it floats over the stage. */}
         <div className="pointer-events-none z-10 flex shrink-0 items-center justify-between gap-2 p-2.5 sm:absolute sm:inset-x-0 sm:top-0">
-          <p className="min-w-0 pl-1.5 font-mono text-[0.6875rem] leading-4 text-balance text-(--stage-muted) tabular-nums">
+          <p className="min-w-0 pl-1.5 font-mono text-micro leading-4 text-balance text-(--stage-muted) tabular-nums">
             <span className="whitespace-nowrap">
               {shownScale}× preview{capped && ` (${zoom}× would crop)`}
             </span>
@@ -224,7 +214,7 @@ export function Playground({
         </div>
         <ul
           aria-label="Real sizes"
-          className="flex shrink-0 items-end justify-center gap-10 border-t border-(--stage-muted)/15 px-4 pt-4 pb-3"
+          className="flex shrink-0 items-end justify-center gap-12 border-t border-(--stage-muted)/15 px-4 pt-4 pb-3"
         >
           {STRIP_SIZES.map((stripSize, i) => (
             <li key={stripSize} className="flex flex-col items-center gap-1.5">
@@ -240,12 +230,25 @@ export function Playground({
                   role="img"
                 />
               </div>
-              <span aria-hidden="true" className="font-mono text-[0.6875rem] text-(--stage-muted) tabular-nums">
-                {stripSize}
+              <span aria-hidden="true" className="font-mono text-micro text-(--stage-muted) tabular-nums">
+                {stripSize} px
               </span>
             </li>
           ))}
         </ul>
+      </div>
+
+      {/* On phones, one row of 44 px targets under the stage, by the thumb;
+          from sm they join the title row (editor.css). */}
+      <div className="playground-switches flex flex-wrap items-center justify-between gap-2">
+        <Segmented
+          label="Background"
+          options={BACKGROUNDS}
+          value={background ?? theme}
+          onChange={setBackground}
+          size="compact"
+        />
+        <Segmented label="Preview zoom" options={ZOOMS} value={zoom} onChange={setZoom} size="compact" />
       </div>
     </section>
   );

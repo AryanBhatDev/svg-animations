@@ -70,7 +70,7 @@ export function CodeSection({ icon, config }: { icon: IconEntry; config: IconCon
   }
 
   return (
-    <section aria-label="Code" className="flex max-w-[52rem] flex-col gap-14 px-(--gut) pt-10 pb-20 lg:px-4 lg:pt-14">
+    <section aria-label="Code" className="flex max-w-[52rem] flex-col gap-14 px-(--gut) pt-10 pb-20 lg:px-6 lg:pt-14">
       <div>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-line">
           <h2 className="pb-3 text-xl font-semibold tracking-[-0.02em]">Installation</h2>
@@ -304,19 +304,21 @@ function Step({
 }) {
   return (
     <li className="relative grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-4 pb-10 last:pb-0">
-      {!last && <span aria-hidden className="absolute top-9 bottom-1 left-[0.8125rem] w-px bg-line-strong" />}
+      {/* Phones: the number and title on one line, the step's body under both
+          at the full width (code needs the room), and no connecting rail. */}
+      {!last && <span aria-hidden className="absolute top-9 bottom-1 left-[0.8125rem] w-px bg-line-strong max-sm:hidden" />}
       <span
         aria-hidden
         className="flex size-7 items-center justify-center rounded-full border border-line-strong bg-surface-2 font-mono text-label text-ink"
       >
         {number}
       </span>
-      <div className="min-w-0">
+      <div className="min-w-0 max-sm:contents">
         <h3 className="flex min-h-7 items-center text-[0.9375rem] font-semibold tracking-[-0.01em]">
           <span className="sr-only">Step {number}: </span>
           {title}
         </h3>
-        <div className="mt-3">{children}</div>
+        <div className="mt-3 min-w-0 max-sm:col-span-2">{children}</div>
       </div>
     </li>
   );

@@ -13,6 +13,76 @@
   }
 }
 
+/* ------------------------------------------------------------ Sidebar */
+
+/* The current row's ember mark is its own glyph, set in the accent as in the
+   grid view (with weight and a raised ground). A bar down the row's edge
+   would side-tab a rounded box. */
+.editor-row[aria-current="page"] svg {
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------- Playground */
+
+/*
+ * The playground's parts in one grid. Phones: the title and the Icons
+ * button, the stage, then the switches in one row under it (by the thumb).
+ * From sm the switches join the title row and the stage takes the rest.
+ * Tab order follows the phone's reading order (title, stage, switches).
+ */
+.playground {
+  display: grid;
+  grid-template:
+    "title tools" auto
+    "stage stage" minmax(0, 1fr)
+    "switches switches" auto
+    / minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.5rem;
+  row-gap: 0.75rem;
+}
+
+.playground-title {
+  grid-area: title;
+}
+
+.playground-tools {
+  grid-area: tools;
+}
+
+.playground-stage {
+  grid-area: stage;
+  align-self: stretch;
+}
+
+.playground-switches {
+  grid-area: switches;
+}
+
+@media (min-width: 40rem) {
+  .playground {
+    grid-template:
+      "title tools switches" auto
+      "stage stage stage" minmax(0, 1fr)
+      / minmax(0, 1fr) auto auto;
+  }
+}
+
+/* A background's swatch: the stage's own ground, small. */
+.bg-swatch {
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  /* Firmer than a hairline: the swatch of the page's own ground still shows. */
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 30%, transparent);
+}
+
+.stage.bg-swatch[data-bg="checker"] {
+  background-size: 6px 6px;
+}
+
 /* ------------------------------------------------------------ DialKit */
 
 /*
@@ -49,6 +119,23 @@
 
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   font-feature-settings: "tnum";
+}
+
+/* Touch: every row is a full 44px target, so Off | On, the colour field and
+   the sliders each take a thumb without landing on a neighbour. */
+@media (pointer: coarse) {
+  .editor-controls .dialkit-root[data-theme] {
+    --dial-row-height: 44px;
+  }
+
+  /* Off | On fill the row's height (the chip follows) and each is 44px wide. */
+  .editor-controls .dialkit-labeled-control .dialkit-segmented {
+    align-self: stretch;
+  }
+
+  .editor-controls .dialkit-segmented-button {
+    min-width: 2.75rem;
+  }
 }
 
 /* The panel is the column itself: no card, no glass. */
@@ -180,7 +267,7 @@
 }
 
 .editor-controls .dialkit-segmented-button {
-  font-size: 0.75rem;
+  font-size: var(--text-micro);
 }
 
 /* Actions (Replay, Reset to default): hairline buttons, not grey slabs. */
@@ -218,9 +305,48 @@
   transition-duration: 80ms;
 }
 
+/* The panel's two actions (Replay, Reset to default) share one row at the
+   top, a compact pair rather than two full-width slabs; every other row keeps
+   the full width. */
+.editor-controls .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner {
+  flex-flow: row wrap;
+}
+
+.editor-controls .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner > * {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.editor-controls .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner > .dialkit-button {
+  flex: 1 1 0;
+  height: var(--dial-row-height);
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+/* A full touch target where the pointer is a finger. */
+@media (pointer: coarse) {
+  .editor-controls .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner > .dialkit-button {
+    height: 44px;
+  }
+}
+
 .editor-controls .dialkit-color-swatch {
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* Touch: the swatch grows an invisible 44px hit area around its 20px chip. */
+@media (pointer: coarse) {
+  .editor-controls .dialkit-color-swatch {
+    position: relative;
+  }
+
+  .editor-controls .dialkit-color-swatch::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem;
+  }
 }
 
 .editor-controls .dialkit-select-dropdown {
@@ -251,6 +377,42 @@
 .editor-controls .dialkit-folder-title-root {
   color: var(--muted);
   font-weight: 500;
+}
+
+/*
+ * The curve editor (Custom easing) and the spring plot: a framed plot on
+ * the card ground rather than a grey slab. The curve is ink; its handles are
+ * open rings that fill with the ember mark while held, hovered or focused.
+ */
+.editor-controls :is(.dialkit-easing-viz, .dialkit-spring-viz) {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.editor-controls .dialkit-easing-curve {
+  stroke: var(--ink);
+  stroke-width: 1.75;
+}
+
+.editor-controls .dialkit-easing-tangent {
+  stroke: var(--line-strong);
+}
+
+.editor-controls .dialkit-easing-reference {
+  stroke: var(--muted);
+}
+
+.editor-controls .dialkit-easing-handle::after {
+  border-color: var(--ink-2);
+  background: var(--bg);
+  transition:
+    background-color var(--duration-instant) var(--ease-out),
+    border-color var(--duration-instant) var(--ease-out);
+}
+
+.editor-controls :is(.dialkit-easing-handle:hover, .dialkit-easing-handle:focus-visible, .dialkit-easing-handle[data-dragging])::after {
+  border-color: var(--accent);
+  background: var(--accent);
 }
 
 /* ------------------------------------------------------------ Timing */

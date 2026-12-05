@@ -1,14 +1,14 @@
 "use client";
 import { DialRoot, useDialKitController } from "dialkit";
 import { MotionConfig } from "motion/react";
-import { use, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { IconConfig } from "@/lib/config";
 import type { IconEntry } from "@/lib/catalog";
 import { useTheme } from "@/lib/use-theme";
 import { configFromSearchParams, configToSearchParams } from "@/lib/url-state";
 import { useUrlState } from "@/lib/url-state/use-url-state";
-import { EditorIconDialog, IconSummaries, useCurrentIcon } from "./sidebar";
-import { useEditorVisit, useShownVisit, visitKey } from "./editor-store";
+import { EditorIconDialog, useCurrentIcon } from "./sidebar";
+import { useEditorHas, useEditorVisit, useShownVisit, visitKey } from "./editor-store";
 import {
   configFromPanel,
   panelAction,
@@ -34,9 +34,8 @@ import { CodeSection } from "./code-section";
 // icon list opens from a button.
 export function EditorWorkbench() {
   const name = useCurrentIcon();
-  const known = use(IconSummaries).some((icon) => icon.name === name);
   // (A hidden or not-found tree: nothing to edit.)
-  if (!known) return null;
+  if (!useEditorHas(name)) return null;
   // No Suspense boundary here: see editor-store.tsx.
   return <Workbench name={name} />;
 }
@@ -174,9 +173,12 @@ function IconEditor({ icon, visitKey: visit }: { icon: IconEntry; visitKey: stri
         aria-label="Controls"
         // DialKit mounts after hydration: stacked below lg, with the code already
         // on screen under it, the column reserves the folded panel's height (one
-        // 36 px row more when the icon has an Intensity dial) so nothing shifts.
+        // 36 px row more when the icon has an Intensity dial; the action pair
+        // 12 px taller on touch, editor.css) so nothing shifts.
         className={`border-b border-line lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-b-0 lg:border-l ${
-          icon.dials.intensity ? "max-lg:min-h-[41.5rem]" : "max-lg:min-h-[39.25rem]"
+          icon.dials.intensity
+            ? "max-lg:min-h-[38.25rem] max-lg:pointer-coarse:min-h-[39rem]"
+            : "max-lg:min-h-[36rem] max-lg:pointer-coarse:min-h-[36.75rem]"
         }`}
       >
         <div

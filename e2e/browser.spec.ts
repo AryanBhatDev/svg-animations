@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 // The /icons browser on the new catalog: featured, search, categories,
@@ -164,6 +165,77 @@ test("the keyboard: / jumps to the search, Tab reaches bell and plays its previe
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/icons\/bell$/);
   await expect(page.getByRole("region", { name: "Playground" }).getByRole("img", { name: "bell", exact: true })).toBeVisible();
+});
+
+test("the grid is one Tab stop that the arrow keys, Home and End move through", async ({ page }) => {
+  await page.goto("/icons");
+  const links = grid(page).getByRole("link");
+  await expect(links.nth(5)).toBeVisible();
+  const columns = Number(
+    await grid(page).evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length),
+  );
+  const focused = () => page.evaluate(() => (document.activeElement as HTMLElement).dataset.index);
+
+  // Only one tile takes Tab.
+  expect(await grid(page).locator('a:not([tabindex="-1"])').count()).toBe(1);
+  await links.first().focus();
+  await page.keyboard.press("ArrowRight");
+  expect(await focused()).toBe("1");
+  await page.keyboard.press("ArrowDown");
+  expect(await focused()).toBe(String(1 + columns));
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowUp");
+  expect(await focused()).toBe("0");
+  expect(await grid(page).locator('a:not([tabindex="-1"])').count()).toBe(1);
+
+  // End scrolls the last icon into view and focuses it; Home comes back.
+  await page.keyboard.press("End");
+  await expect.poll(async () => Number(await focused())).toBeGreaterThan(200);
+  await expect(page.locator(":focus")).toBeInViewport();
+  await page.keyboard.press("Home");
+  await expect.poll(focused).toBe("0");
+  await expect(links.first()).toBeInViewport();
+});
+
+test("the page's RSC payload carries no motion and stays under 40 KB gzip; the motion comes in one static file", async ({ request }) => {
+  const rsc = await request.get("/icons", { headers: { RSC: "1" } });
+  expect(rsc.headers()["content-type"]).toContain("text/x-component");
+  const body = await rsc.body();
+  expect(body.includes('"steps":')).toBe(false);
+  expect(gzipSync(body, { level: 9 }).length).toBeLessThan(40 * 1024);
+
+  const motions = await request.get("/icons/previews.json");
+  expect(motions.ok()).toBe(true);
+  const table = await motions.json();
+  expect(Object.keys(table)).toHaveLength(304);
+  expect(table.bell.motion.steps.length).toBeGreaterThan(0);
+  expect(table.bell.defaults.duration).toBeGreaterThan(0);
+});
+
+test("a tile hovered before the motion has loaded still rings once it lands", async ({ page }) => {
+  // Hold the motion file back until the pointer is on bell.
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/icons/previews.json", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/icons");
+  const tile = grid(page).getByRole("link", { name: "bell", exact: true });
+  // In view and done scrolling: a hover mid-scroll waits for the pointer's next move.
+  await tile.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const ring = await ringWhile(
+    tile,
+    async () => {
+      await tile.hover();
+      await page.waitForTimeout(200);
+      release();
+    },
+    2500,
+  );
+  expect(ring.peak).toBeGreaterThan(5);
+  expect(ring.last).toBeCloseTo(0, 5);
 });
 
 test("hovering a tile rings its bell, which comes to rest", async ({ page }) => {
