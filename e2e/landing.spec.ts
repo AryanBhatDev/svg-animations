@@ -117,6 +117,45 @@ for (const width of [1440, 1024, 768, 390, 320]) {
   });
 }
 
+for (const width of [390, 360, 320]) {
+  test(`the install commands never break inside a token at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const commands = page.locator("#how-it-works .walk-code--cli, #get-started pre");
+    await expect(commands.first()).toBeVisible();
+    expect(await commands.count()).toBeGreaterThanOrEqual(2);
+    // Every whitespace-separated token of every command sits on one line: a
+    // token that wraps (at the hyphen in @quiver-svg, say) draws rects on two.
+    const broken = await commands.evaluateAll((pres) =>
+      pres.flatMap((pre) => {
+        const text = pre.textContent ?? "";
+        const walker = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT);
+        const nodes: { node: Text; start: number }[] = [];
+        let offset = 0;
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          nodes.push({ node: n as Text, start: offset });
+          offset += (n as Text).length;
+        }
+        const at = (i: number) => {
+          const hit = nodes.findLast((x) => x.start <= i)!;
+          return [hit.node, i - hit.start] as const;
+        };
+        const out: string[] = [];
+        for (const m of text.matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(...at(m.index));
+          const [endNode, endOffset] = at(m.index + m[0].length - 1);
+          range.setEnd(endNode, endOffset + 1);
+          const tops = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+          if (tops.size > 1) out.push(m[0]);
+        }
+        return out;
+      }),
+    );
+    expect(broken).toEqual([]);
+  });
+}
+
 /** Words from the old product that must not reach a visitor. */
 const RETIRED = /lucide|layer|preset|tier|famil|fallback|\bmodes?\b/i;
 

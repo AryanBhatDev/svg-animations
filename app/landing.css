@@ -632,8 +632,8 @@ html.m-enter .hero[data-enter] .hero-specs {
 .walk-code--cli {
   min-height: 0;
   color: var(--ink);
+  /* Wraps only between tokens (CommandText); a long token scrolls. */
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 /* --------------------------------------------------------------- showcase */
@@ -763,7 +763,7 @@ html.m-enter .hero[data-enter] .hero-specs {
 }
 
 .close-install pre {
+  /* Wraps only between tokens (CommandText); a long token scrolls. */
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
