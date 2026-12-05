@@ -17,8 +17,8 @@ import {
   urlParamRows,
 } from "@/lib/docs";
 import { type ArtNode, componentName, type IconConfig, type IconMotion, type Trigger } from "@/lib/engine";
-import { DocsChips, DocsNav } from "./docs-nav";
-import { Code, CodeBlock, Note, P, RefTable } from "./prose";
+import { DocsMobileNav, DocsNav } from "./docs-nav";
+import { Code, CodeBlock, Note, P, RefTable, sectionNumber } from "./prose";
 import { configToSearchParams, editorHref } from "@/lib/url-state";
 import { pageMetadata } from "@/lib/seo";
 import { RegistryInstall } from "./registry-install";
@@ -62,10 +62,13 @@ export default async function DocsPage() {
         <DocsNav sections={SECTIONS} />
       </aside>
 
+      <DocsMobileNav sections={SECTIONS} />
+
       <article className="docs__article">
         <header className="docs-head">
+          <p className="docs-eyebrow">Docs</p>
           <h1 className="docs-h1">
-            Using the <span className="docs-h1__accent">generated component</span>
+            Using the <em>generated component</em>
           </h1>
           <p className="docs-lead">
             Every icon you install or copy from the editor is one self-contained file. The examples below use{" "}
@@ -74,8 +77,6 @@ export default async function DocsPage() {
             Your file has the same shape, with your icon&apos;s name and the values you tuned.
           </p>
         </header>
-
-        <DocsChips sections={SECTIONS} />
 
         <Section id="icons" title="Icons and motion">
           <P>
@@ -240,12 +241,9 @@ export default async function DocsPage() {
             number out of range is moved to the nearest value the dial can show.
           </Note>
         </Section>
-
-        {/* Under xl the side card has no column, so it closes the article. */}
-        <TryCard art={art} motion={motion} config={demo} id="try-it-end" className="docs-try--end xl:hidden" />
       </article>
 
-      <TryCard art={art} motion={motion} config={demo} id="try-it" className="docs-try--side hidden xl:block" />
+      <TryCard art={art} motion={motion} config={demo} id="try-it" />
     </div>
   );
 }
@@ -260,16 +258,14 @@ function TryCard({
   motion,
   config,
   id,
-  className,
 }: {
   art: ArtNode[];
   motion: IconMotion;
   config: IconConfig;
   id: string;
-  className: string;
 }) {
   return (
-    <aside aria-labelledby={`${id}-title`} className={`docs-try ${className}`}>
+    <aside aria-labelledby={`${id}-title`} className="docs-try">
       <div className="docs-try__card">
         <TriggerDemo trigger="hover" art={art} motion={motion} name={DOCS_ICON} config={config} />
         <div className="docs-try__body">
@@ -291,10 +287,14 @@ function TryCard({
   );
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+/** A numbered section; its number matches the rail's and the phone list's. */
+function Section({ id, title, children }: { id: (typeof SECTIONS)[number]["id"]; title: string; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="docs-section">
       <h2 id={`${id}-title`} className="docs-h2">
+        <span className="docs-h2__num" aria-hidden="true">
+          {sectionNumber(SECTIONS.findIndex((section) => section.id === id))}
+        </span>
         {title}
         <a href={`#${id}`} className="docs-h2__anchor hit-area">
           #<span className="sr-only"> Link to {title}</span>

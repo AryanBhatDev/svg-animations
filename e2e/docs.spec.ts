@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 test("the docs show the one-time @quiver-svg setup and installing icons by name", async ({ page, baseURL }) => {
   await page.goto("/docs");
@@ -57,6 +57,57 @@ test("the docs' example configuration link opens the editor tuned", async ({ pag
   const controls = page.getByRole("complementary", { name: "Controls" });
   await expect(controls).toContainText("Infinite");
   await expect(controls).toContainText("0.60");
+});
+
+test("the docs stay under 3,000 DOM nodes, with one try-it card", async ({ page }) => {
+  await page.goto("/docs");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(await page.evaluate(() => document.querySelectorAll("*").length)).toBeLessThan(3000);
+  await expect(page.getByRole("complementary", { name: "Try it on bell" })).toHaveCount(1);
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  const sectionsButton = (page: Page) =>
+    page.getByRole("navigation", { name: "On this page" }).getByRole("button", { name: /On this page/ });
+
+  test("one button opens the sections in a dialog, and choosing one goes there", async ({ page }) => {
+    await page.goto("/docs");
+    const open = sectionsButton(page);
+    await expect(open).toContainText("Icons and motion");
+    await open.click();
+
+    const dialog = page.getByRole("dialog", { name: "On this page" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("link")).toHaveCount(11);
+    await expect(dialog.getByRole("link", { name: /Icons and motion/ })).toHaveAttribute("aria-current", "true");
+
+    await dialog.getByRole("link", { name: "Loop", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/#loop$/);
+    const heading = page.getByRole("heading", { level: 2, name: /Loop/ });
+    await expect(heading).toBeInViewport();
+    // The section lands below the sticky header and the sticky section bar.
+    const bar = (await open.boundingBox())!;
+    expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+    await expect(open).toContainText("Loop");
+  });
+
+  test("Escape closes the sections dialog and focus returns to its button", async ({ page }) => {
+    await page.goto("/docs");
+    const open = sectionsButton(page);
+    await open.click();
+    await expect(page.getByRole("dialog", { name: "On this page" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: "On this page" })).toBeHidden();
+    await expect(open).toBeFocused();
+  });
+
+  test("the page never scrolls sideways", async ({ page }) => {
+    await page.goto("/docs");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
 });
 
 test("the docs state the icon count and every category", async ({ page }) => {
