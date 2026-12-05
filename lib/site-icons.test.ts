@@ -45,6 +45,10 @@ describe("interface icons", () => {
     );
   });
 
+  it.each(Object.entries(INTERFACE_ICONS))("%s is the library icon's static art, so no concept is drawn twice", (name, art) => {
+    expect(art).toEqual(getIcon(name)!.art);
+  });
+
   it.each(Object.entries(INTERFACE_ICONS))("%s is drawn in the library's format, inside the padding", (_, art) => {
     expect(validateArt(toSvg(art))).toEqual([]);
   });
@@ -87,8 +91,8 @@ describe("theme toggle icons", () => {
   });
 });
 
-describe("the arrow link's arrow and the copy button's check", () => {
-  it.each(["arrow-right", "check"] as const)("%s is the library icon, art and motion, on the Engine", (name) => {
+describe("the theme toggle, the arrow link's arrow and the copy button's check", () => {
+  it.each(["sun", "moon", "arrow-right", "check"] as const)("%s is the library icon, art and motion, on the Engine", (name) => {
     const library = getIcon(name)!;
     expect(SITE_ICONS[name].art).toEqual(library.art);
     expect(SITE_ICONS[name].motion).toEqual(library.motion);
