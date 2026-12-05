@@ -118,6 +118,8 @@ export function IconList({
   const icons = loaded ?? NO_ICONS;
   const view = useView();
   const [query, setQuery] = useState("");
+  // The row the pointer or focus is on: its link turns on a per-link prefetch.
+  const [intent, setIntent] = useState<string | null>(null);
   const search = useMemo(() => createIconSearch(icons), [icons]);
   const results = useMemo(() => search({ query }), [search, query]);
   const isGrid = view === "grid";
@@ -321,16 +323,21 @@ export function IconList({
                     tabIndex={i === tabItem ? 0 : -1}
                     aria-label={isGrid ? name : undefined}
                     aria-current={name === current ? "page" : undefined}
-                    // Prefetched on intent, not as rows scroll by.
-                    prefetch={false}
+                    // Prefetched on intent, not as rows scroll by. A per-link
+                    // prefetch (true), not router.prefetch: that fetches only
+                    // the route's shared App Shell, cached after the first
+                    // switch, so later switches would each make a full dynamic
+                    // request (root layout and metadata, ~5 KB) instead of
+                    // reading the page's static segment (~3 KB).
+                    prefetch={name === intent}
                     onPointerEnter={(event) => {
-                      router.prefetch(editorHref(name));
+                      setIntent(name);
                       if (isGrid) showTip(name, event.currentTarget);
                     }}
                     onPointerLeave={isGrid ? hideTip : undefined}
                     onFocus={(event) => {
                       setActive(i);
-                      router.prefetch(editorHref(name));
+                      setIntent(name);
                       if (isGrid) showTip(name, event.currentTarget);
                     }}
                     onBlur={isGrid ? hideTip : undefined}

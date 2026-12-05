@@ -49,3 +49,19 @@ test("an icon page's head names the icon, its canonical and its own Open Graph i
   expect(jsonLd).toMatchObject({ "@type": "CreativeWork", name: "Bell animated icon" });
   expect(jsonLd).not.toHaveProperty("license");
 });
+
+test("switching icons from the editor's list updates the head, after a prefetch on intent", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/icons/bell");
+  for (const [name, title] of [
+    ["bike", "Bike"],
+    ["bluetooth", "Bluetooth"],
+  ]) {
+    const row = page.locator(`a[href="/icons/${name}"]`).first();
+    await row.hover();
+    await row.click();
+    await page.waitForURL(`**/icons/${name}`);
+    await expect(page).toHaveTitle(`${title} animated icon · Quiver`);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/icons/${name}$`));
+  }
+});
