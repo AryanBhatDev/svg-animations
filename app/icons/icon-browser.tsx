@@ -1,13 +1,15 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { createElement, type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useReducedMotion } from "motion/react";
 import { InterfaceIcon } from "@/components/site/interface-icon";
 import type { Category } from "@/lib/catalog";
-import { AnimatedIcon, type IconHandle } from "@/lib/engine";
-import { createIconSearch, type IconPreview, previewConfig } from "@/lib/icon-search";
+import { BASE_CONFIG } from "@/lib/config";
+import { AnimatedIcon, type ArtNode, type IconHandle } from "@/lib/engine";
+import { createIconSearch, type IconSummary, previewConfig } from "@/lib/icon-search";
 import { useSearchShortcut } from "@/lib/search-shortcut";
+import { loadPreviewMotions, usePreviewMotion } from "./use-preview-motion";
 import { editorHref } from "@/lib/url-state";
 import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 
@@ -37,10 +39,13 @@ const numberFormat = new Intl.NumberFormat("en");
 let lastScroll = -Infinity;
 const SCROLL_QUIET_MS = 150;
 
-type FeaturedIcon = { icon: IconPreview; caption?: string };
+/** How long after the page loads the motion table is fetched anyway, if no tile has asked. */
+const IDLE_LOAD_MS = 1500;
+
+type FeaturedIcon = { icon: IconSummary; caption?: string };
 
 type IconBrowserProps = {
-  icons: readonly IconPreview[];
+  icons: readonly IconSummary[];
   categories: readonly Category[];
   featured: readonly FeaturedIcon[];
 };
@@ -56,6 +61,18 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
     const onScroll = () => (lastScroll = performance.now());
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // The previews' motion is not in the page: fetch it once the page is idle
+  // (a tile reached for sooner fetches it itself).
+  useEffect(() => {
+    const load = () => void loadPreviewMotions().catch(() => {});
+    if (typeof requestIdleCallback === "function") {
+      const id = requestIdleCallback(load, { timeout: IDLE_LOAD_MS });
+      return () => cancelIdleCallback(id);
+    }
+    const timer = setTimeout(load, IDLE_LOAD_MS);
+    return () => clearTimeout(timer);
   }, []);
 
   const search = useMemo(() => createIconSearch(icons), [icons]);
@@ -104,23 +121,21 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
   const summary = describeResults(results.length, trimmedQuery, categoryTitle);
 
   return (
-    <div className="page-wrap pt-12 pb-24 sm:pt-16 lg:pt-20">
-      <header className="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-10">
-        <h1 className="text-h1 text-balance lg:col-span-7">
-          Every Quiver icon, <em className="ib-serif">in motion</em>
-        </h1>
-        <p className="max-w-[36rem] text-lead text-pretty text-ink-2 lg:col-span-5 lg:pb-1">
+    <div className="page-wrap pt-10 pb-24 sm:pt-14 lg:pt-16">
+      <header className="max-w-[40rem]">
+        <h1 className="text-h1 text-balance">Icons</h1>
+        <p className="mt-4 text-lead text-pretty text-ink-2">
           {numberFormat.format(icons.length)} {icons.length === 1 ? "icon" : "icons"}, each with one motion designed for what it shows.
           Preview any of them here, then open one to tune it and install the component.
         </p>
       </header>
 
-      <section aria-labelledby="featured-heading" className="mt-12 sm:mt-16">
-        <div className="mb-4 flex items-baseline justify-between gap-4">
-          <h2 id="featured-heading" className="text-h3">
+      <section aria-labelledby="featured-heading" className="mt-12 sm:mt-14">
+        <div className="mb-3 flex items-baseline justify-between gap-4">
+          <h2 id="featured-heading" className="text-label text-ink">
             Featured
           </h2>
-          <p className="text-label text-muted">
+          <p className="text-label font-normal text-muted">
             <span className="[@media(pointer:coarse)]:hidden">Hover one to see it move</span>
             <span className="hidden [@media(pointer:coarse)]:inline">Tap one to open it</span>
           </p>
@@ -140,7 +155,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
         </div>
       </section>
 
-      <section aria-labelledby="all-heading" className="mt-12 sm:mt-16">
+      <section aria-labelledby="all-heading" className="mt-8 sm:mt-10">
         <h2 id="all-heading" className="sr-only">
           All icons
         </h2>
@@ -195,7 +210,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
           >
             <h3
               id="categories-heading"
-              className="mb-2 flex items-baseline justify-between px-2.5 text-label font-medium text-ink"
+              className="mb-2 flex items-baseline justify-between pr-2.5 pl-3 text-label font-medium text-ink"
             >
               Categories
               <span className="font-mono text-xs font-normal text-muted tabular-nums">
@@ -310,11 +325,20 @@ function EmptyState({
   );
 }
 
+/** The platform never changes while the page is open: nothing to subscribe to. */
+const noSubscription = () => () => {};
+
 function SearchField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const input = useRef<HTMLInputElement>(null);
 
   // "/" or Cmd/Ctrl+K jumps to the search from anywhere on the page.
   useSearchShortcut(input);
+  // The hint names the platform's modifier (known only in the browser).
+  const modifier = useSyncExternalStore(
+    noSubscription,
+    () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl "),
+    () => "⌘",
+  );
 
   return (
     <div className="relative basis-full sm:max-w-md sm:flex-1 sm:basis-auto">
@@ -340,8 +364,8 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
         placeholder="Search by name, tag or alias"
         autoComplete="off"
         spellCheck={false}
-        aria-keyshortcuts="/"
-        className="field h-11 pr-11 pl-10 text-[0.9375rem]"
+        aria-keyshortcuts="/ Meta+K Control+K"
+        className="field h-11 pr-16 pl-10 text-[0.9375rem]"
       />
       {value ? (
         <button
@@ -360,7 +384,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
           aria-hidden
           className="kbd pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 sm:inline-flex [@media(pointer:coarse)]:hidden"
         >
-          /
+          {modifier}K
         </kbd>
       )}
     </div>
@@ -388,7 +412,7 @@ function CategoryButton({
   );
 }
 
-function IconGrid({ icons, reduceMotion }: { icons: readonly IconPreview[]; reduceMotion: boolean }) {
+function IconGrid({ icons, reduceMotion }: { icons: readonly IconSummary[]; reduceMotion: boolean }) {
   const { containerRef, columns, start, end, offset, totalHeight } = useVirtualGrid({
     count: icons.length,
     rowHeight: TILE_HEIGHT,
@@ -432,22 +456,33 @@ function IconTile({
   reduceMotion,
   caption,
 }: {
-  icon: IconPreview;
+  icon: IconSummary;
   size: number;
   reduceMotion: boolean;
   /** A featured tile's caption (the icon's title). */
   caption?: string;
 }) {
   const ref = useRef<IconHandle>(null);
+  // The motion arrives with the page's one lazy fetch; until then the tile
+  // draws its still art, which is the motion's rest frame.
+  const motion = usePreviewMotion(icon.name);
   // Played once by the tile's hover intent (manual), never looping.
-  const config = useMemo(() => previewConfig(icon), [icon]);
+  const config = useMemo(() => motion && previewConfig(motion), [motion]);
   const intent = useRef<ReturnType<typeof setTimeout>>(undefined);
   /** Whether this hover has already started the preview (it plays once per visit). */
   const previewed = useRef(false);
+  /** A preview asked for before the motion had loaded: it plays when the motion lands. */
+  const waiting = useRef(false);
   const router = useRouter();
   const href = editorHref(icon.name);
 
   useEffect(() => () => clearTimeout(intent.current), []);
+  useEffect(() => {
+    if (motion && waiting.current) {
+      waiting.current = false;
+      ref.current?.play();
+    }
+  }, [motion]);
 
   // Prefetching every tile in view would fetch hundreds of pages; fetch the
   // one the visitor is about to open instead.
@@ -455,10 +490,15 @@ function IconTile({
     clearTimeout(intent.current);
     previewed.current = true;
     router.prefetch(href);
-    if (!reduceMotion) ref.current?.play();
+    if (reduceMotion) return;
+    if (ref.current) return ref.current.play();
+    waiting.current = true;
+    void loadPreviewMotions().catch(() => (waiting.current = false));
   }
   function settle() {
     if (previewed.current) return;
+    // The pointer is on its way to a tile: start the motion fetch now.
+    void loadPreviewMotions().catch(() => {});
     clearTimeout(intent.current);
     intent.current = setTimeout(() => {
       // Still scrolling: wait for the pointer's next move instead.
@@ -468,6 +508,7 @@ function IconTile({
   function leave() {
     clearTimeout(intent.current);
     previewed.current = false;
+    waiting.current = false;
   }
 
   return (
@@ -484,29 +525,71 @@ function IconTile({
       className={caption ? "ib-tile group px-2 xl:px-1" : "ib-tile group px-2"}
     >
       <span className="ib-glyph">
-        <AnimatedIcon
-          ref={ref}
-          art={icon.art}
-          motion={icon.motion}
-          config={config}
-          size={size}
-          aria-hidden
-          focusable="false"
-        />
+        {motion && config ? (
+          <AnimatedIcon
+            ref={ref}
+            art={icon.art}
+            motion={motion.motion}
+            config={config}
+            size={size}
+            aria-hidden
+            focusable="false"
+          />
+        ) : (
+          <TileArt art={icon.art} size={size} />
+        )}
       </span>
       {caption ? (
         <>
           {/* One line each, so every tile in the twelve-across row keeps its
-              glyph at the same height; xl steps the type down so all twelve fit. */}
-          <span className="ib-name mt-4 max-w-full truncate font-mono text-xs xl:text-[0.6875rem]">{icon.name}</span>
-          <span className="mt-1 max-w-full truncate text-sm text-ink-2 xl:text-[0.8125rem]" aria-hidden>
+              glyph at the same height. The title leads; the slug (the
+              link's name) sits under it. */}
+          <span className="ib-title mt-4 max-w-full truncate" aria-hidden>
             {caption}
           </span>
+          <span className="ib-name mt-0.5 max-w-full truncate font-mono text-[0.6875rem]">{icon.name}</span>
         </>
       ) : (
         <span className="ib-name mt-3.5 min-h-8 font-mono text-xs">{icon.name}</span>
       )}
       <InterfaceIcon name="arrow-up-right" className="ib-open size-3.5" />
     </Link>
+  );
+}
+
+/**
+ * A tile's still art before its motion has loaded: the markup AnimatedIcon
+ * draws at rest (part groups included), so the swap to the live icon is
+ * invisible.
+ */
+function TileArt({ art, size }: { art: ArtNode[]; size: number }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={BASE_CONFIG.strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      focusable="false"
+    >
+      {drawArt(art)}
+    </svg>
+  );
+}
+
+function drawArt(art: ArtNode[]): ReactNode[] {
+  return art.map(([tag, attrs, children], i) =>
+    tag === "g" && children ? (
+      <g key={i} data-part={String(attrs["data-part"])} style={{ transformBox: "fill-box", transformOrigin: "center" }}>
+        {drawArt(children)}
+      </g>
+    ) : (
+      createElement(tag, { key: i, ...attrs })
+    ),
   );
 }
