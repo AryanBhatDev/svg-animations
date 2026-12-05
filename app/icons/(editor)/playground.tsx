@@ -147,7 +147,7 @@ export function Playground({
   return (
     <section aria-label="Playground" className="playground min-w-0 flex-1 px-(--gut) pt-4 pb-5 lg:px-6 lg:pt-5 lg:pb-6">
       <div className="playground-title flex min-w-0 items-baseline gap-2.5">
-        <h1 className="truncate text-[0.9375rem] leading-6 font-semibold tracking-[-0.01em] text-ink">{name}</h1>
+        <h1 className="max-w-full shrink-0 truncate text-[0.9375rem] leading-6 font-semibold tracking-[-0.01em] text-ink">{name}</h1>
         <span aria-hidden="true" className="truncate font-mono text-xs text-muted">
           {`<${componentName(name)} />`}
         </span>
