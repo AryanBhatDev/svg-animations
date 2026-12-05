@@ -62,6 +62,6 @@ test("the docs' example configuration link opens the editor tuned", async ({ pag
 test("the docs state the icon count and every category", async ({ page }) => {
   await page.goto("/docs");
   await expect(page.locator("#icons")).toContainText(
-    "The library has 300 icons in 15 categories: Arrows, Interface, Communication, Files, Media, Commerce, Finance, Devices, Weather, Charts, Security, People, Maps, Time and Development.",
+    "The library has 304 icons in 15 categories: Arrows, Interface, Communication, Files, Media, Commerce, Finance, Devices, Weather, Charts, Security, People, Maps, Time and Development.",
   );
 });

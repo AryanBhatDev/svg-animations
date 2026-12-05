@@ -25,8 +25,8 @@ function duplicates(values: string[]) {
 }
 
 describe("icon inventory", () => {
-  it("has exactly 300 icons", () => {
-    expect(icons).toHaveLength(300);
+  it("has exactly 304 icons", () => {
+    expect(icons).toHaveLength(304);
   });
 
   it("gives every icon every field", () => {

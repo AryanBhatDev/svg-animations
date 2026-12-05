@@ -27,7 +27,7 @@ describe("motionLine", () => {
   });
 
   it("has a line for every icon in the generated index", () => {
-    expect(Object.keys(MOTION_LINES)).toHaveLength(300);
+    expect(Object.keys(MOTION_LINES)).toHaveLength(304);
     expect(MOTION_LINES.accessibility).toBe("The figure opens its arms.");
   });
 });

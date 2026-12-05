@@ -22,7 +22,7 @@ describe("sitemap.xml", async () => {
   const byUrl = new Map(entries.map((entry) => [entry.url, entry]));
 
   it("lists the three top pages and every icon page", () => {
-    expect(entries).toHaveLength(303);
+    expect(entries).toHaveLength(307);
     for (const path of ["", "/icons", "/docs", "/icons/bell", "/icons/accessibility"]) {
       expect(byUrl.has(`${ORIGIN}${path}`), path).toBe(true);
     }
