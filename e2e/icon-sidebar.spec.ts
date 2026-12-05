@@ -14,6 +14,8 @@ async function openEditor(page: Page, path: string) {
     "placeholder",
     /^Search [\d,]+ icons?$/,
   );
+  // The list fills in once its summaries arrive (a static file, not the page payload).
+  await expect(sidebar(page).locator("a[data-index]").first()).toBeVisible();
 }
 
 test("the list shows an icon beside each name; the grid shows icons only, named on hover and focus", async ({
@@ -203,17 +205,34 @@ test("the list prefetches an icon on intent, not as rows scroll into view", asyn
   await expect.poll(() => prefetched).toContain(`/icons/${name}`);
 });
 
-test("the editor page carries only its own icon: the summaries come from the layout", async ({ page }) => {
+test("an icon switch carries only the new icon, the first and every later one", async ({ page }) => {
   await openEditor(page, "/icons/bell");
   const nav = sidebar(page);
-  // An in-app switch fetches the new page's payload, which must not repeat every icon.
-  const payload = page.waitForResponse(
-    (response) => new URL(response.url()).pathname === "/icons/check" && !!response.request().headers()["rsc"],
-  );
-  await nav.getByRole("searchbox", { name: "Search icons" }).fill("check");
-  await nav.getByRole("link", { name: "check", exact: true }).click();
-  await expect(page).toHaveURL(/\/icons\/check$/);
-  const body = await (await payload).text();
-  // Every other icon's name would appear if the summaries came along.
-  for (const other of ["alarm-clock", "umbrella", "piggy-bank"]) expect(body).not.toContain(`"${other}"`);
+  const payloads: { url: string; body: string }[] = [];
+  page.on("response", async (response) => {
+    const headers = response.request().headers();
+    if (!headers["rsc"] && !response.url().includes("_rsc=")) return;
+    // (The header's own links prefetch / and /docs as they come into view.)
+    if (!new URL(response.url()).pathname.startsWith("/icons/")) return;
+    payloads.push({ url: response.url(), body: await response.text().catch(() => "") });
+  });
+
+  // The first switch reads the hover prefetch; later ones once fetched the
+  // route's whole payload (every icon's summary, 134 KB) on each switch.
+  for (const name of ["check", "heart", "mail"]) {
+    payloads.length = 0;
+    await nav.getByRole("searchbox", { name: "Search icons" }).fill(name);
+    const link = nav.getByRole("link", { name, exact: true });
+    await link.hover();
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`/icons/${name}$`));
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await page.waitForTimeout(500);
+    const bytes = payloads.reduce((sum, { body }) => sum + body.length, 0);
+    expect(bytes, `switch to ${name}: ${payloads.map((p) => p.url + " " + p.body.length).join(", ")}`).toBeLessThan(40_000);
+    // Every other icon's name would appear if the summaries came along.
+    for (const { body } of payloads) {
+      for (const other of ["alarm-clock", "umbrella", "piggy-bank"]) expect(body).not.toContain(`"${other}"`);
+    }
+  }
 });

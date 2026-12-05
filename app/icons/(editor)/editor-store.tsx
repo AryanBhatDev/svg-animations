@@ -49,6 +49,11 @@ class EditorStore {
     this.waiters.delete(name);
   }
 
+  /** Whether a page has handed over the icon (or the server HTML carries it). */
+  has(name: string): boolean {
+    return name !== "" && (this.entries.has(name) || fromHtml(name) !== undefined);
+  }
+
   /** The entry, or a promise of it for `use()` while the page hasn't rendered. */
   read(name: string): EditorVisit | Promise<void> {
     const entry = this.entries.get(name) ?? fromHtml(name);
@@ -108,6 +113,17 @@ export function EditorIcon({ icon }: { icon: IconEntry }) {
   // `<` escaped, so the JSON can never close the script.
   const json = useMemo(() => JSON.stringify(icon).replace(/</g, "\\u003c"), [icon]);
   return <script type="application/json" data-editor-icon={icon.name} dangerouslySetInnerHTML={{ __html: json }} />;
+}
+
+/**
+ * Whether the icon's page has rendered: false for a hidden or not-found tree
+ * (no page hands an icon over), and for a page not streamed in yet (its
+ * EditorIcon then re-renders the workbench).
+ */
+export function useEditorHas(name: string): boolean {
+  const store = useStore();
+  use(Tick);
+  return store.has(name);
 }
 
 /**

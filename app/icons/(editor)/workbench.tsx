@@ -1,14 +1,14 @@
 "use client";
 import { DialRoot, useDialKitController } from "dialkit";
 import { MotionConfig } from "motion/react";
-import { use, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { IconConfig } from "@/lib/config";
 import type { IconEntry } from "@/lib/catalog";
 import { useTheme } from "@/lib/use-theme";
 import { configFromSearchParams, configToSearchParams } from "@/lib/url-state";
 import { useUrlState } from "@/lib/url-state/use-url-state";
-import { EditorIconDialog, IconSummaries, useCurrentIcon } from "./sidebar";
-import { useEditorVisit, useShownVisit, visitKey } from "./editor-store";
+import { EditorIconDialog, useCurrentIcon } from "./sidebar";
+import { useEditorHas, useEditorVisit, useShownVisit, visitKey } from "./editor-store";
 import {
   configFromPanel,
   panelAction,
@@ -34,9 +34,8 @@ import { CodeSection } from "./code-section";
 // icon list opens from a button.
 export function EditorWorkbench() {
   const name = useCurrentIcon();
-  const known = use(IconSummaries).some((icon) => icon.name === name);
   // (A hidden or not-found tree: nothing to edit.)
-  if (!known) return null;
+  if (!useEditorHas(name)) return null;
   // No Suspense boundary here: see editor-store.tsx.
   return <Workbench name={name} />;
 }

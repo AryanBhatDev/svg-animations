@@ -92,15 +92,20 @@ function IconTip({ tip }: { tip: Tip | null }) {
   );
 }
 
+const NO_ICONS: readonly IconSummary[] = [];
+
 export function IconList({
-  icons,
+  icons: loaded,
+  total,
   current,
   density = "compact",
   autoFocus = false,
   onChoose,
 }: {
-  /** Every icon, in list order (from the editor layout). */
-  icons: readonly IconSummary[];
+  /** Every icon, in list order; null while the summaries load (./summaries.ts). */
+  icons: readonly IconSummary[] | null;
+  /** How many icons there are, known before the summaries load. */
+  total: number;
   /** The icon whose editor is open. */
   current: string;
   /** `touch` gives larger rows and tiles (the phone dialog). */
@@ -110,6 +115,7 @@ export function IconList({
   onChoose?: () => void;
 }) {
   const router = useRouter();
+  const icons = loaded ?? NO_ICONS;
   const view = useView();
   const [query, setQuery] = useState("");
   const search = useMemo(() => createIconSearch(icons), [icons]);
@@ -240,7 +246,7 @@ export function IconList({
           <p aria-hidden="true" className="font-mono text-[0.6875rem] text-muted tabular-nums">
             {query
                 ? `${results.length.toLocaleString("en")} found`
-                : plural(icons.length, "icon")}
+                : plural(total, "icon")}
           </p>
           <Segmented
             label="View"
@@ -270,7 +276,7 @@ export function IconList({
               if (viewportRef.current) viewportRef.current.scrollTop = 0;
             }}
             onKeyDown={onInputKeyDown}
-            placeholder={`Search ${plural(icons.length, "icon")}`}
+            placeholder={`Search ${plural(total, "icon")}`}
             autoComplete="off"
             spellCheck={false}
             className="field pl-9 text-[0.8125rem] pointer-fine:h-9"
@@ -290,7 +296,7 @@ export function IconList({
         // No scrollbar: soft edges show there is more.
         className={`scrollbar-none min-h-0 flex-1 overflow-y-auto overscroll-contain py-2 ${inset} [mask-image:linear-gradient(to_bottom,transparent,#000_10px,#000_calc(100%-10px),transparent)]`}
       >
-        {!results.length ? (
+        {!loaded ? null : !results.length ? (
           <p className="px-2.5 py-2 text-sm text-muted">No icons match “{query.trim()}”.</p>
         ) : (
           <ul ref={containerRef} data-columns={columns || undefined} className="relative" style={{ height: totalHeight }}>
@@ -351,7 +357,15 @@ export function IconList({
 }
 
 /** Below the desktop breakpoint the list lives in a full-screen dialog behind a search button. */
-export function IconListDialog({ icons, current }: { icons: readonly IconSummary[]; current: string }) {
+export function IconListDialog({
+  icons,
+  total,
+  current,
+}: {
+  icons: readonly IconSummary[] | null;
+  total: number;
+  current: string;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -393,7 +407,7 @@ export function IconListDialog({ icons, current }: { icons: readonly IconSummary
           </button>
         </div>
         {open && (
-          <IconList icons={icons} current={current} density="touch" autoFocus onChoose={() => dialogRef.current?.close()} />
+          <IconList icons={icons} total={total} current={current} density="touch" autoFocus onChoose={() => dialogRef.current?.close()} />
         )}
       </dialog>
     </>
