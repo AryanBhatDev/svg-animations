@@ -9,7 +9,7 @@ export function SiteHeader() {
     <header className="nav sticky top-0 z-40 h-(--header-h) border-b border-line bg-bg/85 backdrop-blur-md backdrop-saturate-150">
       <a
         href="#main"
-        className="sr-only rounded-lg bg-accent text-sm font-medium text-accent-ink focus:not-sr-only focus:absolute focus:top-2 focus:left-4 focus:z-50 focus:inline-flex focus:h-10 focus:items-center focus:px-4"
+        className="sr-only rounded-lg bg-accent text-label font-medium text-accent-ink focus:not-sr-only focus:absolute focus:top-2 focus:left-4 focus:z-50 focus:inline-flex focus:h-10 focus:items-center focus:px-4"
       >
         Skip to content
       </a>

@@ -6,9 +6,10 @@ import { MotionConfig, motion } from "motion/react";
 import { navLinks } from "@/lib/site";
 
 // The indicator moves between links that are both on screen, so it gets a
-// quick spring with no overshoot. MotionConfig's "user" setting makes it jump
-// instead when the visitor asks for reduced motion.
-const slide = { type: "spring", duration: 0.35, bounce: 0 } as const;
+// quick ease-in-out (DESIGN.md: --ease-in-out over --duration-base, 200ms).
+// MotionConfig's "user" setting makes it jump instead when the visitor asks
+// for reduced motion.
+const slide = { duration: 0.2, ease: [0.77, 0, 0.175, 1] } as const;
 
 export function NavLinks() {
   const pathname = usePathname();
@@ -27,7 +28,7 @@ export function NavLinks() {
               <Link
                 href={href}
                 aria-current={current ? "page" : undefined}
-                className="relative inline-flex h-11 items-center rounded-md px-2.5 text-[0.875rem] font-medium tracking-[-0.005em] text-muted transition-colors hover:text-ink aria-[current=page]:text-ink sm:px-3"
+                className="relative inline-flex h-11 items-center rounded-md px-2.5 text-label font-medium text-muted transition-colors duration-150 ease-out hover:text-ink aria-[current=page]:text-ink sm:px-3"
               >
                 {label}
                 {current && (
