@@ -287,6 +287,9 @@ function defaultErrors(motion: IconMotionFile, art: ArtNode[]): string[] {
 }
 
 /** Every problem with an icon's motion file, against its art (empty when it is valid). */
+/** How long one play may last as designed, in seconds (docs/motion-brief.md, rule 4). */
+const DESIGNED_SECONDS = { min: 0.4, max: 0.9 };
+
 export function validateMotion(motion: IconMotionFile | undefined, art: ArtNode[]): string[] {
   if (!motion || typeof motion !== "object" || !Array.isArray(motion.steps)) return ["The motion file is missing"];
   const errors: string[] = [];
@@ -308,6 +311,11 @@ export function validateMotion(motion: IconMotionFile | undefined, art: ArtNode[
   if (typeof motion.seamless !== "boolean") errors.push("seamless must be true or false");
   errors.push(...dialErrors(motion));
   if (errors.length) return errors;
+  // The motion brief's Short rule: one play lasts 400–900 ms as designed.
+  const designed = designedDuration({ motion, art });
+  if (designed < DESIGNED_SECONDS.min || designed > DESIGNED_SECONDS.max) {
+    errors.push(`The designed cycle is ${designed} s: keep one play to 400–900 ms`);
+  }
   errors.push(...defaultErrors(motion, art));
   if (errors.length) return errors;
   const highest = motion.intensity?.max ?? 1;

@@ -30,7 +30,7 @@ const motion: IconMotionFile = {
         keyframes: { y: [0, 3.25, 3.25, 0] },
         times: [0, 0.6, 0.72, 1],
         ease: [SINK, HOLD, BACK],
-        duration: 0.95,
+        duration: 0.9,
       },
     ],
   ],
