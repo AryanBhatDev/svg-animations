@@ -26,7 +26,8 @@ import { shapesByPart } from "./outline";
 export type { Pose };
 
 /** A part at one moment: its pose, and for a drawn part each shape's drawn share (0 to 1), in DOM order. */
-export type PartFrame = Pose & { draw?: number[] };
+/** `draw` is each shape's drawn share; `drawFromEnd`, whether that share runs to the shape's end rather than from its start. */
+export type PartFrame = Pose & { draw?: number[]; drawFromEnd?: boolean[] };
 
 export type Frame = Record<string, PartFrame>;
 
@@ -149,16 +150,24 @@ export function frameAt(
         );
         const retractEase = easing(tuned(track.retract?.duration ?? 0, track.retract?.ease ?? RETRACT_EASE));
         // Before its step starts the part is still the static art; from then on it draws.
+        const fromEnd = track.from === "end";
+        const drawFromEnd: boolean[] = [];
         const draw = Array.from({ length: count }, (_, k) => {
+          drawFromEnd[k] = fromEnd;
           if (t < starts[i]) return 1;
-          const order = track.from === "end" ? count - 1 - k : k;
+          const order = fromEnd ? count - 1 - k : k;
           const own = local - order * (track.stagger ?? 0);
           const back = track.retract?.duration ?? 0;
-          // A retract takes the full stroke back from its tip before the draw.
-          if (track.retract && own < back) return 1 - retractEase(clamp01(own / back));
+          // A retract takes the full stroke back from its tip before the draw;
+          // an onward one clears it from where the draw starts, so what is left runs to the far end.
+          if (track.retract && own < back) {
+            if (track.retract.onward) drawFromEnd[k] = !fromEnd;
+            return 1 - retractEase(clamp01(own / back));
+          }
           return ease(clamp01((own - back) / track.duration));
         });
         part.draw = draw;
+        part.drawFromEnd = drawFromEnd;
         continue;
       }
       if (t < starts[i]) continue;

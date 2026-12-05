@@ -325,6 +325,34 @@ describe("Engine: draw-on", () => {
     expect(attributesOf(svg.querySelector("path")!)).toEqual({ d: "M2 6h20" });
   });
 
+  it("with an onward retract, clears the stroke from its start towards its tip, then draws it again from its start", async () => {
+    const { svg, play } = await renderIcon({
+      parts: { a: {} },
+      steps: [[{ part: "a", draw: true, retract: { duration: 0.15, ease: LINEAR, onward: true }, duration: 0.25, ease: LINEAR }]],
+      seamless: true,
+    });
+    play();
+    const pen = () => [...svg.querySelectorAll("path")].find((el) => el.hasAttribute("stroke-dasharray"));
+    const readings = (
+      await sample(() => {
+        const el = pen();
+        return el && !hidden(el)
+          ? { dash: Number(el.getAttribute("stroke-dasharray")!.split(/[\s,]+/)[0]), offset: el.getAttribute("stroke-dashoffset") }
+          : undefined;
+      }, 500)
+    ).map((r) => r.v);
+    const low = readings.findIndex((r) => r && r.dash < 3);
+    expect(low).toBeGreaterThan(0);
+    // While clearing, what is left runs to the tip (offset by the cleared share); drawing again, it runs from the start.
+    const clearing = readings.slice(0, low).filter((r) => r && r.dash > 3 && r.dash < 17);
+    expect(clearing.length).toBeGreaterThan(0);
+    for (const r of clearing) expect(Number(r!.offset)).toBeCloseTo(r!.dash - 20);
+    const drawing = readings.slice(low).filter((r) => r && r.dash > 3 && r.dash < 17);
+    expect(drawing.length).toBeGreaterThan(0);
+    for (const r of drawing) expect(r!.offset).toBeNull();
+    expect(attributesOf(svg.querySelector("path")!)).toEqual({ d: "M2 6h20" });
+  });
+
   it("draws a path's subpaths in order: the second only once the first is drawn through", async () => {
     const { svg, play } = await renderIcon(DRAW);
     play();
