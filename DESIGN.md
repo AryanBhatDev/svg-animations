@@ -252,16 +252,15 @@ The current item is marked by weight and an ember mark, not colour alone, with `
 
 ## Checker waivers
 
-tasteskill's checker (`consistency.mjs`) and Impeccable's detector are run on every route. These findings stay open on purpose: each conflicts with a decision above, and this file wins (#56).
+tasteskill's checker (`consistency.mjs --page software`) and Impeccable's detector are run on every route. Findings that broke a rule in this file were fixed (#56: splits moved onto the 12-column grid's middle line, the registry URL breaks after its slashes). These stay open on purpose: each conflicts with a decision above, and this file wins.
 
 | Finding | Where | Why it stays |
 |---|---|---|
-| tasteskill `section-height`, `one-section`, `one-heading`, `section-air` (one screen per section) | landing sections, the close and the footer | Sections are set by content and the section rhythm (`--section-y`), not snapped to a 900 px screen; padding a section to a screen would add empty height, and the close shares the last screen with the footer by design. |
-| tasteskill `container-edges` (a 64–120 px margin at 1440) | header, every section, footer | The column is 1152 px, so at 1440 the margin is 144 px. Header, pages and footer share these edges (Layout). |
-| tasteskill `split-pair`, `container-edges` on `.close-credit` (split lines at 634/732/830) | walkthrough, close, footer | Every split uses one shared line: the hero's 35rem visual column, at x 736 on 1440. The footer's nav starts on it too; its left column starts with the brand mark, which is text plus the tile. |
-| tasteskill `container-edges` "one `.hero-text`", "a `<footer>` at the top" | hero, footer | The kit's own class and landmark names; the hero's copy is `.hero-copy` and the footer is the page's last landmark. |
+| tasteskill `section-height`, `one-section`, `section-air` (one screen per section) | landing sections, the close and the footer | Layout: section height is content plus `--section-y`. Padding each section to a 900 px screen would add empty height to short sections and cut tall ones; the close shares the last screen with the footer by design (`--footer-h`). |
+| tasteskill `container-edges` (a 64–120 px margin at 1440) | header, every section, footer | Layout: the column is at most 1152 px, so at 1440 the margin is 144 px. Header, pages and footer share these edges. |
+| tasteskill `container-edges` "0 `.hero-text`", "needs one `.wrap`", "a `<footer>` at the top" | hero, footer | Markup names, not geometry: the checker expects its starter's classes (`.hero-text`, `.wrap`, `footer.closing`). The hero's copy is `.hero-copy` and the footer's column is `page-wrap`, on the same edges as every `.wrap`. |
+| tasteskill `split-pair` "left column starts with a picture" | footer | The left column starts with the brand lockup (mark tile, then the word Quiver), which is text led by its mark (The brand mark). |
 | tasteskill `no-visual` | hero | The hero's visual is the static, `aria-hidden` poster holding the Rive slot (#57, deferred), so the checker does not count it. |
-| tasteskill `cut-text` on the install commands at 390 | walkthrough, close | A command wraps only between tokens (#56), so the registry URL token is wider than a phone's frame and scrolls inside its focusable `pre`, not breaking at a hyphen. |
 | tasteskill `copy-headings` ("Choose the trigger", "The intensity dial tunes one motion") | walkthrough, tuning | Both name the product's own parts (the trigger, the intensity dial); the checker's noun list doesn't know them. |
 | Impeccable `italic-serif-display`, `overused-font`, `oversized-h1` | display and title headlines | The type is the owner's brief: Instrument Serif with one italic phrase, Geist for the interface, display up to 92 px (Typography). |
 
