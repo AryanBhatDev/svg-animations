@@ -305,4 +305,6 @@ For the hero's how-to animation (#57). Rive has no translucency over the page, s
 | Control border stroke, solid on `bg` (`line-strong`) | `#2d2d2d` | `#dddddd` |
 | Selected-row wash, solid on `surface` (`accent-soft`) | `#2e1c17` | `#f6ebe7` |
 
+One frame: the artboard's ground is the page's `bg` and its window is the only product frame, so the hero slot draws no border, shadow or ground of its own. The slot is sized so the window fills the visual column edge to edge; its clear margin is clipped by the hero and fades out at the edges, so the camera's pans never meet a hard line. The runtime, the `.riv` and the posters live in `assets/rive/` and are bundled with content-hashed names (one-year immutable cache), so a re-export ships under a new URL.
+
 Strokes in the animation match the icons: 2 px at 24 px, round caps and joins. Timing follows the motion grammar above for interface beats (120–250 ms, ease-out); the icon's own motion keeps its authored timing. Under reduced motion the hero shows a static frame.

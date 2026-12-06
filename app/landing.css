@@ -103,6 +103,7 @@
 /* Copy on the left, the visual slot on the right (stacked below 64rem), the
    four facts on one hairline row under both. Flat ground, no texture. */
 .hero {
+  overflow-x: clip;
   padding-top: clamp(3.5rem, 1.5rem + 5vw, 6rem);
   padding-bottom: clamp(3.5rem, 1.5rem + 4vw, 5rem);
 }
@@ -152,18 +153,30 @@
   margin-top: 1.5rem;
 }
 
-/* The visual slot: one fixed size at every width (4:3, 564px at most), set by
-   CSS alone so it is reserved before anything in it loads (#57: Rive). */
+/* The visual slot: one fixed size at every width (4:3), set by CSS alone so
+   it is reserved before anything in it loads (#57: Rive).
+   It draws no frame: the artboard's ground is the page's `bg` and its window
+   (420 of its 564 px, 72 px in from each side) is the one product frame. So
+   the slot is sized for the window to fill the column, edge to edge like
+   every other split visual, and its transparent margin hangs out on every
+   sides (clipped by `.hero`). The edges fade out instead of clipping, so the
+   camera's pans between scenes never meet a visible line; the fade sits in
+   that margin, clear of the window at rest. */
 .hero-visual {
+  --hero-window: min(100%, 35.25rem);
   position: relative;
-  width: min(100%, 35.25rem);
+  justify-self: center;
+  width: calc(var(--hero-window) * 564 / 420);
+  margin-inline: calc(var(--hero-window) * -72 / 420);
+  margin-block: calc(var(--hero-window) * -62 / 420);
   aspect-ratio: 4 / 3;
   container-type: inline-size;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-2xl);
-  background: var(--surface);
-  box-shadow: var(--elev-raised);
+  pointer-events: none;
+  mask-image:
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+    linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
 }
 
 /* The poster: the Rive loop's rest frame (the icon browser, bell picked), in
@@ -171,11 +184,11 @@
 .hero-poster {
   position: absolute;
   inset: 0;
-  background: url("/rive/quiver-hero-poster-dark.webp") center / cover no-repeat;
+  background: url("../assets/rive/quiver-hero-poster-dark.webp") center / cover no-repeat;
 }
 
 [data-theme="light"] .hero-poster {
-  background-image: url("/rive/quiver-hero-poster-light.webp");
+  background-image: url("../assets/rive/quiver-hero-poster-light.webp");
 }
 
 /* The animation, over the poster: transparent until its first frame has
