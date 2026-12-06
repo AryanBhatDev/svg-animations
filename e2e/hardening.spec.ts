@@ -126,6 +126,27 @@ for (const path of ["/icons/bell", "/docs"]) {
   });
 }
 
+test("at 150% text the icon grid widens its tiles so a one-word name stays whole", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await scaleText(page, "150%");
+  await page.goto("/icons");
+  const grid = page.getByRole("list", { name: "Icons" });
+  await grid.scrollIntoViewIfNeeded();
+  await expect(grid.getByRole("link", { name: "accessibility", exact: true })).toBeVisible();
+  const broken = await grid.locator(".ib-name").evaluateAll((names) =>
+    names
+      .filter((name) => !name.textContent!.includes("-"))
+      .filter((name) => {
+        // Its text's line boxes: more than one means the word was broken.
+        const range = document.createRange();
+        range.selectNodeContents(name);
+        return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1;
+      })
+      .map((name) => name.textContent),
+  );
+  expect(broken).toEqual([]);
+});
+
 test("the landing's intensity labels stay inside their cells on a phone at 150% text", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await scaleText(page, "150%");
