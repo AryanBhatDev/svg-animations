@@ -67,3 +67,18 @@ for (const scale of ["150%", "200%"]) {
     }
   });
 }
+
+test("the stage caption wraps beside Reset and Replay at 150% text", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await scaleText(page, "150%");
+  await page.goto("/icons/chart-candlestick");
+  const caption = page.getByText(/× preview/).locator("xpath=..");
+  const reset = page.getByRole("button", { name: "Reset to default" }).first();
+  await expect(caption).toBeVisible();
+  const text = await caption.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getBoundingClientRect().right;
+  });
+  expect(text).toBeLessThanOrEqual((await reset.boundingBox())!.x);
+});

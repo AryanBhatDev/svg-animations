@@ -167,6 +167,9 @@ export function Playground({
               {shownScale}× preview{capped && ` (${zoom}× would crop)`}
             </span>
             <span aria-hidden="true" className="px-1.5 opacity-60">·</span>
+            {/* The spans sit flush, so without this the caption has no break
+                and runs under the buttons when large text makes it wide. */}
+            <wbr />
             <span className="whitespace-nowrap">{size} px export</span>
           </p>
           <div className="pointer-events-auto flex shrink-0 gap-1.5">
