@@ -83,6 +83,49 @@ test("the stage caption wraps beside Reset and Replay at 150% text", async ({ pa
   expect(text).toBeLessThanOrEqual((await reset.boundingBox())!.x);
 });
 
+// A short window (a phone on its side) or very large text leaves the stage's
+// fixed share of the screen to its caption, buttons and size strip: the
+// icon itself must still get room, never a "0× preview".
+for (const [label, viewport, scale] of [
+  ["a phone on its side", { width: 844, height: 390 }, "100%"],
+  ["a phone at 200% text", { width: 390, height: 844 }, "200%"],
+] as const) {
+  test(`the stage keeps room for the icon on ${label}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await scaleText(page, scale);
+    await page.goto("/icons/bell");
+    await expect(page.getByText(/× preview/)).not.toHaveText(/^0×/);
+    const icon = page.locator(".playground-stage").getByRole("img", { name: "bell", exact: true });
+    // At least its own export size (24 px).
+    expect((await icon.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+  });
+}
+
+for (const path of ["/icons/bell", "/docs"]) {
+  test(`${path} keeps every control and its text on a phone at 200% text`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await scaleText(page, "200%");
+    await page.goto(path, { waitUntil: "networkidle" });
+    const problems = await page.evaluate(() => {
+      const found: string[] = [];
+      // A row built to scroll sideways (a code bar's package managers) may.
+      const scrolls = (el: Element) => {
+        for (let p = el.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX)) return true;
+        return false;
+      };
+      for (const el of document.querySelectorAll<HTMLElement>("main button, main a")) {
+        const box = el.getBoundingClientRect();
+        if (!box.width || el.closest(".sr-only, pre") || scrolls(el)) continue;
+        if (box.right > innerWidth + 0.5) found.push(`${el.textContent?.trim()} reaches ${Math.round(box.right)}`);
+        if (el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY === "visible" && el.clientHeight)
+          found.push(`${el.textContent?.trim()} text spills its ${el.clientHeight}px box`);
+      }
+      return found;
+    });
+    expect(problems).toEqual([]);
+  });
+}
+
 test("on a phone at 150% text the stage keeps its caption, buttons and size labels apart and inside", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await scaleText(page, "150%");

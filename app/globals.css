@@ -507,6 +507,8 @@
     font-family: var(--font-mono), ui-monospace, monospace;
     font-size: 0.85em;
     color: var(--ink);
+    /* A file path has no spaces: break it where it must, never past the column. */
+    overflow-wrap: anywhere;
   }
 
   /* A code frame: .code-block > .code-block__bar + pre. */
@@ -529,6 +531,17 @@
     padding-left: 1rem;
     font-size: var(--text-label);
     color: var(--muted);
+  }
+
+  /* The file name gives way (wrapping where it must) so the copy button at
+     the bar's end stays inside the frame at large text. */
+  .code-block__bar > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .code-block__bar > :last-child {
+    flex-shrink: 0;
   }
 
   .code-block__bar .font-mono {

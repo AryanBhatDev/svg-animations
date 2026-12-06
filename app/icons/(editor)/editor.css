@@ -113,7 +113,9 @@
   --dial-dropdown-bg: var(--surface-2);
   --dial-backdrop-blur: 0px;
   --dial-radius: 6px;
-  --dial-row-height: 32px;
+  /* 32px, in rem: the labels below are set in rem, so rows grow with large
+     text instead of the text spilling out of them. */
+  --dial-row-height: 2rem;
   --dial-row-gap: 4px;
   --dial-shadow-dropdown: var(--elev-pop);
 
@@ -121,16 +123,40 @@
   font-feature-settings: "tnum";
 }
 
+/* A long label ("Absolute Stroke Width") at large text wraps and grows its
+   row instead of pushing Off | On past the screen. At normal sizes the row is
+   exactly DialKit's one-line row. */
+.editor-controls .dialkit-labeled-control {
+  height: auto;
+  min-height: var(--dial-row-height);
+  padding-block: 0;
+}
+
+/* Off | On is 34px and stood 1px past each edge of DialKit's fixed row; it
+   still does, now that the row could grow around it. */
+.editor-controls .dialkit-labeled-control .dialkit-segmented {
+  margin-block: -1px;
+}
+
+.editor-controls .dialkit-labeled-control-label {
+  min-width: 0;
+  flex-shrink: 1;
+  line-height: calc(17em / 13);
+  overflow-wrap: anywhere;
+}
+
 /* Touch: every row is a full 44px target, so Off | On, the colour field and
    the sliders each take a thumb without landing on a neighbour. */
 @media (pointer: coarse) {
   .editor-controls .dialkit-root[data-theme] {
-    --dial-row-height: 44px;
+    --dial-row-height: 2.75rem;
   }
 
   /* Off | On fill the row's height (the chip follows) and each is 44px wide. */
   .editor-controls .dialkit-labeled-control .dialkit-segmented {
     align-self: stretch;
+    /* DialKit's 2px row padding, which the row no longer has (above). */
+    margin-block: 2px;
   }
 
   .editor-controls .dialkit-segmented-button {
