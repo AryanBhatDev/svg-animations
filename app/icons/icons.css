@@ -58,14 +58,16 @@
 }
 
 .ib-name {
-  /* Long names wrap at their hyphens onto a second line before they clip. */
+  /* Long names wrap at their hyphens onto a second line before they clip; a
+     single word wider than the tile (large text) breaks inside rather than
+     being cut off mid-glyph. */
   display: -webkit-box;
   max-width: 100%;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-height: 1rem;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
   text-align: center;
   color: var(--muted);
   transition: color var(--duration-instant) var(--ease-out);
