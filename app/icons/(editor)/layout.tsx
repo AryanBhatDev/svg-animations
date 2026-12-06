@@ -1,4 +1,5 @@
-import "dialkit/styles.css";
+// DialKit's stylesheet, copied without its Google Fonts @import (scripts/copy-dialkit-css.mjs).
+import "@/assets/dialkit/styles.css";
 import "./editor.css";
 import { preload } from "react-dom";
 import { getAllIcons } from "@/lib/catalog";
