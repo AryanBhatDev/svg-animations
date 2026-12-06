@@ -86,7 +86,7 @@ export function CodeSection({ icon, config }: { icon: IconEntry; config: IconCon
                 tabIndex={method === option.value ? 0 : -1}
                 onClick={() => choose(option.value)}
                 onKeyDown={onTabKey}
-                className="h-11 px-3.5 text-label font-medium text-muted transition-colors duration-(--duration-fast) ease-out hover:text-ink focus-visible:-outline-offset-2 aria-selected:text-ink aria-selected:shadow-[inset_0_-2px_0_var(--accent)]"
+                className="h-11 px-3.5 text-label font-medium text-muted transition-colors duration-(--duration-fast) ease-out hover:text-ink active:text-ink focus-visible:-outline-offset-2 aria-selected:text-ink aria-selected:shadow-[inset_0_-2px_0_var(--accent)]"
               >
                 {option.label}
               </button>

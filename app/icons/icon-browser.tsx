@@ -389,7 +389,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
             input.current?.focus();
           }}
           aria-label="Clear search"
-          className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-md text-muted transition-colors duration-(--duration-fast) ease-out hover:text-ink"
+          className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-md text-muted transition-colors duration-(--duration-fast) ease-out hover:text-ink active:text-ink"
         >
           <InterfaceIcon name="x" className="size-4" />
         </button>
