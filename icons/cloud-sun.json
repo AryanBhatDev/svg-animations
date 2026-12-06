@@ -1,0 +1,7 @@
+{
+  "name": "cloud-sun",
+  "title": "Partly Cloudy",
+  "tags": ["partly-cloudy", "forecast", "weather"],
+  "aliases": ["partly-cloudy"],
+  "categories": ["Weather"]
+}

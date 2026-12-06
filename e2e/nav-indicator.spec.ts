@@ -45,8 +45,8 @@ test("the indicator sits under the current section and stays there on a nested p
   expect(box.x).toBeGreaterThanOrEqual(link.x);
   expect(box.x + box.width).toBeLessThanOrEqual(link.x + link.width);
 
-  await page.getByRole("main").getByRole("link", { name: "bell-ring" }).first().click();
-  await expect(page).toHaveURL(/\/icons\/bell-ring$/);
+  await page.getByRole("main").getByRole("list", { name: "Icons" }).getByRole("link", { name: "bell", exact: true }).click();
+  await expect(page).toHaveURL(/\/icons\/bell$/);
   await expect(nav(page).getByRole("link", { name: "Icons" })).toHaveAttribute("aria-current", "page");
   await expect(indicator(page)).toHaveCount(1);
 
@@ -54,19 +54,19 @@ test("the indicator sits under the current section and stays there on a nested p
   await expect(indicator(page)).toHaveCount(0);
 });
 
-test("the indicator slides from Icons to Docs, inside the header, even from a scrolled page", async ({ page }) => {
-  await page.goto("/icons");
+test("the indicator slides from Docs to Icons, inside the header, even from a scrolled page", async ({ page }) => {
+  await page.goto("/docs");
   await page.mouse.wheel(0, 3000);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
   const from = (await indicator(page).boundingBox())!;
 
-  const boxes = await sampleWhile(page, () => nav(page).getByRole("link", { name: "Docs" }).click());
-  await expect(page).toHaveURL(/\/docs$/);
+  const boxes = await sampleWhile(page, () => nav(page).getByRole("link", { name: "Icons" }).click());
+  await expect(page).toHaveURL(/\/icons$/);
   const to = (await indicator(page).boundingBox())!;
-  expect(to.x).toBeGreaterThan(from.x + 10);
+  expect(to.x).toBeLessThan(from.x - 10);
 
   // It passed through the space between the two links rather than jumping.
-  const between = boxes.filter((b) => b.x > from.x + 4 && b.x < to.x - 4);
+  const between = boxes.filter((b) => b.x < from.x - 4 && b.x > to.x + 4);
   expect(between.length).toBeGreaterThan(0);
   // It never left the header's bottom edge on the way.
   for (const b of boxes) expect(Math.abs(b.y - to.y)).toBeLessThan(2);

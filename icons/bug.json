@@ -1,0 +1,7 @@
+{
+  "name": "bug",
+  "title": "Bug",
+  "tags": ["issue", "error", "defect", "debug"],
+  "aliases": ["issue", "defect"],
+  "categories": ["Development"]
+}

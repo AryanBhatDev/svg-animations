@@ -1,0 +1,7 @@
+{
+  "name": "credit-card",
+  "title": "Credit Card",
+  "tags": ["payment", "card", "checkout", "billing"],
+  "aliases": ["card", "payment"],
+  "categories": ["Commerce", "Finance"]
+}

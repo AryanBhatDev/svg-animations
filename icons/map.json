@@ -1,0 +1,7 @@
+{
+  "name": "map",
+  "title": "Map",
+  "tags": ["location", "route", "directions", "atlas"],
+  "aliases": ["atlas"],
+  "categories": ["Maps"]
+}

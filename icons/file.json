@@ -1,0 +1,7 @@
+{
+  "name": "file",
+  "title": "File",
+  "tags": ["document", "page", "blank", "paper"],
+  "aliases": ["document", "page"],
+  "categories": ["Files"]
+}

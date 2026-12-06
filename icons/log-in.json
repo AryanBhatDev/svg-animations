@@ -1,0 +1,7 @@
+{
+  "name": "log-in",
+  "title": "Log In",
+  "tags": ["sign-in", "enter", "access"],
+  "aliases": ["sign-in", "login"],
+  "categories": ["Interface", "Security"]
+}

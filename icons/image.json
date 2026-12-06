@@ -1,0 +1,7 @@
+{
+  "name": "image",
+  "title": "Image",
+  "tags": ["picture", "gallery", "photograph", "media"],
+  "aliases": ["gallery"],
+  "categories": ["Media", "Files"]
+}

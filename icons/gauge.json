@@ -1,0 +1,7 @@
+{
+  "name": "gauge",
+  "title": "Gauge",
+  "tags": ["speed", "performance", "meter", "dashboard"],
+  "aliases": ["speedometer", "meter"],
+  "categories": ["Charts", "Interface"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "git-branch",
+  "title": "Git Branch",
+  "tags": ["branch", "version-control", "fork", "git"],
+  "aliases": ["branch"],
+  "categories": ["Development"]
+}

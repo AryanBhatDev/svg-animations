@@ -1,0 +1,8 @@
+{
+  "name": "camera",
+  "title": "Camera",
+  "tags": ["photo", "picture", "shutter", "snapshot", "capture", "image"],
+  "aliases": ["photo", "picture", "snapshot"],
+  "categories": ["Media", "Devices"],
+  "featured": true
+}

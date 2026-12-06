@@ -1,0 +1,7 @@
+{
+  "name": "bar-chart",
+  "title": "Bar Chart",
+  "tags": ["graph", "stats", "analytics", "report"],
+  "aliases": ["bar-graph", "stats"],
+  "categories": ["Charts"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "command",
+  "title": "Command",
+  "tags": ["shortcut", "keyboard", "cmd", "mac"],
+  "aliases": ["cmd", "shortcut"],
+  "categories": ["Interface", "Devices"]
+}

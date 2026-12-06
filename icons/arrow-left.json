@@ -1,0 +1,7 @@
+{
+  "name": "arrow-left",
+  "title": "Arrow Left",
+  "tags": ["back", "previous", "return"],
+  "aliases": ["back", "previous"],
+  "categories": ["Arrows", "Interface"]
+}

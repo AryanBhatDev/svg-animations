@@ -1,196 +1,78 @@
-// The landing page's demo configs. Every one is a real AnimatedIconConfig:
-// the page renders it through the Engine and links it into the editor, so a
-// visitor who opens a tile gets exactly what they saw (links: `editorHref`
-// from lib/url-state).
-import { CUSTOM_TUNING, customConfig } from "@/lib/custom";
-import type { IconNode } from "@/lib/engine";
-import {
-  type AnimatedIconConfig,
-  type AnimationLayer,
-  defaultConfig,
-  defaultLayer,
-  type Ease,
-  type Preset,
-  type Trigger,
-} from "@/lib/config";
+// The landing page's demo data. Every demo plays an icon's own authored
+// motion through the Engine with a real IconConfig, and links into the editor
+// with the same config, so a visitor who opens it gets exactly what they saw.
+import { clampToRange, type IconConfig, type IconTuning, type Trigger } from "@/lib/config";
+import type { IconName } from "@/lib/catalog";
+import type { ArtNode, IconMotion } from "@/lib/engine";
+import { configToSearchParams, editorHref } from "@/lib/url-state";
 
-const EASE_OUT: Ease = [0.22, 1, 0.36, 1];
-const EASE_IN_OUT: Ease = [0.65, 0, 0.35, 1];
+/** What a landing demo needs of an icon (passed down from the server page). */
+export type LandingIcon = IconTuning & { name: string; title: string; art: ArtNode[]; motion: IconMotion };
 
-/** A demo layer: the default layer with some fields changed. */
-function demoLayer(partial: Partial<AnimationLayer>): AnimationLayer {
-  return { ...defaultLayer, ...partial };
+/** The icon the closing install features (and the hero and walkthrough open on). */
+export const LANDING_ICON: IconName = "bell";
+
+/** The icons the hero and the walkthrough let you pick, in order (the first is picked). */
+export const PICK_ICONS = ["bell", "settings", "heart", "download", "mail", "rocket"] as const satisfies readonly IconName[];
+
+/** The icon the motion-tuning section plays at three intensities. */
+export const SHOWCASE_ICON: IconName = "heart";
+
+/** The editor link for an icon at a config (the query leaves out its defaults). */
+export function landingEditorHref(icon: LandingIcon, config: IconConfig): string {
+  return editorHref(icon.name, configToSearchParams(config, icon));
 }
-
-/** A demo config: the default style with these layers (looping unless told otherwise). */
-function demoConfig(layers: AnimationLayer[], trigger: Trigger = "loop"): AnimatedIconConfig {
-  return { ...defaultConfig, trigger, layers };
-}
-
-function tween(duration: number, ease: Ease = EASE_OUT) {
-  return { type: "tween" as const, duration, ease };
-}
-
-// ---------------------------------------------------------------- hero
-
-/** The icons the hero's mini-editor switches between: each opens on its own designed (Custom) motion. */
-export const HERO_ICONS = [
-  { name: "bell", label: "Bell" },
-  { name: "heart", label: "Heart" },
-  { name: "settings", label: "Settings" },
-  { name: "download", label: "Download" },
-  { name: "search", label: "Search" },
-  { name: "send", label: "Send" },
-] as const satisfies readonly { name: string; label: string }[];
-
-export type HeroIconName = (typeof HERO_ICONS)[number]["name"];
-
-export const HERO_ICON: HeroIconName = HERO_ICONS[0].name;
-
-/** The values the hero's dials start at: the Custom tab's, untuned. */
-export const HERO_DIALS = { speed: CUSTOM_TUNING.speed, intensity: CUSTOM_TUNING.intensity, loop: CUSTOM_TUNING.loop };
 
 /**
- * A hero icon: its Custom animation (what the editor opens on), tuned by the
- * hero's dials exactly as the editor's Custom tab tunes it.
+ * The hero's dials, tuned as the editor tunes them (clamped into the icon's
+ * ranges). Duration left undefined (its dial untouched) is the icon's own.
  */
-export function heroConfig(name: string, nodes: IconNode, { speed, intensity, loop }: typeof HERO_DIALS): AnimatedIconConfig {
-  const base = customConfig(name, nodes);
-  return { ...base, custom: { ...base.custom!, speed, intensity, loop } };
+export function heroConfig(
+  icon: LandingIcon,
+  { duration, intensity, loop }: { duration?: number; intensity: number; loop: IconConfig["loop"] },
+): IconConfig {
+  return {
+    ...icon.defaults,
+    duration: duration === undefined ? icon.defaults.duration : clampToRange(duration, icon.ranges.duration),
+    intensity: icon.dials.intensity ? clampToRange(intensity, icon.ranges.intensity) : icon.defaults.intensity,
+    loop: icon.dials.loop ? loop : icon.defaults.loop,
+  };
 }
 
-// ---------------------------------------------------------------- wall
+/** The triggers the walkthrough offers, the default (Mount) first. */
+export const WALKTHROUGH_TRIGGERS = ["mount", "hover", "click"] as const satisfies readonly Trigger[];
 
-export type WallTile = { name: string; config: AnimatedIconConfig };
-
-const WALL_TILES: [string, Partial<AnimationLayer>][] = [
-  ["plane", { preset: "float", target: "whole", transition: tween(1.6, EASE_IN_OUT), repeatDelay: 0.4 }],
-  ["settings", { preset: "rotate", target: "whole", transition: tween(2.4, EASE_IN_OUT), repeatDelay: 0.6 }],
-  ["heart", { preset: "pulse", target: "whole", transition: tween(0.7, EASE_IN_OUT), repeatDelay: 0.9 }],
-  ["map-pin", { preset: "bounce", target: "whole", transition: tween(0.9), repeatDelay: 1.4 }],
-  ["sparkles", { preset: "fade", target: "parts", stagger: 0.18, transition: tween(0.6), repeatDelay: 1.5 }],
-  ["lock", { preset: "shake", target: "whole", transition: tween(0.5, EASE_IN_OUT), repeatDelay: 2.2 }],
-  ["cloud", { preset: "float", target: "whole", transition: tween(2.2, EASE_IN_OUT), repeatDelay: 0 }],
-  ["bell", { preset: "wiggle", target: "whole", transition: tween(0.8, EASE_IN_OUT), repeatDelay: 1.8 }],
-  ["wifi", { preset: "draw", target: "parts", stagger: 0.15, transition: tween(0.5), repeatDelay: 1.4 }],
-  ["star", { preset: "pop", target: "whole", transition: tween(0.5, EASE_OUT), repeatDelay: 2 }],
-  ["refresh-cw", { preset: "rotate", target: "whole", transition: tween(1.2, EASE_IN_OUT), repeatDelay: 1.2 }],
-  ["download", { preset: "bounce", target: "parts", stagger: 0.08, transition: tween(0.9), repeatDelay: 1.6 }],
-  ["eye", { preset: "draw", target: "parts", stagger: 0.2, transition: tween(0.7), repeatDelay: 1.8 }],
-  ["hand", { preset: "wiggle", target: "whole", transition: tween(1, EASE_IN_OUT), repeatDelay: 1.3 }],
-  ["sun", { preset: "pulse", target: "parts", stagger: 0.06, transition: tween(0.6, EASE_IN_OUT), repeatDelay: 1.6 }],
-  ["feather", { preset: "float", target: "whole", transition: tween(1.8, EASE_IN_OUT), repeatDelay: 0.4 }],
-  ["zap", { preset: "shake", target: "whole", transition: tween(0.45, EASE_IN_OUT), repeatDelay: 1.9 }],
-  ["orbit", { preset: "rotate", target: "parts", stagger: 0.1, transition: tween(2.6, EASE_IN_OUT), repeatDelay: 0.8 }],
-  ["mail", { preset: "draw", target: "parts", stagger: 0.25, transition: tween(0.8), repeatDelay: 1.5 }],
-  ["thumbs-up", { preset: "pop", target: "whole", transition: tween(0.45, EASE_OUT), repeatDelay: 2.3 }],
-  ["leaf", { preset: "float", target: "parts", stagger: 0.2, transition: tween(1.6, EASE_IN_OUT), repeatDelay: 0.6 }],
-  ["anchor", { preset: "wiggle", target: "whole", transition: tween(1.2, EASE_IN_OUT), repeatDelay: 1.4 }],
-  ["volume-2", { preset: "pulse", target: "parts", stagger: 0.08, transition: tween(0.5, EASE_IN_OUT), repeatDelay: 0.7 }],
-  ["send", { preset: "fade", target: "whole", transition: tween(0.8), repeatDelay: 1.9 }],
-  ["rocket", { preset: "bounce", target: "whole", transition: tween(0.8), repeatDelay: 1.7 }],
-  ["badge-check", { preset: "draw", target: "parts", stagger: 0.2, transition: tween(0.6), repeatDelay: 1.6 }],
-  ["fan", { preset: "rotate", target: "whole", transition: tween(1, EASE_IN_OUT), repeatDelay: 0.3 }],
-  ["gift", { preset: "shake", target: "whole", transition: tween(0.5, EASE_IN_OUT), repeatDelay: 1.7 }],
-  ["moon-star", { preset: "fade", target: "parts", stagger: 0.25, transition: tween(0.7), repeatDelay: 1.2 }],
-  ["flame", { preset: "pulse", target: "whole", transition: tween(0.8, EASE_IN_OUT), repeatDelay: 0.5 }],
-  ["bike", { preset: "float", target: "whole", transition: tween(1.4, EASE_IN_OUT), repeatDelay: 0.2 }],
-  ["party-popper", { preset: "pop", target: "parts", stagger: 0.08, transition: tween(0.5, EASE_OUT), repeatDelay: 1.8 }],
-];
-
-/**
- * The icon wall: 32 icons, each looping its own preset forever with its own
- * pause, so the wall never moves in step.
- */
-export const WALL: WallTile[] = WALL_TILES.map(([name, partial], i) => ({
-  name,
-  // A small offset per tile, so neighbours with similar timing don't sync.
-  config: demoConfig([demoLayer({ stagger: 0, ...partial, delay: (i % 5) * 0.15, repeat: Infinity })]),
-}));
-
-/** Every preset, in the order the wall offers them, with a loop that shows it off. */
-export const WALL_PRESETS: Record<Preset, Partial<AnimationLayer>> = {
-  draw: { target: "parts", stagger: 0.15, transition: tween(0.8), repeatDelay: 1.2 },
-  fade: { target: "parts", stagger: 0.15, transition: tween(0.6), repeatDelay: 1.2 },
-  rotate: { target: "whole", transition: tween(1.2, EASE_IN_OUT), repeatDelay: 0.8 },
-  pop: { target: "whole", transition: { type: "spring", bounce: 0.5, visualDuration: 0.45 }, repeatDelay: 1.2 },
-  pulse: { target: "whole", transition: tween(0.7, EASE_IN_OUT), repeatDelay: 0.8 },
-  bounce: { target: "whole", transition: tween(0.8), repeatDelay: 1 },
-  float: { target: "whole", transition: tween(1.6, EASE_IN_OUT), repeatDelay: 0 },
-  shake: { target: "whole", transition: tween(0.5, EASE_IN_OUT), repeatDelay: 1.4 },
-  wiggle: { target: "whole", transition: tween(0.8, EASE_IN_OUT), repeatDelay: 1.2 },
-};
-
-/** Seconds between neighbouring diagonals when a chosen preset sweeps the wall. */
-const SWEEP = 0.06;
-
-/**
- * A tile's config: its own designed motion ("own", the icon's Custom default,
- * played when the wall asks), or the chosen preset on every tile, looping and
- * started in a sweep from the top-left corner (the tiles on one diagonal of a
- * `columns`-wide grid start together).
- */
-export function wallConfig(
-  tile: WallTile,
-  index: number,
-  columns: number,
-  preset: Preset | "own",
-  nodes?: IconNode,
-): AnimatedIconConfig {
-  if (preset === "own") return customConfig(tile.name, nodes);
-  const diagonal = Math.floor(index / columns) + (index % columns);
-  const delay = Number((diagonal * SWEEP).toFixed(2));
-  return demoConfig([demoLayer({ stagger: 0, ...WALL_PRESETS[preset], preset, delay, repeat: Infinity })]);
-}
-
-// ---------------------------------------------------------- walkthrough
-
-/** The walkthrough's choices: an icon to pick, then a preset and a trigger to tune. */
-export const WALKTHROUGH = {
-  icons: ["bell-ring", "rocket", "heart", "sparkles", "mail", "wifi"],
-  presets: ["own", "pop", "rotate", "wiggle"],
-  triggers: ["hover", "loop", "click"],
-} as const satisfies {
-  icons: readonly string[];
-  presets: readonly (Preset | "own")[];
-  triggers: readonly Trigger[];
-};
-
-/**
- * The walkthrough's config: the icon's own designed motion ("own", exactly
- * what the editor opens on), or one layer of a Normal preset, started by the
- * chosen trigger.
- */
-export function walkthroughConfig(
-  preset: Preset | "own",
-  trigger: Trigger,
-  name: string,
-  nodes: IconNode,
-): AnimatedIconConfig {
-  if (preset === "own") {
-    const base = customConfig(name, nodes);
-    return trigger === base.trigger ? base : { ...base, trigger };
-  }
-  // The wall's loop for this preset, played once (the trigger decides when).
-  return demoConfig([demoLayer({ stagger: 0, ...WALL_PRESETS[preset], repeatDelay: 0, preset })], trigger);
-}
-
-// ---------------------------------------------------------------- stack
-
-export const STACK_ICON = "rocket";
-
-/** The stacking showcase: fade in, then pop, then wiggle, each after the last. */
-export const STACK_LAYERS: AnimationLayer[] = [
-  demoLayer({ preset: "fade", target: "whole", stagger: 0, transition: tween(0.5) }),
-  demoLayer({ preset: "pop", target: "whole", stagger: 0, start: "after", transition: { type: "spring", bounce: 0.5, visualDuration: 0.4 } }),
-  demoLayer({ preset: "wiggle", target: "whole", stagger: 0, start: "after", transition: { type: "spring", bounce: 0.6, visualDuration: 0.5 } }),
-];
-
-export const STACK_STEPS = [
-  { title: "Fade in", detail: "Whole icon, tween 0.5 s" },
-  { title: "Then pop", detail: "Whole icon, spring" },
-  { title: "Then wiggle", detail: "Whole icon, spring" },
+/** The showcase's three intensities: one authored motion, three ways it can be tuned. */
+export const SHOWCASE_STEPS = [
+  { title: "Softer", detail: "Intensity 0.5", intensity: 0.5 },
+  { title: "As drawn", detail: "Intensity 1", intensity: 1 },
+  { title: "Stronger", detail: "Intensity 1.5", intensity: 1.5 },
 ] as const;
 
-/** The full stack as the editor opens it (hover, the default trigger). */
-export const STACK_CONFIG = demoConfig(STACK_LAYERS, "hover");
+/**
+ * The landing wall: a short, curated set rather than the whole library (the
+ * full set lives on /icons). Neighbours differ in category and in the kind of
+ * motion, so the wave and the beat read as many motions, not one repeated.
+ */
+export const WALL_ICONS = [
+  "bell", "send", "settings", "cloud-rain", "heart", "download", "lock", "compass",
+  "refresh-cw", "battery-charging", "trash", "sparkles", "search", "wifi", "rocket", "copy",
+  "hourglass", "thumbs-up", "sun", "upload", "check-circle", "play", "mail", "loader",
+] as const satisfies readonly IconName[];
+
+/**
+ * When each tile of a grid starts in a diagonal wave from the top-left: a
+ * diagonal plays together, and the gaps between diagonals shrink as the wave
+ * travels (an ease-out on the delays), so it reads as one gesture, not a
+ * metronome. The last diagonal starts at `total` ms.
+ */
+export function waveDelays(count: number, columns: number, total: number): number[] {
+  const cols = Math.max(1, Math.min(columns, count));
+  const rows = Math.ceil(count / cols);
+  const last = cols - 1 + rows - 1;
+  return Array.from({ length: count }, (_, i) => {
+    if (last === 0) return 0;
+    const t = (Math.floor(i / cols) + (i % cols)) / last;
+    return Math.round(total * (1 - (1 - t) ** 2));
+  });
+}

@@ -1,0 +1,7 @@
+{
+  "name": "external-link",
+  "title": "External Link",
+  "tags": ["open", "new-tab", "outbound", "leave"],
+  "aliases": ["open-in-new", "new-tab"],
+  "categories": ["Arrows", "Interface"]
+}

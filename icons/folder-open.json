@@ -1,0 +1,7 @@
+{
+  "name": "folder-open",
+  "title": "Folder Open",
+  "tags": ["directory", "open", "browse"],
+  "aliases": ["open-directory"],
+  "categories": ["Files"]
+}

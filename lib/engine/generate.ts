@@ -4,17 +4,22 @@ import {
   RUNTIME_IMPORTS,
   RUNTIME_IMPORTS_JS,
 } from "./runtime-source.generated";
-import type { AnimatedIconConfig } from "./runtime";
+import type { IconConfig, IconMotion } from "./runtime";
 
-export type IconNode = [tag: string, attrs: Record<string, string | number>][];
+/**
+ * One node of an icon's art: a shape `[tag, attrs]`, or a moving part
+ * `["g", { "data-part": name }, shapes]`.
+ */
+export type ArtNode = [tag: string, attrs: Record<string, string | number>, children?: ArtNode[]];
 
 export type CodeLanguage = "ts" | "js";
 
 export type GenerateComponentOptions = {
-  /** Lucide's kebab-case icon name; the component is named in PascalCase. */
+  /** The icon's kebab-case name; the component is `<PascalName>Icon`. */
   name: string;
-  nodes: IconNode;
-  config: AnimatedIconConfig;
+  art: ArtNode[];
+  motion: IconMotion;
+  config: IconConfig;
   /** TypeScript (the default) or plain JavaScript. */
   language?: CodeLanguage;
 };
@@ -28,13 +33,22 @@ const WRAPPER_IMPORTS: Record<string, string[]> = {
   "motion/react": ["motion"],
 };
 
-export function componentName(iconName: string): string {
-  return iconName
+const pascal = (name: string) =>
+  name
     .split(/[^a-zA-Z0-9]+/)
     .filter(Boolean)
     .map((word) => word[0].toUpperCase() + word.slice(1))
-    .join("")
-    .replace(/^(?=\d)/, "Icon");
+    .join("");
+
+/** The component's name: `bell` → `BellIcon`. */
+export function componentName(iconName: string): string {
+  return `${pascal(iconName).replace(/^(?=\d)/, "Icon")}Icon`;
+}
+
+/** The motion definition's name in the generated file: `bell` → `bellMotion`. */
+function motionName(iconName: string) {
+  const name = pascal(iconName);
+  return /^\d/.test(name) ? `icon${name}Motion` : `${name[0].toLowerCase()}${name.slice(1)}Motion`;
 }
 
 function importLines(language: CodeLanguage): string {
@@ -60,11 +74,14 @@ function escapeAttr(value: string | number): string {
   return String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 }
 
-function shapeMarkup(nodes: IconNode): string {
-  return nodes
-    .map(([tag, attrs]) => {
+/** The art as JSX: each part a <Part> of the motion, the static remainder as plain shapes. */
+function artMarkup(art: ArtNode[], motion: string): string {
+  return art
+    .map(([tag, attrs, children]) => {
+      if (tag === "g" && children) {
+        return `<Part of={${motion}} name="${escapeAttr(attrs["data-part"])}">\n${artMarkup(children, motion)}\n</Part>`;
+      }
       const attributes = Object.entries(attrs)
-        .filter(([key]) => key !== "key")
         .map(([key, value]) => `${key}="${escapeAttr(value)}"`)
         .join(" ");
       return `<${tag} ${attributes} />`;
@@ -72,32 +89,28 @@ function shapeMarkup(nodes: IconNode): string {
     .join("\n");
 }
 
-/**
- * Prints a config object as a literal. Objects are written multi-line so the
- * formatter keeps them expanded, one tuned value per line.
- */
+/** Prints a value as a literal; objects multi-line, so the formatter keeps them expanded. */
 function literal(value: unknown): string {
   if (Array.isArray(value)) {
     if (value.every((item) => typeof item !== "object")) return `[${value.map(literal).join(", ")}]`;
     return `[\n${value.map(literal).join(",\n")},\n]`;
   }
   if (value && typeof value === "object") {
-    if (Object.keys(value).length === 0) return "{}";
-    const entries = Object.entries(value).map(
+    const entries = Object.entries(value).filter(([, item]) => item !== undefined);
+    if (entries.length === 0) return "{}";
+    const lines = entries.map(
       ([key, item]) => `${/^[a-zA-Z_$][\w$]*$/.test(key) ? key : JSON.stringify(key)}: ${literal(item)}`,
     );
-    return `{\n${entries.join(",\n")},\n}`;
+    return `{\n${lines.join(",\n")},\n}`;
   }
-  // JSON has no Infinity (an endless repeat); it would print null.
-  if (value === Infinity) return "Infinity";
   return JSON.stringify(value);
 }
 
 /**
  * Generates the source of a self-contained React component, in TypeScript or
- * JavaScript, formatted with Prettier's defaults. It renders the icon's real
- * SVG markup, animates it per `config`, exports `<Name>Config` and imports
- * only `react` and `motion/react`.
+ * JavaScript, formatted with Prettier's defaults. It renders the icon's art,
+ * plays its motion as tuned by `config`, and imports only `react` and
+ * `motion/react`.
  */
 export async function generateComponent(options: GenerateComponentOptions): Promise<string> {
   const language = options.language ?? "ts";
@@ -114,10 +127,7 @@ export function Example() {
 }`;
 }
 
-/**
- * Formats code with Prettier's defaults. Prettier is loaded on first use so it
- * stays out of the bundles of pages that never show code.
- */
+/** Formats code with Prettier's defaults, loaded on first use (only pages that show code pay for it). */
 async function format(code: string, parser: "babel" | "babel-ts"): Promise<string> {
   const [prettier, babel, estree] = await Promise.all([
     import("prettier/standalone"),
@@ -127,46 +137,46 @@ async function format(code: string, parser: "babel" | "babel-ts"): Promise<strin
   return prettier.format(code, { parser, plugins: [babel, estree] });
 }
 
-function source({ name, nodes, config, language }: Required<GenerateComponentOptions>): string {
+function source({ name, art, motion, config, language }: Required<GenerateComponentOptions>): string {
   const Name = componentName(name);
+  const Motion = motionName(name);
   const typed = language === "ts";
   return `/**
- * ${Name}: an animated Lucide icon, generated by Quiver.
- *
- * Icon shapes from Lucide (https://lucide.dev), ISC License.
- * Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part
- * of Feather (MIT). All other copyright for Lucide is held by Lucide Contributors.
+ * ${Name}: an animated icon from Quiver (https://quiver-svg.com).
  *
  * Requires: ${INSTALL_COMMAND}
  *
  * Usage:
  *   <${Name} />
- *   <${Name} size={32} color="tomato" strokeWidth={1.5} className="..." />
- *   <${Name} config={{ trigger: "loop", style: { color: "tomato" } }} />
+ *   <${Name} size={32} color="tomato" strokeWidth={2} className="..." />
+ *   <${Name} trigger="mount" loop duration={0.6} intensity={0.8} />
+ *   <${Name} easing={[0.4, 0, 0.2, 1]} delay={0.2} />  // or { type: "spring", bounce: 0.3 }
+ *   <${Name} trigger="hover" loop="infinite" />  // keeps going until stop() or reset()
+ *   <${Name} ref={ref} trigger="manual" />  // ref.current.play(), .stop(), .reset()
  *
- * Every tuned value lives in ${Name}Config below. The \`config\` prop overrides
- * it: \`style\` is merged key by key, \`layers\` (when given) replaces the
- * whole list. The size, color, strokeWidth and absoluteStrokeWidth props win
- * over config.style, and any other SVG prop is passed to the <svg>.
+ * ${Name}Config holds the tuned values. A prop of the same name overrides
+ * each one (trigger, loop, duration, easing, delay, repeatDelay, intensity,
+ * size, strokeWidth, absoluteStrokeWidth, color), and
+ * any other SVG prop is passed to the <svg>.
  */
 "use client";
 
 ${importLines(language)}
 
-export const ${Name}Config${typed ? ": AnimatedIconConfig" : ""} = ${literal(config)};
+export const ${Name}Config${typed ? ": IconConfig" : ""} = ${literal(config)};
 
-export const ${Name} = forwardRef${typed ? "<AnimatedIconHandle, AnimatedIconProps>" : ""}(function ${Name}(props, ref) {
-  const { svgProps, layers, choreography } = useAnimatedIcon(${Name}Config, props, ref);
+export const ${Name} = forwardRef${typed ? "<IconHandle, IconProps>" : ""}(function ${Name}(props, ref) {
+  const svgProps = useIcon(${Motion}, ${Name}Config, props, ref);
   return (
     <motion.svg {...svgProps}>
-      <LayerGroups layers={layers} choreography={choreography}>
-${shapeMarkup(nodes)}
-      </LayerGroups>
+${artMarkup(art, Motion)}
     </motion.svg>
   );
 });
 
 export default ${Name};
+
+const ${Motion}${typed ? ": IconMotion" : ""} = ${literal(motion)};
 
 ${typed ? RUNTIME_BODY : RUNTIME_BODY_JS}`;
 }

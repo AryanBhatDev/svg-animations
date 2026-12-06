@@ -64,8 +64,11 @@ export function useVirtualGrid({
       const viewportHeight = scroller ? scroller.clientHeight : window.innerHeight;
       const top = viewportTop - element.getBoundingClientRect().top;
       const rows = Math.ceil(count / columns);
-      const startRow = Math.max(0, Math.floor(top / stride) - overscan);
-      const endRow = Math.min(rows, Math.ceil((top + viewportHeight) / stride) + overscan);
+      // Both ends are held inside [0, rows]: a grid more than a screen below
+      // the fold (large text, a short window) would otherwise get a negative
+      // end, which slice() reads as "all but the last few" and draws them all.
+      const startRow = Math.min(rows, Math.max(0, Math.floor(top / stride) - overscan));
+      const endRow = Math.max(startRow, Math.min(rows, Math.ceil((top + viewportHeight) / stride) + overscan));
       setRange((prev) =>
         prev.columns === columns && prev.startRow === startRow && prev.endRow === endRow && prev.layout === layout
           ? prev

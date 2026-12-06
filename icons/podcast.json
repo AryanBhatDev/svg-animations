@@ -1,0 +1,7 @@
+{
+  "name": "podcast",
+  "title": "Podcast",
+  "tags": ["audio", "show", "broadcast", "episode"],
+  "aliases": ["episode"],
+  "categories": ["Media", "Communication"]
+}

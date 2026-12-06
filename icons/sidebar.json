@@ -1,0 +1,7 @@
+{
+  "name": "sidebar",
+  "title": "Sidebar",
+  "tags": ["panel", "navigation", "layout", "drawer"],
+  "aliases": ["side-panel"],
+  "categories": ["Interface"]
+}

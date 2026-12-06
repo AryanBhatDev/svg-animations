@@ -1,0 +1,7 @@
+{
+  "name": "laptop",
+  "title": "Laptop",
+  "tags": ["computer", "notebook", "device", "work"],
+  "aliases": ["notebook-computer"],
+  "categories": ["Devices"]
+}

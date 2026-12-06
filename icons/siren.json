@@ -1,0 +1,7 @@
+{
+  "name": "siren",
+  "title": "Siren",
+  "tags": ["emergency", "alarm", "alert", "police"],
+  "aliases": ["emergency"],
+  "categories": ["Security"]
+}

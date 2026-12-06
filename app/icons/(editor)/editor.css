@@ -1,0 +1,497 @@
+/*
+ * The editor's own styles (/icons/[name]). Everything here is scoped to the
+ * editor's shell, so the landing hero's DialKit panel is untouched.
+ */
+
+/* The editor runs edge to edge, so the site header does too on desktop:
+   its brand and nav line up with the sidebar and the controls column. */
+@media (min-width: 64rem) {
+  body:has(.editor-shell) .nav > .page-wrap {
+    width: auto;
+    margin-inline: 0;
+    padding-inline: 1rem;
+  }
+}
+
+/* ------------------------------------------------------------ Sidebar */
+
+/* The current row's ember mark is its own glyph, set in the accent as in the
+   grid view (with weight and a raised ground). A bar down the row's edge
+   would side-tab a rounded box. */
+.editor-row[aria-current="page"] svg {
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------- Playground */
+
+/*
+ * The playground's parts in one grid. Phones: the title and the Icons
+ * button, the stage, then the switches in one row under it (by the thumb).
+ * From sm the switches join the title row and the stage takes the rest.
+ * Tab order follows the phone's reading order (title, stage, switches).
+ */
+.playground {
+  display: grid;
+  grid-template:
+    "title tools" auto
+    "stage stage" minmax(0, 1fr)
+    "switches switches" auto
+    / minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.5rem;
+  row-gap: 0.75rem;
+}
+
+.playground-title {
+  grid-area: title;
+}
+
+.playground-tools {
+  grid-area: tools;
+}
+
+.playground-stage {
+  grid-area: stage;
+  align-self: stretch;
+}
+
+.playground-switches {
+  grid-area: switches;
+}
+
+@media (min-width: 40rem) {
+  .playground {
+    grid-template:
+      "title tools switches" auto
+      "stage stage stage" minmax(0, 1fr)
+      / minmax(0, 1fr) auto auto;
+  }
+}
+
+/* A background's swatch: the stage's own ground, small. */
+.bg-swatch {
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  /* Firmer than a hairline: the swatch of the page's own ground still shows. */
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 30%, transparent);
+}
+
+.stage.bg-swatch[data-bg="checker"] {
+  background-size: 6px 6px;
+}
+
+/* ------------------------------------------------------------ DialKit */
+
+/*
+ * DialKit, in the site's world: its variables mapped onto the site tokens
+ * (which already switch with the theme), so the panel reads as part of the
+ * page rather than a floating glass card. `[data-theme]` outranks DialKit's
+ * own light-theme block.
+ */
+.editor-controls .dialkit-root[data-theme] {
+  --dial-surface: color-mix(in oklch, var(--ink) 4.5%, transparent);
+  --dial-surface-hover: color-mix(in oklch, var(--ink) 7.5%, transparent);
+  --dial-surface-active: color-mix(in oklch, var(--ink) 10%, transparent);
+  --dial-surface-subtle: var(--line);
+
+  --dial-text-root: var(--ink);
+  --dial-text-section: var(--ink);
+  --dial-text-label: var(--ink-2);
+  --dial-text-focus: var(--ink);
+  --dial-text-primary: var(--ink);
+  --dial-text-secondary: var(--muted);
+  --dial-text-tertiary: var(--muted);
+
+  --dial-border: var(--line);
+  --dial-border-hover: var(--line-strong);
+  --dial-focus-ring: var(--accent);
+
+  --dial-glass-bg: transparent;
+  --dial-dropdown-bg: var(--surface-2);
+  --dial-backdrop-blur: 0px;
+  --dial-radius: 6px;
+  /* 32px, in rem: the labels below are set in rem, so rows grow with large
+     text instead of the text spilling out of them. */
+  --dial-row-height: 2rem;
+  --dial-row-gap: 4px;
+  --dial-shadow-dropdown: var(--elev-pop);
+
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-feature-settings: "tnum";
+}
+
+/* A long label ("Absolute Stroke Width") at large text wraps and grows its
+   row instead of pushing Off | On past the screen. At normal sizes the row is
+   exactly DialKit's one-line row. */
+.editor-controls .dialkit-labeled-control {
+  height: auto;
+  min-height: var(--dial-row-height);
+  padding-block: 0;
+}
+
+/* Off | On is 34px and stood 1px past each edge of DialKit's fixed row; it
+   still does, now that the row could grow around it. */
+.editor-controls .dialkit-labeled-control .dialkit-segmented {
+  margin-block: -1px;
+}
+
+.editor-controls .dialkit-labeled-control-label {
+  min-width: 0;
+  flex-shrink: 1;
+  line-height: calc(17em / 13);
+  overflow-wrap: anywhere;
+}
+
+/* Touch: every row is a full 44px target, so Off | On, the colour field and
+   the sliders each take a thumb without landing on a neighbour. */
+@media (pointer: coarse) {
+  .editor-controls .dialkit-root[data-theme] {
+    --dial-row-height: 2.75rem;
+  }
+
+  /* Off | On fill the row's height (the chip follows) and each is 44px wide. */
+  .editor-controls .dialkit-labeled-control .dialkit-segmented {
+    align-self: stretch;
+    /* DialKit's 2px row padding, which the row no longer has (above). */
+    margin-block: 2px;
+  }
+
+  .editor-controls .dialkit-segmented-button {
+    min-width: 2.75rem;
+  }
+}
+
+/* The panel is the column itself: no card, no glass. */
+.editor-controls .dialkit-panel-inner {
+  border: 0;
+  border-radius: 0;
+  /* Stacked below lg, the panel starts on the page gutter (globals.css). */
+  padding-block: 0.25rem 1.5rem;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (min-width: 64rem) {
+  .editor-controls .dialkit-panel-inner {
+    padding-inline: 1rem;
+  }
+}
+
+/* Sticky headers sit on the page, not on DialKit's grey. */
+.editor-controls .dialkit-panel-inner:not([data-collapsed="true"]) > .dialkit-folder-root > .dialkit-panel-header::before,
+.editor-controls .dialkit-folder-section > .dialkit-folder-header::before {
+  background: var(--bg);
+}
+
+/*
+ * The select list (Trigger, Loop) is a floating surface: solid, a hairline
+ * edge and a soft layered shadow, raised one step above the page in each
+ * theme. (The panel's own glass is transparent, and DialKit paints its list
+ * with that same variable, so without this the rows below showed through.)
+ * It opens from its trigger with DialKit's own short ease-out (opacity, a
+ * small rise and 95% scale; rows appear with it, no stagger); the editor's
+ * MotionConfig keeps only the fade under reduced motion.
+ */
+.editor-controls .dialkit-select-dropdown {
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  box-shadow:
+    0 1px 2px oklch(0.2 0.01 265 / 0.06),
+    0 12px 32px -12px oklch(0.2 0.01 265 / 0.22);
+}
+
+[data-theme="dark"] .editor-controls .dialkit-select-dropdown,
+:root:not([data-theme]) .editor-controls .dialkit-select-dropdown {
+  background: var(--surface-2);
+  box-shadow:
+    0 1px 2px oklch(0 0 0 / 0.3),
+    0 16px 40px -12px oklch(0 0 0 / 0.6);
+}
+
+.editor-controls .dialkit-select-option {
+  min-height: 32px;
+  padding: 6px 10px;
+  color: var(--ink-2);
+  transition: background-color var(--duration-instant) var(--ease-out), color var(--duration-instant) var(--ease-out);
+}
+
+.editor-controls .dialkit-select-option:hover {
+  background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .editor-controls .dialkit-select-option:hover {
+    background: var(--dial-surface-hover);
+    color: var(--ink);
+  }
+}
+
+.editor-controls .dialkit-select-option[data-selected="true"] {
+  background: var(--dial-surface-active);
+  color: var(--ink);
+}
+
+/* Section titles: small, set, quiet; the values are what you read. */
+.editor-controls .dialkit-folder-title-root {
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.editor-controls .dialkit-folder-title {
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+/* Labels and numbers in the site's faces (DialKit names "Geist Mono"
+   literally, which next/font never registers under that name). */
+.editor-controls :is(.dialkit-slider-label, .dialkit-labeled-control-label, .dialkit-select-label, .dialkit-toggle-label, .dialkit-button, .dialkit-toolbar-copy, .dialkit-select-trigger, .dialkit-select-option) {
+  font-size: var(--text-label);
+  font-weight: 450;
+  letter-spacing: -0.003em;
+}
+
+.editor-controls :is(.dialkit-slider-value, .dialkit-slider-input, .dialkit-color-value, .dialkit-color-css-input, .dialkit-pad-value) {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--text-micro);
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+
+/* DialKit's sliders claim every touch axis (touch-action: none), and on a
+   phone they are full-width rows down the page: a swipe that started on one
+   couldn't scroll. The page keeps vertical pans; a sideways drag still sets
+   the value and a tap still jumps to it. A pan that the browser takes over
+   cancels the gesture, and DialKit puts the value back. */
+@media (pointer: coarse) {
+  .editor-controls .dialkit-slider {
+    touch-action: pan-y;
+  }
+}
+
+/* Sliders: the fill is a quiet ink wash; while one is dragged, the
+   accent marks the value being set. */
+.editor-controls .dialkit-slider-fill {
+  background: color-mix(in oklch, var(--ink) 9%, transparent);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.editor-controls .dialkit-slider-active .dialkit-slider-fill {
+  background: var(--accent-soft);
+}
+
+.editor-controls .dialkit-slider-handle {
+  width: 2px;
+  height: 16px;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.editor-controls .dialkit-slider-active .dialkit-slider-handle {
+  background: var(--accent);
+}
+
+/* Off | On and other switches: the chosen side is a raised chip, as in
+   the site's own segmented control. */
+.editor-controls .dialkit-segmented-pill {
+  border-radius: var(--radius-xs);
+  background: var(--surface-3);
+  box-shadow: var(--elev-card);
+}
+
+.editor-controls .dialkit-segmented-button {
+  font-size: var(--text-micro);
+}
+
+/* Actions (Replay, Reset to default): hairline buttons, not grey slabs. */
+.editor-controls :is(.dialkit-button, .dialkit-toolbar-copy, .dialkit-toolbar-primary) {
+  box-shadow: inset 0 0 0 1px var(--line);
+  background: transparent;
+  color: var(--ink-2);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-controls .dialkit-button:active {
+    transform: none;
+  }
+  /* DialKit's select list paints its first frame at its `initial` scale and
+     rise before Motion's reduced-motion instant transition lands: hold it
+     still so it only fades. (Portaled, so not under .editor-controls.) */
+  .dialkit-select-dropdown {
+    transform: none !important;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .editor-controls :is(.dialkit-button, .dialkit-toolbar-copy, .dialkit-toolbar-primary):hover {
+    background: var(--dial-surface);
+    color: var(--ink);
+  }
+}
+
+.editor-controls .dialkit-button:active {
+  transform: scale(0.98);
+  transition-duration: var(--duration-instant);
+}
+
+/* The panel's two actions (Replay, Reset to default) share one row at the
+   top, a compact pair rather than two full-width slabs; every other row keeps
+   the full width. */
+.editor-controls .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner {
+  flex-flow: row wrap;
+}
+
+.editor-controls .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner > * {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.editor-controls .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner > .dialkit-button {
+  flex: 1 1 0;
+  height: var(--dial-row-height);
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+/* A full touch target where the pointer is a finger. */
+@media (pointer: coarse) {
+  .editor-controls .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner > .dialkit-button {
+    height: 44px;
+  }
+}
+
+.editor-controls .dialkit-color-swatch {
+  border-radius: var(--radius-xs);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* Touch: the swatch grows an invisible 44px hit area around its 20px chip. */
+@media (pointer: coarse) {
+  .editor-controls .dialkit-color-swatch {
+    position: relative;
+  }
+
+  .editor-controls .dialkit-color-swatch::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem;
+  }
+}
+
+.editor-controls .dialkit-select-dropdown {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+}
+
+/* The panel's title row: its name and the Copy parameters button on one
+   line, a quiet heading at the top of the panel. */
+.editor-controls .dialkit-folder-root > .dialkit-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.editor-controls .dialkit-folder-root > .dialkit-panel-header .dialkit-panel-toolbar {
+  margin-bottom: 0;
+  height: 28px;
+}
+
+.editor-controls .dialkit-panel-toolbar :is(.dialkit-toolbar-copy, .dialkit-toolbar-primary) {
+  height: 28px;
+  padding-inline: 7px;
+}
+
+.editor-controls .dialkit-folder-title-root {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/*
+ * The curve editor (Custom easing) and the spring plot: a framed plot on
+ * the card ground rather than a grey slab. The curve is ink; its handles are
+ * open rings that fill with the ember mark while held, hovered or focused.
+ */
+.editor-controls :is(.dialkit-easing-viz, .dialkit-spring-viz) {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.editor-controls .dialkit-easing-curve {
+  stroke: var(--ink);
+  stroke-width: 1.75;
+}
+
+.editor-controls .dialkit-easing-tangent {
+  stroke: var(--line-strong);
+}
+
+.editor-controls .dialkit-easing-reference {
+  stroke: var(--muted);
+}
+
+.editor-controls .dialkit-easing-handle::after {
+  border-color: var(--ink-2);
+  background: var(--bg);
+  transition:
+    background-color var(--duration-instant) var(--ease-out),
+    border-color var(--duration-instant) var(--ease-out);
+}
+
+.editor-controls :is(.dialkit-easing-handle:focus-visible, .dialkit-easing-handle[data-dragging])::after {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* Lit on hover only for a mouse: after a touch drag it would stay lit. */
+@media (hover: hover) and (pointer: fine) {
+  .editor-controls .dialkit-easing-handle:hover::after {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+}
+
+/* ------------------------------------------------------------ Timing */
+
+/*
+ * Duration exists once, in the Timing folder. DialKit's transition control
+ * (the Custom easing's Curve) has a duration slider of its own, the last
+ * row of its column; the editor routes its value from Duration (panel.ts),
+ * so it is hidden here. The Timing folder's own Duration is a direct child
+ * of the folder, so it is untouched.
+ */
+.editor-controls .dialkit-folder-inner > div:not([class]) > .dialkit-slider-wrapper:has(> [role="slider"][aria-label="Duration"]) {
+  display: none;
+}
+
+/* An icon with no room to overshoot (an arrow) has no Bounce to tune: a time spring stays critically damped. */
+.editor-controls[data-no-bounce] .dialkit-slider-wrapper:has(> [role="slider"][aria-label="Bounce"]) {
+  display: none;
+}
+
+/* The grid's name tip (icon-list.tsx). A pointer's first tip waits a beat
+   (use-tip.ts) and then grows out of its tile: a short scale and fade from
+   the side that faces the tile (origin set inline). Once one is open, the
+   next tile's tip, and any tip reached by keyboard, appears at once
+   (data-instant). Reduced motion keeps the fade and drops the scale. */
+.icon-tip {
+  transition:
+    opacity var(--duration-instant) var(--ease-out),
+    scale var(--duration-instant) var(--ease-out);
+}
+
+@starting-style {
+  .icon-tip:not([data-instant]) {
+    opacity: 0;
+    scale: var(--motion-press-scale);
+  }
+}

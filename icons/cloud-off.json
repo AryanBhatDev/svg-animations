@@ -1,0 +1,7 @@
+{
+  "name": "cloud-off",
+  "title": "Cloud Off",
+  "tags": ["offline", "disconnected", "no-sync"],
+  "aliases": ["offline"],
+  "categories": ["Weather", "Development"]
+}

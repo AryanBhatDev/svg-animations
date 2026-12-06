@@ -1,0 +1,8 @@
+{
+  "name": "check",
+  "title": "Check",
+  "tags": ["done", "complete", "confirm", "success", "tick", "ok", "yes"],
+  "aliases": ["tick", "checkmark", "done"],
+  "categories": ["Interface"],
+  "featured": true
+}

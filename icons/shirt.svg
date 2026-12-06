@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <g data-part="shirt">
+    <path d="M12 6v-.75a1.25 1.25 0 1 0-1.25-1.25" />
+    <path d="M14.5 6a2.5 2.5 0 0 1-5 0L4.6 7.65a1.75 1.75 0 0 0-1.15 1.95l.45 2.4a1 1 0 0 0 1 .85h1.85v6.65a1.75 1.75 0 0 0 1.75 1.75h7a1.75 1.75 0 0 0 1.75-1.75v-6.65h1.85a1 1 0 0 0 1-.85l.45-2.4a1.75 1.75 0 0 0-1.15-1.95Z" />
+  </g>
+</svg>

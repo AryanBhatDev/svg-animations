@@ -1,0 +1,7 @@
+{
+  "name": "line-chart",
+  "title": "Line Chart",
+  "tags": ["graph", "trend", "analytics", "timeseries"],
+  "aliases": ["line-graph"],
+  "categories": ["Charts"]
+}

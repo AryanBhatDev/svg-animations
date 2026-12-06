@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.75 3.75v14.5a2 2 0 0 0 2 2h14.5" />
+  <g data-part="point-1">
+    <path d="M7.85 15.75a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0" />
+  </g>
+  <g data-part="point-2">
+    <path d="M7.85 8a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0" />
+  </g>
+  <g data-part="point-3">
+    <path d="M12.1 12a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0" />
+  </g>
+  <g data-part="point-4">
+    <path d="M16.85 14.25a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0" />
+  </g>
+  <g data-part="point-5">
+    <path d="M17.85 6a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0" />
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+{
+  "name": "wallet",
+  "title": "Wallet",
+  "tags": ["money", "payment", "cash", "purse"],
+  "aliases": ["purse"],
+  "categories": ["Finance"]
+}

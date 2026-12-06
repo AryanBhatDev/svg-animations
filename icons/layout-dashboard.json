@@ -1,0 +1,7 @@
+{
+  "name": "layout-dashboard",
+  "title": "Dashboard",
+  "tags": ["dashboard", "panels", "overview", "widgets"],
+  "aliases": ["dashboard", "overview"],
+  "categories": ["Charts", "Interface"]
+}

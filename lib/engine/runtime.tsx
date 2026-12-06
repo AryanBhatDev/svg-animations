@@ -10,13 +10,11 @@
 // - write it as code people will read in their own repo: it ships to them
 // - after editing, run `npm run engine:runtime` (also runs before dev/build/test)
 import {
-  Children,
   type ForwardedRef,
   type ReactNode,
   useCallback,
   useEffect,
   useImperativeHandle,
-  useMemo,
   useRef,
   useSyncExternalStore,
 } from "react";
@@ -24,56 +22,67 @@ import {
   type AnimationPlaybackControls,
   type SVGMotionProps,
   type Transition,
+  cubicBezier,
   inView,
   useAnimate,
 } from "motion/react";
 
 // #region runtime
-export type Trigger = "hover" | "click" | "loop" | "in-view" | "mount" | "manual";
+/** What plays the icon: a hover, a click, scrolling into view, mounting, or only its ref. */
+export type Trigger = "hover" | "click" | "in-view" | "mount" | "manual";
 
-export type Preset =
-  | "draw"
-  | "rotate"
-  | "pop"
-  | "bounce"
-  | "shake"
-  | "wiggle"
-  | "float"
-  | "pulse"
-  | "fade";
-
-export type LayerTransition =
-  | { type: "spring"; bounce: number; visualDuration: number }
-  | { type: "tween"; duration: number; ease: [number, number, number, number] };
-
-export type AnimationLayer = {
-  preset: Preset;
-  /** Animate the icon as one piece, or each of its parts in turn. */
-  target: "whole" | "parts";
-  /** Seconds between parts when targeting parts. */
-  stagger: number;
-  /** Start together with the previous layer, or after it completes. */
-  start: "together" | "after";
-  transition: LayerTransition;
-  delay: number;
-  repeat: number;
-  repeatDelay: number;
-};
-
-export type IconStyle = {
-  size: number;
-  strokeWidth: number;
-  absoluteStrokeWidth: boolean;
-  color: string;
-};
+/**
+ * How the icon repeats. `false` plays once. `true` repeats while triggered
+ * (while hovered, until clicked again or stop(), forever on mount and in
+ * view). `"infinite"` keeps going once the trigger ends, until stop(),
+ * reset() or another click; it waits while the tab is hidden or the icon is
+ * offscreen. A number (2 to 10) plays that many cycles in all, however short
+ * the trigger. Between cycles the icon rests `repeatDelay` seconds on its
+ * static frame.
+ */
+export type Loop = boolean | "infinite" | number;
 
 /** A cubic-bezier easing: `[x1, y1, x2, y2]`. */
 export type CubicBezier = [number, number, number, number];
 
-/** A named part of the icon: some of its shapes, moving together about one point. */
-export type ChoreographyPart = {
-  /** Indexes of the icon's shapes, in drawing order. Leave out for every shape. */
-  shapes?: number[];
+/**
+ * How each leg of the motion (one keyframe to the next) eases. `"authored"`
+ * keeps the icon's own hand-tuned easing per leg. A cubic-bezier, a spring
+ * (`bounce`, 0 to 1, timed to each leg) or a physical spring (`stiffness`,
+ * `damping`, `mass`) eases every leg alike; the keyframes and when each is
+ * reached stay as designed. Overshoot is held to what keeps the icon inside
+ * its 24×24 box.
+ */
+export type Easing =
+  | "authored"
+  | CubicBezier
+  | { type: "spring"; bounce: number }
+  | { type: "physics"; stiffness: number; damping: number; mass: number };
+
+/** Everything you can tune about an icon. */
+export type IconConfig = {
+  trigger: Trigger;
+  /** Off (false), On (true, repeats while triggered), Infinite ("infinite", never stops on its own) or a cycle count. */
+  loop: Loop;
+  /** Seconds per cycle (within half to twice the icon's own). */
+  duration: number;
+  easing: Easing;
+  /** Seconds before the first cycle plays. */
+  delay: number;
+  /** Seconds a loop rests on the static frame between cycles. */
+  repeatDelay: number;
+  /** 1 moves as designed; 0.5 half as far (within the icon's own safe range). */
+  intensity: number;
+  size: number;
+  strokeWidth: number;
+  /** Keeps the stroke `strokeWidth` pixels wide at any size. */
+  absoluteStrokeWidth: boolean;
+  /** "currentColor" or any CSS colour. */
+  color: string;
+};
+
+/** A part of the icon (a `<g data-part>` group in its art) and the point it moves about. */
+export type MotionPart = {
   /** The point it turns and scales about, in viewBox units (0 to 24). */
   pivot?: [number, number];
   /**
@@ -87,9 +96,9 @@ export type ChoreographyPart = {
 type TrackTiming = {
   /** Which part moves. */
   part: string;
-  /** Seconds, at speed 1. */
+  /** Seconds, as designed (Duration scales every time alike). */
   duration: number;
-  /** Seconds after its step starts, at speed 1. */
+  /** Seconds after its step starts, as designed. */
   delay?: number;
   /** One easing for every leg between keyframes, or one per leg. */
   ease?: CubicBezier | CubicBezier[];
@@ -98,265 +107,271 @@ type TrackTiming = {
 };
 
 /** One part's motion within a step. */
-export type ChoreographyTrack = TrackTiming &
+export type MotionTrack = TrackTiming &
   (
     | {
         /**
          * Keyframes per transform. Each starts and ends at rest (0, or 1 for a
          * scale). `turn` spins the part, in turns (1 is 360°): it starts at 0
-         * and ends on a whole turn, or on a multiple of 1/symmetry for a part
-         * with a symmetry (`[0, 1 / 6]` steps a six-toothed gear one tooth).
-         * Intensity never scales it, and once done the part is put back at
-         * 0°, the same frame. It combines with x, y and scale (a part can
-         * shrink a little while it turns), but not with `rotate`.
+         * and ends on a whole turn, or on a multiple of 1/symmetry. Intensity
+         * never scales a turn, and once done the part is put back at 0°, the
+         * same frame. A track either turns or rotates.
          */
         keyframes: Partial<Record<"x" | "y" | "scale" | "scaleX" | "scaleY", number[]>> &
-          // A turn is written as a rotation, so a track either turns or rotates.
           ({ rotate?: number[]; turn?: undefined } | { turn: number[]; rotate?: undefined });
+        /**
+         * Keys intensity leaves as designed: a part that rides along with
+         * another's fixed move (a flame on its rocket) while its own keys scale.
+         */
+        fixed?: ("x" | "y" | "scale" | "scaleX" | "scaleY" | "rotate")[];
         draw?: undefined;
       }
     | {
-        /** Draws the part's shapes on, one after another `stagger` seconds apart. */
+        /** Draws the part's strokes on, one after another `stagger` seconds apart. */
         draw: true;
         stagger?: number;
-        /**
-         * Where the stroke starts: its first point (the default), or its last,
-         * drawn back to the first (the shapes too, last first), for a path
-         * written against the way a hand draws it. The static frame is the same.
-         */
+        /** Where the stroke starts: its first point (the default), or its last. */
         from?: "start" | "end";
+        /**
+         * Starts on the full stroke and first takes it back from its tip over
+         * `duration` seconds (the draw rewound), then draws it: a draw that
+         * starts on the static frame. `duration` comes before the track's own.
+         * `onward` clears it the way it draws instead, from where the draw
+         * starts towards its tip, so the whole cycle runs one way (a growth
+         * from a focal point: the old growth leaves at the tips as the new
+         * one starts from the centre).
+         */
+        retract?: { duration: number; ease?: CubicBezier; onward?: boolean };
         keyframes?: undefined;
       }
   );
 
 /**
- * A fixed animation designed for one icon: named parts move about their
- * pivots through keyframes, in ordered steps. A step's tracks play together;
- * the next step starts once they have all finished.
+ * An icon's one authored animation: its parts move about their pivots
+ * through keyframes, in ordered steps. A step's tracks play together; the
+ * next step starts once they have all finished.
  */
-export type Choreography = {
-  parts: Record<string, ChoreographyPart>;
-  steps: ChoreographyTrack[][];
-  /** The most intensity can scale amplitudes before a part would leave the 24×24 box. */
-  maxIntensity: number;
-};
-
-/** An icon's Custom animation: its choreography, and the few things you may tune. */
-export type CustomMotion = {
-  /** 1 plays as designed; 2 twice as fast. */
-  speed: number;
-  /** 1 moves as designed; 0.5 half as far. Capped at the choreography's maxIntensity. */
-  intensity: number;
-  /** Play again after a short rest, until stopped. */
-  loop: boolean;
-  choreography: Choreography;
-};
-
-export type AnimatedIconConfig = {
-  trigger: Trigger;
-  style: IconStyle;
-  /** Empty when the icon plays its Custom animation instead. */
-  layers: AnimationLayer[];
-  /** When set, the icon plays this choreography and ignores `layers`. */
-  custom?: CustomMotion;
-};
-
-/**
- * Overrides merged over the component's config: `style` and `custom` merged
- * key by key, `layers` replaced. `custom: null` turns the Custom animation
- * off, so `layers` play instead.
- */
-export type AnimatedIconConfigOverride = Partial<Omit<AnimatedIconConfig, "style" | "custom">> & {
-  style?: Partial<IconStyle>;
-  custom?: Partial<CustomMotion> | null;
-};
-
-export type AnimatedIconHandle = {
-  start: () => void;
-  stop: () => void;
-};
-
-export type AnimatedIconProps = Omit<SVGMotionProps<SVGSVGElement>, "ref" | "color"> & {
-  config?: AnimatedIconConfigOverride;
-  size?: number | string;
-  color?: string;
-  strokeWidth?: number | string;
-  absoluteStrokeWidth?: boolean;
+export type IconMotion = {
+  parts: Record<string, MotionPart>;
+  steps: MotionTrack[][];
+  /** How far intensity may scale the motion and stay inside the 24×24 box. Left out: intensity is fixed at 1. */
+  intensity?: { min: number; max: number };
+  /** Whether a cycle ends on the pose it starts from, so Loop repeats it with no seam. Without it, the icon never loops. */
+  seamless: boolean;
   /**
-   * Animate even when the user prefers reduced motion. By default the icon
-   * then renders its final state and never animates.
+   * How far a custom easing may carry each leg past its keyframes, as a share
+   * of the leg, and keep the icon inside its 24×24 box at its highest
+   * intensity. Measured from the art, never written by hand. Left out: none.
    */
-  ignoreReducedMotion?: boolean;
+  overshoot?: number;
 };
 
+export type IconHandle = {
+  /** Plays the animation (and keeps repeating it when `loop` is on or infinite). */
+  play: () => void;
+  /** Lets the current cycle finish, then rests (a spin brakes to rest). Ends an infinite loop too. */
+  stop: () => void;
+  /** Puts the icon back on its static frame at once. */
+  reset: () => void;
+};
+
+export type IconProps = Omit<SVGMotionProps<SVGSVGElement>, "ref" | "color"> &
+  Partial<Omit<IconConfig, "size" | "strokeWidth">> & {
+    size?: number | string;
+    strokeWidth?: number | string;
+    /**
+     * Animate even when the user prefers reduced motion. By default the icon
+     * then rests on its static frame and never animates.
+     */
+    ignoreReducedMotion?: boolean;
+  };
+
+/** How far the duration may stray: from twice as fast as designed (2) to half as fast (0.5). */
+const PACE = { min: 0.5, max: 2 };
+/** How many cycles a counted loop may play. */
+const LOOP_COUNT = { min: 2, max: 10 };
+/** How far a physical spring may be tuned. */
+const PHYSICS = {
+  stiffness: { min: 1, max: 1000 },
+  damping: { min: 1, max: 100 },
+  mass: { min: 0.1, max: 10 },
+};
+/** How close to its target a spring counts as settled, as a share of the leg. */
+const SETTLED = 0.0005;
+/** A draw's easing when its track names none: quick, then settling. */
+const DRAW_EASE: CubicBezier = [0.22, 1, 0.36, 1];
+/** A retract's easing when its track names none: gathering speed back to the start. */
+const RETRACT_EASE: CubicBezier = [0.55, 0, 1, 0.45];
+/** The easing between keyframes when a track names none: a pendulum's sine in-out. */
+const SWING_EASE: CubicBezier = [0.37, 0, 0.63, 1];
+/** Every transform's value at rest: the static frame. */
+const REST = { rotate: 0, x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1 };
+/**
+ * How a spin brakes when its loop ends: its speed falls evenly to a stop (a
+ * quadratic ease-out, which starts at twice its average speed, so the brake
+ * picks up at exactly the spin's speed).
+ */
+const BRAKE_EASE: CubicBezier = [1 / 3, 2 / 3, 2 / 3, 1];
+/** The shortest a spin brakes for, in seconds: any shorter reads as a stop. */
+const BRAKE_MIN = 0.25;
+/** How far a pivot guide reaches each way: past every corner of the 24×24 box from any pivot inside it. */
+const GUIDE_REACH = 48;
 // Marks the stand-ins a path of several subpaths draws with (see strokeOf).
 const PIECE = "data-stroke-piece";
-
-// (A part's pivot guide is a rect, but not one of the icon's shapes; nor is a stroke piece.)
+// The icon's shapes: not a part's pivot guide, nor a stroke piece.
 const SHAPES = `path:not([${PIECE}]), circle, ellipse, line, polygon, polyline, rect:not([data-pivot])`;
 
-type Keyframes = Record<string, number[]>;
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-type PresetMotion = {
-  /** Draw and fade act on the shapes themselves, never on a group. */
-  shape?: true;
-  /**
-   * The icon starts hidden (empty, invisible or at scale 0), so playing it
-   * again from a shown icon would jump. It leaves first, the way it came in
-   * played backwards (see playExit).
-   */
-  enters?: true;
-  keyframes: Keyframes;
-  /**
-   * Values that finish early, as a share of the layer's duration. They always
-   * ease out (a spring's bounce means nothing to them).
-   */
-  lead?: Record<string, number>;
-};
+/** An easing: a cubic-bezier, or a function from progress in time (0 to 1) to progress along the leg. */
+export type Ease = CubicBezier | ((progress: number) => number);
+
+/** How long a track keeps its step busy, in seconds as designed (a draw staggers its shapes). */
+function trackSeconds(track: MotionTrack, shapeCount: number) {
+  const drawing = track.draw ? (track.retract?.duration ?? 0) + Math.max(0, shapeCount - 1) * (track.stagger ?? 0) : 0;
+  return (track.delay ?? 0) + track.duration + drawing;
+}
+
+/** One cycle's length in seconds as designed: its steps, one after another. `shapeCount` counts a part's shapes. */
+function cycleSeconds(motion: IconMotion, shapeCount: (part: string) => number) {
+  return motion.steps.reduce(
+    (total, step) => total + Math.max(0, ...step.map((track) => trackSeconds(track, shapeCount(track.part)))),
+    0,
+  );
+}
+
+/** The least damping ratio at which a spring from rest overshoots by no more than `overshoot` (a share of the leg). */
+function leastDampingRatio(overshoot: number) {
+  if (!(overshoot > 0)) return 1;
+  const log = Math.log(Math.min(overshoot, 1));
+  return -log / Math.sqrt(Math.PI ** 2 + log ** 2);
+}
+
+const finite = (value: unknown, fallback: number) =>
+  typeof value === "number" && Number.isFinite(value) ? value : fallback;
 
 /**
- * What each preset animates. "Shape" presets always act on the individual
- * shapes; transform presets move the layer's group (whole icon) or each
- * shape (parts). Every preset ends where it starts: the icon at rest.
+ * An easing the icon can play from any value: anything unreadable is
+ * "authored", and a curve or spring is held to `overshoot` (the icon's own,
+ * a share of each leg). A curve's x stays within 0 to 1 and its y within
+ * -overshoot to 1 + overshoot, so the curve does too. A spring's bounce, or a
+ * physical spring's damping (then its stiffness), is held where its overshoot
+ * stays within that, with a little to spare.
  */
-const PRESETS: Record<Preset, PresetMotion> = {
-  draw: {
-    shape: true,
-    enters: true,
-    // `progress` is how much of the stroke is drawn, 0 to 1. The Engine draws
-    // it itself (see drawStroke), not with Motion's pathLength.
-    keyframes: { progress: [0, 1], opacity: [0, 1] },
-    // Hidden at the start (a zero-length dash still shows its round cap), then
-    // quickly at full strength, so the line draws on rather than fading in.
-    lead: { opacity: 0.25 },
-  },
-  fade: { shape: true, enters: true, keyframes: { opacity: [0, 1] } },
-  rotate: { keyframes: { rotate: [0, 360] } },
-  pop: { enters: true, keyframes: { scale: [0, 1] } },
-  pulse: { keyframes: { scale: [1, 1.15, 1] } },
-  bounce: { keyframes: { y: [0, -4, 0, -1.5, 0] } },
-  float: { keyframes: { y: [0, -2, 0] } },
-  // Swings pass through rest, so each one can speed up into it (see swingEase).
-  shake: { keyframes: { x: [0, -1.5, 0, 1.5, 0, -1.5, 0, 1.5, 0] } },
-  wiggle: { keyframes: { rotate: [0, -12, 0, 10, 0, -6, 0, 4, 0] } },
-};
-
-type Ease = CubicBezier;
-
-/** An easing played backwards in time: what `ease` looks like rewound. */
-function reverseEase([x1, y1, x2, y2]: Ease): Ease {
-  return [1 - x2, 1 - y2, 1 - x1, 1 - y1];
+function safeEasing(easing: unknown, overshoot = 0): Easing {
+  const room = Math.max(0, finite(overshoot, 0));
+  if (Array.isArray(easing)) {
+    if (easing.length !== 4 || !easing.every((n) => typeof n === "number" && Number.isFinite(n))) return "authored";
+    const [x1, y1, x2, y2] = easing as CubicBezier;
+    return [clamp(x1, 0, 1), clamp(y1, -room, 1 + room), clamp(x2, 0, 1), clamp(y2, -room, 1 + room)];
+  }
+  if (!easing || typeof easing !== "object") return "authored";
+  const asked = easing as Record<string, unknown>;
+  const least = leastDampingRatio(room * 0.98);
+  if (asked.type === "spring") return { type: "spring", bounce: clamp(finite(asked.bounce, 0), 0, 1 - least) };
+  if (asked.type !== "physics") return "authored";
+  const mass = clamp(finite(asked.mass, 1), PHYSICS.mass.min, PHYSICS.mass.max);
+  let stiffness = clamp(finite(asked.stiffness, 100), PHYSICS.stiffness.min, PHYSICS.stiffness.max);
+  let damping = clamp(finite(asked.damping, 10), PHYSICS.damping.min, PHYSICS.damping.max);
+  const enough = 2 * least * Math.sqrt(stiffness * mass);
+  if (damping < enough) damping = Math.min(PHYSICS.damping.max, enough);
+  if (damping < enough) stiffness = damping ** 2 / (4 * least ** 2 * mass);
+  return { type: "physics", stiffness, damping, mass };
 }
 
 /**
- * The easing for each leg of a preset that goes out and back. A leg away
- * from rest eases into its peak with the layer's curve; a leg back towards
- * rest plays that curve in reverse, so it speeds up as it returns (a ball
- * falling back to the floor, a pendulum swinging through the bottom). The
- * last leg settles at rest with the layer's curve.
+ * A spring as the easing of a leg lasting `seconds`, from rest to rest: a
+ * spring (bounce) is timed to the leg, like Motion's visualDuration; a
+ * physical spring runs at its own pace and holds once settled, or is
+ * quickened to settle within the leg. Either ends exactly on 1.
  */
-function swingEase(values: number[], ease: Ease): Ease[] {
-  const reversed = reverseEase(ease);
-  const rest = values[0];
-  return values
-    .slice(1)
-    .map((value, i, legs) => (value === rest && i < legs.length - 1 ? reversed : ease));
+function springEase(spring: Extract<Easing, { type: string }>, seconds: number): (progress: number) => number {
+  let omega: number;
+  let zeta: number;
+  if (spring.type === "spring") {
+    zeta = clamp(1 - spring.bounce, 0.05, 1);
+    omega = (2 * Math.PI) / (1.2 * Math.max(seconds, 0.001));
+  } else {
+    omega = Math.sqrt(spring.stiffness / spring.mass);
+    zeta = spring.damping / (2 * Math.sqrt(spring.stiffness * spring.mass));
+  }
+  // Critically damped, solved as barely overdamped (the same curve to the eye).
+  if (Math.abs(zeta - 1) < 1e-3) zeta = 1.001;
+  let at: (t: number) => number;
+  let settle: number;
+  if (zeta < 1) {
+    const damped = omega * Math.sqrt(1 - zeta ** 2);
+    at = (t) => 1 - Math.exp(-zeta * omega * t) * (Math.cos(damped * t) + ((zeta * omega) / damped) * Math.sin(damped * t));
+    settle = Math.log(1 / (SETTLED * Math.sqrt(1 - zeta ** 2))) / (zeta * omega);
+  } else {
+    const root = omega * Math.sqrt(zeta ** 2 - 1);
+    const slow = zeta * omega - root;
+    const fast = zeta * omega + root;
+    at = (t) => 1 - (fast * Math.exp(-slow * t) - slow * Math.exp(-fast * t)) / (fast - slow);
+    settle = Math.log(fast / ((fast - slow) * SETTLED)) / slow;
+  }
+  const span = Math.max(seconds, settle);
+  const end = at(span);
+  return (progress) => (progress <= 0 ? 0 : progress >= 1 ? 1 : at(progress * span) + (1 - end) * progress);
+}
+
+/** A custom easing for a leg lasting `seconds`: a curve as it is, a spring timed to the leg. */
+function customEase(easing: Exclude<Easing, "authored">, seconds: number): Ease {
+  return Array.isArray(easing) ? easing : springEase(easing, seconds);
 }
 
 /**
- * The keyframes and transition Motion should play for a preset. A spring can
- * only travel between two values, so a preset that goes out and back (pulse,
- * shake, wiggle...) plays on a spring as a kick: it starts at rest with just
- * the velocity that carries it to the preset's first peak, and the spring's
- * bounce decides how much it swings back and forth before settling.
+ * One moving part of the icon's art. Motion turns and scales an SVG group
+ * about the centre of its fill box, so the group also holds a guide that
+ * paints nothing, centred on the part's pivot and larger than the icon: the
+ * centre of the box is then the pivot.
  */
-function motionFor(
-  { keyframes, lead = {} }: PresetMotion,
-  transition: LayerTransition,
-  timing: Transition,
-): [Keyframes, Transition] {
-  const tween = transition.type === "tween";
-  const perValue: Record<string, Transition> = {};
-  for (const [key, share] of Object.entries(lead)) {
-    perValue[key] = {
-      type: "tween",
-      duration: share * (tween ? transition.duration : transition.visualDuration),
-      ease: tween ? transition.ease : "easeOut",
-      ...timing,
-    };
-  }
-  if (tween) {
-    const base: Transition = { type: "tween", duration: transition.duration, ease: transition.ease, ...timing };
-    for (const [key, values] of Object.entries(keyframes)) {
-      if (values.length > 2) perValue[key] = { ...base, ease: swingEase(values, transition.ease) };
-    }
-    return [keyframes, { ...base, ...perValue }];
-  }
-  const spring: Transition = {
-    type: "spring",
-    bounce: transition.bounce,
-    visualDuration: transition.visualDuration,
-    // Motion ends a spring once it is this close to rest, then sets it there.
-    // Its default (0.005 for small values) would snap a pulse from 0.4% big
-    // to rest in one frame; this close, the last frame already is the rest.
-    restDelta: SPRING_REST,
-    ...timing,
-  };
-  const out: Keyframes = {};
-  for (const [key, values] of Object.entries(keyframes)) {
-    if (values.length <= 2) {
-      out[key] = values;
-      continue;
-    }
-    const rest = values[0];
-    out[key] = [rest, rest];
-    perValue[key] = { ...spring, velocity: kickVelocity(values[1] - rest, transition) };
-  }
-  return [out, { ...spring, ...perValue }];
-}
-
-/** How close to rest a spring must come before it ends (see motionFor). */
-const SPRING_REST = 0.0005;
-
-/** The starting velocity that makes this spring peak `distance` away from rest. */
-function kickVelocity(distance: number, { bounce, visualDuration }: { bounce: number; visualDuration: number }) {
-  // Motion's spring: angular frequency from visualDuration, damping ratio from bounce.
-  const frequency = (2 * Math.PI) / (visualDuration * 1.2);
-  const damping = Math.min(1, Math.max(1 - bounce, 0.05));
-  const ringing = Math.sqrt(1 - damping * damping);
-  // How far a unit kick travels before turning back (1 / e when critically damped).
-  const reach = ringing === 0 ? 1 / Math.E : Math.exp((-damping / ringing) * Math.atan(ringing / damping));
-  return (distance * frequency) / reach;
+export function Part({ of, name, children }: { of: IconMotion; name: string; children: ReactNode }) {
+  const [x, y] = of.parts[name]?.pivot ?? [12, 12];
+  return (
+    // Written out here, so plain JavaScript types it as precisely as TypeScript.
+    <g data-part={name} style={{ transformBox: "fill-box", transformOrigin: "center" }}>
+      <rect
+        data-pivot=""
+        x={x - GUIDE_REACH}
+        y={y - GUIDE_REACH}
+        width={GUIDE_REACH * 2}
+        height={GUIDE_REACH * 2}
+        fill="none"
+        stroke="none"
+      />
+      {children}
+    </g>
+  );
 }
 
 type Animate = ReturnType<typeof useAnimate>[1];
 
 /**
  * How a shape's stroke is drawn. Most shapes draw themselves: `pen` is the
- * shape, with one subpath. A dash pattern starts over at every subpath,
- * though, so a path of several would draw them all at once. Such a path is
- * hidden while it draws, and two stand-ins draw it instead, one pen stroke:
- * `done` holds the subpaths already drawn, written exactly as in the shape
- * (so once all are drawn it is the shape itself, pixel for pixel), and `pen`
- * the one being drawn.
+ * shape. A dash pattern starts over at every subpath, though, so a path of
+ * several is hidden while it draws and two stand-ins draw it instead: `done`
+ * holds the subpaths already drawn, written exactly as in the shape, and
+ * `pen` the one being drawn.
  */
 type Stroke = {
   pen: SVGElement;
   done?: SVGElement;
-  /** Each subpath as written in the shape, and as path data of its own. */
   subpaths?: { written: string; own: string }[];
-  /** Each subpath's length. */
   lengths: number[];
 };
 
-/** The stand-ins of each shape drawing with several subpaths. */
 const standIns = new WeakMap<Element, Stroke>();
 
 /**
- * Returns a shape to exactly the static shape, however an animation left it:
- * no dash pattern (a closed shape would otherwise rest as one open dash, its
- * two round caps meeting in a bump), no opacity, no stand-ins.
+ * The element a ref holds right now. Read through a call (not `.current` in
+ * the hook) so a callback's dependency is the ref itself, which never changes.
  */
+function mounted<T>(scope: { current: T }): T {
+  return scope.current;
+}
+
+/** Returns a shape to exactly the static shape, however a draw left it. */
 function settle(shape: Element) {
   const stroke = standIns.get(shape);
   stroke?.pen.remove();
@@ -380,11 +395,7 @@ function lengthOf(shape: SVGElement) {
 
 const NUMBER = /[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi;
 
-/**
- * A path's subpaths, each as written and as path data of its own, with
- * their lengths; nothing when it has just one. A relative move (`m`) is made
- * absolute, measured from where the subpaths before it leave the pen.
- */
+/** A path's subpaths, as written and as path data of their own, with their lengths; nothing for one. */
 function subpathsOf(path: SVGPathElement, probe: SVGPathElement) {
   const chunks = (path.getAttribute("d") ?? "").match(/[Mm][^Mm]*/g) ?? [];
   if (chunks.length < 2 || typeof probe.getPointAtLength !== "function") return;
@@ -394,7 +405,6 @@ function subpathsOf(path: SVGPathElement, probe: SVGPathElement) {
     if (written[0] === "m" && before) {
       probe.setAttribute("d", before);
       const pen = probe.getPointAtLength(probe.getTotalLength());
-      // The move's own numbers: one point, then any implicit relative lines.
       const args = written.slice(1).match(/^[^A-DF-Za-df-z]*/)![0];
       const [dx = 0, dy = 0, ...lines] = (args.match(NUMBER) ?? []).map(Number);
       own = `M${pen.x + dx} ${pen.y + dy}${lines.length ? `l${lines.join(" ")}` : ""}${written.slice(1 + args.length)}`;
@@ -405,7 +415,6 @@ function subpathsOf(path: SVGPathElement, probe: SVGPathElement) {
   });
 }
 
-/** How to draw this shape's stroke (see Stroke), adding stand-ins if it needs them. */
 function strokeOf(shape: SVGElement): Stroke {
   const existing = standIns.get(shape);
   if (existing) return existing;
@@ -432,24 +441,19 @@ function strokeOf(shape: SVGElement): Stroke {
   return { pen: shape, lengths: [lengthOf(shape)] };
 }
 
-/** Hides or shows an element; hidden, it paints nothing at all. */
 function setHidden(element: SVGElement, hidden: boolean) {
   if (hidden) element.style.visibility = "hidden";
   else element.style.removeProperty("visibility");
 }
 
 /**
- * Shows `progress` (0 to 1) of a stroke drawn from its start, subpath after
- * subpath, or (`fromEnd`) from its end back to its start, the last subpath
- * first. Nothing drawn is hidden (a zero-length dash still shows its round
- * cap); fully drawn has no dash pattern at all, so a finished stroke is
- * exactly the static one. The gap is longer than the subpath, so no second
- * dash ever reaches its far end; drawn from the end, the dash is slid along
- * (the offset) so it ends where the subpath does.
+ * Shows `progress` (0 to 1) of a stroke, subpath after subpath, from its
+ * start (or its end). Nothing drawn is hidden (a zero-length dash still shows
+ * its round cap); fully drawn has no dash pattern at all, so a finished
+ * stroke is exactly the static one.
  */
 function trace({ pen, done, subpaths, lengths }: Stroke, progress: number, fromEnd = false) {
-  let reach = Math.min(1, Math.max(0, progress)) * lengths.reduce((sum, length) => sum + length, 0);
-  // The subpaths in the order they draw; the one being drawn, and how much of it is.
+  let reach = clamp(progress, 0, 1) * lengths.reduce((sum, length) => sum + length, 0);
   const order = lengths.map((_, i) => (fromEnd ? lengths.length - 1 - i : i));
   let step = 0;
   while (step < order.length - 1 && reach >= lengths[order[step]]) reach -= lengths[order[step++]];
@@ -458,9 +462,6 @@ function trace({ pen, done, subpaths, lengths }: Stroke, progress: number, fromE
   const drawn = Math.min(reach, length);
   const finished = progress >= 1 || (length > 0 && drawn >= length);
   if (done && subpaths) {
-    // Drawn already: the subpaths before this one (after it, from the end).
-    // Those after it are written as their own path data: as written, a
-    // relative move would start from where the ones before them leave off.
     const drawnAlready = finished
       ? subpaths.map((s) => s.written)
       : fromEnd
@@ -482,191 +483,68 @@ function trace({ pen, done, subpaths, lengths }: Stroke, progress: number, fromE
   setHidden(pen, drawn <= 0);
 }
 
-/** How an entrance leaves: as a tween over the same time, its easing rewound. */
-function exitOf(transition: LayerTransition): { duration: number; ease: Ease } {
-  return transition.type === "tween"
-    ? { duration: transition.duration, ease: reverseEase(transition.ease) }
-    : { duration: transition.visualDuration, ease: reverseEase(DRAW_EASE) };
+/** An easing played backwards in time. */
+function reverseEase(ease: Ease): Ease {
+  if (typeof ease === "function") return (progress) => 1 - ease(1 - progress);
+  const [x1, y1, x2, y2] = ease;
+  return [1 - x2, 1 - y2, 1 - x1, 1 - y1];
+}
+
+/** An easing as Motion's easing function. */
+function easeFunction(ease: Ease) {
+  return typeof ease === "function" ? ease : cubicBezier(ease[0], ease[1], ease[2], ease[3]);
 }
 
 /**
  * Draws a shape's stroke on, or (`off`) undraws it: the draw played
- * backwards, back to nothing, so a looping draw never wipes a shown icon.
- * `fromEnd` draws it from its last point back to its first (see trace).
- * Motion only animates a plain number and the opacity here; the dash
- * pattern is written from scratch every frame, so nothing an earlier play
- * left behind can change how the next one draws.
+ * backwards, so a looping draw never wipes a shown icon. Motion animates a
+ * plain number; the dash pattern is written from scratch every frame.
  */
 function drawStroke(
   animate: Animate,
   shape: SVGElement,
-  transition: LayerTransition,
+  { duration, ease }: { duration: number; ease: Ease },
   delay: number,
   { off = false, fromEnd = false }: { off?: boolean; fromEnd?: boolean } = {},
 ): AnimationPlaybackControls[] {
   const stroke = strokeOf(shape);
   const show = (progress: number) => trace(stroke, progress, fromEnd);
-  const painted = stroke.done ? [stroke.done, stroke.pen] : [stroke.pen];
   const [from, to] = off ? [1, 0] : [0, 1];
   show(from);
-  painted.forEach((element) => (element.style.opacity = String(from)));
-  const lead = PRESETS.draw.lead!.opacity;
-  if (off) {
-    const { duration, ease } = exitOf(transition);
-    return [
-      animate(from, to, { type: "tween", duration, ease, delay, onUpdate: show, onComplete: () => show(to) }),
-      animate(
-        painted,
-        { opacity: [from, to] },
-        { type: "tween", duration: lead * duration, ease, delay: delay + (1 - lead) * duration },
-      ),
-    ];
-  }
-  const [, timing] = motionFor(PRESETS.draw, transition, { delay });
-  const { opacity: fade, ...pen } = timing as Transition & { opacity: Transition };
   return [
-    animate(from, to, { ...pen, onUpdate: show, onComplete: () => show(to) }),
-    animate(painted, { opacity: [from, to] }, fade),
+    animate(from, to, {
+      type: "tween",
+      duration,
+      ease: easeFunction(off ? reverseEase(ease) : ease),
+      delay,
+      onUpdate: show,
+      onComplete: () => show(to),
+    }),
   ];
 }
 
-/** Whether a layer moves its own group(s) rather than the shapes themselves. */
-function isTransform(layer: AnimationLayer) {
-  return !(PRESETS[layer.preset] ?? PRESETS.draw).shape;
-}
-
-/**
- * Wraps the icon's shapes in one group per layer, so each layer's transforms
- * live on their own element and stacked layers compose. A transform layer
- * targeting parts also wraps every shape in a group of its own; the shapes
- * themselves only ever draw or fade.
- */
-export function LayerGroups({
-  layers,
-  choreography,
-  children,
-}: {
-  layers: AnimationLayer[];
-  /** A Custom animation's parts are grouped instead of the layers. */
-  choreography?: Choreography;
-  children: ReactNode;
-}) {
-  if (choreography) return <PartGroups choreography={choreography}>{children}</PartGroups>;
-  const parts = Children.map(children, (shape) =>
-    layers.reduceRight<ReactNode>(
-      (inner, layer, index) =>
-        layer.target === "parts" && isTransform(layer) ? (
-          <g data-part={index} style={PIVOT}>
-            {inner}
-          </g>
-        ) : (
-          inner
-        ),
-      shape,
-    ),
-  );
-  return layers.reduceRight<ReactNode>(
-    (inner, _, index) => (
-      <g data-layer={index} style={PIVOT}>
-        {inner}
-      </g>
-    ),
-    parts,
-  );
-}
-
-/** The part a shape belongs to: the first part that lists it, or one that takes every shape. */
-function partOf(choreography: Choreography, shape: number): string | undefined {
-  const parts = Object.entries(choreography.parts);
-  return (
-    parts.find(([, part]) => part.shapes?.includes(shape))?.[0] ?? parts.find(([, part]) => !part.shapes)?.[0]
-  );
-}
-
-/** How far a pivot guide reaches each way: past every corner of the 24×24 box from any pivot inside it. */
-const GUIDE_REACH = 48;
-
-/**
- * Wraps each shape of a part that moves in a group of its own (shapes keep
- * their drawing order). Motion turns and scales an SVG group about the
- * centre of its fill box, so each group also holds a guide that paints
- * nothing, centred on the part's pivot and larger than the icon: the centre
- * of the box is then the pivot.
- */
-function PartGroups({ choreography, children }: { choreography: Choreography; children: ReactNode }) {
-  const moving = new Set(choreography.steps.flat().flatMap((track) => (track.keyframes ? [track.part] : [])));
-  return Children.map(children, (shape, index) => {
-    const name = partOf(choreography, index);
-    if (!name || !moving.has(name)) return shape;
-    const [x, y] = choreography.parts[name].pivot ?? [12, 12];
-    return (
-      <g data-motion-part={name} style={PIVOT}>
-        <rect
-          data-pivot=""
-          x={x - GUIDE_REACH}
-          y={y - GUIDE_REACH}
-          width={GUIDE_REACH * 2}
-          height={GUIDE_REACH * 2}
-          fill="none"
-          stroke="none"
-        />
-        {shape}
-      </g>
-    );
-  });
-}
-
-// Groups scale and turn about their own centre. Motion leaves an SVG element's
-// origin at its top-left corner, which pushes a pulse or wiggle out past the edges.
-const PIVOT = { transformBox: "fill-box", transformOrigin: "center" } as const;
-
-// lib/custom restates the next four for the editor (this file ships on its
-// own, so it cannot import them); a test keeps the two copies equal.
-/** A choreography's draw-on easing when its track names none: quick, then settling. */
-const DRAW_EASE: Ease = [0.22, 1, 0.36, 1];
-/** A choreography's easing between keyframes when its track names none: a pendulum's sine in-out. */
-const SWING_EASE: Ease = [0.37, 0, 0.63, 1];
-/** A Custom animation's tuning when the config leaves it out: as designed, once. */
-const CUSTOM_TUNING = { speed: 1, intensity: 1, loop: false };
-/** How far a Custom animation's speed and intensity may be tuned (intensity is also capped per choreography). */
-const CUSTOM_RANGES = { speed: { min: 0.25, max: 3 }, intensity: { min: 0.25, max: 2 } };
-/** Every transform's value at rest: the static frame. */
-const REST = { rotate: 0, x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1 };
-/**
- * Seconds a looping choreography rests on the static frame between cycles,
- * at speed 1. Its cycles start and end on that frame, so the rest is a
- * hold, never a jump. A spin has no rest: it turns on at an even speed.
- */
-const REST_BEAT = 0.6;
-
-/**
- * How a spin brakes when its loop ends (the trigger or config changed): its
- * speed falls evenly to a stop, a quadratic ease-out, which starts at twice
- * its average speed, so the brake picks up at exactly the spin's speed.
- */
-const BRAKE_EASE: Ease = [1 / 3, 2 / 3, 2 / 3, 1];
-/** The shortest a spin brakes for, in seconds: any shorter reads as a stop. */
-const BRAKE_MIN = 0.25;
-
-/** A part spinning on: the angle after which it looks the same, and its speed in degrees a second. */
-type Spin = { step: number; speed: number };
-
 /** Whether a track only turns its part, from rest, one way. */
-function spinsOnly(track: ChoreographyTrack) {
+function spinsOnly(track: MotionTrack) {
   if (!track.keyframes) return false;
   const { turn, ...others } = track.keyframes;
-  return !!turn && turn.length === 2 && turn[0] === 0 && turn[1] !== 0 && Object.values(others).every((values) => values === undefined);
+  return (
+    !!turn &&
+    turn.length === 2 &&
+    turn[0] === 0 &&
+    turn[1] !== 0 &&
+    Object.values(others).every((values) => values === undefined)
+  );
 }
 
-/**
- * How far a part group is turned, in degrees from -180 to 180: read from the
- * rotation Motion wrote on it (360° is 0°, so 400° reads as 40°).
- */
+/** How far a part group is turned, in degrees from -180 to 180. */
 function angleOf(element: Element) {
   const turned = (element as SVGElement).style.transform.match(/rotate\((-?[\d.e+-]+)deg\)/);
   const degrees = turned ? Number(turned[1]) : 0;
   return ((((degrees + 180) % 360) + 360) % 360) - 180;
 }
+
+/** A part spinning on: the angle after which it looks the same, and its speed in degrees a second. */
+type Spin = { step: number; speed: number };
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -686,91 +564,115 @@ export function usePrefersReducedMotion() {
   return useSyncExternalStore(subscribeToReducedMotion, prefersReducedMotion, () => false);
 }
 
-export function useAnimatedIcon(
-  defaults: AnimatedIconConfig,
-  props: AnimatedIconProps,
-  ref: ForwardedRef<AnimatedIconHandle>,
+/**
+ * Runs an icon: merges its props over its tuned config, wires its trigger
+ * and ref, and plays its motion. Returns the props for its `<motion.svg>`.
+ */
+export function useIcon(
+  iconMotion: IconMotion,
+  defaults: IconConfig,
+  props: IconProps,
+  ref: ForwardedRef<IconHandle>,
 ) {
   const {
-    config: override,
-    size,
-    color,
-    strokeWidth,
-    absoluteStrokeWidth,
-    onHoverStart,
-    onTap,
+    trigger = defaults.trigger,
+    loop = defaults.loop,
+    duration = defaults.duration,
+    easing = defaults.easing,
+    delay = defaults.delay,
+    repeatDelay = defaults.repeatDelay,
+    intensity = defaults.intensity,
+    size = defaults.size,
+    strokeWidth = defaults.strokeWidth,
+    absoluteStrokeWidth = defaults.absoluteStrokeWidth,
+    color = defaults.color,
     ignoreReducedMotion = false,
+    onHoverStart,
+    onHoverEnd,
+    onTap,
     ...rest
   } = props;
 
   const reducedMotion = usePrefersReducedMotion() && !ignoreReducedMotion;
-
-  const config = useMemo<AnimatedIconConfig>(() => {
-    const custom = override?.custom === null ? undefined : { ...defaults.custom, ...override?.custom };
-    return {
-      ...defaults,
-      ...override,
-      style: { ...defaults.style, ...override?.style },
-      layers: override?.layers ?? defaults.layers,
-      custom: custom?.choreography ? { ...CUSTOM_TUNING, ...custom, choreography: custom.choreography } : undefined,
-    };
-  }, [defaults, override]);
+  // Props can hold anything: keep them to what the icon supports.
+  // A counted loop plays its cycles in all (one cycle is no loop).
+  const count = typeof loop === "number" ? Math.round(clamp(finite(loop, 1), 1, LOOP_COUNT.max)) : undefined;
+  const loops = (count === undefined ? !!loop : count > 1) && iconMotion.seamless;
+  // An infinite loop: the trigger ending doesn't stop it, nor a counted one before its count.
+  const forever = loops && loop === "infinite";
+  const persists = forever || (loops && count !== undefined);
+  const ease = safeEasing(easing, iconMotion.overshoot);
+  const startDelay = Math.max(0, finite(delay, 0));
+  const restSeconds = Math.max(0, finite(repeatDelay, 0));
+  const range = iconMotion.intensity ?? { min: 1, max: 1 };
+  const amount = clamp(intensity, range.min, range.max);
+  // absoluteStrokeWidth: the stroke stays `strokeWidth` pixels wide at any size.
+  const stroke =
+    absoluteStrokeWidth && Number(size) > 0 ? (Number(strokeWidth) * 24) / Number(size) : strokeWidth;
 
   const [scope, animate] = useAnimate<SVGSVGElement>();
-  const running = useRef<AnimationPlaybackControls[]>([]);
-  // Bumped on every start and stop, so a finished pass only loops if it is
-  // still the current one.
+  // (Built empty with `new Array()` so plain JavaScript types it as a list of anything, not of nothing.)
+  const running = useRef<AnimationPlaybackControls[]>(new Array<AnimationPlaybackControls>());
+  // Bumped on every start and reset, so a finished cycle only loops if it is still the current one.
   const run = useRef(0);
-  // The latest `start`, for callbacks and effects that must not re-run when
-  // the config changes (a mount animation plays once per mount, not per edit).
-  const latestStart = useRef<(options?: { resume?: boolean }) => void>(() => {});
-  // The part groups of a looping spin while they turn: it never finishes a
-  // cycle of its own.
-  const spinning = useRef<Map<Element, Spin> | null>(null);
-  // Whether a Custom play (a spin included) is under way: a new start lets it
-  // play on rather than cutting it off, so no part ever jumps back to rest.
+  // Whether repeating is asked for right now (the trigger is held, or play() was called).
+  const wanted = useRef(false);
+  // The latest `start`, for callbacks and effects that must not re-run when the config changes.
+  const latestStart = useRef((options?: { resume?: boolean }) => {
+    void options;
+  });
+  // The part groups of a looping spin while they turn (empty when nothing spins).
+  const spinning = useRef(new Map<Element, Spin>());
+  // Whether a cycle is under way: a new start lets it play on rather than cutting it off.
   const playing = useRef(false);
+  // The cycles a counted loop has still to play.
+  const cyclesLeft = useRef(0);
 
-  const stop = useCallback(() => {
+  const halt = useCallback(() => {
     run.current += 1;
-    spinning.current = null;
+    spinning.current = new Map();
     playing.current = false;
     running.current.forEach((controls) => controls.stop());
     running.current = [];
   }, []);
 
+  /** Stops whatever plays and puts the icon on its static frame at once. */
+  const toRest = useCallback(() => {
+    halt();
+    const svg = mounted(scope);
+    svg?.querySelectorAll(SHAPES).forEach(settle);
+    svg?.querySelectorAll("[data-part]").forEach((group) => animate(group, REST, { duration: 0 }));
+  }, [animate, halt, scope]);
+
   /**
-   * Plays the animation from the static frame. `resume` is a loop playing
-   * its next cycle (or picking up a new config): the icon shows its static
-   * frame, so whatever enters from hidden (a draw, a fade, a pop) first
-   * leaves the way it came, rather than vanishing in one frame. Once the
-   * config no longer loops, a resume plays nothing, and a spin brakes to rest.
+   * Plays one cycle from the static frame. `resume` is a loop playing its
+   * next cycle (or picking up a new config); once the icon no longer loops,
+   * a resume plays nothing, and a spin brakes to rest.
    */
   const start = useCallback(
     ({ resume = false }: { resume?: boolean } = {}) => {
-      const custom = config.custom;
-      const loops = custom ? custom.loop || config.trigger === "loop" : config.trigger === "loop";
-      // A Custom play under way plays on to its end: a re-hover, a click or
-      // start() never cuts it off and sends its parts back to rest.
-      if (custom && playing.current && !resume) return;
-      const spun = spinning.current;
-      if (resume && !loops && !spun) return;
-      // Where each spinning part is turned, read before it is stopped.
+      const repeats = loops && wanted.current;
+      if (playing.current && !resume) return;
+      const spun = spinning.current.size ? spinning.current : undefined;
+      if (resume && !repeats && !spun) return;
       const angles = new Map<Element, number>();
       spun?.forEach((_, group) => angles.set(group, angleOf(group)));
-      stop();
-      // The icon's resting state is its final state, so there is nothing to show.
+      halt();
       if (reducedMotion) return;
       const thisRun = run.current;
-      const parts = scope.current?.querySelectorAll<SVGElement>(SHAPES);
-      if (!parts?.length) return;
-
-      const layers = config.layers;
-      const trigger = config.trigger;
+      const svg = mounted(scope);
+      if (!svg) return;
       const current = () => run.current === thisRun;
+      const groupOf = (part: string) => svg.querySelector(`[data-part="${part}"]`);
+      const shapesOf = (part: string) => Array.from(groupOf(part)?.querySelectorAll<SVGElement>(SHAPES) ?? []);
+      // Duration sets the pace: every time in the motion is scaled alike.
+      const designed = cycleSeconds(iconMotion, (part) => shapesOf(part).length);
+      const pace = finite(duration, 0) > 0 && designed > 0 ? clamp(designed / duration, PACE.min, PACE.max) : 1;
+      const time = (seconds = 0) => seconds / pace;
+      // A fresh play of a counted loop starts its count.
+      if (!resume && count !== undefined) cyclesLeft.current = count - 1;
       let animated = false;
 
-      // Runs these animations to the end; resolves once they all have.
       const play = (controls: AnimationPlaybackControls[]) => {
         running.current.push(...controls);
         animated = true;
@@ -779,351 +681,293 @@ export function useAnimatedIcon(
         });
       };
 
-      if (custom) {
-        const { choreography } = custom;
-        // A consumer's config prop can hold anything: keep it to what the sliders allow.
-        const fit = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-        const speed = fit(custom.speed, CUSTOM_RANGES.speed.min, CUSTOM_RANGES.speed.max);
-        const intensity = fit(
-          custom.intensity,
-          CUSTOM_RANGES.intensity.min,
-          Math.min(CUSTOM_RANGES.intensity.max, choreography.maxIntensity),
+      // A motion that only turns its parts, looping, turns on and on at an even speed.
+      // (A counted loop plays whole cycles instead.)
+      const spin = repeats && count === undefined && iconMotion.steps.length === 1 && iconMotion.steps[0].every(spinsOnly);
+
+      // Start from the static frame, wherever an earlier run was left (a spin is picked up where it is turned).
+      svg.querySelectorAll(SHAPES).forEach(settle);
+      for (const part of Object.keys(iconMotion.parts)) {
+        const group = groupOf(part);
+        if (group) animate(group, { ...REST, rotate: angles.get(group) ?? 0 }, { duration: 0 });
+      }
+
+      // A spin that is not to spin on brakes to the next angle at which it looks as it does at rest.
+      const brake = (spun: Map<Element, Spin>) =>
+        Promise.all(
+          [...spun].map(([group, { step, speed: turning }]) => {
+            const from = angles.get(group) ?? 0;
+            const way = Math.sign(turning) || 1;
+            let to = way > 0 ? Math.ceil(from / step) * step : Math.floor(from / step) * step;
+            while (Math.abs(to - from) < (Math.abs(turning) * BRAKE_MIN) / 2) to += way * step;
+            const duration = (2 * Math.abs(to - from)) / Math.abs(turning);
+            return play([animate(group, { rotate: [from, to] }, { type: "tween", duration, ease: easeFunction(BRAKE_EASE) })]).then(
+              () => {
+                if (current()) animate(group, { rotate: 0 }, { duration: 0 });
+              },
+            );
+          }),
         );
-        const time = (seconds = 0) => seconds / speed;
-        const groupsOf = (part: string) =>
-          Array.from(scope.current?.querySelectorAll(`[data-motion-part="${part}"]`) ?? []);
-        const shapesOf = (part: string) => {
-          const { shapes } = choreography.parts[part] ?? {};
-          return shapes ? shapes.map((i) => parts[i]).filter(Boolean) : Array.from(parts);
-        };
-        /** A part's shapes in the order a draw track draws them: from the end, the last first. */
-        const drawOrder = (track: Extract<ChoreographyTrack, { draw: true }>) => {
-          const shapes = shapesOf(track.part);
-          return track.from === "end" ? shapes.reverse() : shapes;
-        };
-        // A choreography that only turns its parts, looping, turns on and on
-        // at an even speed: each cycle's last frame is the next one's first.
-        const spin = loops && choreography.steps.length === 1 && choreography.steps[0].every(spinsOnly);
 
-        // Start from the static frame, wherever an earlier run was left (a
-        // spin is picked up where it is turned).
-        parts.forEach(settle);
-        for (const part of Object.keys(choreography.parts)) {
-          groupsOf(part).forEach((group) => animate(group, { ...REST, rotate: angles.get(group) ?? 0 }, { duration: 0 }));
+      type DrawTrack = Extract<MotionTrack, { draw: true }>;
+      const drawOrder = (track: DrawTrack) => {
+        const shapes = shapesOf(track.part);
+        return track.from === "end" ? shapes.reverse() : shapes;
+      };
+      const drawTiming = (track: MotionTrack) => ({
+        duration: time(track.duration),
+        // A draw has one leg, so one easing.
+        ease:
+          ease !== "authored"
+            ? customEase(ease, time(track.duration))
+            : track.ease && !Array.isArray(track.ease[0])
+              ? (track.ease as CubicBezier)
+              : DRAW_EASE,
+      });
+      const draws = iconMotion.steps.flat().filter((track): track is DrawTrack => !!track.draw);
+
+      const playTrack = (track: MotionTrack): Promise<unknown> => {
+        if (track.draw) {
+          const timing = drawTiming(track);
+          const fromEnd = track.from === "end";
+          const retract = track.retract;
+          return Promise.all(
+            drawOrder(track).map((shape, i) => {
+              const delay = time((track.delay ?? 0) + i * (track.stagger ?? 0));
+              const draw = (after: number) => play(drawStroke(animate, shape, timing, after, { fromEnd }));
+              if (!retract) return draw(delay).then(() => settle(shape));
+              // The retract is the draw rewound: its easing is given as it runs in time.
+              const backEase = ease !== "authored" ? customEase(ease, time(retract.duration)) : (retract.ease ?? RETRACT_EASE);
+              const back = { duration: time(retract.duration), ease: reverseEase(backEase) };
+              // Cleared onward, what is left runs to the far end: the draw from that end, rewound.
+              const clearFrom = retract.onward ? !fromEnd : fromEnd;
+              return play(drawStroke(animate, shape, back, delay, { off: true, fromEnd: clearFrom }))
+                .then(() => (current() ? draw(0) : undefined))
+                .then(() => settle(shape));
+            }),
+          );
         }
+        // Intensity scales how far each value strays from rest, never when. A turn is a turn at any intensity.
+        const turns = "turn" in track.keyframes;
+        const amplitude = turns ? 1 : amount;
+        const keyframes: Record<string, number[]> = {};
+        for (const [key, values = []] of Object.entries<number[] | undefined>(track.keyframes)) {
+          if (key === "turn") {
+            keyframes.rotate = values.map((turn) => turn * 360);
+            continue;
+          }
+          const restValue = REST[key as keyof typeof REST];
+          const scaled = track.fixed?.includes(key as "x") ? 1 : amplitude;
+          keyframes[key] = values.map((value) => restValue + (value - restValue) * scaled);
+        }
+        // A custom easing eases every leg alike; a spring is timed to each leg's own length.
+        const legs = Math.max(...Object.values(keyframes).map((values) => values.length)) - 1;
+        const times = track.times ?? Array.from({ length: legs + 1 }, (_, i) => i / legs);
+        const transition: Transition = {
+          type: "tween",
+          duration: time(track.duration),
+          delay: time(track.delay),
+          ease:
+            ease === "authored"
+              ? (track.ease ?? SWING_EASE)
+              : Array.isArray(ease)
+                ? ease
+                : times.slice(1).map((at, i) => easeFunction(customEase(ease, time(track.duration) * (at - times[i])))),
+          ...(track.times && { times: track.times }),
+        };
+        const group = groupOf(track.part);
+        if (!group) return Promise.resolve();
+        if (spin) {
+          // On at the turn's average speed, linear, one whole turn per repeat: no rest, no seam.
+          const turn = keyframes.rotate[keyframes.rotate.length - 1];
+          const turning = turn / time(track.duration);
+          spinning.current.set(group, { step: 360 / (iconMotion.parts[track.part]?.symmetry ?? 1), speed: turning });
+          const from = angles.get(group);
+          return play([
+            animate(
+              group,
+              { rotate: [from ?? 0, (from ?? 0) + Math.sign(turn) * 360] },
+              {
+                ...transition,
+                duration: 360 / Math.abs(turning),
+                delay: from === undefined ? transition.delay : 0,
+                ease: "linear",
+                times: undefined,
+                repeat: Infinity,
+              },
+            ),
+          ]);
+        }
+        return play([animate(group, keyframes, transition)]).then(() => {
+          // A turn ends on a pose that looks as it does at rest: show it as 0°, the same frame.
+          if (turns && current()) animate(group, { rotate: 0 }, { duration: 0 });
+        });
+      };
 
-        // A spin that is not to spin on brakes: on at its own speed, slowing
-        // evenly to the next angle at which it looks as it does at rest, so
-        // it stops there and is put back at 0° (the same frame).
-        const brake = (spun: Map<Element, Spin>) =>
-          Promise.all(
-            [...spun].map(([group, { step, speed: pace }]) => {
-              const from = angles.get(group) ?? 0;
-              const way = Math.sign(pace) || 1;
-              let to = way > 0 ? Math.ceil(from / step) * step : Math.floor(from / step) * step;
-              while (Math.abs(to - from) < (Math.abs(pace) * BRAKE_MIN) / 2) to += way * step;
-              const duration = (2 * Math.abs(to - from)) / Math.abs(pace);
-              return play([animate(group, { rotate: [from, to] }, { type: "tween", duration, ease: BRAKE_EASE })]).then(
-                () => {
-                  if (current()) animate(group, { rotate: 0 }, { duration: 0 });
-                },
+      const playSteps = async () => {
+        // The next cycle of a loop undraws what it draws again, the draw rewound.
+        // A retracting draw rewinds itself.
+        if (resume && draws.some((track) => !track.retract)) {
+          await Promise.all(
+            draws.filter((track) => !track.retract).flatMap((track) => {
+              const shapes = drawOrder(track);
+              const timing = drawTiming(track);
+              return shapes.map((shape, i) =>
+                play(
+                  drawStroke(animate, shape, timing, time((shapes.length - 1 - i) * (track.stagger ?? 0)), {
+                    off: true,
+                    fromEnd: track.from === "end",
+                  }),
+                ),
               );
             }),
           );
-
-        const drawTransition = (track: ChoreographyTrack): LayerTransition => ({
-          type: "tween",
-          duration: time(track.duration),
-          // A draw has one leg, so one easing.
-          ease: track.ease && !Array.isArray(track.ease[0]) ? (track.ease as Ease) : DRAW_EASE,
-        });
-        const draws = choreography.steps
-          .flat()
-          .filter((track): track is Extract<ChoreographyTrack, { draw: true }> => !!track.draw);
-
-        const playTrack = (track: ChoreographyTrack): Promise<unknown> => {
-          if (track.draw) {
-            const transition = drawTransition(track);
-            const fromEnd = track.from === "end";
-            return Promise.all(
-              drawOrder(track).map((shape, i) =>
-                play(
-                  drawStroke(animate, shape, transition, time((track.delay ?? 0) + i * (track.stagger ?? 0)), {
-                    fromEnd,
-                  }),
-                ).then(() => settle(shape)),
-              ),
-            );
-          }
-          // Intensity scales how far each value strays from rest, never when.
-          // A track that turns plays as designed at any intensity: a turn is
-          // a turn, and what moves with it (a shrink that keeps the turning
-          // part inside the box) is sized to the turn, not to the slider.
-          const turns = "turn" in track.keyframes;
-          const amplitude = turns ? 1 : intensity;
-          const keyframes: Keyframes = {};
-          for (const [key, values = []] of Object.entries<number[] | undefined>(track.keyframes)) {
-            if (key === "turn") {
-              keyframes.rotate = values.map((turn) => turn * 360);
-              continue;
-            }
-            const rest = REST[key as keyof typeof REST];
-            keyframes[key] = values.map((value) => rest + (value - rest) * amplitude);
-          }
-          const transition: Transition = {
-            type: "tween",
-            duration: time(track.duration),
-            delay: time(track.delay),
-            ease: track.ease ?? SWING_EASE,
-            ...(track.times && { times: track.times }),
-          };
-          return Promise.all(
-            groupsOf(track.part).map((group) => {
-              if (spin) {
-                // On at the turn's average speed, linear, one whole turn per
-                // repeat (360° is 0°, whatever the part's symmetry): no rest,
-                // no reset, no seam.
-                const turn = keyframes.rotate[keyframes.rotate.length - 1];
-                const pace = turn / time(track.duration);
-                spinning.current?.set(group, { step: 360 / (choreography.parts[track.part].symmetry ?? 1), speed: pace });
-                const from = angles.get(group);
-                return play([
-                  animate(
-                    group,
-                    { rotate: [from ?? 0, (from ?? 0) + Math.sign(turn) * 360] },
-                    {
-                      ...transition,
-                      duration: 360 / Math.abs(pace),
-                      // Picked up mid-turn: on at once.
-                      delay: from === undefined ? transition.delay : 0,
-                      ease: "linear",
-                      times: undefined,
-                      repeat: Infinity,
-                    },
-                  ),
-                ]);
-              }
-              return play([animate(group, keyframes, transition)]).then(() => {
-                // A turn ends on a pose that looks as it does at rest (whole
-                // turns, or a step of its symmetry): show it as 0°, the same frame.
-                if (turns && current()) animate(group, { rotate: 0 }, { duration: 0 });
-              });
-            }),
-          );
-        };
-
-        const playSteps = async () => {
-          // The next cycle of a loop undraws what it draws again: the draw
-          // rewound, the last shape drawn first.
-          if (resume && draws.length) {
-            await Promise.all(
-              draws.flatMap((track) => {
-                const shapes = drawOrder(track);
-                const transition = drawTransition(track);
-                const fromEnd = track.from === "end";
-                return shapes.map((shape, i) =>
-                  play(
-                    drawStroke(animate, shape, transition, time((shapes.length - 1 - i) * (track.stagger ?? 0)), {
-                      off: true,
-                      fromEnd,
-                    }),
-                  ),
-                );
-              }),
-            );
-          }
-          for (const step of choreography.steps) {
-            if (!current()) return;
-            await Promise.all(step.map(playTrack));
-          }
-        };
-
-        playing.current = true;
-        if (spin) spinning.current = new Map();
-        const cycle = async () => {
-          if (spun && !spin) await brake(spun);
-          // A spin whose loop has ended only brakes.
-          if (current() && (loops || !resume)) await playSteps();
-        };
-        cycle().then(async () => {
+        }
+        for (const step of iconMotion.steps) {
           if (!current()) return;
-          playing.current = false;
-          if (!animated) return;
-          // A short rest on the static frame, then the next cycle if it (still) loops.
-          await new Promise((resolve) => setTimeout(resolve, time(REST_BEAT) * 1000));
-          if (current()) latestStart.current({ resume: true });
-        });
-        return;
-      }
-
-      // What a layer animates: the shapes for draw and fade, otherwise its own
-      // group (whole) or its group around each shape (parts).
-      const targetsOf = (layer: AnimationLayer, index: number): Element[] =>
-        (PRESETS[layer.preset] ?? PRESETS.draw).shape
-          ? Array.from(parts)
-          : Array.from(
-              scope.current?.querySelectorAll(
-                layer.target === "parts" ? `[data-part="${index}"]` : `[data-layer="${index}"]`,
-              ) ?? [],
-            );
-
-      // Every layer starts from rest, even one that an earlier run (replayed or
-      // stopped partway) left mid-animation, so a layer waiting for its turn
-      // never sits frozen where it was left.
-      layers.forEach((layer, index) => {
-        const preset = PRESETS[layer.preset] ?? PRESETS.draw;
-        // A shape at rest is the static shape itself (see settle).
-        if (preset.shape) return parts.forEach(settle);
-        const rest: Keyframes = {};
-        for (const [key, values] of Object.entries(preset.keyframes)) {
-          rest[key] = [values[values.length - 1]];
-        }
-        targetsOf(layer, index).forEach((target) => animate(target, rest, { duration: 0 }));
-      });
-
-      // One pass of a layer over all of its targets (staggered for parts),
-      // or, with `exit`, that pass played backwards: the last part first.
-      const playPass = (layer: AnimationLayer, targets: Element[], delay: number, exit = false) => {
-        const gap = layer.target === "parts" ? layer.stagger : 0;
-        const preset = PRESETS[layer.preset] ?? PRESETS.draw;
-        const drawing = preset === PRESETS.draw;
-        return play(
-          targets.flatMap((target, i) => {
-            const at = delay + (exit ? targets.length - 1 - i : i) * gap;
-            if (drawing) return drawStroke(animate, target as SVGElement, layer.transition, at, { off: exit });
-            if (!exit) {
-              const [keyframes, transition] = motionFor(preset, layer.transition, { delay: at });
-              return [animate(target, keyframes, transition)];
-            }
-            const keyframes: Keyframes = {};
-            for (const [key, values] of Object.entries(preset.keyframes)) keyframes[key] = [...values].reverse();
-            return [animate(target, keyframes, { type: "tween", ...exitOf(layer.transition), delay: at })];
-          }),
-        ).then(() => {
-          // An exit leaves its shapes hidden, for the pass that follows to bring in.
-          if (preset.shape && !exit) targets.forEach(settle);
-        });
-      };
-
-      // Repeats are played here rather than by Motion, per target: each pass of
-      // the layer (every part, staggered) completes before the next one starts,
-      // so no part starts over while the others are still playing.
-      const playLayer = async (layer: AnimationLayer, index: number) => {
-        const targets = targetsOf(layer, index);
-        if (!targets.length) return;
-        const enters = (PRESETS[layer.preset] ?? PRESETS.draw).enters;
-        for (let pass = 0; pass <= layer.repeat && current(); pass += 1) {
-          if (pass > 0 && layer.repeatDelay > 0) {
-            // The icon holds its resting (final) state between passes.
-            await new Promise((resolve) => setTimeout(resolve, layer.repeatDelay * 1000));
-            if (!current()) return;
-          }
-          // Shown already (by the pass before, or the cycle before): leave first.
-          if (enters && (pass > 0 || resume)) {
-            await playPass(layer, targets, 0, true);
-            if (!current()) return;
-          }
-          await playPass(layer, targets, pass === 0 ? layer.delay : 0);
+          await Promise.all(step.map(playTrack));
         }
       };
 
-      // Starts each layer in order: a "together" layer at once, with the one
-      // before it; an "after" layer once the layer right before it (repeats
-      // included) has completed. Resolves when every layer has completed.
-      const playAll = async () => {
-        const playing: Promise<void>[] = [];
-        for (let index = 0; index < layers.length; index += 1) {
-          if (index > 0 && layers[index].start === "after") await playing[index - 1];
-          if (!current()) return;
-          playing.push(playLayer(layers[index], index));
-        }
-        await Promise.all(playing);
+      const wait = (seconds: number) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+      playing.current = true;
+      const cycle = async () => {
+        if (spun && !spin) await brake(spun);
+        // The delay holds the static frame before a play's first cycle.
+        if (!resume && startDelay > 0) await wait(startDelay);
+        // A spin whose loop has ended only brakes.
+        if (current() && (repeats || !resume)) await playSteps();
       };
-
-      playAll().then(() => {
-        // A loop starts over once the whole sequence has finished (and only if
-        // there was something to play, or it would start over endlessly).
-        if (trigger === "loop" && animated && current()) latestStart.current({ resume: true });
+      cycle().then(async () => {
+        if (!current()) return;
+        playing.current = false;
+        if (!animated) return;
+        // A counted loop ends once its cycles are played.
+        if (count !== undefined && cyclesLeft.current-- <= 0) wanted.current = false;
+        if (!loops || !wanted.current) return;
+        // A rest on the static frame, then the next cycle if it (still) loops.
+        if (restSeconds > 0) await wait(restSeconds);
+        if (current()) latestStart.current({ resume: true });
       });
     },
-    [animate, config.custom, config.layers, config.trigger, reducedMotion, scope, stop],
+    [animate, halt, iconMotion, loops, count, duration, ease, startDelay, restSeconds, amount, reducedMotion, scope],
   );
 
-  useImperativeHandle(ref, () => ({ start: () => start(), stop }), [start, stop]);
+  const playIcon = useCallback(() => {
+    wanted.current = true;
+    start();
+  }, [start]);
+
+  const stopIcon = useCallback(() => {
+    wanted.current = false;
+    // A spin never reaches the end of a cycle: brake it now.
+    if (spinning.current.size) start({ resume: true });
+  }, [start]);
+
+  const reset = useCallback(() => {
+    wanted.current = false;
+    toRest();
+  }, [toRest]);
+
+  useImperativeHandle(ref, () => ({ play: playIcon, stop: stopIcon, reset }), [playIcon, stopIcon, reset]);
 
   useEffect(() => {
     latestStart.current = start;
-    // A spin never reaches the end of a cycle to pick up a new config: it
-    // turns on from where it is with the new one, or brakes to rest if it no
-    // longer spins.
-    if (spinning.current) start({ resume: true });
+    // A spin picks up a new config where it is, or brakes to rest if it no longer spins.
+    if (spinning.current.size) start({ resume: true });
   }, [start]);
 
-  // Switching to reduced motion mid-animation jumps straight to the end.
+  // Switching to reduced motion mid-animation rests at once.
   useEffect(() => {
-    if (!reducedMotion) return;
-    // Layers still waiting for their turn never start.
-    run.current += 1;
-    spinning.current = null;
-    playing.current = false;
-    running.current.forEach((controls) => controls.complete());
-    running.current = [];
-    scope.current?.querySelectorAll(SHAPES).forEach(settle);
-    // A spin stopped anywhere: put its parts back at rest.
-    scope.current?.querySelectorAll("[data-motion-part]").forEach((group) => animate(group, REST, { duration: 0 }));
-  }, [animate, reducedMotion, scope]);
+    if (reducedMotion) reset();
+  }, [reducedMotion, reset]);
 
-  useEffect(() => stop, [stop]);
+  useEffect(() => halt, [halt]);
 
-  const { trigger } = config;
+  // An infinite loop waits on the static frame while the tab is hidden or the
+  // icon is offscreen, and starts a fresh cycle once it can be seen again.
   useEffect(() => {
-    if (trigger === "mount" || trigger === "loop") {
+    const svg = scope.current;
+    if (!forever || !svg) return;
+    let onscreen = true;
+    let waiting = false;
+    const update = () => {
+      const seen = onscreen && !document.hidden;
+      if (!seen && wanted.current && !waiting) {
+        waiting = true;
+        toRest();
+      } else if (seen && waiting) {
+        waiting = false;
+        if (wanted.current) latestStart.current();
+      }
+    };
+    document.addEventListener("visibilitychange", update);
+    const observer =
+      typeof IntersectionObserver === "undefined"
+        ? undefined
+        : new IntersectionObserver((entries) => {
+            onscreen = entries[entries.length - 1].isIntersecting;
+            update();
+          });
+    observer?.observe(svg);
+    return () => {
+      document.removeEventListener("visibilitychange", update);
+      observer?.unobserve(svg);
+    };
+  }, [forever, toRest, scope]);
+
+  useEffect(() => {
+    if (trigger === "mount") {
+      wanted.current = true;
       latestStart.current();
       return;
     }
     if (trigger !== "in-view" || !scope.current) return;
-    if (typeof IntersectionObserver === "undefined") return latestStart.current();
+    const begin = () => {
+      wanted.current = true;
+      latestStart.current();
+    };
+    if (typeof IntersectionObserver === "undefined") return begin();
     // Plays the first time the icon enters the viewport, then stops watching.
     return inView(scope.current, () => {
-      latestStart.current();
+      begin();
     });
   }, [trigger, scope]);
 
-  const iconSize = size ?? config.style.size;
-  const stroke = strokeWidth ?? config.style.strokeWidth;
-  const absolute = absoluteStrokeWidth ?? config.style.absoluteStrokeWidth;
-
   const svgProps: SVGMotionProps<SVGSVGElement> & { ref: typeof scope } = {
     xmlns: "http://www.w3.org/2000/svg",
-    width: iconSize,
-    height: iconSize,
+    width: size,
+    height: size,
     viewBox: "0 0 24 24",
     fill: "none",
-    stroke: color ?? config.style.color,
-    strokeWidth: absolute ? (Number(stroke) * 24) / Number(iconSize) : stroke,
+    stroke: color,
+    strokeWidth: stroke,
     strokeLinecap: "round",
     strokeLinejoin: "round",
-    // Presets like pulse, pop and wiggle overshoot the 24×24 box; let them draw past it.
-    overflow: "visible",
     ...rest,
     ref: scope,
     onHoverStart: (event, info) => {
-      if (config.trigger === "hover") start();
+      if (trigger === "hover") playIcon();
       onHoverStart?.(event, info);
     },
+    onHoverEnd: (event, info) => {
+      // An infinite loop rings on once the pointer leaves.
+      if (trigger === "hover" && !persists) stopIcon();
+      onHoverEnd?.(event, info);
+    },
     onTap: (event, info) => {
-      if (config.trigger === "click") start();
+      if (trigger === "click") {
+        // Looping, a click starts it and the next one stops it.
+        if (loops && wanted.current) stopIcon();
+        else playIcon();
+      }
       onTap?.(event, info);
     },
   };
 
-  return { svgProps, layers: config.custom ? [] : config.layers, choreography: config.custom?.choreography, start, stop };
+  return svgProps;
 }
 // #endregion
 
-/**
- * The runtime's own defaults, for the test that keeps lib/custom and
- * lib/config in step with them. Not for app code: this is a client module,
- * so a server import would get references, not values.
- */
-export const ENGINE_DEFAULTS = { DRAW_EASE, SWING_EASE, CUSTOM_TUNING, CUSTOM_RANGES };
+/** The runtime's own limits, for the test that keeps lib/config in step with them. */
+export const ENGINE_LIMITS = { PACE, LOOP_COUNT, PHYSICS };

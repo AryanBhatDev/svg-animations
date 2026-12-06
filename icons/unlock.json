@@ -1,0 +1,7 @@
+{
+  "name": "unlock",
+  "title": "Unlock",
+  "tags": ["open", "unsecure", "access", "unlocked"],
+  "aliases": ["padlock-open"],
+  "categories": ["Security"]
+}

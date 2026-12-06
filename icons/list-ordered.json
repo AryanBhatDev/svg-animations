@@ -1,0 +1,7 @@
+{
+  "name": "list-ordered",
+  "title": "Ordered List",
+  "tags": ["numbers", "steps", "sequence", "list"],
+  "aliases": ["numbered-list"],
+  "categories": ["Interface"]
+}

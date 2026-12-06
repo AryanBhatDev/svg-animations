@@ -1,39 +1,33 @@
 "use client";
-
 import Link from "next/link";
 import { type ComponentProps, useRef } from "react";
-import { AnimatedIcon, type AnimatedIconHandle } from "@/lib/engine";
-import { ARROW_ICON_CONFIG, SITE_ICON_NODES } from "@/lib/site-icons";
+import { AnimatedIcon, type IconHandle } from "@/lib/engine";
+import { SITE_ICONS } from "@/lib/site-icons";
 
 /**
- * A call-to-action link ending in an arrow that redraws, through the Engine,
- * when the link is hovered or focused (the whole link is the target, not just
- * the arrow). Touch taps navigate straight away, so they get no animation.
+ * A call-to-action link ending in the library's arrow-right, which travels
+ * the way it points, through the Engine, when the link is hovered or focused
+ * from the keyboard (the whole link is the target, not just the arrow).
+ * Touch taps navigate straight away, so they get no animation; under reduced
+ * motion the arrow stays still.
  */
 export function ArrowLink({ children, onPointerEnter, onFocus, ...props }: ComponentProps<typeof Link>) {
-  const arrow = useRef<AnimatedIconHandle>(null);
+  const arrow = useRef<IconHandle>(null);
 
   return (
     <Link
       {...props}
       onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") arrow.current?.start();
+        if (event.pointerType === "mouse") arrow.current?.play();
         onPointerEnter?.(event);
       }}
       onFocus={(event) => {
-        if (event.currentTarget.matches(":focus-visible")) arrow.current?.start();
+        if (event.currentTarget.matches(":focus-visible")) arrow.current?.play();
         onFocus?.(event);
       }}
     >
       {children}
-      <AnimatedIcon
-        ref={arrow}
-        nodes={SITE_ICON_NODES["arrow-right"]}
-        defaults={ARROW_ICON_CONFIG}
-        size={16}
-        aria-hidden="true"
-        className="shrink-0"
-      />
+      <AnimatedIcon ref={arrow} {...SITE_ICONS["arrow-right"]} size={16} aria-hidden="true" className="shrink-0" />
     </Link>
   );
 }

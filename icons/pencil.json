@@ -1,0 +1,7 @@
+{
+  "name": "pencil",
+  "title": "Pencil",
+  "tags": ["edit", "write", "compose", "modify"],
+  "aliases": ["edit"],
+  "categories": ["Interface"]
+}

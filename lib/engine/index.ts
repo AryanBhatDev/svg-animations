@@ -1,30 +1,27 @@
-// The Engine: given an icon's shape nodes and a config, it renders the live
-// Motion SVG (<AnimatedIcon>) and generates standalone component source
+// The Engine: given an icon's art, its motion and a config, it renders the
+// live Motion SVG (<AnimatedIcon>) and generates standalone component source
 // (generateComponent). Both run the same runtime (./runtime.tsx).
-export { AnimatedIcon, type LiveAnimatedIconProps } from "./animated-icon";
+export { AnimatedIcon, type LiveIconProps } from "./animated-icon";
 export {
+  type ArtNode,
   type CodeLanguage,
   componentName,
   generateComponent,
   type GenerateComponentOptions,
-  type IconNode,
   INSTALL_COMMAND,
   usageSnippet,
 } from "./generate";
 export { usePrefersReducedMotion } from "./runtime";
 export type {
-  AnimatedIconConfig,
-  AnimatedIconConfigOverride,
-  AnimatedIconHandle,
-  AnimatedIconProps,
-  AnimationLayer,
-  Choreography,
-  ChoreographyPart,
-  ChoreographyTrack,
   CubicBezier,
-  CustomMotion,
-  IconStyle,
-  LayerTransition,
-  Preset,
+  Ease,
+  Easing,
+  IconConfig,
+  IconHandle,
+  IconMotion,
+  IconProps,
+  Loop,
+  MotionPart,
+  MotionTrack,
   Trigger,
 } from "./runtime";

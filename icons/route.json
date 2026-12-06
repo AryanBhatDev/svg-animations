@@ -1,0 +1,7 @@
+{
+  "name": "route",
+  "title": "Route",
+  "tags": ["path", "directions", "journey", "trip"],
+  "aliases": ["directions"],
+  "categories": ["Maps"]
+}

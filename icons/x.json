@@ -1,0 +1,7 @@
+{
+  "name": "x",
+  "title": "X",
+  "tags": ["close", "cancel", "dismiss", "remove"],
+  "aliases": ["close", "cancel"],
+  "categories": ["Interface"]
+}

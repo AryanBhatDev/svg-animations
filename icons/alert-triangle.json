@@ -1,0 +1,7 @@
+{
+  "name": "alert-triangle",
+  "title": "Alert Triangle",
+  "tags": ["warning", "caution", "danger", "attention"],
+  "aliases": ["warning", "caution"],
+  "categories": ["Interface", "Security"]
+}

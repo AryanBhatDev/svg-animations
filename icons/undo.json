@@ -1,0 +1,7 @@
+{
+  "name": "undo",
+  "title": "Undo",
+  "tags": ["back", "revert", "history", "step-back"],
+  "aliases": ["revert"],
+  "categories": ["Arrows", "Interface"]
+}

@@ -1,37 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { getAllIcons, getCategories, getIcon } from "@/lib/catalog";
-import { featuredIconNames } from "@/lib/catalog/featured";
+import { BASE_CONFIG } from "@/lib/config";
+import { previewConfig } from "@/lib/icon-search";
+import { getAllIcons, getIcon, getIconPreviews } from "./index";
 
-describe("featured icons", () => {
-  it("names only icons in the catalog, once each", () => {
-    for (const name of featuredIconNames) expect(getIcon(name), name).toBeDefined();
-    expect(new Set(featuredIconNames).size).toBe(featuredIconNames.length);
-  });
-});
-
-describe("icon catalog categories", () => {
-  it("lists Lucide's categories by title", () => {
-    const categories = getCategories();
-    expect(categories).toContainEqual({ id: "notifications", title: "Notifications" });
-    expect(categories).toContainEqual({ id: "account", title: "Accounts & access" });
-    expect(categories.length).toBeGreaterThan(30);
+describe("getIconPreviews", () => {
+  it("lists every icon with only what a hover preview tile renders", () => {
+    const previews = getIconPreviews();
+    expect(previews.map((p) => p.name)).toEqual(getAllIcons().map((i) => i.name));
+    const bell = previews.find((p) => p.name === "bell")!;
+    expect(Object.keys(bell).filter((k) => k !== "defaults").sort()).toEqual(
+      ["aliases", "art", "categories", "motion", "name", "tags", "title"],
+    );
+    expect(bell.motion).toBe(getIcon("bell")!.motion);
   });
 
-  it("gives an icon the categories from its Lucide metadata", () => {
-    expect(getIcon("bell")?.categories).toEqual(["account", "notifications"]);
+  it("returns the same objects on every call, so a page can reference one twice", () => {
+    expect(getIconPreviews()[0]).toBe(getIconPreviews()[0]);
   });
 
-  it("resolves categories an icon inherits from the icon it extends", () => {
-    // alarm-clock-check's metadata says `$extends:alarm-clock`.
-    expect(getIcon("alarm-clock-check")?.categories).toEqual(getIcon("alarm-clock")?.categories);
-    expect(getIcon("alarm-clock-check")?.categories).toContain("time");
-  });
-
-  it("puts every icon in at least one known category", () => {
-    const known = new Set(getCategories().map((category) => category.id));
-    for (const icon of getAllIcons()) {
-      expect(icon.categories.length, icon.name).toBeGreaterThan(0);
-      for (const id of icon.categories) expect(known.has(id), `${icon.name}: ${id}`).toBe(true);
+  it("carries an icon's defaults only where they differ from the base config", () => {
+    const previews = getIconPreviews();
+    for (const preview of previews) {
+      const full = getIcon(preview.name)!;
+      // The tile plays exactly the icon's defaults, rebuilt from the base.
+      expect(previewConfig(preview)).toEqual({ ...full.defaults, trigger: "manual", loop: false });
+      for (const [key, value] of Object.entries(preview.defaults ?? {})) {
+        expect(value).not.toEqual(BASE_CONFIG[key as keyof typeof BASE_CONFIG]);
+      }
     }
   });
 });

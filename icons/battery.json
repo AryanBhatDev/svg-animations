@@ -1,0 +1,7 @@
+{
+  "name": "battery",
+  "title": "Battery",
+  "tags": ["power", "charge", "energy", "level"],
+  "aliases": ["charge-level"],
+  "categories": ["Devices"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "volume",
+  "title": "Volume",
+  "tags": ["sound", "speaker", "audio", "loud"],
+  "aliases": ["sound", "speaker"],
+  "categories": ["Media"]
+}

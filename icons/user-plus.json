@@ -1,0 +1,7 @@
+{
+  "name": "user-plus",
+  "title": "User Plus",
+  "tags": ["add-user", "invite", "new-member"],
+  "aliases": ["invite", "add-user"],
+  "categories": ["People"]
+}

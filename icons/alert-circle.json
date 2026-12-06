@@ -1,0 +1,7 @@
+{
+  "name": "alert-circle",
+  "title": "Alert Circle",
+  "tags": ["error", "notice", "attention", "exclamation"],
+  "aliases": ["exclamation"],
+  "categories": ["Interface"]
+}

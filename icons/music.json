@@ -1,0 +1,7 @@
+{
+  "name": "music",
+  "title": "Music",
+  "tags": ["note", "song", "audio", "tune"],
+  "aliases": ["note", "song"],
+  "categories": ["Media"]
+}

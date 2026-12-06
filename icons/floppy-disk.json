@@ -1,0 +1,7 @@
+{
+  "name": "floppy-disk",
+  "title": "Floppy Disk",
+  "tags": ["save", "store", "disk", "keep"],
+  "aliases": ["diskette"],
+  "categories": ["Files", "Interface"]
+}

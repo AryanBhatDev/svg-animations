@@ -1,0 +1,7 @@
+{
+  "name": "chevron-up",
+  "title": "Chevron Up",
+  "tags": ["collapse", "close", "caret"],
+  "aliases": ["caret-up"],
+  "categories": ["Arrows", "Interface"]
+}

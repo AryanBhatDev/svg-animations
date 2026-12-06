@@ -1,0 +1,7 @@
+{
+  "name": "log-out",
+  "title": "Log Out",
+  "tags": ["sign-out", "exit", "leave"],
+  "aliases": ["sign-out", "logout"],
+  "categories": ["Interface", "Security"]
+}

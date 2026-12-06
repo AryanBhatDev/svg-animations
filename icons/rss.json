@@ -1,0 +1,7 @@
+{
+  "name": "rss",
+  "title": "RSS",
+  "tags": ["feed", "subscribe", "blog", "news"],
+  "aliases": ["feed"],
+  "categories": ["Communication"]
+}

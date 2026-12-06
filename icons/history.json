@@ -1,0 +1,7 @@
+{
+  "name": "history",
+  "title": "History",
+  "tags": ["recent", "past", "log", "activity"],
+  "aliases": ["recent"],
+  "categories": ["Time", "Arrows"]
+}

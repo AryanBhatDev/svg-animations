@@ -1,0 +1,7 @@
+{
+  "name": "file-spreadsheet",
+  "title": "Spreadsheet",
+  "tags": ["sheet", "excel", "csv", "table"],
+  "aliases": ["sheet", "csv"],
+  "categories": ["Files", "Charts"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "file-search",
+  "title": "File Search",
+  "tags": ["find-file", "lookup", "document", "browse"],
+  "aliases": ["find-file"],
+  "categories": ["Files"]
+}

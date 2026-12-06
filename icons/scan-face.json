@@ -1,0 +1,7 @@
+{
+  "name": "scan-face",
+  "title": "Face ID",
+  "tags": ["face-id", "biometric", "recognition"],
+  "aliases": ["face-id"],
+  "categories": ["Security"]
+}

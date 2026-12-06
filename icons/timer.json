@@ -1,0 +1,7 @@
+{
+  "name": "timer",
+  "title": "Timer",
+  "tags": ["stopwatch", "countdown", "duration"],
+  "aliases": ["stopwatch", "countdown"],
+  "categories": ["Time"]
+}

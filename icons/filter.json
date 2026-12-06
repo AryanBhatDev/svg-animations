@@ -1,0 +1,7 @@
+{
+  "name": "filter",
+  "title": "Filter",
+  "tags": ["funnel", "refine", "sort", "narrow"],
+  "aliases": ["funnel"],
+  "categories": ["Interface"]
+}

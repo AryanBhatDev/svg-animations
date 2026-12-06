@@ -1,0 +1,7 @@
+{
+  "name": "help-circle",
+  "title": "Help Circle",
+  "tags": ["question", "support", "faq", "help"],
+  "aliases": ["question", "support"],
+  "categories": ["Interface"]
+}

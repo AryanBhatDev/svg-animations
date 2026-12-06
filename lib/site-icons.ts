@@ -1,104 +1,74 @@
-// The site's own chrome icons, animated through the Engine like any icon a
-// visitor exports. The shapes are copied from Lucide (the catalog is too big
-// for client components; lib/site-icons.test.ts keeps the copies in sync) and
-// every config is a real AnimatedIconConfig.
+// The site's own icons, every one a library icon, so no concept is drawn
+// twice.
 //
-// Restraint: these play only when the visitor acts (switching the theme,
-// hovering a call to action, copying), once, quickly, and they never move
-// the icon outside its box.
-import {
-  type AnimatedIconConfig,
-  type AnimationLayer,
-  type Choreography,
-  defaultConfig,
-  defaultLayer,
-} from "@/lib/config";
-import type { IconNode } from "@/lib/engine";
+// INTERFACE_ICONS are still: search fields, buttons, links (rendered by
+// components/site/interface-icon.tsx). SITE_ICONS are animated through the
+// Engine like any icon a visitor exports: the theme toggle's sun and moon, and
+// the library's own arrow-right (the arrow link) and check (the copy button).
+//
+// Restraint: the sun and moon play only when the visitor switches the theme,
+// once, quickly, and they never move outside their box.
+import { BASE_CONFIG, type IconConfig } from "@/lib/config";
+import type { ArtNode, IconMotion } from "@/lib/engine";
+import { cycleDuration, type Sampled } from "@/lib/icons/frames";
+import { safeOvershoot } from "@/lib/icons/outline";
+import { parseArt } from "@/lib/icons/source";
+import { SITE_ICON_SOURCES } from "@/lib/icons/site-sources.generated";
+import { INTERFACE_SITE_ICONS } from "@/lib/site-icon-names";
 
-export const SITE_ICON_NODES = {
-  sun: [
-    ["circle", { cx: "12", cy: "12", r: "4" }],
-    ["path", { d: "M12 2v2" }],
-    ["path", { d: "M12 20v2" }],
-    ["path", { d: "m4.93 4.93 1.41 1.41" }],
-    ["path", { d: "m17.66 17.66 1.41 1.41" }],
-    ["path", { d: "M2 12h2" }],
-    ["path", { d: "M20 12h2" }],
-    ["path", { d: "m6.34 17.66-1.41 1.41" }],
-    ["path", { d: "m19.07 4.93-1.41 1.41" }],
-  ],
-  moon: [
-    [
-      "path",
-      {
-        d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
-      },
-    ],
-  ],
-  "arrow-right": [
-    ["path", { d: "M5 12h14" }],
-    ["path", { d: "m12 5 7 7-7 7" }],
-  ],
-  check: [["path", { d: "M20 6 9 17l-5-5" }]],
-} satisfies Record<string, IconNode>;
-
-export type SiteIconName = keyof typeof SITE_ICON_NODES;
-
-const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
-/** A pendulum's sine in-out, as the choreographies use it between keyframes. */
-const SWING: [number, number, number, number] = [0.37, 0, 0.63, 1];
-
-function drawOn(duration: number, stagger = 0): AnimationLayer {
-  return {
-    ...defaultLayer,
-    preset: "draw",
-    target: "parts",
-    stagger,
-    transition: { type: "tween", duration, ease: EASE_OUT },
-  };
+/** A library icon's static art, as the catalog reads it. */
+function libraryArt(name: string): ArtNode[] {
+  const source = SITE_ICON_SOURCES.find((icon) => icon.name === name);
+  if (!source) throw new Error(`${name} is not in lib/site-icon-names.ts`);
+  return parseArt(source.svg);
 }
 
-function siteIconConfig(trigger: AnimatedIconConfig["trigger"], layers: AnimationLayer[]): AnimatedIconConfig {
-  return { ...defaultConfig, trigger, layers };
-}
+/** The still interface icons the site's chrome uses: each the library icon's static art. */
+const INTERFACE_NAMES = INTERFACE_SITE_ICONS;
 
-/** A designed motion for a chrome icon, played once as designed. */
-function siteChoreography(trigger: AnimatedIconConfig["trigger"], choreography: Choreography): AnimatedIconConfig {
-  return { ...defaultConfig, trigger, layers: [], custom: { speed: 1, intensity: 1, loop: false, choreography } };
+export const INTERFACE_ICONS = Object.fromEntries(INTERFACE_NAMES.map((name) => [name, libraryArt(name)])) as Record<
+  (typeof INTERFACE_NAMES)[number],
+  ArtNode[]
+>;
+
+export type InterfaceIconName = keyof typeof INTERFACE_ICONS;
+
+export type SiteIcon = { art: ArtNode[]; motion: IconMotion; config: IconConfig };
+
+/** `manual`: it plays when the toggle is switched, never on page load. */
+const config = { ...BASE_CONFIG, trigger: "manual" } as const satisfies Omit<IconConfig, "duration">;
+
+/** An icon's config as the site plays it: at its own designed duration. */
+const playing = (icon: Sampled, overrides: Partial<IconConfig> = {}): IconConfig => ({
+  ...config,
+  duration: cycleDuration(icon),
+  ...overrides,
+});
+
+/** A library icon as the site plays it: its own art and motion, once, when the site calls play(). */
+function fromLibrary(name: string): SiteIcon {
+  const source = SITE_ICON_SOURCES.find((icon) => icon.name === name)!;
+  // The editor's dials and defaults stay with the library; the site plays the motion.
+  const { dials, defaults, ...authored } = source.motion;
+  void dials;
+  const art = libraryArt(name);
+  // As the catalog reads it (the overshoot only bounds a custom easing, which the site never sets).
+  const motion = { ...authored, overshoot: safeOvershoot(authored, art) };
+  return { art, motion, config: playing({ motion, art }, { ...defaults, trigger: "manual", loop: false }) };
 }
 
 /**
- * The theme toggle: the icon you switch to makes one move, whole. The sun
- * turns one ray's notch (an eighth of a turn) and lands on its own static
- * frame, so nothing snaps back. The moon rocks once about its middle, like a
- * cradle, and settles. `manual`: it plays on a switch, never on page load;
- * under reduced motion the Engine leaves it at rest.
+ * The theme toggle: the icon you switch to makes its library motion once.
+ * The sun's rays turn one ray's notch about its disc, which holds still, and
+ * land where a ray was; the moon rocks once like a cradle and settles.
  */
-export const THEME_ICON_CONFIG = {
-  sun: siteChoreography("manual", {
-    parts: { sun: { pivot: [12, 12], symmetry: 8 } },
-    steps: [[{ part: "sun", keyframes: { turn: [0, 1 / 8] }, duration: 0.6, ease: EASE_OUT }]],
-    maxIntensity: 1,
-  }),
-  moon: siteChoreography("manual", {
-    parts: { moon: { pivot: [12, 12] } },
-    steps: [
-      [
-        {
-          part: "moon",
-          keyframes: { rotate: [0, -16, 5, 0] },
-          times: [0, 0.35, 0.72, 1],
-          ease: [EASE_OUT, SWING, SWING],
-          duration: 0.7,
-        },
-      ],
-    ],
-    maxIntensity: 1,
-  }),
-} satisfies Record<"sun" | "moon", AnimatedIconConfig>;
+export const SITE_ICONS = {
+  sun: fromLibrary("sun"),
+  moon: fromLibrary("moon"),
+  /** The arrow link's arrow: it travels the way it points when the link is hovered or focused. */
+  "arrow-right": fromLibrary("arrow-right"),
+  /** The copy button's check: written as the copy lands. */
+  check: fromLibrary("check"),
+} satisfies Record<string, SiteIcon>;
 
-/** A call to action's arrow: shaft then head redraw while the link is hovered or focused. */
-export const ARROW_ICON_CONFIG = siteIconConfig("manual", [drawOn(0.28, 0.06)]);
-
-/** The copy button's check: draws on when the copy lands. */
-export const CHECK_ICON_CONFIG = siteIconConfig("mount", [drawOn(0.3)]);
+export type SiteIconName = keyof typeof SITE_ICONS;

@@ -1,26 +1,45 @@
 import { describe, expect, it } from "vitest";
-import { getAllIcons } from "@/lib/catalog";
-import { createIconSearch } from "@/lib/icon-search";
+import { getAllIcons, getIcon } from "@/lib/catalog";
+import { createIconSearch, type SearchableIcon } from "@/lib/icon-search";
 
-const search = createIconSearch(getAllIcons());
-const names = (query: string, category?: string) =>
-  search({ query, category }).map((icon) => icon.name);
+const icon = (name: string, terms: Partial<SearchableIcon> = {}): SearchableIcon => ({
+  name,
+  tags: [],
+  aliases: [],
+  categories: [],
+  ...terms,
+});
+
+// The real bell, beside inline fixtures that exercise the ranking.
+const bell = getIcon("bell")!;
+const icons: SearchableIcon[] = [
+  icon("alarm-clock", { tags: ["time", "morning"], categories: ["Time"] }),
+  icon("alarm-clock-check", { aliases: ["alarm-check"], tags: ["done"], categories: ["Time"] }),
+  bell,
+  icon("bell-ring", { tags: ["notification"], categories: ["Communication"] }),
+  icon("check", { tags: ["done", "tick"], categories: ["Interface"] }),
+  icon("check-check", { tags: ["read"], categories: ["Interface"] }),
+  icon("timer", { tags: ["stopwatch"], categories: ["Time"] }),
+];
+
+const search = createIconSearch(icons);
+const names = (query: string, category?: string) => search({ query, category }).map((i) => i.name);
 
 describe("icon search", () => {
   it("finds icons by name", () => {
-    expect(names("bell")).toContain("bell");
-    expect(names("bell")).toContain("bell-ring");
-    expect(names("bell")).not.toContain("house");
+    expect(names("bell")).toEqual(["bell", "bell-ring"]);
+    expect(names("bell")).not.toContain("timer");
   });
 
   it("finds icons by tag", () => {
-    // bell is tagged "notification"; its name doesn't contain the word.
-    expect(names("notification")).toContain("bell");
+    // bell is tagged "reminder"; its name doesn't contain the word.
+    expect(names("reminder")).toEqual(["bell"]);
   });
 
   it("finds icons by alias", () => {
-    // "alarm-check" is an old name of alarm-clock-check.
     expect(names("alarm-check")).toEqual(["alarm-clock-check"]);
+    // bell's alias "notifications" is an exact match, ahead of tag matches.
+    expect(names("notifications")).toEqual(["bell"]);
   });
 
   it("puts the exact name first, then names starting with the query", () => {
@@ -30,27 +49,22 @@ describe("icon search", () => {
   });
 
   it("ranks name matches above tag-only matches", () => {
-    // alarm-clock is only tagged "time"; timer has it in its name.
     const results = names("time");
-    expect(results).toContain("alarm-clock");
-    expect(results.indexOf("timer")).toBeLessThan(results.indexOf("alarm-clock"));
+    expect(results).toEqual(["timer", "alarm-clock"]);
   });
 
-  it("returns every icon in name order for an empty query", () => {
-    const all = names("");
-    expect(all).toHaveLength(getAllIcons().length);
-    expect(all.slice(0, 2)).toEqual(["a-arrow-down", "a-arrow-up"]);
+  it("returns every icon in input order for an empty query", () => {
+    expect(names("")).toEqual(icons.map((i) => i.name));
   });
 
   it("filters by category", () => {
-    const animals = names("", "animals");
-    expect(animals).toContain("cat");
-    expect(animals).not.toContain("bell");
+    expect(names("", "Time")).toEqual(["alarm-clock", "alarm-clock-check", "timer"]);
+    expect(names("", "Communication")).toEqual(["bell", "bell-ring"]);
   });
 
   it("combines a query with a category", () => {
-    expect(names("bell", "notifications")).toContain("bell");
-    expect(names("bell", "animals")).toEqual([]);
+    expect(names("bell", "Interface")).toEqual(["bell"]);
+    expect(names("bell", "Time")).toEqual([]);
   });
 
   it("finds nothing for an unknown word", () => {
@@ -59,5 +73,9 @@ describe("icon search", () => {
 
   it("ignores case and surrounding space", () => {
     expect(names("  BeLL ")).toEqual(names("bell"));
+  });
+
+  it("searches the real catalog", () => {
+    expect(createIconSearch(getAllIcons())({ query: "notification" }).map((i) => i.name)).toContain("bell");
   });
 });

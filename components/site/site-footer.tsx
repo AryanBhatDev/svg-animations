@@ -7,20 +7,25 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-line">
       <FooterHeight />
-      <div className="page-wrap wrap">
-        <div className="grid gap-8 py-12 sm:grid-cols-[1fr_auto] sm:items-start sm:gap-12">
-          <div className="max-w-xs">
+      <div className="page-wrap">
+        {/* From lg, the nav starts on the landing's split line: the 12-column grid's middle line. */}
+        <div className="grid gap-8 py-12 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-12 lg:grid-cols-[minmax(0,1fr)_calc(50%-0.75rem)] lg:gap-x-[calc((100%-16.5rem)/12+3rem)] lg:gap-y-16">
+          <div>
             <BrandLink />
-            <p className="mt-2 text-sm leading-6 text-pretty text-muted">{site.description}</p>
+            <p className="mt-1 max-w-xs text-label text-pretty text-muted">{site.description}</p>
           </div>
-          <nav aria-label="Footer">
-            <h2 className="text-label font-medium text-ink">Product</h2>
-            <ul className="mt-1 flex flex-col">
+          {/* A label, not a heading: the footer is page chrome, not a section
+              of the page's outline. */}
+          <nav aria-labelledby="footer-nav">
+            <p id="footer-nav" className="text-micro font-medium text-ink">
+              Product
+            </p>
+            <ul className="mt-2 flex flex-col">
               {navLinks.map(({ href, label }) => (
                 <li key={href}>
                   <Link
                     href={href}
-                    className="inline-flex h-9 items-center rounded-md text-sm text-muted transition-colors hover:text-ink"
+                    className="inline-flex h-8 min-w-11 items-center rounded-md text-label text-muted transition-colors duration-(--duration-fast) ease-out hover:text-ink active:text-ink [@media(pointer:coarse)]:h-11"
                   >
                     {label}
                   </Link>
@@ -29,19 +34,10 @@ export function SiteFooter() {
             </ul>
           </nav>
         </div>
-        <div className="flex flex-col gap-1 border-t border-line py-6 text-label text-muted sm:flex-row sm:justify-between">
-          <p>
-            Icons from{" "}
-            <a href={site.lucideUrl} className="link text-ink-2 hover:text-ink">
-              Lucide
-            </a>
-            , used under the{" "}
-            <a href={site.lucideLicenseUrl} className="link text-ink-2 hover:text-ink">
-              ISC License
-            </a>
-            .
-          </p>
-          <p className="font-mono text-xs leading-5">quiver-svg.com</p>
+        <div className="flex flex-col gap-1 border-t border-line py-6 text-micro text-muted sm:flex-row sm:justify-between">
+          {/* One text node: a font swap then never moves a separate "." node. */}
+          <p>{`Drawn and animated by ${site.name}.`}</p>
+          <p>quiver-svg.com</p>
         </div>
       </div>
     </footer>

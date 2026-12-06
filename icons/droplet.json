@@ -1,0 +1,7 @@
+{
+  "name": "droplet",
+  "title": "Droplet",
+  "tags": ["water", "liquid", "humidity", "drop"],
+  "aliases": ["water", "drop"],
+  "categories": ["Weather"]
+}

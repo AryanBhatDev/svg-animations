@@ -1,5 +1,6 @@
 "use client";
 import { CodeBlock } from "@/components/site/code-block";
+import { CommandText } from "@/components/site/command-text";
 import { addCommand, namespaceCommand } from "@/lib/registry";
 import { useSiteUrl } from "@/lib/registry/use-site-url";
 
@@ -20,7 +21,7 @@ export function CloseInstall({ name, label }: { name: string; label: string }) {
       copyLabel="install commands"
       label="Install commands"
     >
-      {commands}
+      <CommandText>{commands}</CommandText>
     </CodeBlock>
   );
 }

@@ -1,0 +1,7 @@
+{
+  "name": "move",
+  "title": "Move",
+  "tags": ["drag", "arrange", "position", "pan"],
+  "aliases": ["drag-move"],
+  "categories": ["Arrows", "Interface"]
+}

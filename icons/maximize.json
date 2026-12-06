@@ -1,0 +1,7 @@
+{
+  "name": "maximize",
+  "title": "Maximize",
+  "tags": ["fullscreen", "expand", "enlarge"],
+  "aliases": ["fullscreen", "enlarge"],
+  "categories": ["Interface"]
+}

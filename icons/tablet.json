@@ -1,0 +1,7 @@
+{
+  "name": "tablet",
+  "title": "Tablet",
+  "tags": ["ipad", "device", "screen", "touch"],
+  "aliases": ["ipad"],
+  "categories": ["Devices"]
+}

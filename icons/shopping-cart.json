@@ -1,0 +1,8 @@
+{
+  "name": "shopping-cart",
+  "title": "Shopping Cart",
+  "tags": ["cart", "shop", "buy", "checkout", "basket", "store", "ecommerce"],
+  "aliases": ["cart", "basket", "trolley"],
+  "categories": ["Commerce"],
+  "featured": true
+}

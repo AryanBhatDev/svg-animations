@@ -1,0 +1,7 @@
+{
+  "name": "file-image",
+  "title": "File Image",
+  "tags": ["photo-file", "picture", "document"],
+  "aliases": ["image-file"],
+  "categories": ["Files", "Media"]
+}

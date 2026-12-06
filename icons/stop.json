@@ -1,0 +1,7 @@
+{
+  "name": "stop",
+  "title": "Stop",
+  "tags": ["halt", "end", "square", "record-stop"],
+  "aliases": ["halt"],
+  "categories": ["Media"]
+}

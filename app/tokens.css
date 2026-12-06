@@ -1,0 +1,243 @@
+/*
+ * Quiver's design tokens: the one place every colour, type size, space,
+ * radius, shadow and motion value is defined. DESIGN.md (repo root) explains
+ * them; components use the Tailwind utilities mapped in @theme below
+ * (bg-surface, text-ink-2, border-line, rounded-lg, shadow-raised,
+ * text-display, font-display, ease-out ...) or var(--token). Never hard-code
+ * a colour or a duration.
+ *
+ * Colour: a near-neutral graphite scale drawn in 1px hairlines, so the icons
+ * stay the only thing that moves, and one ember accent (--accent) for the
+ * primary action, the focus ring, selected state and the brand tile. Never a
+ * large field, never a gradient, never a glow.
+ *
+ * Colours are hex (#rrggbb, or #rrggbbaa for hairlines and washes) so the same
+ * values reach code without CSS variables: scripts/build-tokens.mjs mirrors
+ * them into lib/design/tokens.generated.ts (Open Graph images, favicons,
+ * theme-color) and DESIGN.md lists them for the Rive hero. Contrast is guarded
+ * by test/theme-tokens.test.ts; the mirrors by lib/design/tokens.test.ts.
+ *
+ * Theme: <html data-theme="dark|light">. The inline script in app/layout.tsx
+ * applies the saved choice, else the system's (prefers-color-scheme), before
+ * first paint. Dark is the server-rendered fallback.
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* Grounds, from the page to the most raised control. */
+  --bg: #0a0a0b;
+  --surface: #111113;
+  --surface-2: #18181b;
+  --surface-3: #1f1f23;
+  /* Hairlines: dividers, then control borders. */
+  --line: #ffffff14;
+  --line-strong: #ffffff24;
+  /* Text: headings and controls, reading text, meta and labels. */
+  --ink: #f5f5f6;
+  --ink-2: #c9cacd;
+  --muted: #8e9096;
+  /* The one accent, its label colour, its selected-state wash and edge. */
+  --accent: #ff6b35;
+  --accent-ink: #1a0a04;
+  --accent-soft: #ff6b351f;
+  --accent-line: #ff6b3573;
+  /* The stages behind live icons: dot grid and transparency checker. */
+  --dot: #ffffff1a;
+  --checker-a: #111113;
+  --checker-b: #18181b;
+  --checker-ink: #f5f5f6;
+  /* Syntax colours for code frames (sugar-high reads them as --sh-*). */
+  --code-keyword: #ff8a5c;
+  --code-string: #8cc4f0;
+  --code-entity: #f5f5f6;
+  --code-class: #c9b3f5;
+  --code-property: #8fd1db;
+  --code-comment: #8e9096;
+  --code-sign: #8e9096;
+  /* Elevation: a hairline of light on top, a soft drop below. */
+  --elev-card: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --elev-raised:
+    inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.3),
+    0 16px 32px -16px rgb(0 0 0 / 0.6);
+  --elev-pop:
+    inset 0 1px 0 rgb(255 255 255 / 0.06), 0 2px 4px rgb(0 0 0 / 0.25),
+    0 32px 64px -24px rgb(0 0 0 / 0.7);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --surface-2: #f4f4f5;
+  --surface-3: #ebebed;
+  --line: #0a0a0b14;
+  --line-strong: #0a0a0b24;
+  --ink: #0a0a0b;
+  --ink-2: #3a3b40;
+  --muted: #64666c;
+  --accent: #c2380a;
+  --accent-ink: #ffffff;
+  --accent-soft: #c2380a14;
+  --accent-line: #c2380a59;
+  --dot: #0a0a0b1f;
+  --checker-a: #ffffff;
+  --checker-b: #f4f4f5;
+  --checker-ink: #0a0a0b;
+  --code-keyword: #b8340a;
+  --code-string: #1f5fa8;
+  --code-entity: #0a0a0b;
+  --code-class: #6b3fb8;
+  --code-property: #1e6b75;
+  --code-comment: #64666c;
+  --code-sign: #64666c;
+  --elev-card: 0 1px 2px rgb(10 10 11 / 0.04);
+  --elev-raised: 0 1px 2px rgb(10 10 11 / 0.05), 0 16px 32px -18px rgb(10 10 11 / 0.18);
+  --elev-pop: 0 1px 2px rgb(10 10 11 / 0.05), 0 32px 64px -28px rgb(10 10 11 / 0.25);
+}
+
+/*
+ * Layout and motion values that don't change with the theme.
+ */
+:root {
+  /* The sticky header's height: every offset under it is built from this. */
+  --header-h: 3.5rem;
+  /* The page's side gutter: 20px on a phone, 32 on a tablet, 40 from 1024. */
+  --gut: 1.25rem;
+  /* Vertical rhythm between marketing sections. */
+  --section-y: clamp(5.5rem, 3.5rem + 6vw, 9.5rem);
+  /* Reading width for prose. */
+  --measure: 65ch;
+
+  /* Motion: every interface transition is 120–250 ms and eases out. */
+  --duration-instant: 120ms; /* press feedback, hover colour, a value swap */
+  --duration-fast: 150ms; /* buttons, links, chips, rows */
+  --duration-base: 200ms; /* popovers, menus, tooltips, panels */
+  --duration-slow: 250ms; /* the largest surface: dialogs, the hero entrance */
+  --stagger: 50ms; /* the first gap of one entrance; later gaps shrink */
+  --motion-distance: 8px; /* how far an entering element travels */
+  --motion-press-scale: 0.97; /* a pressed button */
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --gut: 2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --gut: 2.5rem;
+  }
+}
+
+/* Reduced motion keeps opacity and colour changes (same durations) and drops
+   all travel and scale. Components build movement from these two tokens. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-distance: 0px;
+    --motion-press-scale: 1;
+  }
+}
+
+/*
+ * The editor playground's fixed backgrounds (for judging contrast, not
+ * theming): the light and dark grounds above.
+ */
+.stage[data-bg="light"] {
+  --stage-ink: #0a0a0b;
+  --stage-muted: #64666c;
+  background: #ffffff;
+}
+
+.stage[data-bg="dark"] {
+  --stage-ink: #f5f5f6;
+  --stage-muted: #8e9096;
+  background: #0a0a0b;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+
+  /* Geist for interface and reading, Instrument Serif for display headlines
+     (and its italic for one phrase at most), Geist Mono for code. */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-instrument-serif);
+  --font-serif: var(--font-instrument-serif);
+
+  /* One radius family: marks inside a control (xs: a segmented switch's
+     chip, a colour swatch), chips (sm), controls (md), cards and code (lg),
+     product frames (xl), the hero stage (2xl). */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+
+  --shadow-card: var(--elev-card);
+  --shadow-raised: var(--elev-raised);
+  --shadow-pop: var(--elev-pop);
+
+  /* Type scale. display and title are Instrument Serif (font-display) at
+     400; h1–h3 and everything below are Geist. */
+  --text-display: clamp(3rem, 1.6rem + 5.2vw, 5.75rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 400;
+  --text-title: clamp(2.25rem, 1.5rem + 2.8vw, 3.75rem);
+  --text-title--line-height: 1.02;
+  --text-title--letter-spacing: -0.015em;
+  --text-title--font-weight: 400;
+  --text-h1: clamp(2rem, 1.5rem + 1.9vw, 3rem);
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.032em;
+  --text-h1--font-weight: 600;
+  --text-h2: clamp(1.5rem, 1.3rem + 0.7vw, 1.875rem);
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.024em;
+  --text-h2--font-weight: 600;
+  --text-h3: 1.0625rem;
+  --text-h3--line-height: 1.4;
+  --text-h3--letter-spacing: -0.012em;
+  --text-h3--font-weight: 600;
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lead--line-height: 1.55;
+  /* Docs reading text: a step above body for long-form prose. */
+  --text-prose: 1rem;
+  --text-prose--line-height: 1.7;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.6;
+  /* Buttons and segmented controls: between body and label. */
+  --text-control: 0.875rem;
+  --text-control--line-height: 1.25rem;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.25rem;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1rem;
+  --text-micro--letter-spacing: 0.01em;
+  /* Geist Mono only: icon names under grid tiles and the editor's tabular
+     read-outs, where 12px crowds the tile or the stage. */
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1rem;
+
+  /* Easing. ease-out for everything that enters or responds; ease-in-out for
+     something already on screen moving to a new place. Never ease-in. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Older name, kept so existing rules resolve; use --ease-out. */
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+}

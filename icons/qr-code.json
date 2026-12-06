@@ -1,0 +1,7 @@
+{
+  "name": "qr-code",
+  "title": "QR Code",
+  "tags": ["scan", "code", "link", "mobile"],
+  "aliases": ["qr"],
+  "categories": ["Commerce", "Devices"]
+}

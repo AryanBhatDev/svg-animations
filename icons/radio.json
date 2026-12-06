@@ -1,0 +1,7 @@
+{
+  "name": "radio",
+  "title": "Radio",
+  "tags": ["broadcast", "station", "fm", "tune"],
+  "aliases": ["broadcast"],
+  "categories": ["Media"]
+}

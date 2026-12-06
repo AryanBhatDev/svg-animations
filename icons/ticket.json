@@ -1,0 +1,7 @@
+{
+  "name": "ticket",
+  "title": "Ticket",
+  "tags": ["event", "pass", "admission", "coupon"],
+  "aliases": ["pass", "admission"],
+  "categories": ["Commerce"]
+}

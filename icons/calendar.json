@@ -1,0 +1,7 @@
+{
+  "name": "calendar",
+  "title": "Calendar",
+  "tags": ["date", "schedule", "event", "day"],
+  "aliases": ["date", "schedule"],
+  "categories": ["Time"]
+}

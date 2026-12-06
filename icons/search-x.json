@@ -1,0 +1,7 @@
+{
+  "name": "search-x",
+  "title": "Search X",
+  "tags": ["no-results", "not-found", "clear-search", "empty"],
+  "aliases": ["no-results"],
+  "categories": ["Interface"]
+}

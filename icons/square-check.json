@@ -1,0 +1,7 @@
+{
+  "name": "square-check",
+  "title": "Checkbox",
+  "tags": ["checkbox", "tick", "select", "task"],
+  "aliases": ["checkbox"],
+  "categories": ["Interface"]
+}

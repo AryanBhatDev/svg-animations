@@ -2,6 +2,8 @@
 // matches, then filters by category. Client-safe (no catalog import), so the
 // browser grid and the editor's icon list can run it on whatever icon data
 // they were given.
+import { BASE_CONFIG } from "@/lib/config";
+import type { ArtNode, IconConfig, IconMotion } from "@/lib/engine";
 
 export type SearchableIcon = {
   name: string;
@@ -9,6 +11,24 @@ export type SearchableIcon = {
   aliases: readonly string[];
   categories: readonly string[];
 };
+
+/** What an icon list needs of an icon: its search terms, title and still art (no motion). */
+export type IconSummary = SearchableIcon & { title: string; art: ArtNode[] };
+
+/**
+ * What a hover-preview tile needs of an icon: its summary, its motion, and
+ * only the defaults that differ from BASE_CONFIG (its own Duration, rarely
+ * more), so a page listing every icon serializes as little as it can.
+ */
+export type IconPreview = IconSummary & {
+  motion: IconMotion;
+  defaults: Partial<IconConfig> & Pick<IconConfig, "duration">;
+};
+
+/** The config a preview tile plays: the icon's defaults, started by the tile itself, once. */
+export function previewConfig({ defaults }: Pick<IconPreview, "defaults">): IconConfig {
+  return { ...BASE_CONFIG, ...defaults, trigger: "manual", loop: false };
+}
 
 export type IconQuery = {
   query: string;

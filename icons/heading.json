@@ -1,0 +1,7 @@
+{
+  "name": "heading",
+  "title": "Heading",
+  "tags": ["title", "header", "h1", "text"],
+  "aliases": ["title"],
+  "categories": ["Interface"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "puzzle",
+  "title": "Puzzle",
+  "tags": ["integration", "plugin", "extension", "piece"],
+  "aliases": ["plugin", "extension"],
+  "categories": ["Development"]
+}

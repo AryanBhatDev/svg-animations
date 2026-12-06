@@ -1,0 +1,7 @@
+{
+  "name": "user-check",
+  "title": "User Check",
+  "tags": ["verified", "approved", "member"],
+  "aliases": ["verified-user"],
+  "categories": ["People"]
+}

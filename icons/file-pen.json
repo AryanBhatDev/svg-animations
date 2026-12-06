@@ -1,0 +1,7 @@
+{
+  "name": "file-pen",
+  "title": "File Pen",
+  "tags": ["edit-document", "write", "sign"],
+  "aliases": ["edit-file"],
+  "categories": ["Files"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "mic",
+  "title": "Microphone",
+  "tags": ["record", "voice", "audio", "speak"],
+  "aliases": ["microphone", "voice"],
+  "categories": ["Media", "Communication"]
+}

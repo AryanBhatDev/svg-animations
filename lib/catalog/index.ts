@@ -1,63 +1,89 @@
-// The icon catalog: every Lucide icon, built at build time from Lucide's
-// published packages. Server-only in practice (it pulls ~1.5 MB of JSON):
-// import it from Server Components, route handlers and generateStaticParams,
-// then pass a single icon's data down to client components.
-// Categories are vendored from the Lucide repo into ./categories.json
-// (`npm run catalog:categories`).
-import iconNodes from "lucide-static/icon-nodes.json";
-import iconTags from "lucide-static/tags.json";
-import type { IconNode } from "@/lib/engine";
-import iconAliases from "./aliases.json";
-import iconCategories from "./categories.json";
+// The icon catalog: every Quiver icon, read from its three source files in
+// icons/ (indexed by scripts/build-icons.mjs into lib/icons/sources.generated.ts)
+// and checked against the format on load, so an invalid icon fails the build.
+// Import it from Server Components, route handlers and generateStaticParams,
+// then pass only the icons a client component shows down to it.
+import { BASE_CONFIG, type IconTuning, tuningFor } from "@/lib/config";
+import type { IconConfig } from "@/lib/engine";
+import type { IconPreview, IconSummary } from "@/lib/icon-search";
+import { ICON_SOURCES, type IconName } from "@/lib/icons/sources.generated";
+import { CATEGORIES, type Category, type IconSource, readIcon } from "@/lib/icons/source";
 
-export type IconEntry = {
-  /** Lucide's kebab-case name, e.g. "alarm-clock-check". */
-  name: string;
-  /** Shape nodes, `[tag, attrs][]`, in drawing order. */
-  nodes: IconNode;
-  tags: string[];
-  /** Other names Lucide accepts for this icon, e.g. "alarm-check". */
-  aliases: string[];
-  /** Lucide category ids, e.g. ["account", "notifications"]. */
-  categories: string[];
-};
+export { CATEGORIES, type Category } from "@/lib/icons/source";
+export type { IconName } from "@/lib/icons/sources.generated";
 
-export type IconCategory = {
-  /** Lucide's category id, e.g. "notifications". */
-  id: string;
-  /** Display title, e.g. "Notifications". */
-  title: string;
-};
+/** An icon: its metadata, art and motion, and how it is tuned. */
+export type IconEntry = IconSource & IconTuning;
 
-const nodesByName = iconNodes as unknown as Record<string, IconNode>;
-const tagsByName = iconTags as Record<string, string[]>;
-const aliasesByName = iconAliases as Record<string, string[]>;
-const categoriesByName = iconCategories.icons as Record<string, string[]>;
-const categories: readonly IconCategory[] = iconCategories.categories;
-
-const icons: IconEntry[] = Object.keys(nodesByName)
-  .sort()
-  .map((name) => ({
-    name,
-    nodes: nodesByName[name],
-    tags: tagsByName[name] ?? [],
-    aliases: aliasesByName[name] ?? [],
-    categories: categoriesByName[name] ?? [],
-  }));
+const icons: IconEntry[] = ICON_SOURCES.map((source) => {
+  const icon = readIcon(source);
+  return { ...icon, ...tuningFor(icon) };
+}).sort((a, b) => a.name.localeCompare(b.name));
 
 const iconsByName = new Map(icons.map((icon) => [icon.name, icon]));
 
-/** Every Lucide icon, sorted by name. */
+/** Every icon, sorted by name. */
 export function getAllIcons(): readonly IconEntry[] {
   return icons;
 }
 
-/** Looks up an icon by its canonical Lucide name (aliases are not resolved). */
+/** Every icon's list data (name, title, search terms, still art), for client lists. */
+export function getIconSummaries(): IconSummary[] {
+  return icons.map(({ name, title, tags, aliases, categories, art }) => ({
+    name,
+    title,
+    tags,
+    aliases,
+    categories,
+    art,
+  }));
+}
+
+/**
+ * The defaults an icon sets beyond BASE_CONFIG: always its Duration (its own
+ * cycle, which BASE_CONFIG can't hold), plus anything its motion file overrides.
+ */
+function ownDefaults(defaults: IconConfig): IconPreview["defaults"] {
+  const base: Partial<IconConfig> = BASE_CONFIG;
+  const own = Object.fromEntries(
+    Object.entries(defaults).filter(([key, value]) => value !== base[key as keyof IconConfig]),
+  );
+  return { ...own, duration: defaults.duration };
+}
+
+const previews: IconPreview[] = icons.map(({ name, title, tags, aliases, categories, art, motion, defaults }) => ({
+  name,
+  title,
+  tags,
+  aliases,
+  categories,
+  art,
+  motion,
+  defaults: ownDefaults(defaults),
+}));
+
+/**
+ * Every icon's hover-preview data (summary, motion, own defaults), for client
+ * grids that list them all. The same objects on every call, so a payload that
+ * lists an icon twice references it once.
+ */
+export function getIconPreviews(): readonly IconPreview[] {
+  return previews;
+}
+
+/** Looks up an icon by its name (aliases are not resolved); a known IconName always finds one. */
+export function getIcon(name: IconName): IconEntry;
+export function getIcon(name: string): IconEntry | undefined;
 export function getIcon(name: string): IconEntry | undefined {
   return iconsByName.get(name);
 }
 
-/** Lucide's icon categories, sorted by title (vendored from the Lucide repo). */
-export function getCategories(): readonly IconCategory[] {
-  return categories;
+/** The categories at least one icon belongs to, in the fixed list's order. */
+export function getCategories(): readonly Category[] {
+  return CATEGORIES.filter((category) => icons.some((icon) => icon.categories.includes(category)));
+}
+
+/** The featured icons, by name. */
+export function getFeaturedIcons(): readonly IconEntry[] {
+  return icons.filter((icon) => icon.featured);
 }

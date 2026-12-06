@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <g data-part="plane">
+    <path d="M17.4 12L19.75 5.15Q20.25 3.75 18.85 4.25L4.95 9.1Q3.75 9.5 4.9 10.05L11 13L13.95 19.1Q14.5 20.25 14.9 19.05Z" />
+    <path d="M19.75 4.25 11 13" />
+  </g>
+</svg>

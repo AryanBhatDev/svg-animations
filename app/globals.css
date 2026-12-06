@@ -1,112 +1,6 @@
 @import "tailwindcss";
 
-/*
- * Quiver's visual system. Every colour, radius, shadow and type size lives
- * here; components use the Tailwind utilities mapped in @theme below
- * (bg-surface, text-ink-2, border-line, rounded-lg, shadow-card, text-label
- * ...) or the shared component classes at the end of this file (.btn,
- * .field, .chip, .card, .code-block ...). Never hard-code a colour.
- *
- * A cool, almost colourless ink scale (hue 265) drawn in 1px hairlines, so
- * the icons stay the only thing that moves. --accent (a vermilion, the
- * fletching red) is the one accent: the primary button, the focus ring,
- * selected state and the active-link mark. Never a large field, never a
- * gradient. Contrast is guarded by test/theme-tokens.test.ts.
- *
- * Dark is the default theme. <html data-theme="dark|light"> selects the set;
- * the inline script in app/layout.tsx restores the visitor's saved choice.
- */
-:root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  /* Grounds, from the page to the most raised control. */
-  --bg: oklch(0.145 0.004 265);
-  --surface: oklch(0.175 0.005 265);
-  --surface-2: oklch(0.21 0.006 265);
-  --surface-3: oklch(0.25 0.007 265);
-  /* Hairlines: dividers, then control borders. */
-  --line: oklch(0.96 0.005 265 / 0.08);
-  --line-strong: oklch(0.96 0.005 265 / 0.14);
-  /* Text: headings and controls, reading text, meta and labels. */
-  --ink: oklch(0.97 0.003 265);
-  --ink-2: oklch(0.83 0.006 265);
-  --muted: oklch(0.68 0.008 265);
-  /* The one accent. */
-  --accent: oklch(0.72 0.17 40);
-  --accent-ink: oklch(0.18 0.03 40);
-  --accent-soft: oklch(0.72 0.17 40 / 0.12);
-  --accent-line: oklch(0.72 0.17 40 / 0.45);
-  /* Elevation: a hairline of light on top, a soft offset drop below. */
-  --elev-card: inset 0 1px 0 oklch(1 0 0 / 0.04);
-  --elev-raised:
-    inset 0 1px 0 oklch(1 0 0 / 0.05), 0 1px 2px oklch(0 0 0 / 0.3),
-    0 16px 32px -16px oklch(0 0 0 / 0.6);
-  --elev-pop:
-    inset 0 1px 0 oklch(1 0 0 / 0.06), 0 2px 4px oklch(0 0 0 / 0.25),
-    0 32px 64px -24px oklch(0 0 0 / 0.7);
-  /* The dotted stage behind live icons. */
-  --dot: oklch(0.96 0.005 265 / 0.1);
-  --checker-a: oklch(0.175 0.005 265);
-  --checker-b: oklch(0.21 0.006 265);
-  --checker-ink: oklch(0.97 0.003 265);
-  /* Syntax colours for code frames: the accent for keywords, a cool blue
-     for strings, ink for names, grey for punctuation. */
-  --code-keyword: oklch(0.76 0.14 40);
-  --code-string: oklch(0.8 0.08 230);
-  --code-entity: oklch(0.97 0.003 265);
-  --code-class: oklch(0.86 0.07 300);
-  --code-property: oklch(0.8 0.06 200);
-  --code-comment: oklch(0.64 0.008 265);
-  --code-sign: oklch(0.67 0.008 265);
-}
-
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: oklch(1 0 0);
-  --surface: oklch(0.985 0.002 265);
-  --surface-2: oklch(0.965 0.003 265);
-  --surface-3: oklch(0.935 0.004 265);
-  --line: oklch(0.2 0.01 265 / 0.09);
-  --line-strong: oklch(0.2 0.01 265 / 0.16);
-  --ink: oklch(0.18 0.006 265);
-  --ink-2: oklch(0.33 0.008 265);
-  --muted: oklch(0.48 0.01 265);
-  --accent: oklch(0.55 0.2 35);
-  --accent-ink: oklch(0.99 0.005 35);
-  --accent-soft: oklch(0.55 0.2 35 / 0.08);
-  --accent-line: oklch(0.55 0.2 35 / 0.35);
-  --elev-card: 0 1px 2px oklch(0.2 0.01 265 / 0.04);
-  --elev-raised: 0 1px 2px oklch(0.2 0.01 265 / 0.05), 0 16px 32px -18px oklch(0.2 0.01 265 / 0.18);
-  --elev-pop: 0 1px 2px oklch(0.2 0.01 265 / 0.05), 0 32px 64px -28px oklch(0.2 0.01 265 / 0.25);
-  --dot: oklch(0.2 0.01 265 / 0.12);
-  --checker-a: oklch(1 0 0);
-  --checker-b: oklch(0.955 0.003 265);
-  --checker-ink: oklch(0.18 0.006 265);
-  --code-keyword: oklch(0.5 0.18 35);
-  --code-string: oklch(0.47 0.12 240);
-  --code-entity: oklch(0.18 0.006 265);
-  --code-class: oklch(0.45 0.14 300);
-  --code-property: oklch(0.45 0.08 210);
-  --code-comment: oklch(0.5 0.01 265);
-  --code-sign: oklch(0.48 0.01 265);
-}
-
-/*
- * The editor playground's backgrounds. Light and dark are fixed (they are for
- * judging contrast, not theming); the checkerboard follows the site theme.
- * The icon's currentColor is the stage ink.
- */
-.stage[data-bg="light"] {
-  --stage-ink: oklch(0.18 0.006 265);
-  --stage-muted: oklch(0.48 0.01 265);
-  background: oklch(1 0 0);
-}
-
-.stage[data-bg="dark"] {
-  --stage-ink: oklch(0.97 0.003 265);
-  --stage-muted: oklch(0.68 0.008 265);
-  background: oklch(0.145 0.004 265);
-}
+@import "./tokens.css";
 
 /* A quiet dot grid: the landing's stages and product frames. */
 .stage[data-bg="dots"] {
@@ -125,93 +19,26 @@
   color: var(--stage-ink);
 }
 
+/* A theme switch changes every colour in one frame (setTheme in lib/theme.ts
+   holds this class for two frames), so per-element transitions don't ripple. */
+.theme-swap,
+.theme-swap *,
+.theme-swap *::before,
+.theme-swap *::after {
+  transition: none !important;
+}
+
 /* `dark:` follows the theme attribute, not the OS preference. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-@theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-surface-3: var(--surface-3);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-ink: var(--ink);
-  --color-ink-2: var(--ink-2);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-soft: var(--accent-soft);
-  --color-accent-line: var(--accent-line);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  /* The accent voice: Instrument Serif italic, one phrase per display heading at most. */
-  --font-serif: var(--font-instrument-serif);
-
-  /* One radius family: chips (sm), controls (md), cards and code (lg), product frames (xl). */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
-
-  --shadow-card: var(--elev-card);
-  --shadow-raised: var(--elev-raised);
-  --shadow-pop: var(--elev-pop);
-
-  /* Type scale. Marketing: display (the landing h1), title (a marketing
-     section). Pages: h1 (page title), h2 (section), h3, lead, label. Display
-     sizes are set tight; tracking never goes below -0.04em. */
-  --text-display: clamp(2.75rem, 1.5rem + 4.6vw, 5rem);
-  --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.04em;
-  --text-display--font-weight: 600;
-  --text-title: clamp(2rem, 1.35rem + 2.4vw, 3.25rem);
-  --text-title--line-height: 1.05;
-  --text-title--letter-spacing: -0.035em;
-  --text-title--font-weight: 600;
-  --text-h1: clamp(2.125rem, 1.5rem + 2.2vw, 3.25rem);
-  --text-h1--line-height: 1.05;
-  --text-h1--letter-spacing: -0.035em;
-  --text-h1--font-weight: 600;
-  --text-h2: clamp(1.5rem, 1.3rem + 0.7vw, 1.875rem);
-  --text-h2--line-height: 1.2;
-  --text-h2--letter-spacing: -0.025em;
-  --text-h2--font-weight: 600;
-  --text-h3: 1.0625rem;
-  --text-h3--line-height: 1.4;
-  --text-h3--letter-spacing: -0.015em;
-  --text-h3--font-weight: 600;
-  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  --text-lead--line-height: 1.55;
-  --text-label: 0.8125rem;
-  --text-label--line-height: 1.25rem;
-
-  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/*
- * The site header's height: the one number every offset under the sticky
- * header is built from (header row, page-level scroll padding, sticky
- * elements' `top`, viewport-height layouts). Use `var(--header-h)`, e.g.
- * `top-(--header-h)` or `h-[calc(100dvh-var(--header-h))]`, never 3.5rem.
- */
-:root {
-  --header-h: 3.5rem;
-  /* The page's side gutter: 20px on a phone, 32 on a tablet, 40 from 1024. */
-  --gut: 1.25rem;
-  /* Vertical rhythm for marketing sections: generous, Linear/Stripe-like. */
-  --section-y: clamp(5.5rem, 3.5rem + 6vw, 9.5rem);
-}
-
-@media (min-width: 40rem) {
-  :root {
-    --gut: 2rem;
-  }
-}
-
-@media (min-width: 64rem) {
-  :root {
-    --gut: 2.5rem;
+/* `hover:` needs a mouse-like pointer, not just any hover: some touchscreens
+   claim hover with a coarse pointer, and a tap leaves the style stuck. Raw
+   :hover rules sit in the same query (e2e/mobile-native.spec.ts). */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
   }
 }
 
@@ -232,8 +59,23 @@
   }
 }
 
+/* On touch layouts, an invisible ::after grows a small control's hit area to
+   44 x 44 around its centre (rule 31), with no visual change. */
+@utility hit-area {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc(50% - 1.375rem));
+    }
+  }
+}
+
 @layer base {
   html {
+    /* No grey flash over a tapped control: each one has its own :active. */
+    -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     /* Anchors, focus and scrollIntoView stop below the sticky header. */
@@ -283,6 +125,19 @@
 
   :where(input, textarea) {
     caret-color: var(--accent);
+  }
+
+  /* Controls never double-tap-zoom, so a tap fires at once (no click delay). */
+  :where(a, button, summary, label, select, [role="button"]) {
+    touch-action: manipulation;
+  }
+
+  /* A long press on a control doesn't select its label or open a callout;
+     text that is content stays selectable. */
+  :where(button, summary, [role="button"]) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 
   /* One focus ring everywhere: shows at once, never animates. */
@@ -336,17 +191,17 @@
     border: 1px solid transparent;
     border-radius: var(--radius-md);
     padding-inline: 1rem;
-    font-size: 0.875rem;
+    font-size: var(--text-control);
     font-weight: 500;
     letter-spacing: -0.005em;
     line-height: 1;
     white-space: nowrap;
     user-select: none;
     transition:
-      transform 150ms var(--ease-out-quint),
-      background-color 150ms var(--ease-out-quint),
-      border-color 150ms var(--ease-out-quint),
-      color 150ms var(--ease-out-quint);
+      transform var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
   .btn:disabled,
@@ -356,8 +211,8 @@
   }
 
   .btn:active {
-    transform: translateY(0) scale(0.98);
-    transition-duration: 80ms;
+    transform: translateY(0) scale(var(--motion-press-scale));
+    transition-duration: var(--duration-instant);
   }
 
   /* The main action: the only filled accent in a view. */
@@ -432,16 +287,23 @@
     height: 2.125rem;
     border-radius: calc(var(--radius-md) - 3px);
     padding-inline: 0.75rem;
-    font-size: 0.875rem;
+    font-size: var(--text-control);
     color: var(--muted);
     transition:
-      background-color 150ms var(--ease-out-quint),
-      color 150ms var(--ease-out-quint),
-      box-shadow 150ms var(--ease-out-quint);
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
   }
 
-  .segmented > button:hover {
+  /* Touch gets the hover's answer on press instead (no sticky hover). */
+  .segmented > button:active {
     color: var(--ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .segmented > button:hover {
+      color: var(--ink);
+    }
   }
 
   .segmented > button[aria-pressed="true"] {
@@ -474,6 +336,21 @@
     }
   }
 
+  /* Touch layouts: every switch button is at least 44px wide, and an
+     invisible ::after takes its hit area to 44px tall without moving the frame. */
+  @media (pointer: coarse) {
+    .segmented > button {
+      position: relative;
+      min-width: 2.75rem;
+    }
+
+    .segmented > button::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc(50% - 1.375rem)) 0;
+    }
+  }
+
   /* Square, icon-only buttons (the editor sidebar's list/grid switch). */
   .segmented-icon > button {
     display: grid;
@@ -491,21 +368,23 @@
     border-radius: var(--radius-md);
     background: var(--surface);
     padding-inline: 0.875rem;
-    font-size: 0.9375rem;
+    font-size: var(--text-body);
     color: var(--ink);
     box-shadow: var(--elev-card);
     transition:
-      border-color 150ms var(--ease-out-quint),
-      background-color 150ms var(--ease-out-quint),
-      box-shadow 150ms var(--ease-out-quint);
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
   }
 
   .field::placeholder {
     color: var(--muted);
   }
 
-  .field:hover {
-    border-color: color-mix(in oklch, var(--line-strong) 70%, var(--ink));
+  @media (hover: hover) and (pointer: fine) {
+    .field:hover {
+      border-color: color-mix(in oklch, var(--line-strong) 70%, var(--ink));
+    }
   }
 
   .field:focus-visible {
@@ -536,7 +415,7 @@
     background: var(--surface-2);
     padding-inline: 0.375rem;
     font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 0.75rem;
+    font-size: var(--text-micro);
     line-height: 1;
     color: var(--muted);
   }
@@ -553,13 +432,13 @@
     border: 1px solid var(--line-strong);
     border-radius: 999px;
     padding-inline: 0.75rem;
-    font-size: 0.8125rem;
+    font-size: var(--text-label);
     font-weight: 500;
     color: var(--ink-2);
     transition:
-      background-color 150ms var(--ease-out-quint),
-      border-color 150ms var(--ease-out-quint),
-      color 150ms var(--ease-out-quint);
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
   .chip::before {
@@ -568,9 +447,23 @@
     inset: -4px 0;
   }
 
-  .chip:hover {
+  /* 44px on touch layouts. */
+  @media (pointer: coarse) {
+    .chip::before {
+      inset: -6px 0;
+    }
+  }
+
+  .chip:active {
     background: var(--surface-2);
     color: var(--ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chip:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
   }
 
   .chip[aria-pressed="true"],
@@ -592,10 +485,10 @@
   /* A card that is a link: its border firms up and it raises. */
   .card-link {
     transition:
-      transform 180ms var(--ease-out-quint),
-      border-color 180ms var(--ease-out-quint),
-      background-color 180ms var(--ease-out-quint),
-      box-shadow 180ms var(--ease-out-quint);
+      transform var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
   }
 
   .card-link:focus-visible {
@@ -604,8 +497,8 @@
   }
 
   .card-link:active {
-    transform: translateY(0) scale(0.98);
-    transition-duration: 80ms;
+    transform: translateY(0) scale(var(--motion-press-scale));
+    transition-duration: var(--duration-instant);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -630,6 +523,32 @@
     }
   }
 
+  /* An icon that a press swaps for another (pause and play): the new one
+     grows in from a little smaller through a light blur, so the change reads
+     as one control turning over rather than two glyphs trading places.
+     Reduced motion keeps the fade. */
+  .icon-swap {
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out),
+      filter var(--duration-fast) var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.6;
+      filter: blur(2px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon-swap {
+      @starting-style {
+        scale: 1;
+        filter: none;
+      }
+    }
+  }
+
   /* -------------------------------------------------------------- links */
   /* One link look: a faint underline that turns accent on hover. */
   .link {
@@ -638,11 +557,19 @@
     text-decoration-color: var(--line-strong);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;
-    transition: text-decoration-color 150ms var(--ease-out-quint);
+    /* A link that reads as a URL breaks rather than push a phone page wide. */
+    overflow-wrap: break-word;
+    transition: text-decoration-color var(--duration-fast) var(--ease-out);
   }
 
-  .link:hover {
+  .link:active {
     text-decoration-color: var(--accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover {
+      text-decoration-color: var(--accent);
+    }
   }
 
   /* --------------------------------------------------------------- code */
@@ -654,6 +581,8 @@
     font-family: var(--font-mono), ui-monospace, monospace;
     font-size: 0.85em;
     color: var(--ink);
+    /* A file path has no spaces: break it where it must, never past the column. */
+    overflow-wrap: anywhere;
   }
 
   /* A code frame: .code-block > .code-block__bar + pre. */
@@ -674,19 +603,30 @@
     border-bottom: 1px solid var(--line);
     background: var(--surface);
     padding-left: 1rem;
-    font-size: 0.8125rem;
+    font-size: var(--text-label);
     color: var(--muted);
   }
 
+  /* The file name gives way (wrapping where it must) so the copy button at
+     the bar's end stays inside the frame at large text. */
+  .code-block__bar > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .code-block__bar > :last-child {
+    flex-shrink: 0;
+  }
+
   .code-block__bar .font-mono {
-    font-size: 0.75rem;
+    font-size: var(--text-micro);
     letter-spacing: 0;
   }
 
   .code-block pre {
     overflow-x: auto;
     padding: 1rem 1.125rem;
-    font-size: 0.8125rem;
+    font-size: var(--text-label);
     font-variant-ligatures: none;
     --code-line: 1.7;
     line-height: var(--code-line);
@@ -724,4 +664,57 @@
 :root .dialkit-color-css-input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* iOS zooms the page into any focused field under 16px and never zooms back.
+   On touch every text field is 16px at least (unlayered, so it beats the
+   field's text-sm/text-label utilities and DialKit's 13px value inputs).
+   Never fixed with maximum-scale: zoom stays the visitor's. */
+@media (pointer: coarse) {
+  :root :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) {
+    font-size: max(16px, 1rem);
+  }
+}
+
+/* The phone sheets (the editor's icon list, the docs' sections) are modal and
+   cover the screen: the page behind holds still while one is open, and a
+   scroll that reaches the sheet's end stops there instead of chaining on. */
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+/* Both phone sheets enter the same way: a short rise and fade over
+   --duration-slow (the dialog token), with their backdrop (the page's own
+   ground) fading in beside them, so the page never blanks in one frame under
+   a sheet that is still arriving. Reduced motion sets --motion-distance to 0,
+   so they only fade. They close without an exit: the sheet is opaque and
+   covers the page, so a fade-out would hold a blank layer over the place the
+   visitor just chose. */
+.sheet {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    translate var(--duration-slow) var(--ease-out);
+}
+
+.sheet::backdrop {
+  background: var(--bg);
+  opacity: 1;
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+@starting-style {
+  .sheet[open] {
+    opacity: 0;
+    translate: 0 var(--motion-distance);
+  }
+
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
 }

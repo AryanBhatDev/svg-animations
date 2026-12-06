@@ -1,0 +1,7 @@
+{
+  "name": "navigation",
+  "title": "Navigation",
+  "tags": ["direction", "gps", "arrow", "bearing"],
+  "aliases": ["gps", "bearing"],
+  "categories": ["Maps"]
+}

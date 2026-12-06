@@ -1,0 +1,7 @@
+{
+  "name": "chevron-down",
+  "title": "Chevron Down",
+  "tags": ["expand", "dropdown", "open", "caret"],
+  "aliases": ["dropdown", "caret-down"],
+  "categories": ["Arrows", "Interface"]
+}

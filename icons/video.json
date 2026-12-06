@@ -1,0 +1,7 @@
+{
+  "name": "video",
+  "title": "Video",
+  "tags": ["camera", "recording", "film", "call"],
+  "aliases": ["video-camera", "recording"],
+  "categories": ["Media"]
+}

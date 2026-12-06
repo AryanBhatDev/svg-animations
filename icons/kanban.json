@@ -1,0 +1,7 @@
+{
+  "name": "kanban",
+  "title": "Kanban",
+  "tags": ["board", "tasks", "columns", "project"],
+  "aliases": ["board"],
+  "categories": ["Interface"]
+}

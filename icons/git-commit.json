@@ -1,0 +1,7 @@
+{
+  "name": "git-commit",
+  "title": "Git Commit",
+  "tags": ["commit", "history", "version-control"],
+  "aliases": ["commit"],
+  "categories": ["Development"]
+}

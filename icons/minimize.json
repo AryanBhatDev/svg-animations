@@ -1,0 +1,7 @@
+{
+  "name": "minimize",
+  "title": "Minimize",
+  "tags": ["exit-fullscreen", "shrink", "collapse"],
+  "aliases": ["exit-fullscreen", "shrink"],
+  "categories": ["Interface"]
+}

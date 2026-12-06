@@ -1,0 +1,7 @@
+{
+  "name": "barcode",
+  "title": "Barcode",
+  "tags": ["scan", "product", "sku", "inventory"],
+  "aliases": ["sku"],
+  "categories": ["Commerce"]
+}

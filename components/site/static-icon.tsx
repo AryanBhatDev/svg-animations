@@ -1,16 +1,28 @@
-import type { IconNode } from "@/lib/engine";
+import { createElement, type ReactNode } from "react";
+import type { ArtNode } from "@/lib/engine";
+
+/** The art's shapes, with each part group's children in place of the group. */
+function shapes(art: ArtNode[]): ArtNode[] {
+  return art.flatMap((node) => (node[0] === "g" && node[2] ? shapes(node[2]) : [node]));
+}
+
+function flatShapes(art: ArtNode[]): ReactNode[] {
+  return shapes(art).map(([tag, attrs], i) => createElement(tag, { key: i, ...attrs }));
+}
 
 /**
- * An icon's still shape, drawn the way Lucide draws it. Decorative: the
- * control it sits in carries the name. With no `nodes` yet, an empty frame.
+ * An icon's still frame, drawn the way Quiver draws it (1.5 stroke, round
+ * caps and joins). Decorative: the control it sits in carries the name.
  */
 export function StaticIcon({
-  nodes,
+  art,
   size,
+  strokeWidth = 1.5,
   className,
 }: {
-  nodes: IconNode | undefined;
+  art: ArtNode[];
   size: number;
+  strokeWidth?: number;
   className?: string;
 }) {
   return (
@@ -20,16 +32,13 @@ export function StaticIcon({
       height={size}
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
       className={className}
     >
-      {nodes?.map(([tag, attrs], i) => {
-        const Tag = tag as "path";
-        return <Tag key={i} {...attrs} />;
-      })}
+      {flatShapes(art)}
     </svg>
   );
 }

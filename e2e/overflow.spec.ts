@@ -10,7 +10,7 @@ const pages = [
   ["landing", "/"],
   ["icons", "/icons"],
   ["editor", "/icons/bell"],
-  ["three-layer share link", "/icons/rocket?layer=draw_parts_0.12_after_0_0_0_t_0.6_0.22_1_0.36_1&layer=pop_whole_0_after_0_0_0_s_0.5_0.4&layer=wiggle_whole_0_after_0_0_0_s_0.6_0.5"],
+  ["tuned share link", "/icons/bell?trigger=mount&loop=1&intensity=1.5&size=128"],
   ["docs", "/docs"],
 ] as const;
 

@@ -1,0 +1,7 @@
+{
+  "name": "rotate-ccw",
+  "title": "Rotate Counter-clockwise",
+  "tags": ["reset", "rotate", "revert", "back"],
+  "aliases": ["reset", "rotate-left"],
+  "categories": ["Arrows", "Interface"]
+}

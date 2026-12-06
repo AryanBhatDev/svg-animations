@@ -1,35 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Quiver
 
-## Getting Started
+Original animated SVG icons for React, at [quiver-svg.com](https://quiver-svg.com).
+Every icon is drawn by Quiver on a 24 grid and carries one hand-authored
+motion that says what it means: a bell rings, a heart beats, a gear turns.
+Each motion starts and ends on the static icon and loops without a seam.
 
-First, run the development server:
+The library has 304 icons in 15 categories: Arrows, Interface, Communication,
+Files, Media, Commerce, Finance, Devices, Weather, Charts, Security, People,
+Maps, Time and Development.
+
+On the site you browse the icons, tune one in the editor (trigger, duration, easing,
+delay, intensity, loop, size, stroke, colour) and take it away as a single
+self-contained component, either by copying the code or through the
+shadcn-compatible registry:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx shadcn@latest registry add @quiver-svg=https://quiver-svg.com/r/{name}.json
+npx shadcn@latest add @quiver-svg/bell
+# a tuned icon installs from its editor URL
+npx shadcn@latest add "https://quiver-svg.com/r/bell.json?duration=0.6&loop=infinite"
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The installed component depends only on `react` and `motion`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Quiver is closed source; icons are distributed only through the website.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Working on the site
 
-## Learn More
+```bash
+npm ci
+npm run dev        # http://localhost:3000
+npm test           # unit tests (Vitest)
+npm run lint
+npm run build      # production build; run before `npx tsc --noEmit`
+npm run test:e2e   # Playwright (production and dev projects)
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# svg-animations
+Set `NEXT_PUBLIC_SITE_URL` for production builds (it is inlined into install
+commands). Everything else, from the icon source format and the Engine to the
+registry and the recipe for adding an icon, is in
+[documentation.md](documentation.md); the rules every icon's motion follows
+are in [docs/motion-brief.md](docs/motion-brief.md), and the behaviour and
+performance rules every site page follows are in [docs/site-rules.md](docs/site-rules.md).

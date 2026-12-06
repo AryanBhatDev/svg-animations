@@ -1,0 +1,7 @@
+{
+  "name": "wifi",
+  "title": "Wi-Fi",
+  "tags": ["wireless", "internet", "network", "signal"],
+  "aliases": ["wireless", "signal"],
+  "categories": ["Devices", "Interface"]
+}

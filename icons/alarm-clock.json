@@ -1,0 +1,7 @@
+{
+  "name": "alarm-clock",
+  "title": "Alarm Clock",
+  "tags": ["alarm", "wake", "reminder", "ring"],
+  "aliases": ["wake-up"],
+  "categories": ["Time"]
+}

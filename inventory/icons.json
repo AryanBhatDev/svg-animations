@@ -1,0 +1,5993 @@
+{
+  "$comment": "Quiver icon inventory (#39). Ordered by how commonly each icon is used. batch 0 = the shipped slice (done); batches 1+ are planned, about 30 each, batch 1 most common.",
+  "icons": [
+    {
+      "name": "bell",
+      "title": "Bell",
+      "categories": [
+        "Communication",
+        "Interface"
+      ],
+      "tags": [
+        "notification",
+        "alert",
+        "alarm",
+        "reminder",
+        "ring",
+        "sound"
+      ],
+      "aliases": [
+        "notification",
+        "notifications"
+      ],
+      "motion": "The bell swings on its crown while the clapper lags behind, ringing",
+      "batch": 0,
+      "status": "done"
+    },
+    {
+      "name": "settings",
+      "title": "Settings",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "gear",
+        "cog",
+        "preferences",
+        "options",
+        "configuration",
+        "system"
+      ],
+      "aliases": [
+        "gear",
+        "cog",
+        "preferences"
+      ],
+      "motion": "The gear turns a quarter turn clockwise; seamless (four-fold symmetric)",
+      "batch": 0,
+      "status": "done"
+    },
+    {
+      "name": "arrow-right",
+      "title": "Arrow Right",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "arrow",
+        "right",
+        "next",
+        "forward",
+        "continue",
+        "direction"
+      ],
+      "aliases": [
+        "next",
+        "forward",
+        "arrow-forward"
+      ],
+      "motion": "The arrow draws back, darts right and settles, travelling the way it points",
+      "batch": 0,
+      "status": "done"
+    },
+    {
+      "name": "heart",
+      "title": "Heart",
+      "categories": [
+        "Interface",
+        "Communication"
+      ],
+      "tags": [
+        "love",
+        "like",
+        "favorite",
+        "favourite",
+        "health",
+        "emotion"
+      ],
+      "aliases": [
+        "like",
+        "favorite",
+        "love"
+      ],
+      "motion": "The heart beats lub-dub, swelling twice and settling",
+      "batch": 0,
+      "status": "done"
+    },
+    {
+      "name": "search",
+      "title": "Search",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "find",
+        "magnifier",
+        "magnifying glass",
+        "lookup",
+        "zoom",
+        "query"
+      ],
+      "aliases": [
+        "magnifier",
+        "magnifying-glass",
+        "find"
+      ],
+      "motion": "The glass lifts and scans left then right, then sets down",
+      "batch": 0,
+      "status": "done"
+    },
+    {
+      "name": "download",
+      "title": "Download",
+      "categories": [
+        "Arrows",
+        "Files",
+        "Interface"
+      ],
+      "tags": [
+        "save",
+        "import",
+        "arrow",
+        "down",
+        "tray",
+        "file"
+      ],
+      "aliases": [
+        "save",
+        "import",
+        "arrow-down-to-tray"
+      ],
+      "motion": "The arrow falls into the tray, the tray gives on impact, and the arrow rises home",
+      "batch": 0,
+      "status": "done"
+    },
+    {
+      "name": "mail",
+      "title": "Mail",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "email",
+        "envelope",
+        "message",
+        "inbox",
+        "letter",
+        "send"
+      ],
+      "aliases": [
+        "email",
+        "envelope",
+        "letter"
+      ],
+      "motion": "The flap flips open on its top-edge hinge and closes",
+      "batch": 0,
+      "status": "done"
+    },
+    {
+      "name": "check",
+      "title": "Check",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "done",
+        "complete",
+        "confirm",
+        "success",
+        "tick",
+        "ok",
+        "yes"
+      ],
+      "aliases": [
+        "tick",
+        "checkmark",
+        "done"
+      ],
+      "motion": "The check draws in one continuous stroke",
+      "batch": 0,
+      "status": "done"
+    },
+    {
+      "name": "eye",
+      "title": "Eye",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "view",
+        "see",
+        "visible",
+        "show",
+        "watch",
+        "preview",
+        "look"
+      ],
+      "aliases": [
+        "view",
+        "visible",
+        "show"
+      ],
+      "motion": "The eye blinks, the lid closing and opening",
+      "batch": 0,
+      "status": "done"
+    },
+    {
+      "name": "rocket",
+      "title": "Rocket",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "launch",
+        "ship",
+        "deploy",
+        "release",
+        "start",
+        "boost",
+        "space"
+      ],
+      "aliases": [
+        "launch",
+        "deploy",
+        "ship"
+      ],
+      "motion": "The rocket lifts off along its heading and settles back on the pad",
+      "batch": 0,
+      "status": "done"
+    },
+    {
+      "name": "camera",
+      "title": "Camera",
+      "categories": [
+        "Media",
+        "Devices"
+      ],
+      "tags": [
+        "photo",
+        "picture",
+        "shutter",
+        "snapshot",
+        "capture",
+        "image"
+      ],
+      "aliases": [
+        "photo",
+        "picture",
+        "snapshot"
+      ],
+      "motion": "The shutter clicks, the body pressing in and springing back",
+      "batch": 0,
+      "status": "done"
+    },
+    {
+      "name": "shopping-cart",
+      "title": "Shopping Cart",
+      "categories": [
+        "Commerce"
+      ],
+      "tags": [
+        "cart",
+        "shop",
+        "buy",
+        "checkout",
+        "basket",
+        "store",
+        "ecommerce"
+      ],
+      "aliases": [
+        "cart",
+        "basket",
+        "trolley"
+      ],
+      "motion": "The cart rolls forward and rocks to a stop",
+      "batch": 0,
+      "status": "done"
+    },
+    {
+      "name": "x",
+      "title": "X",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "close",
+        "cancel",
+        "dismiss",
+        "remove"
+      ],
+      "aliases": [
+        "close",
+        "cancel"
+      ],
+      "motion": "The cross turns a quarter turn and settles, a dismissal; seamless (four-fold symmetric)",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "plus",
+      "title": "Plus",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "add",
+        "new",
+        "create",
+        "insert"
+      ],
+      "aliases": [
+        "add"
+      ],
+      "motion": "The plus turns a quarter turn as something is added; seamless (four-fold symmetric)",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "minus",
+      "title": "Minus",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "subtract",
+        "remove",
+        "collapse",
+        "less"
+      ],
+      "aliases": [
+        "subtract"
+      ],
+      "motion": "The bar squeezes in from both ends and springs back to length, something taken away",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "menu",
+      "title": "Menu",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "hamburger",
+        "navigation",
+        "lines",
+        "drawer"
+      ],
+      "aliases": [
+        "hamburger"
+      ],
+      "motion": "The three bars press together and spread back apart, as if the menu is about to open",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "chevron-down",
+      "title": "Chevron Down",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "expand",
+        "dropdown",
+        "open",
+        "caret"
+      ],
+      "aliases": [
+        "dropdown",
+        "caret-down"
+      ],
+      "motion": "The chevron dips down and returns, pointing where the content opens",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "chevron-right",
+      "title": "Chevron Right",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "next",
+        "expand",
+        "disclosure",
+        "caret"
+      ],
+      "aliases": [
+        "caret-right"
+      ],
+      "motion": "The chevron nudges right and returns, leading on to the next item",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "chevron-left",
+      "title": "Chevron Left",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "back",
+        "previous",
+        "caret"
+      ],
+      "aliases": [
+        "caret-left"
+      ],
+      "motion": "The chevron nudges left and returns, stepping back",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "chevron-up",
+      "title": "Chevron Up",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "collapse",
+        "close",
+        "caret"
+      ],
+      "aliases": [
+        "caret-up"
+      ],
+      "motion": "The chevron lifts and returns, folding content away",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "arrow-left",
+      "title": "Arrow Left",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "back",
+        "previous",
+        "return"
+      ],
+      "aliases": [
+        "back",
+        "previous"
+      ],
+      "motion": "The arrow draws back, darts left and settles, travelling the way it points",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "arrow-up-right",
+      "title": "Arrow Up Right",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "diagonal",
+        "outward",
+        "open",
+        "go"
+      ],
+      "aliases": [
+        "arrow-diagonal"
+      ],
+      "motion": "The arrow darts out along its diagonal and settles back, leaving for somewhere else",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "external-link",
+      "title": "External Link",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "open",
+        "new-tab",
+        "outbound",
+        "leave"
+      ],
+      "aliases": [
+        "open-in-new",
+        "new-tab"
+      ],
+      "motion": "The arrow lifts out of the box along its diagonal and drops back in, opening elsewhere",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "user",
+      "title": "User",
+      "categories": [
+        "People"
+      ],
+      "tags": [
+        "person",
+        "account",
+        "profile",
+        "avatar"
+      ],
+      "aliases": [
+        "person",
+        "account"
+      ],
+      "motion": "The head tips in a small nod and settles, someone acknowledging you",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "home",
+      "title": "Home",
+      "categories": [
+        "Interface",
+        "Maps"
+      ],
+      "tags": [
+        "house",
+        "start",
+        "main",
+        "dashboard"
+      ],
+      "aliases": [
+        "house"
+      ],
+      "motion": "The roof lifts a little off the walls and settles back, coming home",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "trash",
+      "title": "Trash",
+      "categories": [
+        "Interface",
+        "Files"
+      ],
+      "tags": [
+        "delete",
+        "remove",
+        "bin",
+        "discard"
+      ],
+      "aliases": [
+        "delete",
+        "bin"
+      ],
+      "motion": "The lid lifts and tilts open on its hinge, then closes, ready to take something",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "pencil",
+      "title": "Pencil",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "edit",
+        "write",
+        "compose",
+        "modify"
+      ],
+      "aliases": [
+        "edit"
+      ],
+      "motion": "The pencil scribbles a short back-and-forth stroke on its tip and returns",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "copy",
+      "title": "Copy",
+      "categories": [
+        "Interface",
+        "Files"
+      ],
+      "tags": [
+        "duplicate",
+        "clone",
+        "clipboard"
+      ],
+      "aliases": [
+        "duplicate"
+      ],
+      "motion": "The front sheet slides off the back sheet and back on, a copy being made",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "more-horizontal",
+      "title": "More Horizontal",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "ellipsis",
+        "options",
+        "overflow",
+        "dots"
+      ],
+      "aliases": [
+        "ellipsis",
+        "dots-horizontal"
+      ],
+      "motion": "The three dots hop up together and settle",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "info",
+      "title": "Info",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "information",
+        "about",
+        "details",
+        "help"
+      ],
+      "aliases": [
+        "information"
+      ],
+      "motion": "The dot bounces once on the stem, calling attention to a detail",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "alert-triangle",
+      "title": "Alert Triangle",
+      "categories": [
+        "Interface",
+        "Security"
+      ],
+      "tags": [
+        "warning",
+        "caution",
+        "danger",
+        "attention"
+      ],
+      "aliases": [
+        "warning",
+        "caution"
+      ],
+      "motion": "The triangle shakes side to side in a short warning jolt",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "lock",
+      "title": "Lock",
+      "categories": [
+        "Security"
+      ],
+      "tags": [
+        "secure",
+        "private",
+        "password",
+        "locked"
+      ],
+      "aliases": [
+        "padlock"
+      ],
+      "motion": "The shackle drops shut into the body with a small settle",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "calendar",
+      "title": "Calendar",
+      "categories": [
+        "Time"
+      ],
+      "tags": [
+        "date",
+        "schedule",
+        "event",
+        "day"
+      ],
+      "aliases": [
+        "date",
+        "schedule"
+      ],
+      "motion": "The page of days folds up against the binding and the next one drops in and lands, a day turning",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "clock",
+      "title": "Clock",
+      "categories": [
+        "Time"
+      ],
+      "tags": [
+        "time",
+        "hour",
+        "watch",
+        "schedule"
+      ],
+      "aliases": [
+        "time"
+      ],
+      "motion": "The minute hand sweeps one full turn; seamless",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "star",
+      "title": "Star",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "favourite",
+        "rating",
+        "bookmark",
+        "highlight"
+      ],
+      "aliases": [
+        "rating"
+      ],
+      "motion": "The star pops up in scale with a small twist and settles, earned",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "filter",
+      "title": "Filter",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "funnel",
+        "refine",
+        "sort",
+        "narrow"
+      ],
+      "aliases": [
+        "funnel"
+      ],
+      "motion": "The funnel tips a little as if pouring through and rights itself",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "upload",
+      "title": "Upload",
+      "categories": [
+        "Arrows",
+        "Files",
+        "Interface"
+      ],
+      "tags": [
+        "send",
+        "export",
+        "cloud",
+        "up"
+      ],
+      "aliases": [
+        "export"
+      ],
+      "motion": "The arrow drops, then rises out of the tray and returns home; the tray lifts slightly as it leaves",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "share",
+      "title": "Share",
+      "categories": [
+        "Communication",
+        "Interface"
+      ],
+      "tags": [
+        "send",
+        "social",
+        "network",
+        "spread"
+      ],
+      "aliases": [
+        "share-nodes"
+      ],
+      "motion": "The two outer nodes push outward from the hub along their spokes and settle, passing it on; the spokes telescope so they always end at each circle's edge",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "link",
+      "title": "Link",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "url",
+        "chain",
+        "hyperlink",
+        "attach"
+      ],
+      "aliases": [
+        "chain",
+        "hyperlink"
+      ],
+      "motion": "The two links pull apart a little and click back together",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "log-out",
+      "title": "Log Out",
+      "categories": [
+        "Interface",
+        "Security"
+      ],
+      "tags": [
+        "sign-out",
+        "exit",
+        "leave"
+      ],
+      "aliases": [
+        "sign-out",
+        "logout"
+      ],
+      "motion": "The arrow slides out through the door and returns",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "refresh-cw",
+      "title": "Refresh",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "reload",
+        "sync",
+        "update",
+        "retry"
+      ],
+      "aliases": [
+        "reload"
+      ],
+      "motion": "The two arrows turn half a revolution clockwise; seamless (two-fold symmetric)",
+      "batch": 1,
+      "status": "done"
+    },
+    {
+      "name": "play",
+      "title": "Play",
+      "categories": [
+        "Media",
+        "Interface"
+      ],
+      "tags": [
+        "start",
+        "run",
+        "video",
+        "audio"
+      ],
+      "aliases": [
+        "start"
+      ],
+      "motion": "The triangle nudges forward and settles, as if setting off",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "pause",
+      "title": "Pause",
+      "categories": [
+        "Media",
+        "Interface"
+      ],
+      "tags": [
+        "hold",
+        "stop",
+        "break"
+      ],
+      "aliases": [
+        "hold"
+      ],
+      "motion": "The two bars squeeze in and spring back, a held breath",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "loader",
+      "title": "Loader",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "loading",
+        "spinner",
+        "progress",
+        "wait"
+      ],
+      "aliases": [
+        "spinner",
+        "loading"
+      ],
+      "motion": "The spokes turn one step clockwise; seamless (symmetric), loops forever",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "list",
+      "title": "List",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "rows",
+        "items",
+        "view",
+        "lines"
+      ],
+      "aliases": [
+        "rows-view"
+      ],
+      "motion": "The top row moves down a line as the second rises, the two trade places and trade back, a list reordering",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "layout-grid",
+      "title": "Layout Grid",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "grid",
+        "tiles",
+        "view",
+        "gallery"
+      ],
+      "aliases": [
+        "grid-view",
+        "tiles"
+      ],
+      "motion": "The four tiles pull apart from the centre and close back up",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "sun",
+      "title": "Sun",
+      "categories": [
+        "Weather",
+        "Interface"
+      ],
+      "tags": [
+        "light",
+        "day",
+        "brightness",
+        "theme"
+      ],
+      "aliases": [
+        "light-mode",
+        "brightness"
+      ],
+      "motion": "The rays turn one ray-step around the disc; seamless",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "moon",
+      "title": "Moon",
+      "categories": [
+        "Weather",
+        "Interface"
+      ],
+      "tags": [
+        "dark",
+        "night",
+        "theme",
+        "sleep"
+      ],
+      "aliases": [
+        "dark-mode",
+        "night"
+      ],
+      "motion": "The crescent rocks gently back and forth, a cradle at night",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "search-x",
+      "title": "Search X",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "no-results",
+        "not-found",
+        "clear-search",
+        "empty"
+      ],
+      "aliases": [
+        "no-results"
+      ],
+      "motion": "The glass shakes side to side, a search that found nothing",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "rotate-ccw",
+      "title": "Rotate Counter-clockwise",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "reset",
+        "rotate",
+        "revert",
+        "back"
+      ],
+      "aliases": [
+        "reset",
+        "rotate-left"
+      ],
+      "motion": "The arc turns a quarter turn counter-clockwise and eases back, a reset",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "undo",
+      "title": "Undo",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "back",
+        "revert",
+        "history",
+        "step-back"
+      ],
+      "aliases": [
+        "revert"
+      ],
+      "motion": "The hooked arrow swings back along its curve and returns, stepping back",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "file-code",
+      "title": "File Code",
+      "categories": [
+        "Files",
+        "Development"
+      ],
+      "tags": [
+        "source",
+        "script",
+        "code",
+        "program"
+      ],
+      "aliases": [
+        "source-file"
+      ],
+      "motion": "The brackets inside the page spread apart and close back, code being opened",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "check-circle",
+      "title": "Check Circle",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "success",
+        "complete",
+        "done",
+        "ok"
+      ],
+      "aliases": [
+        "success",
+        "circle-check"
+      ],
+      "motion": "The check draws in one continuous stroke inside the ring",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "x-circle",
+      "title": "X Circle",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "error",
+        "failed",
+        "cancel",
+        "remove"
+      ],
+      "aliases": [
+        "error",
+        "circle-x"
+      ],
+      "motion": "The ring shakes once as the cross inside stays put, a refusal",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "alert-circle",
+      "title": "Alert Circle",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "error",
+        "notice",
+        "attention",
+        "exclamation"
+      ],
+      "aliases": [
+        "exclamation"
+      ],
+      "motion": "The exclamation mark jolts up and settles, demanding attention",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "help-circle",
+      "title": "Help Circle",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "question",
+        "support",
+        "faq",
+        "help"
+      ],
+      "aliases": [
+        "question",
+        "support"
+      ],
+      "motion": "The question mark tilts quizzically and returns",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "more-vertical",
+      "title": "More Vertical",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "kebab",
+        "options",
+        "overflow",
+        "dots"
+      ],
+      "aliases": [
+        "kebab",
+        "dots-vertical"
+      ],
+      "motion": "The three dots spread apart along the column and settle back",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "users",
+      "title": "Users",
+      "categories": [
+        "People"
+      ],
+      "tags": [
+        "team",
+        "group",
+        "people",
+        "members"
+      ],
+      "aliases": [
+        "team",
+        "group"
+      ],
+      "motion": "The figure behind steps out a little to the side and back, someone joining",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "image",
+      "title": "Image",
+      "categories": [
+        "Media",
+        "Files"
+      ],
+      "tags": [
+        "picture",
+        "gallery",
+        "photograph",
+        "media"
+      ],
+      "aliases": [
+        "gallery"
+      ],
+      "motion": "The sun rises behind the mountains and sets back down",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "file",
+      "title": "File",
+      "categories": [
+        "Files"
+      ],
+      "tags": [
+        "document",
+        "page",
+        "blank",
+        "paper"
+      ],
+      "aliases": [
+        "document",
+        "page"
+      ],
+      "motion": "The dog-ear lifts off the page and folds back down, a page being turned",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "folder",
+      "title": "Folder",
+      "categories": [
+        "Files"
+      ],
+      "tags": [
+        "directory",
+        "collection",
+        "group"
+      ],
+      "aliases": [
+        "directory"
+      ],
+      "motion": "The front of the folder tilts open on its hinge and closes",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "phone",
+      "title": "Phone",
+      "categories": [
+        "Communication",
+        "Devices"
+      ],
+      "tags": [
+        "call",
+        "telephone",
+        "contact"
+      ],
+      "aliases": [
+        "call",
+        "telephone"
+      ],
+      "motion": "The handset rattles in a short ring",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "message-circle",
+      "title": "Message Circle",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "chat",
+        "comment",
+        "bubble",
+        "conversation"
+      ],
+      "aliases": [
+        "chat",
+        "comment"
+      ],
+      "motion": "The bubble pops up in scale from its tail and settles, a message arriving",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "send",
+      "title": "Send",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "paper-plane",
+        "submit",
+        "message",
+        "deliver"
+      ],
+      "aliases": [
+        "paper-plane",
+        "submit"
+      ],
+      "motion": "The plane flies forward and up along its heading, then glides back home",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "unlock",
+      "title": "Unlock",
+      "categories": [
+        "Security"
+      ],
+      "tags": [
+        "open",
+        "unsecure",
+        "access",
+        "unlocked"
+      ],
+      "aliases": [
+        "padlock-open"
+      ],
+      "motion": "The shackle springs up and swings open, then settles",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "eye-off",
+      "title": "Eye Off",
+      "categories": [
+        "Interface",
+        "Security"
+      ],
+      "tags": [
+        "hide",
+        "hidden",
+        "invisible",
+        "private"
+      ],
+      "aliases": [
+        "hide",
+        "hidden"
+      ],
+      "motion": "The slash strikes through the eye in one continuous stroke",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "log-in",
+      "title": "Log In",
+      "categories": [
+        "Interface",
+        "Security"
+      ],
+      "tags": [
+        "sign-in",
+        "enter",
+        "access"
+      ],
+      "aliases": [
+        "sign-in",
+        "login"
+      ],
+      "motion": "The arrow slides in through the door and settles",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "bookmark",
+      "title": "Bookmark",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "save",
+        "saved",
+        "read-later",
+        "ribbon"
+      ],
+      "aliases": [
+        "saved",
+        "read-later"
+      ],
+      "motion": "The ribbon drops a little lower, as if tucked into a page, and settles",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "map-pin",
+      "title": "Map Pin",
+      "categories": [
+        "Maps"
+      ],
+      "tags": [
+        "location",
+        "place",
+        "marker",
+        "address"
+      ],
+      "aliases": [
+        "location",
+        "marker"
+      ],
+      "motion": "The pin hops up and lands on its point",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "globe",
+      "title": "Globe",
+      "categories": [
+        "Maps",
+        "Interface"
+      ],
+      "tags": [
+        "world",
+        "earth",
+        "international",
+        "language"
+      ],
+      "aliases": [
+        "world",
+        "earth"
+      ],
+      "motion": "The globe rolls half a turn on the spot, its grid landing where it started; seamless",
+      "batch": 2,
+      "status": "done"
+    },
+    {
+      "name": "arrow-up",
+      "title": "Arrow Up",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "up",
+        "raise",
+        "increase",
+        "top"
+      ],
+      "aliases": [
+        "scroll-up"
+      ],
+      "motion": "The arrow dips, darts up and settles, travelling the way it points",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "arrow-down",
+      "title": "Arrow Down",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "down",
+        "lower",
+        "decrease",
+        "bottom"
+      ],
+      "aliases": [
+        "scroll-down"
+      ],
+      "motion": "The arrow lifts, darts down and settles, travelling the way it points",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "redo",
+      "title": "Redo",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "forward",
+        "repeat",
+        "history",
+        "step-forward"
+      ],
+      "aliases": [
+        "step-forward"
+      ],
+      "motion": "The whole arrow steps forward the way it points, stands a beat and walks back; no turn",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "sliders",
+      "title": "Sliders",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "settings",
+        "adjust",
+        "controls",
+        "equaliser"
+      ],
+      "aliases": [
+        "adjust",
+        "controls"
+      ],
+      "motion": "The knobs glide along their tracks in opposite directions and back",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "maximize",
+      "title": "Maximize",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "fullscreen",
+        "expand",
+        "enlarge"
+      ],
+      "aliases": [
+        "fullscreen",
+        "enlarge"
+      ],
+      "motion": "The four corners push outward and settle, the view growing",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "minimize",
+      "title": "Minimize",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "exit-fullscreen",
+        "shrink",
+        "collapse"
+      ],
+      "aliases": [
+        "exit-fullscreen",
+        "shrink"
+      ],
+      "motion": "The four corners pull inward and settle, the view shrinking",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "zoom-in",
+      "title": "Zoom In",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "magnify",
+        "enlarge",
+        "scale-up"
+      ],
+      "aliases": [
+        "magnify"
+      ],
+      "motion": "The glass grows in scale about the lens and settles back",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "zoom-out",
+      "title": "Zoom Out",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "reduce",
+        "shrink",
+        "scale-down"
+      ],
+      "aliases": [
+        "reduce"
+      ],
+      "motion": "The glass shrinks in scale about the lens and settles back",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "layout-dashboard",
+      "title": "Dashboard",
+      "categories": [
+        "Charts",
+        "Interface"
+      ],
+      "tags": [
+        "dashboard",
+        "panels",
+        "overview",
+        "widgets"
+      ],
+      "aliases": [
+        "dashboard",
+        "overview"
+      ],
+      "motion": "The tall panel and the short panel trade heights and back, widgets rearranging",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "sidebar",
+      "title": "Sidebar",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "panel",
+        "navigation",
+        "layout",
+        "drawer"
+      ],
+      "aliases": [
+        "side-panel"
+      ],
+      "motion": "The sidebar divider slides open a little and back",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "grip-vertical",
+      "title": "Grip",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "drag",
+        "handle",
+        "reorder",
+        "move"
+      ],
+      "aliases": [
+        "drag-handle"
+      ],
+      "motion": "The dots lift together as if picked up and set back down",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "arrow-up-down",
+      "title": "Sort",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "sort",
+        "order",
+        "swap",
+        "toggle"
+      ],
+      "aliases": [
+        "sort",
+        "swap-vertical"
+      ],
+      "motion": "The two arrows pass each other, one up and one down, and return",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "chevrons-up-down",
+      "title": "Chevrons Up Down",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "select",
+        "combobox",
+        "picker",
+        "options"
+      ],
+      "aliases": [
+        "combobox",
+        "select-arrows"
+      ],
+      "motion": "The two chevrons part away from each other and close back, a list about to open",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "credit-card",
+      "title": "Credit Card",
+      "categories": [
+        "Commerce",
+        "Finance"
+      ],
+      "tags": [
+        "payment",
+        "card",
+        "checkout",
+        "billing"
+      ],
+      "aliases": [
+        "card",
+        "payment"
+      ],
+      "motion": "The card swipes sideways through a reader and back",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "tag",
+      "title": "Tag",
+      "categories": [
+        "Commerce"
+      ],
+      "tags": [
+        "label",
+        "price",
+        "category",
+        "sale"
+      ],
+      "aliases": [
+        "label",
+        "price-tag"
+      ],
+      "motion": "The tag swings on its hole and settles",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "shopping-bag",
+      "title": "Shopping Bag",
+      "categories": [
+        "Commerce"
+      ],
+      "tags": [
+        "bag",
+        "buy",
+        "purchase",
+        "store"
+      ],
+      "aliases": [
+        "bag",
+        "purchase"
+      ],
+      "motion": "The bag lifts by its handles and sets back down",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "package",
+      "title": "Package",
+      "categories": [
+        "Commerce",
+        "Development"
+      ],
+      "tags": [
+        "box",
+        "parcel",
+        "delivery",
+        "shipping"
+      ],
+      "aliases": [
+        "parcel",
+        "box"
+      ],
+      "motion": "The box hops and lands with a small squash",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "truck",
+      "title": "Truck",
+      "categories": [
+        "Commerce",
+        "Maps"
+      ],
+      "tags": [
+        "delivery",
+        "shipping",
+        "transport",
+        "van"
+      ],
+      "aliases": [
+        "delivery",
+        "shipping"
+      ],
+      "motion": "The truck rolls forward a little and rocks to a stop on its suspension",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "file-text",
+      "title": "File Text",
+      "categories": [
+        "Files"
+      ],
+      "tags": [
+        "document",
+        "text",
+        "article",
+        "notes"
+      ],
+      "aliases": [
+        "text-file",
+        "article"
+      ],
+      "motion": "The lines of text slide in from the left edge and settle",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "folder-open",
+      "title": "Folder Open",
+      "categories": [
+        "Files"
+      ],
+      "tags": [
+        "directory",
+        "open",
+        "browse"
+      ],
+      "aliases": [
+        "open-directory"
+      ],
+      "motion": "The front of the open folder dips further open and returns",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "inbox",
+      "title": "Inbox",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "messages",
+        "tray",
+        "received",
+        "mail"
+      ],
+      "aliases": [
+        "tray"
+      ],
+      "motion": "The tray dips as something drops in and rises back",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "paperclip",
+      "title": "Paperclip",
+      "categories": [
+        "Communication",
+        "Files"
+      ],
+      "tags": [
+        "attach",
+        "attachment",
+        "clip"
+      ],
+      "aliases": [
+        "attach",
+        "attachment"
+      ],
+      "motion": "The clip swings on its top bend and settles",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "thumbs-up",
+      "title": "Thumbs Up",
+      "categories": [
+        "Communication",
+        "Interface"
+      ],
+      "tags": [
+        "like",
+        "approve",
+        "agree",
+        "good"
+      ],
+      "aliases": [
+        "approve"
+      ],
+      "motion": "The hand pumps up with a small twist at the wrist and settles",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "bar-chart",
+      "title": "Bar Chart",
+      "categories": [
+        "Charts"
+      ],
+      "tags": [
+        "graph",
+        "stats",
+        "analytics",
+        "report"
+      ],
+      "aliases": [
+        "bar-graph",
+        "stats"
+      ],
+      "motion": "The bars grow up from the baseline and settle at their heights",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "trending-up",
+      "title": "Trending Up",
+      "categories": [
+        "Charts",
+        "Finance"
+      ],
+      "tags": [
+        "growth",
+        "increase",
+        "profit",
+        "rise"
+      ],
+      "aliases": [
+        "growth"
+      ],
+      "motion": "The line pushes up along its slope and settles, a rise",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "activity",
+      "title": "Activity",
+      "categories": [
+        "Charts"
+      ],
+      "tags": [
+        "pulse",
+        "heartbeat",
+        "monitor",
+        "health"
+      ],
+      "aliases": [
+        "pulse",
+        "heartbeat"
+      ],
+      "motion": "The pulse line draws itself from start to finish in one continuous stroke",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "database",
+      "title": "Database",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "storage",
+        "data",
+        "sql",
+        "records"
+      ],
+      "aliases": [
+        "storage",
+        "sql"
+      ],
+      "motion": "The top disc lifts off the stack and drops back onto it, settling",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "cloud",
+      "title": "Cloud",
+      "categories": [
+        "Weather",
+        "Development"
+      ],
+      "tags": [
+        "storage",
+        "sky",
+        "online",
+        "hosting"
+      ],
+      "aliases": [
+        "hosting"
+      ],
+      "motion": "The cloud drifts sideways and back; seamless",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "code",
+      "title": "Code",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "brackets",
+        "html",
+        "programming",
+        "source"
+      ],
+      "aliases": [
+        "brackets"
+      ],
+      "motion": "The two brackets spread apart and close back",
+      "batch": 3,
+      "status": "done"
+    },
+    {
+      "name": "shield-check",
+      "title": "Shield Check",
+      "categories": [
+        "Security"
+      ],
+      "tags": [
+        "protected",
+        "secure",
+        "verified",
+        "safe"
+      ],
+      "aliases": [
+        "verified",
+        "protected"
+      ],
+      "motion": "The check draws in one continuous stroke inside the shield",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "video",
+      "title": "Video",
+      "categories": [
+        "Media"
+      ],
+      "tags": [
+        "camera",
+        "recording",
+        "film",
+        "call"
+      ],
+      "aliases": [
+        "video-camera",
+        "recording"
+      ],
+      "motion": "The lens housing pushes forward a little and back, recording",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "mic",
+      "title": "Microphone",
+      "categories": [
+        "Media",
+        "Communication"
+      ],
+      "tags": [
+        "record",
+        "voice",
+        "audio",
+        "speak"
+      ],
+      "aliases": [
+        "microphone",
+        "voice"
+      ],
+      "motion": "The capsule bobs a little on its stand, picking up a voice",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "volume",
+      "title": "Volume",
+      "categories": [
+        "Media"
+      ],
+      "tags": [
+        "sound",
+        "speaker",
+        "audio",
+        "loud"
+      ],
+      "aliases": [
+        "sound",
+        "speaker"
+      ],
+      "motion": "The sound waves push outward from the speaker and settle",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "music",
+      "title": "Music",
+      "categories": [
+        "Media"
+      ],
+      "tags": [
+        "note",
+        "song",
+        "audio",
+        "tune"
+      ],
+      "aliases": [
+        "note",
+        "song"
+      ],
+      "motion": "The note sways side to side to a beat; seamless",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "headphones",
+      "title": "Headphones",
+      "categories": [
+        "Media",
+        "Devices"
+      ],
+      "tags": [
+        "audio",
+        "listen",
+        "music",
+        "sound"
+      ],
+      "aliases": [
+        "listen"
+      ],
+      "motion": "The headphones bob gently on the beat; seamless",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "monitor",
+      "title": "Monitor",
+      "categories": [
+        "Devices"
+      ],
+      "tags": [
+        "screen",
+        "desktop",
+        "display",
+        "computer"
+      ],
+      "aliases": [
+        "desktop",
+        "display"
+      ],
+      "motion": "The screen rises a little on its stand and settles",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "smartphone",
+      "title": "Smartphone",
+      "categories": [
+        "Devices"
+      ],
+      "tags": [
+        "mobile",
+        "phone",
+        "cell",
+        "device"
+      ],
+      "aliases": [
+        "mobile"
+      ],
+      "motion": "The phone wakes: the bar slides up to the top as the notch and the apps appear one by one",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "laptop",
+      "title": "Laptop",
+      "categories": [
+        "Devices"
+      ],
+      "tags": [
+        "computer",
+        "notebook",
+        "device",
+        "work"
+      ],
+      "aliases": [
+        "notebook-computer"
+      ],
+      "motion": "The lid tilts back a little on its hinge and returns",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "wifi",
+      "title": "Wi-Fi",
+      "categories": [
+        "Devices",
+        "Interface"
+      ],
+      "tags": [
+        "wireless",
+        "internet",
+        "network",
+        "signal"
+      ],
+      "aliases": [
+        "wireless",
+        "signal"
+      ],
+      "motion": "The arcs swell outward from the dot and settle, a signal",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "battery",
+      "title": "Battery",
+      "categories": [
+        "Devices"
+      ],
+      "tags": [
+        "power",
+        "charge",
+        "energy",
+        "level"
+      ],
+      "aliases": [
+        "charge-level"
+      ],
+      "motion": "The battery gives one small wiggle, low on charge",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "power",
+      "title": "Power",
+      "categories": [
+        "Interface",
+        "Devices"
+      ],
+      "tags": [
+        "on",
+        "off",
+        "switch",
+        "shutdown"
+      ],
+      "aliases": [
+        "shutdown",
+        "on-off"
+      ],
+      "motion": "The stem presses down into the ring and springs back, a button pressed",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "printer",
+      "title": "Printer",
+      "categories": [
+        "Devices",
+        "Files"
+      ],
+      "tags": [
+        "print",
+        "paper",
+        "document",
+        "office"
+      ],
+      "aliases": [
+        "print"
+      ],
+      "motion": "The paper slides out of the printer and back",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "floppy-disk",
+      "title": "Floppy Disk",
+      "categories": [
+        "Files",
+        "Interface"
+      ],
+      "tags": [
+        "save",
+        "store",
+        "disk",
+        "keep"
+      ],
+      "aliases": [
+        "diskette"
+      ],
+      "motion": "The disk presses down a little, as if pushed in, and pops back",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "clipboard",
+      "title": "Clipboard",
+      "categories": [
+        "Files",
+        "Interface"
+      ],
+      "tags": [
+        "paste",
+        "notes",
+        "board"
+      ],
+      "aliases": [
+        "paste"
+      ],
+      "motion": "The clip snaps down on the board and settles",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "book-open",
+      "title": "Book Open",
+      "categories": [
+        "Files"
+      ],
+      "tags": [
+        "read",
+        "docs",
+        "guide",
+        "manual"
+      ],
+      "aliases": [
+        "read",
+        "docs"
+      ],
+      "motion": "A page turns once from right to left and settles",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "briefcase",
+      "title": "Briefcase",
+      "categories": [
+        "People"
+      ],
+      "tags": [
+        "work",
+        "business",
+        "job",
+        "office"
+      ],
+      "aliases": [
+        "work",
+        "job"
+      ],
+      "motion": "The case lifts by its handle and sets down",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "building",
+      "title": "Building",
+      "categories": [
+        "Maps",
+        "People"
+      ],
+      "tags": [
+        "company",
+        "office",
+        "organisation",
+        "business"
+      ],
+      "aliases": [
+        "company",
+        "office"
+      ],
+      "motion": "The building stretches up a little and settles",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "gift",
+      "title": "Gift",
+      "categories": [
+        "Commerce"
+      ],
+      "tags": [
+        "present",
+        "reward",
+        "surprise",
+        "birthday"
+      ],
+      "aliases": [
+        "present",
+        "reward"
+      ],
+      "motion": "The lid hops up off the box and lands back",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "zap",
+      "title": "Zap",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "lightning",
+        "power",
+        "fast",
+        "flash"
+      ],
+      "aliases": [
+        "lightning",
+        "flash"
+      ],
+      "motion": "The bolt strikes down a little with a jolt and settles",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "flag",
+      "title": "Flag",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "report",
+        "mark",
+        "milestone",
+        "goal"
+      ],
+      "aliases": [
+        "report"
+      ],
+      "motion": "The flag waves in the wind; seamless",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "award",
+      "title": "Award",
+      "categories": [
+        "People"
+      ],
+      "tags": [
+        "badge",
+        "prize",
+        "achievement",
+        "certificate"
+      ],
+      "aliases": [
+        "badge",
+        "prize"
+      ],
+      "motion": "The medal swings on its ribbon and settles",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "target",
+      "title": "Target",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "goal",
+        "aim",
+        "focus",
+        "objective"
+      ],
+      "aliases": [
+        "goal",
+        "aim"
+      ],
+      "motion": "The rings pulse inward toward the bullseye and settle",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "lightbulb",
+      "title": "Lightbulb",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "idea",
+        "tip",
+        "hint",
+        "insight"
+      ],
+      "aliases": [
+        "idea",
+        "tip"
+      ],
+      "motion": "The bulb lights up as the idea lands, its rays flaring out and settling",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "compass",
+      "title": "Compass",
+      "categories": [
+        "Maps"
+      ],
+      "tags": [
+        "direction",
+        "explore",
+        "navigate",
+        "orient"
+      ],
+      "aliases": [
+        "explore"
+      ],
+      "motion": "The needle swings past north and back, finding its bearing",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "map",
+      "title": "Map",
+      "categories": [
+        "Maps"
+      ],
+      "tags": [
+        "location",
+        "route",
+        "directions",
+        "atlas"
+      ],
+      "aliases": [
+        "atlas"
+      ],
+      "motion": "The outer panels slide out along their slanted edges, unfolding a little, and fold back; the edges telescope so nothing passes the folds",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "navigation",
+      "title": "Navigation",
+      "categories": [
+        "Maps"
+      ],
+      "tags": [
+        "direction",
+        "gps",
+        "arrow",
+        "bearing"
+      ],
+      "aliases": [
+        "gps",
+        "bearing"
+      ],
+      "motion": "The arrowhead pushes forward along its heading and settles",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "key",
+      "title": "Key",
+      "categories": [
+        "Security"
+      ],
+      "tags": [
+        "password",
+        "access",
+        "login",
+        "credential"
+      ],
+      "aliases": [
+        "password",
+        "credential"
+      ],
+      "motion": "The key turns in the lock, its bow tipping round the keyhole, and turns back",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "shield",
+      "title": "Shield",
+      "categories": [
+        "Security"
+      ],
+      "tags": [
+        "protection",
+        "defence",
+        "guard",
+        "secure"
+      ],
+      "aliases": [
+        "protection",
+        "guard"
+      ],
+      "motion": "The shield braces back as if taking a hit and returns",
+      "batch": 4,
+      "status": "done"
+    },
+    {
+      "name": "terminal",
+      "title": "Terminal",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "console",
+        "command-line",
+        "shell",
+        "cli"
+      ],
+      "aliases": [
+        "console",
+        "shell"
+      ],
+      "motion": "The cursor bar blinks off and on; seamless",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "pie-chart",
+      "title": "Pie Chart",
+      "categories": [
+        "Charts"
+      ],
+      "tags": [
+        "graph",
+        "share",
+        "breakdown",
+        "analytics"
+      ],
+      "aliases": [
+        "pie-graph"
+      ],
+      "motion": "The slice pulls out from the pie and slides back",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "line-chart",
+      "title": "Line Chart",
+      "categories": [
+        "Charts"
+      ],
+      "tags": [
+        "graph",
+        "trend",
+        "analytics",
+        "timeseries"
+      ],
+      "aliases": [
+        "line-graph"
+      ],
+      "motion": "The line draws across the axes in one continuous stroke",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "trending-down",
+      "title": "Trending Down",
+      "categories": [
+        "Charts",
+        "Finance"
+      ],
+      "tags": [
+        "decline",
+        "decrease",
+        "loss",
+        "fall"
+      ],
+      "aliases": [
+        "decline"
+      ],
+      "motion": "The line pushes down along its slope and settles, a fall",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "wallet",
+      "title": "Wallet",
+      "categories": [
+        "Finance"
+      ],
+      "tags": [
+        "money",
+        "payment",
+        "cash",
+        "purse"
+      ],
+      "aliases": [
+        "purse"
+      ],
+      "motion": "The flap lifts open a little and closes",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "receipt",
+      "title": "Receipt",
+      "categories": [
+        "Commerce",
+        "Finance"
+      ],
+      "tags": [
+        "invoice",
+        "bill",
+        "purchase",
+        "order"
+      ],
+      "aliases": [
+        "invoice",
+        "bill"
+      ],
+      "motion": "The slip winds up into the slot, then is fed out at the printer's pace, its lines coming out of the slot in turn",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "banknote",
+      "title": "Banknote",
+      "categories": [
+        "Finance"
+      ],
+      "tags": [
+        "money",
+        "cash",
+        "bill",
+        "currency"
+      ],
+      "aliases": [
+        "cash"
+      ],
+      "motion": "The note tips side to side, as if flicked while being counted",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "store",
+      "title": "Store",
+      "categories": [
+        "Commerce",
+        "Maps"
+      ],
+      "tags": [
+        "shop",
+        "storefront",
+        "market",
+        "retail"
+      ],
+      "aliases": [
+        "shop",
+        "storefront"
+      ],
+      "motion": "The door swings open on its hinge, stands open a beat, and swings shut",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "percent",
+      "title": "Percent",
+      "categories": [
+        "Commerce",
+        "Finance"
+      ],
+      "tags": [
+        "discount",
+        "rate",
+        "percentage",
+        "sale"
+      ],
+      "aliases": [
+        "percentage"
+      ],
+      "motion": "The sign turns a half turn, the two circles swapping ends, and lands as it started",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "calculator",
+      "title": "Calculator",
+      "categories": [
+        "Finance",
+        "Devices"
+      ],
+      "tags": [
+        "math",
+        "compute",
+        "sum",
+        "accounting"
+      ],
+      "aliases": [
+        "math"
+      ],
+      "motion": "The keys press down together and spring back",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "user-plus",
+      "title": "User Plus",
+      "categories": [
+        "People"
+      ],
+      "tags": [
+        "add-user",
+        "invite",
+        "new-member"
+      ],
+      "aliases": [
+        "invite",
+        "add-user"
+      ],
+      "motion": "The plus pops up in scale beside the person and settles",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "user-check",
+      "title": "User Check",
+      "categories": [
+        "People"
+      ],
+      "tags": [
+        "verified",
+        "approved",
+        "member"
+      ],
+      "aliases": [
+        "verified-user"
+      ],
+      "motion": "The check draws in one continuous stroke beside the person",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "user-minus",
+      "title": "User Minus",
+      "categories": [
+        "People"
+      ],
+      "tags": [
+        "remove-user",
+        "leave",
+        "unfollow"
+      ],
+      "aliases": [
+        "remove-user"
+      ],
+      "motion": "The minus slides out to the side and back",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "message-square",
+      "title": "Message Square",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "chat",
+        "comment",
+        "feedback",
+        "note"
+      ],
+      "aliases": [
+        "feedback"
+      ],
+      "motion": "The square bubble pops up from its tail and settles",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "phone-call",
+      "title": "Phone Call",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "calling",
+        "ringing",
+        "incoming"
+      ],
+      "aliases": [
+        "incoming-call"
+      ],
+      "motion": "The waves push out from the handset and settle, a call coming in",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "at-sign",
+      "title": "At Sign",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "email",
+        "mention",
+        "handle",
+        "address"
+      ],
+      "aliases": [
+        "mention"
+      ],
+      "motion": "The tail of the @ spins one full turn around the centre; seamless",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "archive",
+      "title": "Archive",
+      "categories": [
+        "Files"
+      ],
+      "tags": [
+        "box",
+        "store",
+        "history",
+        "old"
+      ],
+      "aliases": [
+        "archive-box"
+      ],
+      "motion": "The lid lifts and drops back on the box",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "reply",
+      "title": "Reply",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "respond",
+        "answer",
+        "back",
+        "message"
+      ],
+      "aliases": [
+        "respond"
+      ],
+      "motion": "The arrowhead shoots back out to the left, towards the sender, and eases home",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "message-forward",
+      "title": "Forward",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "forward",
+        "pass-on",
+        "share",
+        "message"
+      ],
+      "aliases": [
+        "forward-message"
+      ],
+      "motion": "The arrow draws on from the foot of its curve to its head, the message running forward",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "bell-off",
+      "title": "Bell Off",
+      "categories": [
+        "Communication",
+        "Interface"
+      ],
+      "tags": [
+        "mute",
+        "silent",
+        "do-not-disturb"
+      ],
+      "aliases": [
+        "mute-notifications",
+        "do-not-disturb"
+      ],
+      "motion": "The bell gives one muffled swing, stopped short by the slash",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "mic-off",
+      "title": "Microphone Off",
+      "categories": [
+        "Media",
+        "Communication"
+      ],
+      "tags": [
+        "mute",
+        "silent",
+        "no-audio"
+      ],
+      "aliases": [
+        "mute-mic"
+      ],
+      "motion": "The microphone tries a small bob and stops, held by the slash",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "volume-x",
+      "title": "Volume X",
+      "categories": [
+        "Media"
+      ],
+      "tags": [
+        "mute",
+        "silent",
+        "sound-off"
+      ],
+      "aliases": [
+        "mute",
+        "sound-off"
+      ],
+      "motion": "The cross shakes once beside the speaker",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "video-off",
+      "title": "Video Off",
+      "categories": [
+        "Media"
+      ],
+      "tags": [
+        "camera-off",
+        "no-video",
+        "disabled"
+      ],
+      "aliases": [
+        "camera-off"
+      ],
+      "motion": "The camera shakes once, held still by the slash",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "skip-forward",
+      "title": "Skip Forward",
+      "categories": [
+        "Media"
+      ],
+      "tags": [
+        "next",
+        "track",
+        "forward"
+      ],
+      "aliases": [
+        "next-track"
+      ],
+      "motion": "The triangle jumps forward to the bar and back",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "skip-back",
+      "title": "Skip Back",
+      "categories": [
+        "Media"
+      ],
+      "tags": [
+        "previous",
+        "track",
+        "back"
+      ],
+      "aliases": [
+        "previous-track"
+      ],
+      "motion": "The triangle jumps back to the bar and returns",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "repeat",
+      "title": "Repeat",
+      "categories": [
+        "Media",
+        "Arrows"
+      ],
+      "tags": [
+        "loop",
+        "again",
+        "cycle",
+        "replay"
+      ],
+      "aliases": [
+        "loop"
+      ],
+      "motion": "The two arrows chase each other half a turn around the loop; seamless (two-fold symmetric)",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "shuffle",
+      "title": "Shuffle",
+      "categories": [
+        "Media",
+        "Arrows"
+      ],
+      "tags": [
+        "random",
+        "mix",
+        "order"
+      ],
+      "aliases": [
+        "random"
+      ],
+      "motion": "Each arrow draws from its origin along its crossing path to its end, arrowhead last, both at once; seamless (starts and ends on the full arrows)",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "stop",
+      "title": "Stop",
+      "categories": [
+        "Media"
+      ],
+      "tags": [
+        "halt",
+        "end",
+        "square",
+        "record-stop"
+      ],
+      "aliases": [
+        "halt"
+      ],
+      "motion": "The square presses in and springs back, brought to a stop",
+      "batch": 5,
+      "status": "done"
+    },
+    {
+      "name": "layers",
+      "title": "Layers",
+      "categories": [
+        "Interface",
+        "Development"
+      ],
+      "tags": [
+        "stack",
+        "levels",
+        "depth",
+        "arrange"
+      ],
+      "aliases": [
+        "stack"
+      ],
+      "motion": "The sheets spread apart vertically and stack back down",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "git-branch",
+      "title": "Git Branch",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "branch",
+        "version-control",
+        "fork",
+        "git"
+      ],
+      "aliases": [
+        "branch"
+      ],
+      "motion": "The branch swings out from the trunk and back",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "bug",
+      "title": "Bug",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "issue",
+        "error",
+        "defect",
+        "debug"
+      ],
+      "aliases": [
+        "issue",
+        "defect"
+      ],
+      "motion": "The legs wiggle as the bug scurries a short way, stops, and backs to its spot",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "git-commit",
+      "title": "Git Commit",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "commit",
+        "history",
+        "version-control"
+      ],
+      "aliases": [
+        "commit"
+      ],
+      "motion": "The commit node pops up in scale on its line and settles",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "git-merge",
+      "title": "Git Merge",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "merge",
+        "join",
+        "version-control"
+      ],
+      "aliases": [
+        "merge"
+      ],
+      "motion": "The side branch swings in toward the main line and back",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "git-pull-request",
+      "title": "Pull Request",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "pull-request",
+        "review",
+        "merge-request"
+      ],
+      "aliases": [
+        "pr",
+        "merge-request"
+      ],
+      "motion": "The arrow travels along its line toward the target branch and returns",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "braces",
+      "title": "Braces",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "json",
+        "object",
+        "curly",
+        "code"
+      ],
+      "aliases": [
+        "curly-braces",
+        "json"
+      ],
+      "motion": "The braces squeeze in toward each other and spring back",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "server",
+      "title": "Server",
+      "categories": [
+        "Development",
+        "Devices"
+      ],
+      "tags": [
+        "rack",
+        "hosting",
+        "backend",
+        "infrastructure"
+      ],
+      "aliases": [
+        "rack",
+        "backend"
+      ],
+      "motion": "The status lights blink off and on together; seamless",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "hard-drive",
+      "title": "Hard Drive",
+      "categories": [
+        "Devices"
+      ],
+      "tags": [
+        "storage",
+        "disk",
+        "drive"
+      ],
+      "aliases": [
+        "disk"
+      ],
+      "motion": "The drive hums with a small vibration",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "cpu",
+      "title": "CPU",
+      "categories": [
+        "Devices",
+        "Development"
+      ],
+      "tags": [
+        "processor",
+        "chip",
+        "compute",
+        "hardware"
+      ],
+      "aliases": [
+        "processor",
+        "chip"
+      ],
+      "motion": "The pins pulse outward from the chip and settle, working",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "cloud-off",
+      "title": "Cloud Off",
+      "categories": [
+        "Weather",
+        "Development"
+      ],
+      "tags": [
+        "offline",
+        "disconnected",
+        "no-sync"
+      ],
+      "aliases": [
+        "offline"
+      ],
+      "motion": "The cloud sags and settles back, out of reach",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "keyboard",
+      "title": "Keyboard",
+      "categories": [
+        "Devices"
+      ],
+      "tags": [
+        "typing",
+        "keys",
+        "input",
+        "shortcut"
+      ],
+      "aliases": [
+        "typing"
+      ],
+      "motion": "A few keys tap down in a quick typing run, then the space bar, each springing back",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "mouse-pointer",
+      "title": "Pointer",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "cursor",
+        "click",
+        "select",
+        "arrow"
+      ],
+      "aliases": [
+        "cursor"
+      ],
+      "motion": "The pointer clicks forward along its tip and back",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "hand",
+      "title": "Hand",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "grab",
+        "pan",
+        "stop",
+        "wave"
+      ],
+      "aliases": [
+        "grab",
+        "pan"
+      ],
+      "motion": "The hand closes slightly as if grabbing and opens again",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "move",
+      "title": "Move",
+      "categories": [
+        "Arrows",
+        "Interface"
+      ],
+      "tags": [
+        "drag",
+        "arrange",
+        "position",
+        "pan"
+      ],
+      "aliases": [
+        "drag-move"
+      ],
+      "motion": "The four arrowheads push outward and settle",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "scissors",
+      "title": "Scissors",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "cut",
+        "trim",
+        "clip"
+      ],
+      "aliases": [
+        "cut"
+      ],
+      "motion": "The blades snip closed and open again",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "crop",
+      "title": "Crop",
+      "categories": [
+        "Media"
+      ],
+      "tags": [
+        "trim",
+        "resize",
+        "frame",
+        "image"
+      ],
+      "aliases": [
+        "trim"
+      ],
+      "motion": "The two corner brackets slide inward and back out",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "sparkles",
+      "title": "Sparkles",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "ai",
+        "magic",
+        "new",
+        "shine"
+      ],
+      "aliases": [
+        "ai",
+        "magic"
+      ],
+      "motion": "The glints go out, then grow back from specks one after another, twinkling as they land; seamless",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "wand",
+      "title": "Magic Wand",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "magic",
+        "auto",
+        "enhance",
+        "generate"
+      ],
+      "aliases": [
+        "magic-wand",
+        "auto"
+      ],
+      "motion": "The wand flicks downward and back, casting",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "palette",
+      "title": "Palette",
+      "categories": [
+        "Media",
+        "Interface"
+      ],
+      "tags": [
+        "color",
+        "theme",
+        "paint",
+        "design"
+      ],
+      "aliases": [
+        "color",
+        "theme"
+      ],
+      "motion": "The palette tilts like it is being held and returns",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "pen-tool",
+      "title": "Pen Tool",
+      "categories": [
+        "Media"
+      ],
+      "tags": [
+        "vector",
+        "draw",
+        "bezier",
+        "design"
+      ],
+      "aliases": [
+        "vector",
+        "bezier"
+      ],
+      "motion": "The nib dips down to the point and lifts back",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "type",
+      "title": "Type",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "text",
+        "font",
+        "typography",
+        "letter"
+      ],
+      "aliases": [
+        "font",
+        "text-tool"
+      ],
+      "motion": "The T presses down and springs back up",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "bold",
+      "title": "Bold",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "text",
+        "strong",
+        "format",
+        "weight"
+      ],
+      "aliases": [
+        "strong"
+      ],
+      "motion": "The B swells a little from its baseline and settles back, as if set in bold",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "italic",
+      "title": "Italic",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "text",
+        "emphasis",
+        "format",
+        "slant"
+      ],
+      "aliases": [
+        "emphasis"
+      ],
+      "motion": "The I leans further and returns upright to its slant",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "underline",
+      "title": "Underline",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "text",
+        "format",
+        "underscore"
+      ],
+      "aliases": [
+        "underscore"
+      ],
+      "motion": "The underline is struck again under the letter, left to right",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "align-left",
+      "title": "Align Left",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "text",
+        "alignment",
+        "paragraph",
+        "format"
+      ],
+      "aliases": [
+        "left-align"
+      ],
+      "motion": "The lines slide in against the left edge and settle",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "list-ordered",
+      "title": "Ordered List",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "numbers",
+        "steps",
+        "sequence",
+        "list"
+      ],
+      "aliases": [
+        "numbered-list"
+      ],
+      "motion": "Each row steps forward in turn, in its numbered order, and springs back",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "quote",
+      "title": "Quote",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "blockquote",
+        "citation",
+        "testimonial"
+      ],
+      "aliases": [
+        "blockquote"
+      ],
+      "motion": "The quote marks hop up together and settle",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "table",
+      "title": "Table",
+      "categories": [
+        "Interface",
+        "Files"
+      ],
+      "tags": [
+        "spreadsheet",
+        "grid",
+        "rows",
+        "data"
+      ],
+      "aliases": [
+        "data-table"
+      ],
+      "motion": "The column divider slides across one column and back",
+      "batch": 6,
+      "status": "done"
+    },
+    {
+      "name": "kanban",
+      "title": "Kanban",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "board",
+        "tasks",
+        "columns",
+        "project"
+      ],
+      "aliases": [
+        "board"
+      ],
+      "motion": "One card hops from its column to the next and back",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "columns",
+      "title": "Columns",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "layout",
+        "split",
+        "panes",
+        "view"
+      ],
+      "aliases": [
+        "split-view"
+      ],
+      "motion": "The middle divider slides to one side and back",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "file-plus",
+      "title": "File Plus",
+      "categories": [
+        "Files"
+      ],
+      "tags": [
+        "new-file",
+        "add",
+        "create",
+        "document"
+      ],
+      "aliases": [
+        "new-file"
+      ],
+      "motion": "The plus pops up in scale on the page and settles",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "file-check",
+      "title": "File Check",
+      "categories": [
+        "Files"
+      ],
+      "tags": [
+        "approved",
+        "complete",
+        "document",
+        "verified"
+      ],
+      "aliases": [
+        "approved-file"
+      ],
+      "motion": "The check draws in one continuous stroke on the page",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "file-search",
+      "title": "File Search",
+      "categories": [
+        "Files"
+      ],
+      "tags": [
+        "find-file",
+        "lookup",
+        "document",
+        "browse"
+      ],
+      "aliases": [
+        "find-file"
+      ],
+      "motion": "The small glass scans across the page and back",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "folder-plus",
+      "title": "Folder Plus",
+      "categories": [
+        "Files"
+      ],
+      "tags": [
+        "new-folder",
+        "add",
+        "create",
+        "directory"
+      ],
+      "aliases": [
+        "new-folder"
+      ],
+      "motion": "The plus pops up in scale on the folder and settles",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "file-image",
+      "title": "File Image",
+      "categories": [
+        "Files",
+        "Media"
+      ],
+      "tags": [
+        "photo-file",
+        "picture",
+        "document"
+      ],
+      "aliases": [
+        "image-file"
+      ],
+      "motion": "The little mountain on the page bounces once",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "file-spreadsheet",
+      "title": "Spreadsheet",
+      "categories": [
+        "Files",
+        "Charts"
+      ],
+      "tags": [
+        "sheet",
+        "excel",
+        "csv",
+        "table"
+      ],
+      "aliases": [
+        "sheet",
+        "csv"
+      ],
+      "motion": "The grid lines on the page slide one cell down and back",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "file-archive",
+      "title": "File Archive",
+      "categories": [
+        "Files"
+      ],
+      "tags": [
+        "zip",
+        "compressed",
+        "archive",
+        "bundle"
+      ],
+      "aliases": [
+        "zip"
+      ],
+      "motion": "The zipper on the page slides down and back up",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "file-pen",
+      "title": "File Pen",
+      "categories": [
+        "Files"
+      ],
+      "tags": [
+        "edit-document",
+        "write",
+        "sign"
+      ],
+      "aliases": [
+        "edit-file"
+      ],
+      "motion": "The pen scribbles a short stroke on the page and returns",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "hash",
+      "title": "Hash",
+      "categories": [
+        "Interface",
+        "Communication"
+      ],
+      "tags": [
+        "hashtag",
+        "channel",
+        "number",
+        "tag"
+      ],
+      "aliases": [
+        "hashtag",
+        "channel"
+      ],
+      "motion": "The hash tilts and settles upright",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "pin",
+      "title": "Pin",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "pinned",
+        "attach",
+        "stick",
+        "keep"
+      ],
+      "aliases": [
+        "pinned"
+      ],
+      "motion": "The pin presses down into the surface and springs back",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "command",
+      "title": "Command",
+      "categories": [
+        "Interface",
+        "Devices"
+      ],
+      "tags": [
+        "shortcut",
+        "keyboard",
+        "cmd",
+        "mac"
+      ],
+      "aliases": [
+        "cmd",
+        "shortcut"
+      ],
+      "motion": "The loops press inward toward the centre and spring back",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "toggle-right",
+      "title": "Toggle",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "switch",
+        "on",
+        "enable",
+        "setting"
+      ],
+      "aliases": [
+        "switch"
+      ],
+      "motion": "The knob slides to the other side and back",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "square-check",
+      "title": "Checkbox",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "checkbox",
+        "tick",
+        "select",
+        "task"
+      ],
+      "aliases": [
+        "checkbox"
+      ],
+      "motion": "The check is written in one continuous stroke and the box clicks in under it",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "circle-dot",
+      "title": "Radio",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "radio",
+        "select",
+        "option",
+        "choice"
+      ],
+      "aliases": [
+        "radio-button"
+      ],
+      "motion": "The inner dot pops in scale inside the ring and settles",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "thumbs-down",
+      "title": "Thumbs Down",
+      "categories": [
+        "Communication",
+        "Interface"
+      ],
+      "tags": [
+        "dislike",
+        "disagree",
+        "bad",
+        "reject"
+      ],
+      "aliases": [
+        "dislike"
+      ],
+      "motion": "The hand pumps down with a small twist and settles",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "smile",
+      "title": "Smile",
+      "categories": [
+        "People",
+        "Communication"
+      ],
+      "tags": [
+        "emoji",
+        "happy",
+        "face",
+        "reaction"
+      ],
+      "aliases": [
+        "emoji",
+        "happy"
+      ],
+      "motion": "The face tilts with a little bounce, laughing",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "trophy",
+      "title": "Trophy",
+      "categories": [
+        "People"
+      ],
+      "tags": [
+        "winner",
+        "prize",
+        "champion",
+        "achievement"
+      ],
+      "aliases": [
+        "winner",
+        "champion"
+      ],
+      "motion": "The cup lifts up in triumph and sets down",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "crown",
+      "title": "Crown",
+      "categories": [
+        "People",
+        "Commerce"
+      ],
+      "tags": [
+        "premium",
+        "king",
+        "pro",
+        "vip"
+      ],
+      "aliases": [
+        "premium",
+        "vip"
+      ],
+      "motion": "The crown hops and lands with a small tilt",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "flame",
+      "title": "Flame",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "fire",
+        "hot",
+        "trending",
+        "streak"
+      ],
+      "aliases": [
+        "fire",
+        "hot"
+      ],
+      "motion": "The flame flickers, swaying and stretching; seamless",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "puzzle",
+      "title": "Puzzle",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "integration",
+        "plugin",
+        "extension",
+        "piece"
+      ],
+      "aliases": [
+        "plugin",
+        "extension"
+      ],
+      "motion": "The right jigsaw piece slides out along the tongue's axis and is pushed back in, clicking home",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "bot",
+      "title": "Bot",
+      "categories": [
+        "Development",
+        "People"
+      ],
+      "tags": [
+        "robot",
+        "ai",
+        "assistant",
+        "automation"
+      ],
+      "aliases": [
+        "robot",
+        "assistant"
+      ],
+      "motion": "The head tilts curiously and the antenna bobs with it as one piece, then settles",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "workflow",
+      "title": "Workflow",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "automation",
+        "flow",
+        "process",
+        "pipeline"
+      ],
+      "aliases": [
+        "automation"
+      ],
+      "motion": "A token slides along the connector to the next step and back",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "webhook",
+      "title": "Webhook",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "api",
+        "integration",
+        "callback",
+        "event"
+      ],
+      "aliases": [
+        "api",
+        "callback"
+      ],
+      "motion": "The three hooks turn one third of a turn around the centre; seamless",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "plug",
+      "title": "Plug",
+      "categories": [
+        "Devices",
+        "Development"
+      ],
+      "tags": [
+        "connect",
+        "integration",
+        "power",
+        "socket"
+      ],
+      "aliases": [
+        "connect",
+        "socket"
+      ],
+      "motion": "The plug pushes forward into the socket and back",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "qr-code",
+      "title": "QR Code",
+      "categories": [
+        "Commerce",
+        "Devices"
+      ],
+      "tags": [
+        "scan",
+        "code",
+        "link",
+        "mobile"
+      ],
+      "aliases": [
+        "qr"
+      ],
+      "motion": "The code pulses in scale once, as if being scanned",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "barcode",
+      "title": "Barcode",
+      "categories": [
+        "Commerce"
+      ],
+      "tags": [
+        "scan",
+        "product",
+        "sku",
+        "inventory"
+      ],
+      "aliases": [
+        "sku"
+      ],
+      "motion": "A scan line sweeps across the bars and back",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "ticket",
+      "title": "Ticket",
+      "categories": [
+        "Commerce"
+      ],
+      "tags": [
+        "event",
+        "pass",
+        "admission",
+        "coupon"
+      ],
+      "aliases": [
+        "pass",
+        "admission"
+      ],
+      "motion": "The stub tears off along the perforation, comes away, and is put back",
+      "batch": 7,
+      "status": "done"
+    },
+    {
+      "name": "badge-percent",
+      "title": "Discount Badge",
+      "categories": [
+        "Commerce",
+        "Finance"
+      ],
+      "tags": [
+        "sale",
+        "discount",
+        "offer",
+        "deal"
+      ],
+      "aliases": [
+        "sale",
+        "discount"
+      ],
+      "motion": "The badge turns one point of its star; seamless",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "cart-plus",
+      "title": "Add to Cart",
+      "categories": [
+        "Commerce"
+      ],
+      "tags": [
+        "add-to-cart",
+        "buy",
+        "cart",
+        "shop"
+      ],
+      "aliases": [
+        "add-to-cart"
+      ],
+      "motion": "The plus drops into the cart and the cart dips as it lands",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "cloud-rain",
+      "title": "Cloud Rain",
+      "categories": [
+        "Weather"
+      ],
+      "tags": [
+        "rain",
+        "shower",
+        "storm",
+        "wet"
+      ],
+      "aliases": [
+        "rain"
+      ],
+      "motion": "The raindrops fall a step under the cloud; seamless",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "cloud-snow",
+      "title": "Cloud Snow",
+      "categories": [
+        "Weather"
+      ],
+      "tags": [
+        "snow",
+        "winter",
+        "cold",
+        "flurry"
+      ],
+      "aliases": [
+        "snowfall"
+      ],
+      "motion": "The flakes drift a step down under the cloud; seamless",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "cloud-lightning",
+      "title": "Cloud Lightning",
+      "categories": [
+        "Weather"
+      ],
+      "tags": [
+        "storm",
+        "thunder",
+        "bolt"
+      ],
+      "aliases": [
+        "thunderstorm"
+      ],
+      "motion": "The bolt strikes down out of the cloud and draws back",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "wind",
+      "title": "Wind",
+      "categories": [
+        "Weather"
+      ],
+      "tags": [
+        "breeze",
+        "air",
+        "gust",
+        "blow"
+      ],
+      "aliases": [
+        "breeze"
+      ],
+      "motion": "The gust lines slide along and back; seamless",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "thermometer",
+      "title": "Thermometer",
+      "categories": [
+        "Weather"
+      ],
+      "tags": [
+        "temperature",
+        "heat",
+        "degrees"
+      ],
+      "aliases": [
+        "temperature"
+      ],
+      "motion": "The mercury drops into the bulb and slowly rises up the tube to its reading",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "umbrella",
+      "title": "Umbrella",
+      "categories": [
+        "Weather"
+      ],
+      "tags": [
+        "rain",
+        "protection",
+        "cover",
+        "insurance"
+      ],
+      "aliases": [
+        "insurance"
+      ],
+      "motion": "The canopy folds shut against the shaft and springs open again, ending open",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "sunrise",
+      "title": "Sunrise",
+      "categories": [
+        "Weather",
+        "Time"
+      ],
+      "tags": [
+        "morning",
+        "dawn",
+        "day"
+      ],
+      "aliases": [
+        "dawn"
+      ],
+      "motion": "The sun dips to the horizon and slowly climbs back up into the sky",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "sunset",
+      "title": "Sunset",
+      "categories": [
+        "Weather",
+        "Time"
+      ],
+      "tags": [
+        "evening",
+        "dusk",
+        "night"
+      ],
+      "aliases": [
+        "dusk"
+      ],
+      "motion": "The sun slowly sinks down to the horizon, rests, and is lifted back",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "snowflake",
+      "title": "Snowflake",
+      "categories": [
+        "Weather"
+      ],
+      "tags": [
+        "snow",
+        "winter",
+        "cold",
+        "freeze"
+      ],
+      "aliases": [
+        "freeze"
+      ],
+      "motion": "The flake grows out from its centre: the finished flake streams out off its tips, then every arm and side branch draws out from the centre to its tips together (onward retract, then draw); seamless",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "droplet",
+      "title": "Droplet",
+      "categories": [
+        "Weather"
+      ],
+      "tags": [
+        "water",
+        "liquid",
+        "humidity",
+        "drop"
+      ],
+      "aliases": [
+        "water",
+        "drop"
+      ],
+      "motion": "The drop lifts, falls back and bounces on landing, then settles",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "alarm-clock",
+      "title": "Alarm Clock",
+      "categories": [
+        "Time"
+      ],
+      "tags": [
+        "alarm",
+        "wake",
+        "reminder",
+        "ring"
+      ],
+      "aliases": [
+        "wake-up"
+      ],
+      "motion": "The clock rattles side to side, ringing",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "timer",
+      "title": "Timer",
+      "categories": [
+        "Time"
+      ],
+      "tags": [
+        "stopwatch",
+        "countdown",
+        "duration"
+      ],
+      "aliases": [
+        "stopwatch",
+        "countdown"
+      ],
+      "motion": "The hand ticks once round the dial in eighths; seamless",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "hourglass",
+      "title": "Hourglass",
+      "categories": [
+        "Time"
+      ],
+      "tags": [
+        "wait",
+        "pending",
+        "sand",
+        "loading"
+      ],
+      "aliases": [
+        "pending"
+      ],
+      "motion": "The glass turns over with its sand, and the grains run back down through the neck one by one; seamless",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "history",
+      "title": "History",
+      "categories": [
+        "Time",
+        "Arrows"
+      ],
+      "tags": [
+        "recent",
+        "past",
+        "log",
+        "activity"
+      ],
+      "aliases": [
+        "recent"
+      ],
+      "motion": "The hand winds back counter-clockwise and returns",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "watch",
+      "title": "Watch",
+      "categories": [
+        "Time",
+        "Devices"
+      ],
+      "tags": [
+        "wristwatch",
+        "smartwatch",
+        "time"
+      ],
+      "aliases": [
+        "wristwatch"
+      ],
+      "motion": "The hands go round on the still dial, the minute hand twice to the hour hand's once; seamless",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "calendar-check",
+      "title": "Calendar Check",
+      "categories": [
+        "Time"
+      ],
+      "tags": [
+        "scheduled",
+        "booked",
+        "confirmed",
+        "event"
+      ],
+      "aliases": [
+        "booked"
+      ],
+      "motion": "The check draws in one continuous stroke, then the calendar sways on its rings",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "calendar-plus",
+      "title": "Calendar Plus",
+      "categories": [
+        "Time"
+      ],
+      "tags": [
+        "add-event",
+        "new-event",
+        "schedule"
+      ],
+      "aliases": [
+        "add-event"
+      ],
+      "motion": "The plus pops a quarter turn into place on the page and settles",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "landmark",
+      "title": "Bank",
+      "categories": [
+        "Finance",
+        "Maps"
+      ],
+      "tags": [
+        "bank",
+        "institution",
+        "government",
+        "finance"
+      ],
+      "aliases": [
+        "bank"
+      ],
+      "motion": "The building presses down on its columns and settles",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "piggy-bank",
+      "title": "Piggy Bank",
+      "categories": [
+        "Finance"
+      ],
+      "tags": [
+        "savings",
+        "save-money",
+        "budget"
+      ],
+      "aliases": [
+        "savings"
+      ],
+      "motion": "A coin drops onto the slot and the pig rocks forward on its front feet, then settles",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "coins",
+      "title": "Coins",
+      "categories": [
+        "Finance"
+      ],
+      "tags": [
+        "money",
+        "currency",
+        "crypto",
+        "change"
+      ],
+      "aliases": [
+        "change"
+      ],
+      "motion": "The top coin is tossed up off the stack, flips over once and lands",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "chart-candlestick",
+      "title": "Candlestick Chart",
+      "categories": [
+        "Charts",
+        "Finance"
+      ],
+      "tags": [
+        "trading",
+        "stocks",
+        "market",
+        "ohlc"
+      ],
+      "aliases": [
+        "stocks",
+        "trading"
+      ],
+      "motion": "The candles bob up and down in alternation, like a live price, and settle",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "gauge",
+      "title": "Gauge",
+      "categories": [
+        "Charts",
+        "Interface"
+      ],
+      "tags": [
+        "speed",
+        "performance",
+        "meter",
+        "dashboard"
+      ],
+      "aliases": [
+        "speedometer",
+        "meter"
+      ],
+      "motion": "The needle swings up the dial and settles back",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "area-chart",
+      "title": "Area Chart",
+      "categories": [
+        "Charts"
+      ],
+      "tags": [
+        "graph",
+        "volume",
+        "analytics",
+        "filled"
+      ],
+      "aliases": [
+        "area-graph"
+      ],
+      "motion": "The area line rises from the baseline and settles",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "scatter-chart",
+      "title": "Scatter Chart",
+      "categories": [
+        "Charts"
+      ],
+      "tags": [
+        "plot",
+        "points",
+        "correlation",
+        "data"
+      ],
+      "aliases": [
+        "scatter-plot"
+      ],
+      "motion": "The points spread out from the axes' corner and settle back",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "presentation",
+      "title": "Presentation",
+      "categories": [
+        "Charts",
+        "People"
+      ],
+      "tags": [
+        "slides",
+        "meeting",
+        "pitch",
+        "board"
+      ],
+      "aliases": [
+        "slides",
+        "pitch"
+      ],
+      "motion": "The board lowers a little on its stand and settles",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "contact",
+      "title": "Contact",
+      "categories": [
+        "People",
+        "Communication"
+      ],
+      "tags": [
+        "address-book",
+        "contacts",
+        "directory"
+      ],
+      "aliases": [
+        "address-book"
+      ],
+      "motion": "The cover tips open on its rings and falls shut",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "id-card",
+      "title": "ID Card",
+      "categories": [
+        "People",
+        "Security"
+      ],
+      "tags": [
+        "identity",
+        "badge",
+        "license",
+        "profile"
+      ],
+      "aliases": [
+        "identity"
+      ],
+      "motion": "The card holds still while its details are drawn in order: the person's head and shoulders, then the two text lines",
+      "batch": 8,
+      "status": "done"
+    },
+    {
+      "name": "fingerprint",
+      "title": "Fingerprint",
+      "categories": [
+        "Security"
+      ],
+      "tags": [
+        "biometric",
+        "touch-id",
+        "identity",
+        "auth"
+      ],
+      "aliases": [
+        "biometric",
+        "touch-id"
+      ],
+      "motion": "A scan line sweeps up the print and back",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "scan-face",
+      "title": "Face ID",
+      "categories": [
+        "Security"
+      ],
+      "tags": [
+        "face-id",
+        "biometric",
+        "recognition"
+      ],
+      "aliases": [
+        "face-id"
+      ],
+      "motion": "The scan brackets close in on the face and open again",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "shield-alert",
+      "title": "Shield Alert",
+      "categories": [
+        "Security"
+      ],
+      "tags": [
+        "threat",
+        "vulnerability",
+        "risk",
+        "breach"
+      ],
+      "aliases": [
+        "threat"
+      ],
+      "motion": "The shield shakes in a short warning jolt",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "siren",
+      "title": "Siren",
+      "categories": [
+        "Security"
+      ],
+      "tags": [
+        "emergency",
+        "alarm",
+        "alert",
+        "police"
+      ],
+      "aliases": [
+        "emergency"
+      ],
+      "motion": "The light swings left and right as if spinning; seamless",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "ban",
+      "title": "Ban",
+      "categories": [
+        "Security",
+        "Interface"
+      ],
+      "tags": [
+        "block",
+        "forbidden",
+        "prohibited",
+        "deny"
+      ],
+      "aliases": [
+        "block",
+        "forbidden"
+      ],
+      "motion": "The slash wags side to side across the circle, refusing, and settles",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "cast",
+      "title": "Cast",
+      "categories": [
+        "Media",
+        "Devices"
+      ],
+      "tags": [
+        "chromecast",
+        "stream",
+        "screen",
+        "mirror"
+      ],
+      "aliases": [
+        "chromecast"
+      ],
+      "motion": "The waves push outward from the corner and settle",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "radio",
+      "title": "Radio",
+      "categories": [
+        "Media"
+      ],
+      "tags": [
+        "broadcast",
+        "station",
+        "fm",
+        "tune"
+      ],
+      "aliases": [
+        "broadcast"
+      ],
+      "motion": "The antenna sways and the waves push out; seamless",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "film",
+      "title": "Film",
+      "categories": [
+        "Media"
+      ],
+      "tags": [
+        "movie",
+        "cinema",
+        "video",
+        "reel"
+      ],
+      "aliases": [
+        "movie"
+      ],
+      "motion": "The strip slides down one frame through the gate; seamless",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "tv",
+      "title": "TV",
+      "categories": [
+        "Media",
+        "Devices"
+      ],
+      "tags": [
+        "television",
+        "screen",
+        "watch",
+        "streaming"
+      ],
+      "aliases": [
+        "television"
+      ],
+      "motion": "The screen bulges slightly forward and settles, switching on",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "router",
+      "title": "Router",
+      "categories": [
+        "Devices"
+      ],
+      "tags": [
+        "network",
+        "internet",
+        "modem",
+        "wifi"
+      ],
+      "aliases": [
+        "modem"
+      ],
+      "motion": "The antennas sway together and settle",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "fast-forward",
+      "title": "Fast Forward",
+      "categories": [
+        "Media"
+      ],
+      "tags": [
+        "seek",
+        "speed",
+        "skip-ahead"
+      ],
+      "aliases": [
+        "seek-forward"
+      ],
+      "motion": "The two triangles surge forward, the front one pulling ahead, and fall back together",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "rewind",
+      "title": "Rewind",
+      "categories": [
+        "Media"
+      ],
+      "tags": [
+        "seek",
+        "back",
+        "skip-back"
+      ],
+      "aliases": [
+        "seek-back"
+      ],
+      "motion": "The two triangles surge back, the front one pulling ahead, and return together",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "plane",
+      "title": "Plane",
+      "categories": [
+        "Maps"
+      ],
+      "tags": [
+        "flight",
+        "travel",
+        "airport",
+        "trip"
+      ],
+      "aliases": [
+        "flight"
+      ],
+      "motion": "The plane climbs along its nose and glides back",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "car",
+      "title": "Car",
+      "categories": [
+        "Maps"
+      ],
+      "tags": [
+        "vehicle",
+        "drive",
+        "auto",
+        "transport"
+      ],
+      "aliases": [
+        "vehicle"
+      ],
+      "motion": "The car drives forward a little, stops, and backs into its spot",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "bike",
+      "title": "Bike",
+      "categories": [
+        "Maps"
+      ],
+      "tags": [
+        "bicycle",
+        "cycle",
+        "ride"
+      ],
+      "aliases": [
+        "bicycle"
+      ],
+      "motion": "The bike pops a small wheelie on its back wheel and lands",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "route",
+      "title": "Route",
+      "categories": [
+        "Maps"
+      ],
+      "tags": [
+        "path",
+        "directions",
+        "journey",
+        "trip"
+      ],
+      "aliases": [
+        "directions"
+      ],
+      "motion": "The dot travels along the winding path and back",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "crosshair",
+      "title": "Crosshair",
+      "categories": [
+        "Maps",
+        "Interface"
+      ],
+      "tags": [
+        "locate",
+        "aim",
+        "precision",
+        "center"
+      ],
+      "aliases": [
+        "locate"
+      ],
+      "motion": "The crosshair hunts off its centre and swings back to lock onto it",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "mountain",
+      "title": "Mountain",
+      "categories": [
+        "Maps"
+      ],
+      "tags": [
+        "landscape",
+        "peak",
+        "outdoors",
+        "terrain"
+      ],
+      "aliases": [
+        "peak"
+      ],
+      "motion": "The mountains stand still while two clouds drift past them on the wind and back",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "signpost",
+      "title": "Signpost",
+      "categories": [
+        "Maps"
+      ],
+      "tags": [
+        "direction",
+        "guide",
+        "way",
+        "sign"
+      ],
+      "aliases": [
+        "waymark"
+      ],
+      "motion": "The sign boards swing on the post and settle",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "battery-charging",
+      "title": "Battery Charging",
+      "categories": [
+        "Devices"
+      ],
+      "tags": [
+        "charging",
+        "power",
+        "energy"
+      ],
+      "aliases": [
+        "charging"
+      ],
+      "motion": "The bolt pulses up in scale inside the cell; seamless",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "bluetooth",
+      "title": "Bluetooth",
+      "categories": [
+        "Devices"
+      ],
+      "tags": [
+        "wireless",
+        "pair",
+        "connect"
+      ],
+      "aliases": [
+        "pair"
+      ],
+      "motion": "The two dots beside the rune reach out to either side and come back, pairing",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "usb",
+      "title": "USB",
+      "categories": [
+        "Devices"
+      ],
+      "tags": [
+        "cable",
+        "connector",
+        "port",
+        "plug"
+      ],
+      "aliases": [
+        "usb-cable"
+      ],
+      "motion": "The connector pushes forward and back",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "tablet",
+      "title": "Tablet",
+      "categories": [
+        "Devices"
+      ],
+      "tags": [
+        "ipad",
+        "device",
+        "screen",
+        "touch"
+      ],
+      "aliases": [
+        "ipad"
+      ],
+      "motion": "The tablet turns a quarter onto its side, holds, and turns back upright, as if rotated",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "gamepad",
+      "title": "Gamepad",
+      "categories": [
+        "Devices"
+      ],
+      "tags": [
+        "controller",
+        "game",
+        "play",
+        "joystick"
+      ],
+      "aliases": [
+        "controller"
+      ],
+      "motion": "The controller rumbles: it trembles in quick small circles as its motor spins up and dies away",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "megaphone",
+      "title": "Megaphone",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "announce",
+        "marketing",
+        "broadcast",
+        "loud"
+      ],
+      "aliases": [
+        "announce"
+      ],
+      "motion": "The megaphone thrusts forward with a lift as it calls out, and settles back",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "rss",
+      "title": "RSS",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "feed",
+        "subscribe",
+        "blog",
+        "news"
+      ],
+      "aliases": [
+        "feed"
+      ],
+      "motion": "The arcs swell outward from the dot in turn, a new post going out, and settle",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "voicemail",
+      "title": "Voicemail",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "message",
+        "audio",
+        "recording"
+      ],
+      "aliases": [
+        "voice-message"
+      ],
+      "motion": "The two reels turn once together as the tape plays; seamless",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "phone-off",
+      "title": "Phone Off",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "hang-up",
+        "end-call",
+        "missed"
+      ],
+      "aliases": [
+        "hang-up"
+      ],
+      "motion": "The handset is hung up: it drops onto the cradle, rests, and lifts back",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "unlink",
+      "title": "Unlink",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "break-link",
+        "disconnect",
+        "remove-link"
+      ],
+      "aliases": [
+        "break-link"
+      ],
+      "motion": "The halves sag apart at the break, like a snapped bridge, and lift back",
+      "batch": 9,
+      "status": "done"
+    },
+    {
+      "name": "align-center",
+      "title": "Align Center",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "text",
+        "alignment",
+        "centre",
+        "format"
+      ],
+      "aliases": [
+        "centre-align"
+      ],
+      "motion": "The lines narrow in toward the centre and settle",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "heading",
+      "title": "Heading",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "title",
+        "header",
+        "h1",
+        "text"
+      ],
+      "aliases": [
+        "title"
+      ],
+      "motion": "The H stretches up and settles",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "git-fork",
+      "title": "Git Fork",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "fork",
+        "copy-repo",
+        "version-control"
+      ],
+      "aliases": [
+        "fork"
+      ],
+      "motion": "The two tines swing out from the stem and back",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "container",
+      "title": "Container",
+      "categories": [
+        "Development"
+      ],
+      "tags": [
+        "docker",
+        "box",
+        "deploy",
+        "image"
+      ],
+      "aliases": [
+        "docker"
+      ],
+      "motion": "The container lifts as if craned and sets down",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "brain",
+      "title": "Brain",
+      "categories": [
+        "Development",
+        "People"
+      ],
+      "tags": [
+        "ai",
+        "think",
+        "intelligence",
+        "mind"
+      ],
+      "aliases": [
+        "think"
+      ],
+      "motion": "The brain pulses in scale, thinking; seamless",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "cookie",
+      "title": "Cookie",
+      "categories": [
+        "Interface",
+        "Security"
+      ],
+      "tags": [
+        "consent",
+        "tracking",
+        "privacy"
+      ],
+      "aliases": [
+        "consent"
+      ],
+      "motion": "The cookie wobbles on its edge and settles",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "accessibility",
+      "title": "Accessibility",
+      "categories": [
+        "People",
+        "Interface"
+      ],
+      "tags": [
+        "a11y",
+        "inclusive",
+        "disability"
+      ],
+      "aliases": [
+        "a11y"
+      ],
+      "motion": "The figure spreads its arms a little wider and settles",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "languages",
+      "title": "Languages",
+      "categories": [
+        "Interface",
+        "Communication"
+      ],
+      "tags": [
+        "translate",
+        "language",
+        "i18n",
+        "locale"
+      ],
+      "aliases": [
+        "translate",
+        "i18n"
+      ],
+      "motion": "The two glyphs circle round each other to swap corners, hold, and carry on round back to their own",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "party-popper",
+      "title": "Party Popper",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "celebrate",
+        "congrats",
+        "party",
+        "confetti"
+      ],
+      "aliases": [
+        "celebrate",
+        "congrats"
+      ],
+      "motion": "The popper kicks back as the confetti bursts out and settles",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "gem",
+      "title": "Gem",
+      "categories": [
+        "Commerce"
+      ],
+      "tags": [
+        "premium",
+        "diamond",
+        "value",
+        "jewel"
+      ],
+      "aliases": [
+        "diamond"
+      ],
+      "motion": "The gem draws itself from start to finish, outline then girdle then facets, as one continuous stroke; seamless (starts and ends on the full gem)",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "handshake",
+      "title": "Handshake",
+      "categories": [
+        "People",
+        "Commerce"
+      ],
+      "tags": [
+        "deal",
+        "partnership",
+        "agreement"
+      ],
+      "aliases": [
+        "deal",
+        "partnership"
+      ],
+      "motion": "The clasped hands shake up and down once",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "graduation-cap",
+      "title": "Graduation Cap",
+      "categories": [
+        "People"
+      ],
+      "tags": [
+        "education",
+        "learn",
+        "course",
+        "school"
+      ],
+      "aliases": [
+        "education"
+      ],
+      "motion": "The cap tips off the head a little and lands",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "newspaper",
+      "title": "Newspaper",
+      "categories": [
+        "Communication",
+        "Files"
+      ],
+      "tags": [
+        "news",
+        "article",
+        "blog",
+        "press"
+      ],
+      "aliases": [
+        "news"
+      ],
+      "motion": "The back page swings open a little from the fold and folds back",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "clipboard-check",
+      "title": "Clipboard Check",
+      "categories": [
+        "Files",
+        "Interface"
+      ],
+      "tags": [
+        "task-done",
+        "approved",
+        "checklist"
+      ],
+      "aliases": [
+        "task-done"
+      ],
+      "motion": "The check draws in one continuous stroke on the clipboard",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "list-todo",
+      "title": "Checklist",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "todo",
+        "tasks",
+        "checklist"
+      ],
+      "aliases": [
+        "todo"
+      ],
+      "motion": "The top box ticks with one continuous stroke as the list settles",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "sticky-note",
+      "title": "Sticky Note",
+      "categories": [
+        "Files",
+        "Interface"
+      ],
+      "tags": [
+        "note",
+        "memo",
+        "reminder"
+      ],
+      "aliases": [
+        "memo"
+      ],
+      "motion": "The note is peeled up by its corner and pressed back flat, sticking with a little settle",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "shirt",
+      "title": "Shirt",
+      "categories": [
+        "Commerce"
+      ],
+      "tags": [
+        "apparel",
+        "clothing",
+        "fashion",
+        "tshirt"
+      ],
+      "aliases": [
+        "apparel",
+        "t-shirt"
+      ],
+      "motion": "The shirt sways on its hanger and settles",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "warehouse",
+      "title": "Warehouse",
+      "categories": [
+        "Commerce"
+      ],
+      "tags": [
+        "inventory",
+        "stock",
+        "storage",
+        "fulfilment"
+      ],
+      "aliases": [
+        "inventory"
+      ],
+      "motion": "The roller door lifts a little and drops back",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "contrast",
+      "title": "Contrast",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "theme",
+        "appearance",
+        "half",
+        "display"
+      ],
+      "aliases": [
+        "appearance"
+      ],
+      "motion": "The dark half turns once round the disc, like a dial run through the themes; seamless",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "cloud-sun",
+      "title": "Partly Cloudy",
+      "categories": [
+        "Weather"
+      ],
+      "tags": [
+        "partly-cloudy",
+        "forecast",
+        "weather"
+      ],
+      "aliases": [
+        "partly-cloudy"
+      ],
+      "motion": "The sun shines out from behind the cloud: its rays reach out and draw back",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "leaf",
+      "title": "Leaf",
+      "categories": [
+        "Weather"
+      ],
+      "tags": [
+        "eco",
+        "nature",
+        "green",
+        "sustainable"
+      ],
+      "aliases": [
+        "eco"
+      ],
+      "motion": "The leaf sways on its stem and settles",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "anchor",
+      "title": "Anchor",
+      "categories": [
+        "Maps"
+      ],
+      "tags": [
+        "marine",
+        "port",
+        "harbour",
+        "stable"
+      ],
+      "aliases": [
+        "marine"
+      ],
+      "motion": "The anchor swings on its ring and settles",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "life-buoy",
+      "title": "Life Buoy",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "support",
+        "help",
+        "rescue",
+        "lifebuoy"
+      ],
+      "aliases": [
+        "rescue"
+      ],
+      "motion": "The ring bobs on the water; seamless",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "headset",
+      "title": "Headset",
+      "categories": [
+        "Communication",
+        "Devices"
+      ],
+      "tags": [
+        "support",
+        "customer-service",
+        "call-centre"
+      ],
+      "aliases": [
+        "customer-service"
+      ],
+      "motion": "The headset tilts as if listening and settles",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "message-typing",
+      "title": "Typing",
+      "categories": [
+        "Communication"
+      ],
+      "tags": [
+        "typing",
+        "composing",
+        "chat",
+        "indicator"
+      ],
+      "aliases": [
+        "typing-indicator"
+      ],
+      "motion": "The three dots inside the bubble bob up in turn, a typing indicator's wave; seamless",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "podcast",
+      "title": "Podcast",
+      "categories": [
+        "Media",
+        "Communication"
+      ],
+      "tags": [
+        "audio",
+        "show",
+        "broadcast",
+        "episode"
+      ],
+      "aliases": [
+        "episode"
+      ],
+      "motion": "The sound rings push out to both sides of the mic, inner then outer, and settle",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "infinity",
+      "title": "Infinity",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "loop",
+        "forever",
+        "unlimited",
+        "endless"
+      ],
+      "aliases": [
+        "unlimited",
+        "endless"
+      ],
+      "motion": "The loop draws from its crossing round both lobes and back, one continuous stroke; seamless (starts and ends on the full figure)",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "eraser",
+      "title": "Eraser",
+      "categories": [
+        "Interface"
+      ],
+      "tags": [
+        "erase",
+        "clear",
+        "rub-out",
+        "remove"
+      ],
+      "aliases": [
+        "rub-out"
+      ],
+      "motion": "The eraser rubs back and forth and returns",
+      "batch": 10,
+      "status": "done"
+    },
+    {
+      "name": "wrench",
+      "title": "Wrench",
+      "categories": [
+        "Interface",
+        "Development"
+      ],
+      "tags": [
+        "tool",
+        "spanner",
+        "fix",
+        "repair",
+        "maintenance",
+        "settings"
+      ],
+      "aliases": [
+        "spanner"
+      ],
+      "motion": "The wrench pulls a bolt tighter about its jaw and swings back",
+      "batch": 11,
+      "status": "done"
+    },
+    {
+      "name": "hammer",
+      "title": "Hammer",
+      "categories": [
+        "Interface",
+        "Development"
+      ],
+      "tags": [
+        "tool",
+        "build",
+        "construction",
+        "nail",
+        "fix",
+        "repair"
+      ],
+      "aliases": [
+        "mallet"
+      ],
+      "motion": "The hammer is raised from the grip and strikes, with a small rebound",
+      "batch": 11,
+      "status": "done"
+    },
+    {
+      "name": "coffee",
+      "title": "Coffee",
+      "categories": [
+        "Commerce"
+      ],
+      "tags": [
+        "cup",
+        "mug",
+        "drink",
+        "cafe",
+        "break",
+        "tea",
+        "steam"
+      ],
+      "aliases": [
+        "cup",
+        "mug"
+      ],
+      "motion": "The steam over the cup wafts side to side",
+      "batch": 11,
+      "status": "done"
+    },
+    {
+      "name": "fan",
+      "title": "Fan",
+      "categories": [
+        "Devices"
+      ],
+      "tags": [
+        "cooling",
+        "air",
+        "ventilation",
+        "propeller",
+        "blades",
+        "spin"
+      ],
+      "aliases": [
+        "cooling"
+      ],
+      "motion": "The rotor spins one whole turn, up to speed and down",
+      "batch": 11,
+      "status": "done"
+    }
+  ]
+}

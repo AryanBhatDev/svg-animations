@@ -1,190 +1,181 @@
 import { describe, expect, it } from "vitest";
-import { type AnimatedIconConfig, defaultConfig, defaultLayer } from "@/lib/config";
-import { customConfig } from "@/lib/custom";
-import { configFromSearchParams, configToSearchParams, editorHref, modeFromSearchParams } from "@/lib/url-state";
+import { getIcon } from "@/lib/catalog";
+import { type IconConfig, type IconTuning, tuningFor } from "@/lib/config";
+import { configFromSearchParams, configToSearchParams, editorHref } from "@/lib/url-state";
 
-const roundTrip = (config: AnimatedIconConfig) =>
-  configFromSearchParams(new URLSearchParams(configToSearchParams(config)));
+const bell = getIcon("bell")!;
+const parse = (query: string, tuning: IconTuning = bell) => configFromSearchParams(new URLSearchParams(query), tuning);
 
 describe("URL state", () => {
-  it("encodes the Normal default as just its mode; without an icon's Custom default, no params mean the Normal default", () => {
-    expect(configToSearchParams(defaultConfig)).toBe("mode=normal");
-    expect(configFromSearchParams(new URLSearchParams(""))).toEqual(defaultConfig);
-    expect(configFromSearchParams(new URLSearchParams("mode=normal"))).toEqual(defaultConfig);
+  it("leaves an untuned icon's query empty", () => {
+    expect(configToSearchParams(bell.defaults, bell)).toBe("");
+    expect(parse("")).toEqual(bell.defaults);
   });
 
-  it("round-trips trigger and style through readable params", () => {
-    const config: AnimatedIconConfig = {
-      ...defaultConfig,
-      trigger: "loop",
-      style: { size: 48, strokeWidth: 1.5, absoluteStrokeWidth: true, color: "#10B981" },
+  it("opens an icon on Mount: a link without trigger plays on mount, Hover is written out", () => {
+    expect(parse("").trigger).toBe("mount");
+    expect(parse("trigger=mount").trigger).toBe("mount");
+    expect(configToSearchParams({ ...bell.defaults, trigger: "hover" }, bell)).toBe("trigger=hover");
+    expect(parse("trigger=hover").trigger).toBe("hover");
+  });
+
+  it("round-trips a tuned config", () => {
+    const tuned: IconConfig = {
+      trigger: "hover",
+      loop: true,
+      duration: 0.6,
+      easing: [0.4, 0, 0.2, 1],
+      delay: 0.2,
+      repeatDelay: 1,
+      intensity: 0.75,
+      size: 48,
+      strokeWidth: 2,
+      absoluteStrokeWidth: true,
+      color: "#ff6600",
     };
-    expect(configToSearchParams(config)).toBe("trigger=loop&size=48&stroke=1.5&abs=1&color=10B981");
-    expect(roundTrip(config)).toEqual(config);
+    const query = configToSearchParams(tuned, bell);
+    expect(query).toBe(
+      "trigger=hover&loop=1&duration=0.6&ease=0.4,0,0.2,1&delay=0.2&repeatDelay=1&intensity=0.75&size=48&stroke=2&absolute=1&color=ff6600",
+    );
+    expect(parse(query)).toEqual(tuned);
   });
 
-  it("round-trips up to three layers, each a single param", () => {
-    const config: AnimatedIconConfig = {
-      ...defaultConfig,
-      layers: [
-        defaultLayer,
-        {
-          preset: "pop",
-          target: "whole",
-          stagger: 0,
-          start: "together",
-          transition: { type: "spring", bounce: 0.4, visualDuration: 0.3 },
-          delay: 0.25,
-          repeat: Infinity,
-          repeatDelay: 1,
-        },
-        {
-          preset: "wiggle",
-          target: "parts",
-          stagger: 0.05,
-          start: "after",
-          transition: { type: "tween", duration: 1.2, ease: [0.5, -0.5, 0.25, 1.5] },
-          delay: 0,
-          repeat: 3,
-          repeatDelay: 0.5,
-        },
-      ],
-    };
-    const query = configToSearchParams(config);
-    expect(new URLSearchParams(query).getAll("layer")).toEqual([
-      "draw_parts_0.08_after_0_0_0_t_0.5_0.22_1_0.36_1",
-      "pop_whole_0_together_0.25_inf_1_s_0.4_0.3",
-      "wiggle_parts_0.05_after_0_3_0.5_t_1.2_0.5_-0.5_0.25_1.5",
-    ]);
-    expect(query).not.toMatch(/%/);
-    expect(roundTrip(config)).toEqual(config);
+  it("writes springs short and readable, and reads them back", () => {
+    const spring = { ...bell.defaults, easing: { type: "spring" as const, bounce: 0.2 } };
+    expect(configToSearchParams(spring, bell)).toBe("ease=spring:0.2");
+    expect(parse("ease=spring:0.2")).toEqual(spring);
+    const physics = { ...bell.defaults, easing: { type: "physics" as const, stiffness: 300, damping: 30, mass: 1 } };
+    expect(configToSearchParams(physics, bell)).toBe("ease=physics:300,30,1");
+    expect(parse("ease=physics:300,30,1")).toEqual(physics);
+    // An encoded link reads the same.
+    expect(parse("ease=physics%3A300%2C30%2C1")).toEqual(physics);
+    expect(parse("ease=authored").easing).toBe("authored");
   });
 
-  it("links to an icon's editor with a config, a query string, or nothing", () => {
+  it("falls back to the authored easing for an unreadable one", () => {
+    for (const ease of ["0.4,0,0.2", "0.4,0,x,1", "spring:", "spring:a", "physics:1,2", "bounce:0.3", "", "linear"]) {
+      expect(parse(`ease=${ease}`).easing, ease).toBe("authored");
+    }
+  });
+
+  it("holds a custom easing to the icon's safe overshoot", () => {
+    const { overshoot } = bell;
+    expect(overshoot).toBeGreaterThan(0);
+    expect(overshoot).toBeLessThan(1);
+    // A curve's x within 0 to 1, its y within -overshoot to 1 + overshoot.
+    expect(parse("ease=-1,-5,2,5").easing).toEqual([0, -overshoot, 1, 1 + overshoot]);
+    // A spring's bounce stops at the icon's most.
+    const { bounce } = parse("ease=spring:1").easing as { bounce: number };
+    expect(bounce).toBeLessThan(1);
+    expect(bounce).toBeGreaterThan(0);
+    expect(parse("ease=spring:-3").easing).toEqual({ type: "spring", bounce: 0 });
+    // A loose physical spring is damped enough to overshoot no more than allowed.
+    const physics = parse("ease=physics:5000,0,99").easing as { stiffness: number; damping: number; mass: number };
+    expect(physics.mass).toBe(10);
+    expect(physics.damping).toBeGreaterThan(1);
+    const ratio = physics.damping / (2 * Math.sqrt(physics.stiffness * physics.mass));
+    const peak = Math.exp((-Math.PI * ratio) / Math.sqrt(1 - ratio ** 2));
+    expect(peak).toBeLessThanOrEqual(overshoot);
+  });
+
+  it("gives an icon that can't overshoot no bounce at all", () => {
+    const arrow = getIcon("arrow-right")!;
+    expect(arrow.overshoot).toBe(0);
+    expect(parse("ease=spring:0.8", arrow).easing).toEqual({ type: "spring", bounce: 0 });
+    expect(parse("ease=0.3,-1,0.7,2", arrow).easing).toEqual([0.3, 0, 0.7, 1]);
+  });
+
+  it("writes a counted Loop as its count, clamped to 2 to 10", () => {
+    expect(configToSearchParams({ ...bell.defaults, loop: 3 }, bell)).toBe("loop=3");
+    expect(parse("loop=3").loop).toBe(3);
+    expect(parse("loop=99").loop).toBe(10);
+    expect(parse("loop=2.6").loop).toBe(3);
+    expect(parse("loop=-4").loop).toBe(2);
+  });
+
+  it("leaves out only the params at the icon's own defaults", () => {
+    expect(configToSearchParams({ ...bell.defaults, duration: 1.2 }, bell)).toBe("duration=1.2");
+    // An icon whose motion loops by default writes loop=0 when it is turned off.
+    const looping = tuningFor({ ...bell, defaults: { trigger: "click", loop: true } });
+    expect(configToSearchParams(looping.defaults, looping)).toBe("");
+    expect(configToSearchParams({ ...looping.defaults, loop: false }, looping)).toBe("loop=0");
+    expect(parse("loop=0", looping).loop).toBe(false);
+    expect(parse("", looping)).toMatchObject({ trigger: "click", loop: true });
+  });
+
+  it("writes Infinite as loop=infinite, and still reads the old loop=1 as On", () => {
+    const infinite = { ...bell.defaults, loop: "infinite" as const };
+    expect(configToSearchParams(infinite, bell)).toBe("loop=infinite");
+    expect(parse("loop=infinite").loop).toBe("infinite");
+    expect(parse("loop=1").loop).toBe(true);
+    expect(parse("loop=forever").loop).toBe(bell.defaults.loop);
+    // An icon that loops infinitely by default writes loop=1 for On and loop=0 for Off.
+    const ringing = tuningFor({ ...bell, defaults: { loop: "infinite" } });
+    expect(configToSearchParams(ringing.defaults, ringing)).toBe("");
+    expect(configToSearchParams({ ...ringing.defaults, loop: true }, ringing)).toBe("loop=1");
+    expect(configToSearchParams({ ...ringing.defaults, loop: false }, ringing)).toBe("loop=0");
+  });
+
+  it("falls back to the defaults for bad values and ignores unknown params", () => {
+    expect(
+      parse(
+        "trigger=loop&loop=yes&duration=fast&delay=&repeatDelay=x&intensity=&size=NaN&stroke=Infinity&absolute=yes&color=red&foo=1",
+      ),
+    ).toEqual(bell.defaults);
+    expect(parse("color=currentColor").color).toBe("currentColor");
+    expect(parse("color=FF6600").color).toBe("#ff6600");
+  });
+
+  it("clamps and snaps numbers to the icon's own ranges", () => {
+    // Bell's cycle is 0.86 s: Duration runs from 0.43 (twice as fast) to 1.72 (half as fast).
+    expect(bell.defaults.duration).toBe(0.86);
+    expect(parse("duration=9&delay=9&repeatDelay=9&intensity=9&size=1000&stroke=9")).toMatchObject({
+      duration: 1.72,
+      delay: 5,
+      repeatDelay: 5,
+      intensity: 1.5,
+      size: 128,
+      strokeWidth: 2.5,
+    });
+    expect(parse("duration=0&delay=-1&repeatDelay=-1&intensity=0&size=1&stroke=0")).toMatchObject({
+      duration: 0.43,
+      delay: 0,
+      repeatDelay: 0,
+      intensity: 0.5,
+      size: 16,
+      strokeWidth: 1,
+    });
+    expect(parse("duration=0.7777&delay=0.33&stroke=1.6&size=40.4")).toMatchObject({
+      duration: 0.78,
+      delay: 0.35,
+      strokeWidth: 1.5,
+      size: 40,
+    });
+  });
+
+  it("keeps hidden dials at the icon's defaults", () => {
+    const fixed = tuningFor({ ...bell, dials: { intensity: false, loop: false } });
+    expect(parse("intensity=1.4&loop=1&repeatDelay=2", fixed)).toMatchObject({ intensity: 1, loop: false, repeatDelay: 0.6 });
+    expect(parse("loop=infinite", fixed).loop).toBe(false);
+    expect(parse("loop=4", fixed).loop).toBe(false);
+    expect(fixed.dials.repeatDelay).toBe(false);
+  });
+
+  it("reads an icon's declared dials and its defaults for any field", () => {
+    const tuning = tuningFor({ ...bell, defaults: { size: 32, strokeWidth: 2, color: "#ff6600" } });
+    expect(tuning.dials).toEqual({ ...bell.dials, repeatDelay: bell.dials.loop });
+    expect(tuning.defaults).toMatchObject({ size: 32, strokeWidth: 2, color: "#ff6600" });
+    expect(configToSearchParams(tuning.defaults, tuning)).toBe("");
+  });
+
+  it("ignores the old mode, layer and speed params", () => {
+    expect(parse("mode=normal&layer=draw_parts_0.08_after_0_0_0_t_0.5_0.22_1_0.36_1&abs=1")).toEqual(bell.defaults);
+    expect(parse("speed=2")).toEqual(bell.defaults);
+  });
+
+  it("builds editor links", () => {
     expect(editorHref("bell")).toBe("/icons/bell");
-    expect(editorHref("bell", customConfig("bell"))).toBe("/icons/bell");
-    expect(editorHref("bell", defaultConfig)).toBe("/icons/bell?mode=normal");
-    expect(editorHref("bell", { ...defaultConfig, trigger: "loop" })).toBe("/icons/bell?mode=normal&trigger=loop");
-    expect(editorHref("bell", "?trigger=loop&size=48")).toBe("/icons/bell?trigger=loop&size=48");
-    expect(editorHref("bell", "trigger=loop")).toBe("/icons/bell?trigger=loop");
-    expect(editorHref("bell", "")).toBe("/icons/bell");
-  });
-
-  it("omits layers that equal the default", () => {
-    expect(configToSearchParams({ ...defaultConfig, layers: [defaultLayer] })).toBe("mode=normal");
-  });
-
-  describe("falls back to defaults", () => {
-    const parse = (query: string) => configFromSearchParams(new URLSearchParams(query));
-
-    it("ignores unknown params and unknown enum values", () => {
-      expect(parse("foo=bar&trigger=explode&abs=maybe")).toEqual(defaultConfig);
-    });
-
-    it("replaces non-numeric and malformed style values with the default", () => {
-      expect(parse("size=big&stroke=&color=not-a-colour").style).toEqual(defaultConfig.style);
-      expect(parse("color=currentColor").style.color).toBe("currentColor");
-      expect(parse("color=fff").style.color).toBe("#fff");
-    });
-
-    it("clamps out-of-range numbers to the editor panel's ranges", () => {
-      const { style, layers } = parse(
-        "size=99999&stroke=-3&layer=pop_whole_9_after_-1_2.5_100_s_7_0",
-      );
-      expect(style.size).toBe(256);
-      expect(style.strokeWidth).toBe(0.25);
-      expect(layers[0]).toMatchObject({
-        stagger: 1,
-        delay: 0,
-        repeat: 3,
-        repeatDelay: 5,
-        transition: { type: "spring", bounce: 1, visualDuration: 0.01 },
-      });
-      expect(parse("size=2&layer=pop_whole_0_after_9_50_0").layers[0]).toMatchObject({ delay: 5, repeat: 10 });
-      expect(parse("size=2").style.size).toBe(8);
-    });
-
-    it("snaps numbers to the panel's slider steps, so a link opens exactly as the panel shows it", () => {
-      const { style, layers } = parse("size=40.4&stroke=1.3&layer=pop_parts_0.123_after_0.33_2_1.01");
-      expect(style).toMatchObject({ size: 40, strokeWidth: 1.25 });
-      expect(layers[0]).toMatchObject({ stagger: 0.12, delay: 0.35, repeat: 2, repeatDelay: 1 });
-    });
-
-    it("replaces an unknown preset, target or start rule with the default layer's", () => {
-      expect(parse("layer=teleport_sideways_0.08_never").layers).toEqual([defaultLayer]);
-    });
-
-    it("fills a partial layer from the default layer", () => {
-      expect(parse("layer=rotate_whole").layers).toEqual([
-        { ...defaultLayer, preset: "rotate", target: "whole" },
-      ]);
-    });
-
-    it("replaces a malformed transition with the default layer's", () => {
-      expect(parse("layer=pop_whole_0_after_0_0_0_s_x").layers[0].transition).toEqual(
-        defaultLayer.transition,
-      );
-      expect(parse("layer=pop_whole_0_after_0_0_0_q_1").layers[0].transition).toEqual(
-        defaultLayer.transition,
-      );
-    });
-
-    it("keeps only the first three layers", () => {
-      const layers = parse(
-        ["draw", "pop", "rotate", "shake"].map((p) => `layer=${p}`).join("&"),
-      ).layers;
-      expect(layers.map((l) => l.preset)).toEqual(["draw", "pop", "rotate"]);
-    });
-  });
-
-  describe("Custom and Normal", () => {
-    const bell = customConfig("bell");
-    const parse = (query: string) => configFromSearchParams(new URLSearchParams(query), bell);
-
-    it("opens on the icon's Custom default when there are no params", () => {
-      expect(parse("")).toEqual(bell);
-      expect(configToSearchParams(bell)).toBe("");
-      expect(modeFromSearchParams(new URLSearchParams(""))).toBe("custom");
-    });
-
-    it("round-trips Custom's five controls: trigger, colour, speed, intensity and loop", () => {
-      const tuned = {
-        ...bell,
-        trigger: "click" as const,
-        style: { ...bell.style, color: "#ff0000" },
-        custom: { ...bell.custom!, speed: 1.5, intensity: 0.75, loop: true },
-      };
-      const query = configToSearchParams(tuned);
-      expect(query).toBe("trigger=click&color=ff0000&speed=1.5&intensity=0.75&loop=1");
-      expect(parse(query)).toEqual(tuned);
-    });
-
-    it("fits Custom's speed and intensity into the panel's ranges", () => {
-      expect(parse("speed=99&intensity=0.33").custom).toMatchObject({ speed: 3, intensity: 0.35 });
-      expect(parse("speed=fast&loop=maybe").custom).toMatchObject({ speed: 1, loop: false });
-    });
-
-    it("selects Normal with mode=normal, starting from the global default", () => {
-      expect(parse("mode=normal")).toEqual(defaultConfig);
-      expect(parse("mode=normal&trigger=loop")).toEqual({ ...defaultConfig, trigger: "loop" });
-      expect(configToSearchParams({ ...defaultConfig, trigger: "loop" })).toBe("mode=normal&trigger=loop");
-      expect(modeFromSearchParams(new URLSearchParams("mode=normal"))).toBe("normal");
-    });
-
-    it("opens old links that carry Normal's own params (layers, size, stroke) in Normal, unchanged", () => {
-      const layer = "pop_whole_0_together_0.25_inf_1_s_0.4_0.3";
-      for (const query of [`layer=${layer}`, "trigger=loop&size=48&color=ff0000", "stroke=1.5", "abs=1"]) {
-        expect(modeFromSearchParams(new URLSearchParams(query))).toBe("normal");
-        const config = parse(query);
-        expect(config.custom).toBeUndefined();
-        expect(config).toEqual(configFromSearchParams(new URLSearchParams(query)));
-        // They re-share exactly as they were: no mode param added.
-        expect(configToSearchParams(config)).toBe(query);
-      }
-    });
-
-    it("keeps an old link with only Custom's params (trigger, colour) on Custom", () => {
-      expect(parse("trigger=loop")).toEqual({ ...bell, trigger: "loop" });
-    });
+    expect(editorHref("bell", "?duration=1")).toBe("/icons/bell?duration=1");
+    expect(editorHref("bell", "duration=1")).toBe("/icons/bell?duration=1");
   });
 });

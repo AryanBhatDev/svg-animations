@@ -1,0 +1,8 @@
+{
+  "name": "rocket",
+  "title": "Rocket",
+  "tags": ["launch", "ship", "deploy", "release", "start", "boost", "space"],
+  "aliases": ["launch", "deploy", "ship"],
+  "categories": ["Development"],
+  "featured": true
+}

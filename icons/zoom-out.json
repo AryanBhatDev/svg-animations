@@ -1,0 +1,7 @@
+{
+  "name": "zoom-out",
+  "title": "Zoom Out",
+  "tags": ["reduce", "shrink", "scale-down"],
+  "aliases": ["reduce"],
+  "categories": ["Interface"]
+}

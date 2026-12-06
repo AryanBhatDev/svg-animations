@@ -1,0 +1,7 @@
+{
+  "name": "italic",
+  "title": "Italic",
+  "tags": ["text", "emphasis", "format", "slant"],
+  "aliases": ["emphasis"],
+  "categories": ["Interface"]
+}

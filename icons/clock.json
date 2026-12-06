@@ -1,0 +1,7 @@
+{
+  "name": "clock",
+  "title": "Clock",
+  "tags": ["time", "hour", "watch", "schedule"],
+  "aliases": ["time"],
+  "categories": ["Time"]
+}

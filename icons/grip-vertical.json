@@ -1,0 +1,7 @@
+{
+  "name": "grip-vertical",
+  "title": "Grip",
+  "tags": ["drag", "handle", "reorder", "move"],
+  "aliases": ["drag-handle"],
+  "categories": ["Interface"]
+}

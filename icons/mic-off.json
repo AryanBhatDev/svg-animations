@@ -1,0 +1,7 @@
+{
+  "name": "mic-off",
+  "title": "Microphone Off",
+  "tags": ["mute", "silent", "no-audio"],
+  "aliases": ["mute-mic"],
+  "categories": ["Media", "Communication"]
+}

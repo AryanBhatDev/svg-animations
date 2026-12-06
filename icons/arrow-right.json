@@ -1,0 +1,8 @@
+{
+  "name": "arrow-right",
+  "title": "Arrow Right",
+  "tags": ["arrow", "right", "next", "forward", "continue", "direction"],
+  "aliases": ["next", "forward", "arrow-forward"],
+  "categories": ["Arrows", "Interface"],
+  "featured": true
+}

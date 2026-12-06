@@ -1,0 +1,7 @@
+{
+  "name": "newspaper",
+  "title": "Newspaper",
+  "tags": ["news", "article", "blog", "press"],
+  "aliases": ["news"],
+  "categories": ["Communication", "Files"]
+}

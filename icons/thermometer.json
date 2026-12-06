@@ -1,0 +1,7 @@
+{
+  "name": "thermometer",
+  "title": "Thermometer",
+  "tags": ["temperature", "heat", "degrees"],
+  "aliases": ["temperature"],
+  "categories": ["Weather"]
+}

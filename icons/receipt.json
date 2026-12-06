@@ -1,0 +1,7 @@
+{
+  "name": "receipt",
+  "title": "Receipt",
+  "tags": ["invoice", "bill", "purchase", "order"],
+  "aliases": ["invoice", "bill"],
+  "categories": ["Commerce", "Finance"]
+}

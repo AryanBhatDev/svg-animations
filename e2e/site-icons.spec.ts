@@ -4,14 +4,14 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 // only when the visitor does something, never cropped, and not at all when
 // the visitor asks for reduced motion.
 
-type Frame = { opacity: number; drawn: boolean; inside: boolean };
+type Frame = { opacity: number; drawn: boolean; still: boolean; inside: boolean };
 
 const toggle = (page: Page) => page.getByRole("button", { name: /^Switch to (light|dark) theme$/ });
 
 /**
  * Records, on every frame while `act` runs and for `ms` after, how far the
- * visible icon inside `control` is drawn (its shapes' lowest opacity, and
- * whether every stroke is fully drawn), and whether the icon stays inside
+ * visible icon inside `control` is drawn and at rest (its shapes' lowest opacity,
+ * whether every stroke is fully drawn, whether every part is unmoved), and whether the icon stays inside
  * the control (nothing cropped by it).
  */
 async function sampleWhile(page: Page, control: Locator, act: () => Promise<void>, ms = 900): Promise<Frame[]> {
@@ -29,6 +29,11 @@ async function sampleWhile(page: Page, control: Locator, act: () => Promise<void
           const dash = s.getAttribute("stroke-dasharray");
           return !dash || Number(dash.split(/[ ,]+/)[0]) >= 0.999;
         });
+        // A part turns or moves with a transform; at rest it has none.
+        const still = Array.from(svg.querySelectorAll("[data-part]")).every((part) => {
+          const transform = getComputedStyle(part).transform;
+          return transform === "none" || new DOMMatrix(transform).isIdentity;
+        });
         const box = el.getBoundingClientRect();
         const icon = svg.getBoundingClientRect();
         const inside =
@@ -36,7 +41,7 @@ async function sampleWhile(page: Page, control: Locator, act: () => Promise<void
           icon.right <= box.right + 0.5 &&
           icon.top >= box.top - 0.5 &&
           icon.bottom <= box.bottom + 0.5;
-        w.__frames.push({ opacity, drawn, inside });
+        w.__frames.push({ opacity, drawn, still, inside });
       }
       if (w.__sampling) requestAnimationFrame(tick);
     };
@@ -51,9 +56,9 @@ async function sampleWhile(page: Page, control: Locator, act: () => Promise<void
   });
 }
 
-const animated = (frames: Frame[]) => frames.some((f) => f.opacity < 0.99 || !f.drawn);
+const animated = (frames: Frame[]) => frames.some((f) => f.opacity < 0.99 || !f.drawn || !f.still);
 
-test("the theme toggle draws the incoming icon on, both ways, and ends at rest", async ({ page }) => {
+test("the theme toggle animates the incoming icon, both ways, and ends at rest", async ({ page }) => {
   await page.goto("/docs");
   await expect(page.locator("html")).toHaveAttribute("data-theme", /dark|light/);
   const start = await page.locator("html").getAttribute("data-theme");
@@ -71,29 +76,81 @@ test("the theme toggle draws the incoming icon on, both ways, and ends at rest",
     const last = frames.at(-1)!;
     expect(last.opacity).toBeGreaterThan(0.99);
     expect(last.drawn).toBe(true);
+    expect(last.still).toBe(true);
   }
 });
 
-test("the landing's Browse icons arrow redraws when the button is hovered", async ({ page }) => {
+// The arrow link and the copy check are the library's arrow-right and check.
+test("the landing's Browse icons arrow travels when the button is hovered, and ends at rest", async ({ page }) => {
   await page.goto("/");
   const cta = page.getByRole("main").getByRole("link", { name: "Browse icons" }).first();
   await expect(cta.locator("svg")).toBeVisible();
   const frames = await sampleWhile(page, cta, () => cta.hover());
   expect(animated(frames)).toBe(true);
   expect(frames.every((f) => f.inside)).toBe(true);
-  expect(frames.at(-1)!.drawn).toBe(true);
+  const last = frames.at(-1)!;
+  expect(last.drawn && last.still).toBe(true);
 });
 
-test("the copy button's check draws on when the copy lands", async ({ page, context }) => {
+test("the copy button's check is written when the copy lands, and ends whole", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
   const copy = page.getByRole("button", { name: /^Cop(y|ied) install command$/ }).last();
   await copy.scrollIntoViewIfNeeded();
-  const frames = await sampleWhile(page, copy, () => copy.click(), 600);
+  const frames = await sampleWhile(page, copy, () => copy.click(), 1000);
   await expect(copy).toContainText("Copied");
   expect(animated(frames)).toBe(true);
   expect(frames.at(-1)!.drawn).toBe(true);
 });
+
+// Copy -> Copied -> Copy: the button sits at the end of its bar, so a label that
+// changed its width would slide it left on the copy and back 1.6 s later, with
+// nothing the visitor did to explain the second move.
+test("the copy button keeps its box through Copied and back", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  const copy = page.getByRole("button", { name: /^Cop(y|ied) install command$/ }).last();
+  await copy.scrollIntoViewIfNeeded();
+  const before = (await copy.boundingBox())!;
+  await copy.click();
+  await expect(copy).toHaveAccessibleName("Copied install command");
+  const during = (await copy.boundingBox())!;
+  await expect(copy).toHaveAccessibleName("Copy install command", { timeout: 3000 });
+  const after = (await copy.boundingBox())!;
+  for (const box of [during, after]) {
+    expect(box.x).toBeCloseTo(before.x, 0);
+    expect(box.width).toBeCloseTo(before.width, 0);
+  }
+});
+
+for (const theme of ["light", "dark"] as const) {
+  test(`interface icons are drawn in the library style and visible in the ${theme} theme`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("quiver-theme", t), theme);
+    for (const path of ["/", "/icons", "/icons/bell", "/docs"]) {
+      await page.goto(path);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const icons = await page.locator("svg[aria-hidden='true'][stroke-width='1.5']").evaluateAll((svgs) =>
+        svgs
+          .filter((svg) => svg.getBoundingClientRect().width > 0)
+          .map((svg) => {
+            // The icon's ink against the nearest painted background behind it.
+            let el: Element | null = svg;
+            let bg = "rgba(0, 0, 0, 0)";
+            while (el && (bg === "rgba(0, 0, 0, 0)" || bg === "transparent")) {
+              bg = getComputedStyle(el).backgroundColor;
+              el = el.parentElement;
+            }
+            return { ink: getComputedStyle(svg).color, bg, shapes: svg.querySelectorAll("*").length };
+          }),
+      );
+      expect(icons.length, path).toBeGreaterThan(0);
+      for (const icon of icons) {
+        expect(icon.shapes, path).toBeGreaterThan(0);
+        expect(icon.ink, path).not.toBe(icon.bg);
+      }
+    }
+  });
+}
 
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
@@ -107,12 +164,18 @@ test.describe("with reduced motion", () => {
     expect(animated(frames)).toBe(false);
   });
 
-  test("the landing arrow stays still on hover", async ({ page }) => {
+  test("the landing arrow stays still on hover, and the copy check just appears", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/");
     const cta = page.getByRole("main").getByRole("link", { name: "Browse icons" }).first();
-    const frames = await sampleWhile(page, cta, () => cta.hover(), 500);
-    expect(frames.length).toBeGreaterThan(0);
-    expect(animated(frames)).toBe(false);
+    const hovered = await sampleWhile(page, cta, () => cta.hover(), 500);
+    expect(hovered.length).toBeGreaterThan(0);
+    expect(animated(hovered)).toBe(false);
+    const copy = page.getByRole("button", { name: /^Cop(y|ied) install command$/ }).last();
+    await copy.scrollIntoViewIfNeeded();
+    const copied = await sampleWhile(page, copy, () => copy.click(), 600);
+    await expect(copy).toContainText("Copied");
+    expect(animated(copied)).toBe(false);
   });
 });
 

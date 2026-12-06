@@ -1,0 +1,8 @@
+{
+  "name": "heart",
+  "title": "Heart",
+  "tags": ["love", "like", "favorite", "favourite", "health", "emotion"],
+  "aliases": ["like", "favorite", "love"],
+  "categories": ["Interface", "Communication"],
+  "featured": true
+}

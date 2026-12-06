@@ -1,0 +1,7 @@
+{
+  "name": "clipboard-check",
+  "title": "Clipboard Check",
+  "tags": ["task-done", "approved", "checklist"],
+  "aliases": ["task-done"],
+  "categories": ["Files", "Interface"]
+}

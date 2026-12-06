@@ -1,0 +1,7 @@
+{
+  "name": "trash",
+  "title": "Trash",
+  "tags": ["delete", "remove", "bin", "discard"],
+  "aliases": ["delete", "bin"],
+  "categories": ["Interface", "Files"]
+}

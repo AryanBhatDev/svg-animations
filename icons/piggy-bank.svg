@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <g data-part="pig">
+    <path d="M18.3 11h1.2a1.25 1.25 0 0 1 1.25 1.25v2a1.25 1.25 0 0 1-1.25 1.25H18.3A7 5.25 0 1 1 18.3 11Z" />
+    <path d="M14.5 8.35l1-2.35 1.5 3.6" />
+    <path d="M5.2 12H4.5a1.25 1.25 0 0 1-1.25-1.25" />
+    <path d="M8.5 17.8V20.5" />
+    <path d="M15.5 17.8V20.5" />
+    <path d="M10.25 9.75h2.5" />
+    <circle cx="16.5" cy="11.75" r="0.25" />
+  </g>
+  <g data-part="coin">
+    <circle cx="11.5" cy="3.5" r="1.5" />
+  </g>
+</svg>
