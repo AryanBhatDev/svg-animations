@@ -11,21 +11,36 @@ export const ROW_SELECTOR = ".dialkit-panel-inner > *, .dialkit-folder-inner > *
 /** How long after arming a mutation still counts as the change (ms). */
 const WINDOW = 160;
 const DURATION = 200;
-/** A strong ease-out for UI (Emil Kowalski's). */
-const EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
+/** A row that enters (DESIGN.md, --ease-out). */
+const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+/** A row already on screen moving to a new place (DESIGN.md, --ease-in-out). */
+const EASE_IN_OUT = "cubic-bezier(0.77, 0, 0.175, 1)";
 /** New rows rise this far as they fade in (px). */
 const RISE = 4;
 
+type Step = { kind: "move"; from: number } | { kind: "enter" };
+
 /** What to animate, given each row's old and new top (null: a new row). */
-export function flipPlan(
-  rows: { old: number | null; now: number }[],
-  reduced: boolean,
-): ({ kind: "move"; from: number } | { kind: "enter" } | null)[] {
+export function flipPlan(rows: { old: number | null; now: number }[], reduced: boolean): (Step | null)[] {
   return rows.map(({ old, now }) => {
     if (old === null) return { kind: "enter" };
     const from = old - now;
     return !reduced && Math.abs(from) >= 0.5 ? { kind: "move", from } : null;
   });
+}
+
+/** The keyframes and timing for one step of the plan. */
+export function flipAnimation(step: Step, reduced: boolean): [Keyframe[], KeyframeAnimationOptions] {
+  if (step.kind === "move") {
+    return [[{ transform: `translateY(${step.from}px)` }, { transform: "none" }], { duration: DURATION, easing: EASE_IN_OUT }];
+  }
+  const keyframes = reduced
+    ? [{ opacity: 0 }, { opacity: 1 }]
+    : [
+        { opacity: 0, transform: `translateY(${RISE}px)` },
+        { opacity: 1, transform: "none" },
+      ];
+  return [keyframes, { duration: DURATION, easing: EASE_OUT }];
 }
 
 /** A row's layout top within the panel: offsets, so a running transform doesn't count. */
@@ -69,22 +84,10 @@ export function armPanelFlip(root: HTMLElement): () => void {
       if (step.kind === "enter") {
         if (done.has(row)) return;
         done.add(row);
-        row.animate(
-          reduced
-            ? [{ opacity: 0 }, { opacity: 1 }]
-            : [
-                { opacity: 0, transform: `translateY(${RISE}px)` },
-                { opacity: 1, transform: "none" },
-              ],
-          { duration: DURATION, easing: EASE },
-        );
       } else {
         for (const animation of row.getAnimations()) animation.cancel();
-        row.animate([{ transform: `translateY(${step.from}px)` }, { transform: "none" }], {
-          duration: DURATION,
-          easing: EASE,
-        });
       }
+      row.animate(...flipAnimation(step, reduced));
     });
     // Later mutations in the window compare with the rows as they are now.
     for (const [row, top] of now) before.set(row, top);
