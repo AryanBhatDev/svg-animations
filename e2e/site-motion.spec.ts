@@ -33,11 +33,15 @@ test.describe("on a phone", () => {
 
   /** The open dialog and its backdrop on the first frame after opening. */
   async function firstFrame(page: Page) {
-    await page.locator("[aria-haspopup=dialog]").first().click();
-    return page.evaluate(
-      () =>
-        new Promise<{ opacity: number; backdrop: number; backdropColor: string; page: string }>((resolve) =>
-          requestAnimationFrame(() => {
+    const trigger = page.locator("[aria-haspopup=dialog]").first();
+    await expect(trigger).toBeVisible();
+    // Pressed and read inside the page: a click from the runner and a second
+    // round trip to read can land after the 250 ms entrance has ended when
+    // the machine is busy (parallel workers), so "first frame" wasn't.
+    return trigger.evaluate(
+      (button: HTMLElement) =>
+        new Promise<{ opacity: number; backdrop: number; backdropColor: string; page: string }>((resolve) => {
+          const read = () => {
             const dialog = document.querySelector("dialog[open]")!;
             const backdrop = getComputedStyle(dialog, "::backdrop");
             resolve({
@@ -46,8 +50,19 @@ test.describe("on a phone", () => {
               backdropColor: backdrop.backgroundColor,
               page: getComputedStyle(document.body).backgroundColor,
             });
-          }),
-        ),
+          };
+          // The first frame after the dialog opens. A press before hydration
+          // is lost, so press again until it opens.
+          const observer = new MutationObserver(() => {
+            if (!document.querySelector("dialog[open]")) return;
+            observer.disconnect();
+            clearInterval(retry);
+            requestAnimationFrame(read);
+          });
+          observer.observe(document.body, { subtree: true, attributeFilter: ["open"] });
+          const retry = setInterval(() => button.click(), 500);
+          button.click();
+        }),
     );
   }
 
@@ -90,15 +105,28 @@ test("a walkthrough pick presses in faster than it lets go, like every button", 
 async function pauseSwap(page: Page) {
   const button = page.getByRole("button", { name: /^(Pause|Play) the icon wall$/ });
   const atLoad = await button.locator("span").first().evaluate((el) => getComputedStyle(el).transitionProperty);
-  await button.click();
+  // Pressed and read in one page task, so a busy runner can't let the 150 ms
+  // swap finish between the press and the read. Waits for hydration first.
+  await expect(button).toHaveAttribute("aria-label", /icon wall$/);
+  const before = await button.getAttribute("aria-label");
   const firstFrame = await button.evaluate(
-    (el) =>
-      new Promise<{ opacity: number; scale: string }>((resolve) =>
-        requestAnimationFrame(() => {
-          const icon = getComputedStyle(el.querySelector("span")!);
-          resolve({ opacity: Number(icon.opacity), scale: icon.scale });
-        }),
-      ),
+    (el: HTMLElement, label) =>
+      new Promise<{ opacity: number; scale: string }>((resolve) => {
+        const observer = new MutationObserver(() => {
+          if (el.getAttribute("aria-label") === label) return;
+          observer.disconnect();
+          clearInterval(retry);
+          requestAnimationFrame(() => {
+            const icon = getComputedStyle(el.querySelector("span")!);
+            resolve({ opacity: Number(icon.opacity), scale: icon.scale });
+          });
+        });
+        observer.observe(el, { attributeFilter: ["aria-label"] });
+        // A press before hydration is lost: press again until it lands.
+        const retry = setInterval(() => el.click(), 500);
+        el.click();
+      }),
+    before,
   );
   return { atLoad, firstFrame };
 }
