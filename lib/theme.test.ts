@@ -56,6 +56,28 @@ describe("themeScript (runs in <head> before first paint)", () => {
     setSystem(true);
     expect(getTheme()).toBe("dark");
   });
+
+  it("the browser's theme-color tags wear the site's theme, not the system's, through every switch", async () => {
+    document.head.innerHTML =
+      '<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">' +
+      '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">';
+    const colors = () => Array.from(document.querySelectorAll('meta[name="theme-color"]'), (m) => m.getAttribute("content"));
+    light = true;
+    localStorage.setItem("quiver-theme", "dark");
+    run();
+    expect(colors()).toEqual(["#000000", "#000000"]);
+    setTheme("light");
+    await Promise.resolve(); // MutationObserver callbacks run as microtasks.
+    expect(colors()).toEqual(["#ffffff", "#ffffff"]);
+    // A client-side navigation re-renders the viewport tags with the served values.
+    document.head.insertAdjacentHTML(
+      "beforeend",
+      '<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">',
+    );
+    await Promise.resolve();
+    expect(colors()).toEqual(["#ffffff", "#ffffff", "#ffffff"]);
+    document.head.innerHTML = "";
+  });
 });
 
 describe("setTheme", () => {
