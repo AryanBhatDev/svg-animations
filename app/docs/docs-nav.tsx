@@ -121,7 +121,7 @@ export function DocsMobileNav({ sections }: { sections: readonly Section[] }) {
         </span>
         <InterfaceIcon name="chevron-down" className="docs-mnav__chevron size-4" />
       </button>
-      <dialog ref={dialog} aria-labelledby="docs-mnav-title" className="docs-sheet">
+      <dialog ref={dialog} aria-labelledby="docs-mnav-title" className="docs-sheet sheet">
         <div className="docs-sheet__head">
           <h2 id="docs-mnav-title" className="docs-sheet__title">
             On this page

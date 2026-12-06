@@ -158,7 +158,7 @@
     color var(--duration-fast) var(--ease-out);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .docs-h2:hover .docs-h2__anchor {
     opacity: 1;
   }
@@ -168,8 +168,14 @@
   opacity: 1;
 }
 
-.docs-h2__anchor:hover {
+.docs-h2__anchor:active {
   color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .docs-h2__anchor:hover {
+    color: var(--accent);
+  }
 }
 
 /* --------------------------------------------------------------- body */
@@ -429,7 +435,7 @@
 
 /* The tile is the control for hover and click: its surface answers the
    pointer, so the action reads even when reduced motion keeps the icon still. */
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .docs-demo__tile:hover {
     border-color: var(--line-strong);
   }
@@ -539,10 +545,14 @@
   transition: color var(--duration-fast) var(--ease-out);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .docs-toc a:hover {
     color: var(--ink);
   }
+}
+
+.docs-toc a:active {
+  color: var(--ink);
 }
 
 .docs-toc a[aria-current="true"] {
@@ -643,11 +653,8 @@
   background: var(--surface-2);
 }
 
-/* The sections dialog: full screen, rows of 48px. It enters with a short
-   rise and fade over --duration-slow (the dialog token); under reduced
-   motion --motion-distance is 0, so it only fades. It closes without an exit:
-   the sheet is opaque and covers the page, so a fade-out would hold a blank
-   layer over the section the reader just chose. */
+/* The sections dialog: full screen, rows of 48px. Its entrance is the shared
+   phone sheet's (.sheet, globals.css). */
 .docs-sheet {
   margin: 0;
   width: 100%;
@@ -657,22 +664,6 @@
   background: var(--bg);
   padding: 0;
   color: var(--ink);
-  opacity: 1;
-  translate: 0 0;
-  transition:
-    opacity var(--duration-slow) var(--ease-out),
-    translate var(--duration-slow) var(--ease-out);
-}
-
-@starting-style {
-  .docs-sheet[open] {
-    opacity: 0;
-    translate: 0 var(--motion-distance);
-  }
-}
-
-.docs-sheet::backdrop {
-  background: var(--bg);
 }
 
 .docs-sheet__head {

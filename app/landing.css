@@ -240,11 +240,20 @@
 }
 
 /* The hero's one entrance, once on load: headline, lead, buttons, visual and
-   facts rise var(--motion-distance) and fade in, --stagger apart, each over
-   --duration-slow. Reduced motion collapses the distance to 0, so they only
-   fade. The facts animate last: their animationend clears html.m-enter
-   (app/layout.tsx). */
+   facts fade in over --duration-slow. Not a metronome (choreograph): the gaps
+   shrink as the group goes on (50, 40, 30, 20 ms), and the travel follows
+   importance: the headline and lead rise var(--motion-distance), the buttons
+   and visual half that, the facts fade in place. Reduced motion collapses the
+   distance to 0, so they only fade. The facts animate last: their
+   animationend clears html.m-enter (app/layout.tsx). */
+@property --enter-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 html.m-enter .hero[data-enter] .hero-enter {
+  --enter-y: var(--motion-distance);
   animation: l-enter var(--duration-slow) var(--ease-out) both;
 }
 
@@ -253,21 +262,24 @@ html.m-enter .hero[data-enter] .l-lead.hero-enter {
 }
 
 html.m-enter .hero[data-enter] .l-btn-row.hero-enter {
-  animation-delay: calc(var(--stagger) * 2);
+  --enter-y: calc(var(--motion-distance) / 2);
+  animation-delay: calc(var(--stagger) * 1.8);
 }
 
 html.m-enter .hero[data-enter] .hero-media {
-  animation-delay: calc(var(--stagger) * 3);
+  --enter-y: calc(var(--motion-distance) / 2);
+  animation-delay: calc(var(--stagger) * 2.4);
 }
 
 html.m-enter .hero[data-enter] .hero-specs {
-  animation-delay: calc(var(--stagger) * 4);
+  --enter-y: 0px;
+  animation-delay: calc(var(--stagger) * 2.8);
 }
 
 @keyframes l-enter {
   from {
     opacity: 0;
-    transform: translateY(var(--motion-distance));
+    transform: translateY(var(--enter-y));
   }
 }
 
@@ -360,7 +372,7 @@ html.m-enter .hero[data-enter] .hero-specs {
 }
 
 /* Hover arrives in 150ms and leaves in 120ms; touch never sticks on it. */
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .wall-tile:hover {
     background: var(--surface);
     transition-duration: var(--duration-fast);
@@ -369,6 +381,11 @@ html.m-enter .hero[data-enter] .hero-specs {
   .wall-tile:hover .wall-name {
     color: var(--ink);
   }
+}
+
+/* Touch: the tile answers the press instead of a hover that would stick. */
+.wall-tile:active {
+  background: var(--surface);
 }
 
 /* Below 30rem a tile is too small for a name: the caption names it instead. */
@@ -488,14 +505,16 @@ html.m-enter .hero[data-enter] .hero-specs {
     border-color var(--duration-fast) var(--ease-out),
     color var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out),
-    scale var(--duration-instant) var(--ease-out);
+    scale var(--duration-fast) var(--ease-out);
 }
 
+/* Like .btn: the press lands in 120ms, the release settles over 150ms. */
 .pick:active {
   scale: var(--motion-press-scale);
+  transition-duration: var(--duration-instant);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .pick:hover {
     background: var(--surface-2);
     color: var(--ink);
@@ -669,6 +688,10 @@ html.m-enter .hero[data-enter] .hero-specs {
 }
 
 .showcase-label__value {
+  /* Three cells on a phone at large text are narrower than "Intensity":
+     break inside it rather than clip it at the cell's edge. */
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: var(--text-micro);
   color: var(--muted);
@@ -689,11 +712,8 @@ html.m-enter .hero[data-enter] .hero-specs {
 @media (max-width: 29.99rem) {
   .showcase-label {
     flex-direction: column;
-    padding: 0.75rem 0.625rem;
-  }
-
-  .showcase-label__value {
-    white-space: nowrap;
+    /* 0.5rem sides: "Intensity 1.5" fits one line from 375px up. */
+    padding: 0.75rem 0.5rem;
   }
 }
 

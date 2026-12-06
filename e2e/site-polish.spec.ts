@@ -11,6 +11,9 @@ test.afterEach(async ({ page }) => {
 for (const url of ["/", "/icons", "/docs"]) {
   test(`${url}: a theme switch changes every colour in one frame, with no transitions`, async ({ page }) => {
     await page.goto(url);
+    // The hero's canvas fades in once Rive has drawn, which under load can
+    // land after the switch; that fade is the page loading, not the theme.
+    if (url === "/") await expect(page.locator(".hero-canvas")).toHaveAttribute("data-status", "playing");
     // From the keyboard, so the button's own hover and press feedback isn't counted.
     const toggle = page.getByRole("button", { name: /switch to light theme/i });
     await toggle.focus();
@@ -92,4 +95,49 @@ test("/icons: Cmd+K and Ctrl+K focus the search", async ({ page }) => {
   await search.blur();
   await page.keyboard.press("Control+k");
   await expect(search).toBeFocused();
+});
+
+// Rule 17 on a slow connection: the web fonts land after the first paint, and
+// the fallback's wrapping must never be swapped for the font's mid-read (the
+// docs' paragraphs rewrapped by a line, CLS ~0.1). Fonts are held back here so
+// they always arrive late, as they do on Slow 4G.
+for (const [width, height] of [[390, 844], [1440, 900]] as const) {
+  for (const url of ["/", "/icons", "/icons/bell", "/docs"]) {
+    test(`${url} at ${width} px: late web fonts move nothing`, async ({ browser }) => {
+      const mobile = width < 500;
+      const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile });
+      const page = await context.newPage();
+      await page.route(/\.woff2$/, async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await route.continue();
+      });
+      await page.addInitScript(() => {
+        const w = window as unknown as { __cls: number };
+        w.__cls = 0;
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries() as unknown as { value: number }[]) w.__cls += e.value;
+        }).observe({ type: "layout-shift", buffered: true });
+      });
+      await page.goto(url, { waitUntil: "load" });
+      await page.waitForTimeout(2500);
+      expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBe(0);
+      await context.close();
+    });
+  }
+}
+
+// Fonts are self-hosted by next/font. The editor's control panel library ships
+// a stylesheet that @imports Geist Mono from Google Fonts with display=swap: a
+// third-party request on every editor load, and a second face that swapped in
+// late over the self-hosted one.
+test("the editor loads no fonts or styles from a third party", async ({ page }) => {
+  const external: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (!["localhost", "127.0.0.1"].includes(url.hostname)) external.push(url.host);
+  });
+  await page.goto("/icons/bell", { waitUntil: "load" });
+  await expect(page.getByRole("complementary", { name: "Controls" }).locator(".dialkit-root")).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(external).toEqual([]);
 });

@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { InterfaceIcon } from "@/components/site/interface-icon";
 import { usePrefersReducedMotion } from "@/lib/engine";
 
@@ -22,15 +23,24 @@ export function PauseButton({
 }) {
   // The Engine's own preference hook, so this hides exactly when icons rest.
   const reduced = usePrefersReducedMotion();
+  // Only a press swaps the icon in with motion: the server-rendered one
+  // arrives with the page.
+  const [pressed, setPressed] = useState(false);
   if (reduced && !showWhenReduced) return null;
   return (
     <button
       type="button"
-      onClick={onToggle}
+      onClick={() => {
+        setPressed(true);
+        onToggle();
+      }}
       aria-label={paused ? `Play the ${label}` : `Pause the ${label}`}
       className={`btn btn-secondary btn-icon rounded-full ${className}`}
     >
-      {paused ? <InterfaceIcon name="play" className="size-4" /> : <InterfaceIcon name="pause" className="size-4" />}
+      {/* Keyed, so each swap is a new element that enters (.icon-swap). */}
+      <span key={paused ? "play" : "pause"} className={`grid ${pressed ? "icon-swap" : ""}`}>
+        <InterfaceIcon name={paused ? "play" : "pause"} className="size-4" />
+      </span>
     </button>
   );
 }

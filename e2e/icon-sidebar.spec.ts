@@ -48,6 +48,27 @@ test("the list shows an icon beside each name; the grid shows icons only, named 
   await expect(tip).toHaveText("bell");
 });
 
+test("the grid's name tip waits for a resting pointer, then follows it at once", async ({ page }) => {
+  await openEditor(page, "/icons/bell");
+  const nav = sidebar(page);
+  await nav.getByRole("button", { name: "Grid view" }).click();
+  const bell = nav.getByRole("link", { name: "bell", exact: true });
+  const tip = page.getByTestId("icon-tip");
+
+  // A pointer passing over shows nothing yet; resting there grows the tip in.
+  await bell.hover();
+  expect(await tip.count()).toBe(0);
+  await expect(tip).toHaveText("bell");
+  await expect(tip).not.toHaveAttribute("data-instant");
+  expect(await tip.evaluate((el) => getComputedStyle(el).transitionProperty)).toContain("scale");
+
+  // The next tile's tip is there in the same frame, with no animation.
+  const neighbour = nav.locator(`a[data-index="${Number(await bell.getAttribute("data-index")) + 1}"]`);
+  await neighbour.hover();
+  expect(await tip.getAttribute("data-instant")).toBe("");
+  expect(await tip.textContent()).toBe(await neighbour.getAttribute("aria-label"));
+});
+
 test("the current icon is highlighted in both views", async ({ page }) => {
   await openEditor(page, "/icons/bell");
   const nav = sidebar(page);

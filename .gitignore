@@ -81,3 +81,6 @@ next-env.d.ts
 
 # the Rive runtime WASM, copied from node_modules (scripts/copy-rive-wasm.mjs)
 /assets/rive/rive.wasm
+
+# DialKit's stylesheet without its remote font @import (scripts/copy-dialkit-css.mjs)
+/assets/dialkit/

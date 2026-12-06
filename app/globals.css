@@ -31,6 +31,17 @@
 /* `dark:` follows the theme attribute, not the OS preference. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* `hover:` needs a mouse-like pointer, not just any hover: some touchscreens
+   claim hover with a coarse pointer, and a tap leaves the style stuck. Raw
+   :hover rules sit in the same query (e2e/mobile-native.spec.ts). */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
 /*
  * The one content column for the header, every page and the footer: 1152px
  * at most, --gut from each side below that, so every page shares its edges.
@@ -63,6 +74,8 @@
 
 @layer base {
   html {
+    /* No grey flash over a tapped control: each one has its own :active. */
+    -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     /* Anchors, focus and scrollIntoView stop below the sticky header. */
@@ -112,6 +125,19 @@
 
   :where(input, textarea) {
     caret-color: var(--accent);
+  }
+
+  /* Controls never double-tap-zoom, so a tap fires at once (no click delay). */
+  :where(a, button, summary, label, select, [role="button"]) {
+    touch-action: manipulation;
+  }
+
+  /* A long press on a control doesn't select its label or open a callout;
+     text that is content stays selectable. */
+  :where(button, summary, [role="button"]) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 
   /* One focus ring everywhere: shows at once, never animates. */
@@ -269,8 +295,15 @@
       box-shadow var(--duration-fast) var(--ease-out);
   }
 
-  .segmented > button:hover {
+  /* Touch gets the hover's answer on press instead (no sticky hover). */
+  .segmented > button:active {
     color: var(--ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .segmented > button:hover {
+      color: var(--ink);
+    }
   }
 
   .segmented > button[aria-pressed="true"] {
@@ -348,8 +381,10 @@
     color: var(--muted);
   }
 
-  .field:hover {
-    border-color: color-mix(in oklch, var(--line-strong) 70%, var(--ink));
+  @media (hover: hover) and (pointer: fine) {
+    .field:hover {
+      border-color: color-mix(in oklch, var(--line-strong) 70%, var(--ink));
+    }
   }
 
   .field:focus-visible {
@@ -419,9 +454,16 @@
     }
   }
 
-  .chip:hover {
+  .chip:active {
     background: var(--surface-2);
     color: var(--ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chip:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
   }
 
   .chip[aria-pressed="true"],
@@ -481,6 +523,32 @@
     }
   }
 
+  /* An icon that a press swaps for another (pause and play): the new one
+     grows in from a little smaller through a light blur, so the change reads
+     as one control turning over rather than two glyphs trading places.
+     Reduced motion keeps the fade. */
+  .icon-swap {
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out),
+      filter var(--duration-fast) var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.6;
+      filter: blur(2px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon-swap {
+      @starting-style {
+        scale: 1;
+        filter: none;
+      }
+    }
+  }
+
   /* -------------------------------------------------------------- links */
   /* One link look: a faint underline that turns accent on hover. */
   .link {
@@ -494,8 +562,14 @@
     transition: text-decoration-color var(--duration-fast) var(--ease-out);
   }
 
-  .link:hover {
+  .link:active {
     text-decoration-color: var(--accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover {
+      text-decoration-color: var(--accent);
+    }
   }
 
   /* --------------------------------------------------------------- code */
@@ -507,6 +581,8 @@
     font-family: var(--font-mono), ui-monospace, monospace;
     font-size: 0.85em;
     color: var(--ink);
+    /* A file path has no spaces: break it where it must, never past the column. */
+    overflow-wrap: anywhere;
   }
 
   /* A code frame: .code-block > .code-block__bar + pre. */
@@ -529,6 +605,17 @@
     padding-left: 1rem;
     font-size: var(--text-label);
     color: var(--muted);
+  }
+
+  /* The file name gives way (wrapping where it must) so the copy button at
+     the bar's end stays inside the frame at large text. */
+  .code-block__bar > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .code-block__bar > :last-child {
+    flex-shrink: 0;
   }
 
   .code-block__bar .font-mono {
@@ -577,4 +664,57 @@
 :root .dialkit-color-css-input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* iOS zooms the page into any focused field under 16px and never zooms back.
+   On touch every text field is 16px at least (unlayered, so it beats the
+   field's text-sm/text-label utilities and DialKit's 13px value inputs).
+   Never fixed with maximum-scale: zoom stays the visitor's. */
+@media (pointer: coarse) {
+  :root :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) {
+    font-size: max(16px, 1rem);
+  }
+}
+
+/* The phone sheets (the editor's icon list, the docs' sections) are modal and
+   cover the screen: the page behind holds still while one is open, and a
+   scroll that reaches the sheet's end stops there instead of chaining on. */
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+/* Both phone sheets enter the same way: a short rise and fade over
+   --duration-slow (the dialog token), with their backdrop (the page's own
+   ground) fading in beside them, so the page never blanks in one frame under
+   a sheet that is still arriving. Reduced motion sets --motion-distance to 0,
+   so they only fade. They close without an exit: the sheet is opaque and
+   covers the page, so a fade-out would hold a blank layer over the place the
+   visitor just chose. */
+.sheet {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    translate var(--duration-slow) var(--ease-out);
+}
+
+.sheet::backdrop {
+  background: var(--bg);
+  opacity: 1;
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+@starting-style {
+  .sheet[open] {
+    opacity: 0;
+    translate: 0 var(--motion-distance);
+  }
+
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
 }

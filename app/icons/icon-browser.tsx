@@ -18,11 +18,18 @@ import { gridMove } from "./grid-keys";
 // Tiles start the preview themselves (on pointer enter and on focus), so the
 // icon's own trigger is switched off.
 
-/** Grid cell height in px; cells draw their own hairlines, so there is no gap. */
+/**
+ * Grid cell height in px at the default 16px text; cells draw their own
+ * hairlines, so there is no gap. These three scale with the visitor's text
+ * size (readTextScale), as the tile's rem-sized name does.
+ */
 const TILE_HEIGHT = 116;
 const TILE_MIN_WIDTH = 112;
 /** What covers the top of the window over the grid: the site header and the sticky toolbar. */
 const GRID_TOP_CLEARANCE = 56 + 92;
+
+/** The root font size over the default 16px: 1.5 with a browser's 24px text setting. */
+const readTextScale = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
 /** Tiles rendered before the grid has measured itself (server render, first paint). */
 const FALLBACK_COUNT = 60;
 /**
@@ -199,9 +206,12 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
               <span className="sr-only">, show all categories</span>
             </button>
           )}
+          {/* On phones the summary takes its own line: beside the category menu
+              its length (which changes as results land, a beat after each
+              keystroke) resized the menu. From sm the menu has a fixed width. */}
           <p
             aria-live="polite"
-            className="min-w-0 font-mono text-xs text-muted tabular-nums [overflow-wrap:anywhere] sm:ml-auto"
+            className="min-w-0 basis-full font-mono text-xs text-muted tabular-nums [overflow-wrap:anywhere] sm:ml-auto sm:basis-auto"
           >
             {summary}
           </p>
@@ -240,7 +250,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
             </ul>
           </nav>
 
-          <div ref={resultsRef} className="scroll-mt-32 sm:scroll-mt-20">
+          <div ref={resultsRef} className="scroll-mt-38 sm:scroll-mt-20">
             {results.length > 0 ? (
               <IconGrid icons={results} reduceMotion={reduceMotion} />
             ) : (
@@ -379,7 +389,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
             input.current?.focus();
           }}
           aria-label="Clear search"
-          className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-md text-muted transition-colors duration-(--duration-fast) ease-out hover:text-ink"
+          className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-md text-muted transition-colors duration-(--duration-fast) ease-out hover:text-ink active:text-ink"
         >
           <InterfaceIcon name="x" className="size-4" />
         </button>
@@ -417,10 +427,17 @@ function CategoryButton({
 }
 
 function IconGrid({ icons, reduceMotion }: { icons: readonly IconSummary[]; reduceMotion: boolean }) {
+  // Large text widens and heightens the cells with it, so a name like
+  // "accessibility" keeps one line instead of breaking or clipping. The text
+  // size doesn't change while the page is open: nothing to subscribe to.
+  const textScale = useSyncExternalStore(noSubscription, readTextScale, () => 1);
+  const tileHeight = Math.round(TILE_HEIGHT * textScale);
+  const tileMinWidth = Math.round(TILE_MIN_WIDTH * textScale);
+  const topClearance = GRID_TOP_CLEARANCE * textScale;
   const { containerRef, columns, start, end, offset, totalHeight } = useVirtualGrid({
     count: icons.length,
-    rowHeight: TILE_HEIGHT,
-    minItemWidth: TILE_MIN_WIDTH,
+    rowHeight: tileHeight,
+    minItemWidth: tileMinWidth,
   });
   const measured = columns > 0;
   const first = measured ? start : 0;
@@ -447,14 +464,14 @@ function IconGrid({ icons, reduceMotion }: { icons: readonly IconSummary[]; redu
   function onKeyDown(event: React.KeyboardEvent<HTMLUListElement>) {
     const index = indexOf(event.target);
     if (Number.isNaN(index) || !measured || event.altKey || event.metaKey || event.ctrlKey) return;
-    const pageRows = Math.max(1, Math.floor((window.innerHeight - GRID_TOP_CLEARANCE) / TILE_HEIGHT) - 1);
+    const pageRows = Math.max(1, Math.floor((window.innerHeight - topClearance) / tileHeight) - 1);
     const next = gridMove(event.key, index, { count: icons.length, columns, pageRows });
     if (next === null) return;
     event.preventDefault();
     // Bring the tile's row into view under the sticky toolbar, then focus it.
-    const top = (frame.current?.getBoundingClientRect().top ?? 0) + Math.floor(next / columns) * TILE_HEIGHT;
-    if (top < GRID_TOP_CLEARANCE) window.scrollBy(0, top - GRID_TOP_CLEARANCE);
-    else if (top + TILE_HEIGHT > window.innerHeight) window.scrollBy(0, top + TILE_HEIGHT - window.innerHeight);
+    const top = (frame.current?.getBoundingClientRect().top ?? 0) + Math.floor(next / columns) * tileHeight;
+    if (top < topClearance) window.scrollBy(0, top - topClearance);
+    else if (top + tileHeight > window.innerHeight) window.scrollBy(0, top + tileHeight - window.innerHeight);
     setActive(next);
     focusTile(next);
   }
@@ -476,10 +493,10 @@ function IconGrid({ icons, reduceMotion }: { icons: readonly IconSummary[]; redu
         }}
         className="ib-cells grid"
         style={{
-          gridAutoRows: TILE_HEIGHT,
+          gridAutoRows: tileHeight,
           gridTemplateColumns: measured
             ? `repeat(${columns}, minmax(0, 1fr))`
-            : `repeat(auto-fill, minmax(${TILE_MIN_WIDTH}px, 1fr))`,
+            : `repeat(auto-fill, minmax(${tileMinWidth}px, 1fr))`,
           transform: measured ? `translateY(${offset}px)` : undefined,
         }}
       >

@@ -652,6 +652,35 @@ for (const name of ["bell", "settings", "loader"]) {
   });
 }
 
+// The stage's scale is measured after hydration; the server renders a fallback.
+// The readout swapping one for the other must not move a pixel (the caption
+// rewrapping on a phone, the export size sliding sideways on desktop).
+for (const [width, height, mobile] of [[390, 844, true], [1440, 900, false]] as const) {
+  test(`the stage caption holds still while the stage is measured at ${width} px`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile });
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      const w = window as unknown as { __moved: string[] };
+      w.__moved = [];
+      new PerformanceObserver((list) => {
+        type Source = { node?: Node | null; previousRect: DOMRectReadOnly; currentRect: DOMRectReadOnly };
+        for (const e of list.getEntries() as (PerformanceEntry & { sources?: Source[] })[])
+          for (const s of e.sources ?? []) {
+            const el = s.node instanceof Element ? s.node : s.node?.parentElement;
+            // Chrome also lists repainted text whose box did not move; only a move counts.
+            const moved = s.previousRect.x !== s.currentRect.x || s.previousRect.y !== s.currentRect.y;
+            if (moved && el?.closest('[aria-label="Playground"]')) w.__moved.push(el.outerHTML.slice(0, 80));
+          }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await page.goto("/icons/bell");
+    await expect(page.getByText(/× preview/)).toBeVisible();
+    await page.waitForTimeout(1000);
+    expect(await page.evaluate(() => (window as unknown as { __moved: string[] }).__moved)).toEqual([]);
+    await context.close();
+  });
+}
+
 test("the editor opens an icon on Mount: the bell rings once with no hover", async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { __peak: number };

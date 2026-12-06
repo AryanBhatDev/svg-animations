@@ -103,6 +103,26 @@ test("the copy button's check is written when the copy lands, and ends whole", a
   expect(frames.at(-1)!.drawn).toBe(true);
 });
 
+// Copy -> Copied -> Copy: the button sits at the end of its bar, so a label that
+// changed its width would slide it left on the copy and back 1.6 s later, with
+// nothing the visitor did to explain the second move.
+test("the copy button keeps its box through Copied and back", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  const copy = page.getByRole("button", { name: /^Cop(y|ied) install command$/ }).last();
+  await copy.scrollIntoViewIfNeeded();
+  const before = (await copy.boundingBox())!;
+  await copy.click();
+  await expect(copy).toHaveAccessibleName("Copied install command");
+  const during = (await copy.boundingBox())!;
+  await expect(copy).toHaveAccessibleName("Copy install command", { timeout: 3000 });
+  const after = (await copy.boundingBox())!;
+  for (const box of [during, after]) {
+    expect(box.x).toBeCloseTo(before.x, 0);
+    expect(box.width).toBeCloseTo(before.width, 0);
+  }
+});
+
 for (const theme of ["light", "dark"] as const) {
   test(`interface icons are drawn in the library style and visible in the ${theme} theme`, async ({ page }) => {
     await page.addInitScript((t) => localStorage.setItem("quiver-theme", t), theme);

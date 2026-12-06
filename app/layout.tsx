@@ -8,14 +8,21 @@ import { SITE_URL } from "@/lib/site-url";
 import { DEFAULT_THEME, themeScript } from "@/lib/theme";
 import "./globals.css";
 
+// Every face is `display: "optional"` (site rule 17): preloaded, it is used
+// when it lands by the first paint (a warm cache, any decent connection);
+// otherwise the metric-matched fallback stays for that page view. A late swap
+// rewrapped the docs' paragraphs by a line on Slow 4G (CLS ~0.1): the
+// fallbacks are close, but long paragraphs and balanced headlines still flip.
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  display: "optional",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "optional",
 });
 
 // The display voice (font-display): display and title headlines in roman, one
@@ -25,6 +32,7 @@ const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
   style: ["normal", "italic"],
+  display: "optional",
 });
 
 const defaultTitle = `${site.name}: original animated icons for React`;

@@ -300,7 +300,8 @@ function Section({ id, title, children }: { id: (typeof SECTIONS)[number]["id"];
         <span className="docs-h2__num" aria-hidden="true">
           {sectionNumber(SECTIONS.findIndex((section) => section.id === id))}
         </span>
-        {title}
+        {/* min-w-0: a long word at large text wraps here, not the # off screen. */}
+        <span className="min-w-0 [overflow-wrap:anywhere]">{title}</span>
         <a href={`#${id}`} className="docs-h2__anchor hit-area">
           #<span className="sr-only"> Link to {title}</span>
         </a>

@@ -13,12 +13,16 @@ export function SiteHeader() {
       >
         Skip to content
       </a>
-      <div className="page-wrap flex h-full items-center gap-2">
-        <BrandLink className="mr-auto" />
+      {/* A size container queried in rem: when large text leaves the row
+          under about 17rem (Chrome's 150% font on a phone), the name beside
+          the logo, the divider and the links' padding give way so every
+          control stays on screen. Normal text never gets this narrow. */}
+      <div className="page-wrap @container flex h-full items-center gap-2">
+        <BrandLink className="mr-auto" nameClassName="@max-[17rem]:sr-only" />
         <nav aria-label="Main">
           <NavLinks />
         </nav>
-        <span aria-hidden="true" className="mx-1 h-5 w-px bg-line-strong" />
+        <span aria-hidden="true" className="mx-1 h-5 w-px bg-line-strong @max-[17rem]:hidden" />
         <ThemeToggle />
       </div>
     </header>

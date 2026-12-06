@@ -42,7 +42,13 @@ export function CopyButton({ text, label }: { text: string | undefined; label: s
       ) : (
         <InterfaceIcon name="copy" size={14} />
       )}
-      <span aria-live="polite" className="max-[380px]:sr-only">{copied ? "Copied" : state === "failed" ? "Copy failed" : "Copy"}</span>
+      {/* The button ends its bar, so its width is held at the "Copied" label's:
+          the swap and the swap back 1.6 s later never slide it. (The rare
+          "Copy failed" may widen it; that is the error showing.) */}
+      <span className="inline-grid max-[380px]:sr-only">
+        <span aria-live="polite" className="[grid-area:1/1]">{copied ? "Copied" : state === "failed" ? "Copy failed" : "Copy"}</span>
+        <span aria-hidden="true" className="invisible [grid-area:1/1]">Copied</span>
+      </span>
       <span className="sr-only"> {label}</span>
     </button>
   );

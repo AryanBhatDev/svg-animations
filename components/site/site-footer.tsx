@@ -25,7 +25,7 @@ export function SiteFooter() {
                 <li key={href}>
                   <Link
                     href={href}
-                    className="inline-flex h-8 min-w-11 items-center rounded-md text-label text-muted transition-colors duration-(--duration-fast) ease-out hover:text-ink [@media(pointer:coarse)]:h-11"
+                    className="inline-flex h-8 min-w-11 items-center rounded-md text-label text-muted transition-colors duration-(--duration-fast) ease-out hover:text-ink active:text-ink [@media(pointer:coarse)]:h-11"
                   >
                     {label}
                   </Link>
