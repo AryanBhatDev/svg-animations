@@ -160,9 +160,11 @@ export function Playground({
       >
         {/* The caption and the actions share the stage's top row. On phones the
             row takes its own height, so the icon never runs under the buttons and
-            the caption wraps beside them; from sm it floats over the stage. */}
-        <div className="pointer-events-none z-10 flex shrink-0 items-center justify-between gap-2 p-2.5 sm:absolute sm:inset-x-0 sm:top-0">
-          <p className="min-w-0 pl-1.5 font-mono text-caption leading-4 text-balance text-(--stage-muted) tabular-nums">
+            the caption wraps beside them; from sm it floats over the stage.
+            When even its narrowest form can't sit beside them (large text),
+            the buttons wrap onto their own line instead of covering it. */}
+        <div className="pointer-events-none z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 p-2.5 sm:absolute sm:inset-x-0 sm:top-0">
+          <p className="min-w-min flex-1 basis-0 pl-1.5 font-mono text-caption leading-4 text-balance text-(--stage-muted) tabular-nums">
             <span className="whitespace-nowrap">
               {shownScale}× preview{capped && ` (${zoom}× would crop)`}
             </span>
@@ -172,7 +174,7 @@ export function Playground({
             <wbr />
             <span className="whitespace-nowrap">{size} px export</span>
           </p>
-          <div className="pointer-events-auto flex shrink-0 gap-1.5">
+          <div className="pointer-events-auto ml-auto flex shrink-0 gap-1.5">
             {/*
               aria-disabled rather than disabled, so focus stays on the button
               after a reset instead of falling back to the page.
@@ -219,7 +221,9 @@ export function Playground({
         </div>
         <ul
           aria-label="Real sizes"
-          className="flex shrink-0 items-end justify-center gap-12 border-t border-(--stage-muted)/15 px-4 pt-4 pb-3"
+          // 3rem apart, closing up when large text leaves less room than that
+          // (three 3rem cells), so the outer labels never clip at the edges.
+          className="flex shrink-0 items-end justify-center gap-[max(0px,min(3rem,calc((100%_-_9rem)/2)))] border-t border-(--stage-muted)/15 px-4 pt-4 pb-3"
         >
           {STRIP_SIZES.map((stripSize, i) => (
             <li key={stripSize} className="flex flex-col items-center gap-1.5">

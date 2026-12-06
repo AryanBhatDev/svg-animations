@@ -82,3 +82,28 @@ test("the stage caption wraps beside Reset and Replay at 150% text", async ({ pa
   });
   expect(text).toBeLessThanOrEqual((await reset.boundingBox())!.x);
 });
+
+test("on a phone at 150% text the stage keeps its caption, buttons and size labels apart and inside", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await scaleText(page, "150%");
+  await page.goto("/icons/bell");
+  const stage = (await page.locator(".playground-stage").boundingBox())!;
+  const caption = await page.getByText(/× preview/).locator("xpath=..").evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const { left, right, top, bottom } = range.getBoundingClientRect();
+    return { left, right, top, bottom };
+  });
+  for (const name of ["Reset to default", "Replay"]) {
+    const button = (await page.locator(".playground-stage").getByRole("button", { name }).boundingBox())!;
+    const overlaps =
+      caption.right > button.x && caption.left < button.x + button.width && caption.bottom > button.y && caption.top < button.y + button.height;
+    expect(overlaps, `caption overlaps ${name}`).toBe(false);
+    expect(button.x + button.width).toBeLessThanOrEqual(stage.x + stage.width);
+  }
+  for (const label of await page.getByRole("list", { name: "Real sizes" }).locator("span").all()) {
+    const box = (await label.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(stage.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(stage.x + stage.width);
+  }
+});
