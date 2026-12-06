@@ -126,6 +126,18 @@ for (const path of ["/icons/bell", "/docs"]) {
   });
 }
 
+test("the landing's intensity labels stay inside their cells on a phone at 150% text", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await scaleText(page, "150%");
+  await page.goto("/");
+  const spills = await page.locator(".showcase-label__value").evaluateAll((values) =>
+    values
+      .filter((value) => value.getBoundingClientRect().right > value.closest("figure")!.getBoundingClientRect().right)
+      .map((value) => value.textContent),
+  );
+  expect(spills).toEqual([]);
+});
+
 test("on a phone at 150% text the stage keeps its caption, buttons and size labels apart and inside", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await scaleText(page, "150%");

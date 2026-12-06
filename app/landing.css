@@ -669,6 +669,10 @@ html.m-enter .hero[data-enter] .hero-specs {
 }
 
 .showcase-label__value {
+  /* Three cells on a phone at large text are narrower than "Intensity":
+     break inside it rather than clip it at the cell's edge. */
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: var(--text-micro);
   color: var(--muted);
@@ -689,11 +693,8 @@ html.m-enter .hero[data-enter] .hero-specs {
 @media (max-width: 29.99rem) {
   .showcase-label {
     flex-direction: column;
-    padding: 0.75rem 0.625rem;
-  }
-
-  .showcase-label__value {
-    white-space: nowrap;
+    /* 0.5rem sides: "Intensity 1.5" fits one line from 375px up. */
+    padding: 0.75rem 0.5rem;
   }
 }
 
