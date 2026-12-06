@@ -660,3 +660,35 @@ html:has(dialog:modal) {
 dialog:modal {
   overscroll-behavior: contain;
 }
+
+/* Both phone sheets enter the same way: a short rise and fade over
+   --duration-slow (the dialog token), with their backdrop (the page's own
+   ground) fading in beside them, so the page never blanks in one frame under
+   a sheet that is still arriving. Reduced motion sets --motion-distance to 0,
+   so they only fade. They close without an exit: the sheet is opaque and
+   covers the page, so a fade-out would hold a blank layer over the place the
+   visitor just chose. */
+.sheet {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    translate var(--duration-slow) var(--ease-out);
+}
+
+.sheet::backdrop {
+  background: var(--bg);
+  opacity: 1;
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+@starting-style {
+  .sheet[open] {
+    opacity: 0;
+    translate: 0 var(--motion-distance);
+  }
+
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
+}

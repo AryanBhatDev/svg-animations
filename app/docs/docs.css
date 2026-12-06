@@ -653,11 +653,8 @@
   background: var(--surface-2);
 }
 
-/* The sections dialog: full screen, rows of 48px. It enters with a short
-   rise and fade over --duration-slow (the dialog token); under reduced
-   motion --motion-distance is 0, so it only fades. It closes without an exit:
-   the sheet is opaque and covers the page, so a fade-out would hold a blank
-   layer over the section the reader just chose. */
+/* The sections dialog: full screen, rows of 48px. Its entrance is the shared
+   phone sheet's (.sheet, globals.css). */
 .docs-sheet {
   margin: 0;
   width: 100%;
@@ -667,22 +664,6 @@
   background: var(--bg);
   padding: 0;
   color: var(--ink);
-  opacity: 1;
-  translate: 0 0;
-  transition:
-    opacity var(--duration-slow) var(--ease-out),
-    translate var(--duration-slow) var(--ease-out);
-}
-
-@starting-style {
-  .docs-sheet[open] {
-    opacity: 0;
-    translate: 0 var(--motion-distance);
-  }
-}
-
-.docs-sheet::backdrop {
-  background: var(--bg);
 }
 
 .docs-sheet__head {

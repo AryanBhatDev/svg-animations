@@ -391,7 +391,7 @@ export function IconListDialog({
         ref={dialogRef}
         aria-label="Icons"
         onClose={() => setOpen(false)}
-        className="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink backdrop:bg-black/50 open:flex open:flex-col"
+        className="sheet m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink open:flex open:flex-col"
       >
         <div className="flex h-(--header-h) shrink-0 items-center justify-between border-b border-line pr-2 pl-(--gut)">
           <h2 className="text-body font-semibold tracking-[-0.01em]">Icons</h2>
