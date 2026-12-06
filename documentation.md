@@ -114,7 +114,7 @@ app/
     icon-browser.tsx      Search, categories, featured row, virtualized grid, hover previews
     icons.css             Browser-only hairline grids and tiles
     (editor)/             Route group: the editor shell, shared by every /icons/<name>
-      layout.tsx          Persistent shell: the icon list and the workbench; sends the icon summaries once
+      layout.tsx          Persistent shell: the icon list and the workbench; fetches the icon summaries once (summaries.json)
       sidebar.tsx         Summaries context, the sidebar and phone dialog (current icon from the pathname)
       icon-list.tsx       Virtualized sidebar (list or grid) and the phone-width dialog
       editor-store.tsx    EditorIcon (the page's icon) -> the workbench, per-provider cache
@@ -142,7 +142,8 @@ components/
   site/                   Shared chrome and atoms: SiteHeader, NavLinks, ThemeToggle, SiteFooter,
                           FooterHeight, BrandLink, LogoMark, ArrowLink, CodeBlock, CopyButton,
                           Segmented, StaticIcon, InterfaceIcon
-  landing/                HeroEditor, IconWall, Walkthrough, TuningShowcase, CloseInstall, PauseButton
+  landing/                HeroVisual (static poster slot; the Rive hero, #57, replaces it), IconWall,
+                          Walkthrough, TuningShowcase, CloseInstall, PauseButton
 
 lib/
   icons/                  source.ts (reads and checks an icon's three files, CATEGORIES),
@@ -188,14 +189,14 @@ The site was redesigned in late November 2026 and keeps one world for the whole 
 
 > **Thesis:** Quiver is the icon that means it. The page is a quiet, exact product-marketing sheet (Linear/Stripe spacing) where the only things that move are Quiver's own icons doing their one authored motion.
 
-It rejects the category default: a gradient hero over a grid of same-size feature cards. The landing hero is the working mini-editor, not a picture of one.
+It rejects the category default: a gradient hero over a grid of same-size feature cards. The landing hero pairs the pitch with one visual slot (a static poster today; the Rive how-to animation, #57, goes there); the working editor lives at /icons/<name>.
 
 **The visual rules in one place:**
 
 - **Colour.** A near-neutral graphite scale and one ember accent (values and rules in DESIGN.md). The accent is for the primary button, the focus ring, the nav indicator, selected marks and at most one word of emphasis per section. It never fills a large area and is never a gradient.
 - **Lines over boxes.** 1 px hairlines (ink at 8–10%) carry the structure. Grids are drawn with hairlines, not as cards with shadows.
-- **Depth.** Cards get a hairline plus an inset top highlight in dark, or a 1 px soft drop in light. The one strong shadow (`--elev-pop`) belongs to the hero's product frame.
-- **Type.** Geist for everything and Geist Mono for code, commands and numbers in data. Instrument Serif italic is the only accent voice: at most one phrase per display heading, never body text, never UI.
+- **Depth.** Cards get a hairline plus an inset top highlight in dark, or a 1 px soft drop in light. The one strong shadow (`--elev-pop`) is kept for raised surfaces such as popovers.
+- **Type.** Geist for everything and Geist Mono for code, commands and numbers in data. Instrument Serif roman sets the display and title headlines; its italic marks at most one phrase per headline. Never body text, never UI.
 - **Motion.** Icons move only through the Engine. The site chrome only fades and changes colour, in 150 ms with ease-out-quint. The landing has one authored entrance.
 
 ### 4.2 Where styles live
@@ -204,7 +205,7 @@ It rejects the category default: a gradient hero over a grid of same-size featur
 |---|---|---|
 | `app/tokens.css` | Every page | Every token for both themes, the fixed stage grounds, the Tailwind `@theme` mapping, the type scale, layout and motion tokens |
 | `app/globals.css` | Every page | Imports tokens.css; dot and checker stages, `page-wrap` and `scrollbar-none` utilities, base styles, DialKit header offsets below `lg`, the shared component classes, DialKit versions hidden, DialKit focus ring |
-| `app/landing.css` | `/` only (imported by `app/page.tsx`) | Hero, product frame, hero entrance, icon wall, walkthrough, motion-tuning showcase (its classes keep the old `stack-*` prefix), close |
+| `app/landing.css` | `/` only (imported by `app/page.tsx`) | Hero and its visual slot, hero entrance, icon wall, walkthrough, motion-tuning showcase (its classes keep the old `stack-*` prefix), close |
 | `app/icons/icons.css` | `/icons` only | Hairline grid frame and cells, tiles, category list |
 | `app/icons/(editor)/editor.css` | Editor only (imported by the editor layout) | Edge-to-edge header on desktop, DialKit variables mapped onto site tokens, DialKit control restyling |
 | `app/docs/docs.css` | `/docs` only | Grid, heading, prose, notes, code frames, reference tables, trigger demos, try-it card, rail and chip row |
@@ -315,7 +316,7 @@ Under reduced motion buttons and link cards lose their transform (no press scale
 | `SiteHeader` | Sticky header: skip link, `BrandLink`, main nav, a 1 px divider, `ThemeToggle` |
 | `NavLinks` | Icons and Docs links with a shared-layout accent bar under the current one |
 | `ThemeToggle` | Quiet icon button. The incoming icon (sun or moon) plays its motion once through the Engine. |
-| `SiteFooter` | Brand and description, a "Product" link list, an "Original icons" line, `quiver-svg.com` |
+| `SiteFooter` | Brand and description, a "Product" link list, "Drawn and animated by Quiver.", `quiver-svg.com` |
 | `FooterHeight` | Publishes the footer's height as `--footer-h` on `<html>` with a ResizeObserver |
 | `BrandLink` / `LogoMark` | Logo (the Q mark from `lib/brand-mark.ts`, `--accent-ink` on a 6 px-radius accent tile; `variant="glyph"` draws it in currentColor) plus "Quiver" at 15 px/600 |
 | `ArrowLink` | A CTA link with a trailing arrow: the library's own arrow-right (`SITE_ICONS["arrow-right"]`), which travels when a mouse hovers the link or keyboard focus lands on it |
@@ -359,7 +360,7 @@ DialKit ships its own glass panel look. `editor.css` maps its variables onto sit
 
 Below `lg` the controls column stops being a scroller, so `globals.css` moves DialKit's sticky panel and folder headers to `top: var(--header-h)` and puts the panel content on the page gutter.
 
-The landing hero's DialKit panel keeps DialKit's default look apart from hiding its copy toolbar.
+Only the editor mounts a DialKit panel; the landing hero has none.
 
 ### 4.12 Theming mechanics
 
@@ -450,11 +451,11 @@ The site is its own user: `SITE_ICONS` animate through the same Engine a visitor
  Original animated icons: tune each one's motion Icons
  in a live editor and copy a React component.     Docs
 ──────────────────────────────────────────────── border-t
- Original icons, drawn and animated by Quiver.          quiver-svg.com
+ Drawn and animated by Quiver.                          quiver-svg.com
 ```
 
-- Upper row: one column on phones; from `sm`, a `1fr auto` grid with 48 px gap and 48 px vertical padding. The description is capped at `max-w-xs`.
-- Lower row: 13 px muted, stacked on phones and spread from `sm`. Links use `.link` in `ink-2`. The domain is in mono.
+- Upper row: one column on phones; from `sm`, a `1fr auto` grid with 48 px gap and 48 px vertical padding; from `lg` the nav starts on the landing's split line (the 12-column grid's middle line). The description is capped at `max-w-xs`. "Product" is a label, not a heading.
+- Lower row: `text-micro` muted, stacked on phones and spread from `sm`. The credit is one text node, so a font swap never moves a separate node.
 - `FooterHeight` (a hidden span inside the footer) publishes `--footer-h`.
 
 ---
@@ -482,40 +483,20 @@ Title: "Quiver: animated icons for React", built with `pageMetadata` (canonical 
 ```
 desktop (lg+)
 ┌─────────────────────────────── wrap (72rem) ───────────────────────────────┐
-│  (faint 24 px dot field behind the top 38rem, masked to fade out)          │
-│                                                                            │
-│  Icons that move                             Every icon is drawn with one  │
-│  like they mean it  ← serif italic   (7fr)   motion designed for what it…  │
-│                                              [Browse icons →] [Read the docs]
-│ ┌───────────────────── hero-frame (radius 16, elev-pop) ─────────────────┐ │
-│ │ [bell][settings][heart][download][mail][rocket]   [↻]  Open in editor ↗│ │ 52 px bar
-│ ├──────────────────────────────────────────────────┬─────────────────────┤ │
-│ │ · · · · · · · · · · · · · · · · · · · · · · · ·  │ Motion              │ │
-│ │ · · · · · · · ·    bell (104–144 px)  · · · · ·  │ Duration   ▓▓░ 0.86 │ │ stage min 22rem
-│ │ · · · · · · · · · · · · · · · · · · · · · · · ·  │ Intensity  ▓▓░ 1.00 │ │ dials rail 18rem
-│ │ bell  Rings from its crown, the clapper trailing…│ Loop       Off | On │ │
-│ ├──────────────────────────────────────────────────┴─────────────────────┤ │
-│ │ $ npx shadcn@latest add @quiver-svg/bell                       [Copy] │ │ 48 px, mono, --bg
-│ └────────────────────────────────────────────────────────────────────────┘ │
+│  Animated icons that move                   ┌──── hero-visual (4:3) ─────┐ │
+│  like they mean it  ← serif italic phrase   │                            │ │
+│  Original icons for React, each drawn…      │  HeroPoster (static)       │ │
+│  [Browse icons →] [Read the docs]           │  Rive hero (#57) goes here │ │
+│                                             └──── 564 x 423 at most ─────┘ │
 │  Original animated icons │ One file per icon… │ Depends on react… │ Installs…│ 4 facts
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Spacing:** top padding `clamp(4rem, 2rem + 6vw, 7.5rem)`, bottom `clamp(4rem, 2rem + 5vw, 6.5rem)`. The frame sits `clamp(3rem, 2rem + 3vw, 4.5rem)` below the intro. The facts sit 40 px below the frame.
-- **Intro:** one column with a 28 px gap on phones. From `lg`, a `7fr | 5fr` grid aligned to the bottom with a 64 px gap. The h1 (`.l-display`, max 13ch) is built from per-word masks (`.l-word`); "like they mean it" is set in the serif. The buttons are the primary `ArrowLink` "Browse icons" and secondary "Read the docs".
-- **Product frame (`HeroEditor`, `components/landing/hero-editor.tsx`):**
-  - **Bar:** one pick per `PICK_ICONS` entry. Each is a 36 px (44 px on touch) quiet square; the picked one is raised on `--bg` with an accent dot under it. The bar also has Replay (icon button) and "Open in editor" (icon-only under `sm`).
-  - **Body:** one column; from `md`, `1fr | 18rem`. The stage is `.stage[data-bg=dots]`. The icon renders at `clamp(104px, 10vw + 40px, 144px)`. A new pick fades in from half opacity over 120 ms. The icon's `MOTION_LINES` sentence sits at the bottom-left, with the icon name in mono ink.
-  - **Dials:** a real DialKit panel (`id "landing-hero"`, title "Motion"), built from the first pick: Duration (seconds per cycle, on the first pick's range), plus Intensity and a Loop toggle (Off | On) where the icon's motion supports them. Each pick keeps its own cycle until the visitor moves Duration (`heroConfig` leaves `duration` at the icon's default while the dial is untouched, and clamps every value to the icon's own ranges through `clampToRange`), so "Open in editor" is lossless. The hero has no easing, delay or stroke dials; those live in the editor.
-  - **Command row:** an accent `$` prompt and the exact install command for what is on screen, truncated with an ellipsis, then Copy. It reads `@quiver-svg/bell` untuned and becomes the direct URL once tuned. It uses the visitor's package manager.
-- **Behaviour:** the icon plays 900 ms after load (once the entrance lands), then 120 ms after every pick or dial change. Under reduced motion it rests until the visitor turns a dial or presses Replay.
-- **Facts row:** "Original animated icons", "One file per icon, yours to edit", "Depends on react and motion", "Installs with the shadcn CLI". 2 columns on phones, 4 from `lg` separated by hairlines, 14 px muted with ink `strong`.
-- **The entrance** (`landing.css`, only under `html.m-enter` and `prefers-reduced-motion: no-preference`):
-  1. The h1 words rise out of their masks (`translateY(105%) → 0`, 900 ms), staggered 0, 40, 80 and 120 ms. The serif phrase starts at 200 ms.
-  2. The lead and buttons (`.hero-rise`) fade up 12 px with a 4 px blur clearing, over 560 ms from 260 ms.
-  3. The frame lifts 12 px without blur, over 560 ms from 360 ms.
-  4. The facts follow at 460 ms.
-  5. Under reduced motion, the lead, buttons and frame only fade in over 300 ms, and nothing travels or blurs.
+- **Spacing:** top padding `clamp(3.5rem, 1.5rem + 5vw, 6rem)`, bottom `clamp(3.5rem, 1.5rem + 4vw, 5rem)`. The facts span both columns under a hairline.
+- **Intro:** copy on the left and the visual slot on the right from 64rem (stacked below), the split starting on the 12-column grid's middle line. The h1 (`.hero-title`, max 12ch) is Instrument Serif roman at `text-display`, with "like they mean it" in its italic. The buttons are the primary `ArrowLink` "Browse icons" and secondary "Read the docs".
+- **Visual slot (`HeroVisual`, `components/landing/hero-visual.tsx`):** one fixed 4:3 box (564 x 423 px at most, the column's full width below that), sized by CSS alone so it is reserved before anything loads (`.hero-visual`). It is decorative (`aria-hidden`) and holds `HeroPoster`, a static server-rendered frame. The Rive how-to animation (#57) replaces it, keeping the poster as its first frame and reduced-motion fallback.
+- **Facts row:** "<count> original animated icons", "One file per icon, yours to edit", "Depends on react and motion", "Installs with the shadcn CLI". 2 columns on phones, 4 from `lg` separated by hairlines, 14 px muted with ink `strong`.
+- **The entrance** (`landing.css`, once on load, only under `html.m-enter`): the headline, lead, buttons, visual and facts (`.hero-enter`) rise `--motion-distance` and fade in over `--duration-slow` with `--ease-out`, each `--stagger` (50 ms) after the last. Under reduced motion the distance collapses to 0, so they only fade. The facts' `animationend` clears `html.m-enter` (with a 6 s fallback in `app/layout.tsx`).
 
 #### Icon wall (`IconWall`)
 
@@ -622,6 +603,7 @@ desktop (lg+)
   - A tile does not play within 150 ms of a scroll, because tiles sliding under a still pointer are not being pointed at.
   - A preview plays once per visit. Touch and focus play immediately. A click's focus does not restart a preview already playing.
   - Nothing plays under reduced motion.
+  - The page sends each tile's summary and still art only. Every icon's motion and own defaults come from one static file, `/icons/previews.json` (`app/icons/previews.json/route.ts`, prerendered at build), fetched once through a lazy store (`use-preview-motion.ts`) when the visitor first reaches for a tile or the page goes idle.
 - **Prefetch.** Links use `prefetch={false}` and call `router.prefetch()` when the visitor shows intent.
 
 ### 6.3 Editor (`/icons/<name>`)
@@ -633,7 +615,7 @@ desktop (lg+)
 - `instant = false` makes a sidebar switch wait for the static page instead of flashing a Suspense fallback.
 - The metadata comes from `iconPageMetadata` (`lib/seo.ts`): title "<Title> animated icon" (for example "Bell animated icon"), a description from its motion line and tags, canonical `/icons/<name>` without the query.
 - The page renders only its JSON-LD and `<EditorIcon icon={icon}>` (its one icon entry, no DOM besides two scripts).
-- **The shell persists.** The route-group layout `app/icons/(editor)/layout.tsx` renders the icon list column and sends the icon summaries (names, tags, aliases, still art) once, through a context the phone dialog reads too. A layout never re-renders on navigation, so switching icons keeps the list's DOM node, scroll, search text and focus; the workbench (playground, DialKit panel, code) lives in the same layout, so its DOM persists too and only its values change. The page hands its icon over through `editor-store.tsx`: it renders before the workbench in tree order and writes its entry into a per-provider cache during render (prerender and client navigation); while hydrating, when Next's `<Activity>` hydrates the page after the workbench, the workbench reads the entry from the page's JSON script. No Suspense boundary: React would stream the large workbench out of the shell and reveal it late. (A layout inside `[name]` would be a new instance per icon; the group keeps `/icons` free of the sidebar.)
+- **The shell persists.** The route-group layout `app/icons/(editor)/layout.tsx` renders the icon list column. The icon summaries (names, tags, aliases, still art) are not in the RSC payload: they are prerendered at build into one static file, `/icons/summaries.json` (`(editor)/summaries.json/route.ts`), preloaded by the layout and fetched once per page load into a lazy store (`lib/lazy-store.ts`), shared through a context the phone dialog reads too. Kept out of the payload, an icon switch carries only the open icon (~3 KB gzip) instead of 300 icons' art. The list draws once the file lands and then centres the current icon. A layout never re-renders on navigation, so switching icons keeps the list's DOM node, scroll, search text and focus; the workbench (playground, DialKit panel, code) lives in the same layout, so its DOM persists too and only its values change. The page hands its icon over through `editor-store.tsx`: it renders before the workbench in tree order and writes its entry into a per-provider cache during render (prerender and client navigation); while hydrating, when Next's `<Activity>` hydrates the page after the workbench, the workbench reads the entry from the page's JSON script. No Suspense boundary: React would stream the large workbench out of the shell and reveal it late. (A layout inside `[name]` would be a new instance per icon; the group keeps `/icons` free of the sidebar.)
 
 **Desktop layout (`lg` and up)**: the layout's grid `15rem | minmax(0,1fr)` (icon list, page); the workbench's grid `minmax(0,1fr) | 20rem` with rows `auto | 1fr`.
 
@@ -772,7 +754,7 @@ The owner's review sheet for icon art and motion (`app/dev/contact-sheet/page.ts
 
 ### 6.6 Other routes
 
-- **Not found.** There is no custom `not-found.tsx`, so Next's default 404 renders inside the root layout (header and footer).
+- **Not found.** `app/not-found.tsx` renders the site's 404 inside the root layout (header and footer).
 - **`/r/*`.** JSON registry routes, see [section 11](#11-distribution-the-shadcn-registry).
 
 ### 6.7 Request and data flow
@@ -821,7 +803,7 @@ Every icon is three files in one flat folder, `icons/`, named by its kebab-case 
 
 **The index.** `scripts/build-icons.mjs` (`npm run icons:build`, run before dev, build and test) runs that check on every icon and writes `lib/icons/sources.generated.ts` (`ICON_SOURCES`: each icon's svg, metadata and motion), and `lib/icons/motion-lines.generated.ts` (`MOTION_LINES`: each icon's motion in one sentence, for page descriptions; a motion file must open with `// <name>: <sentence>.`). It fails on any problem.
 
-**The catalog** (`lib/catalog`). It reads every source through `readIcon`, adds its tuning (`tuningFor`), and sorts by name. `IconEntry` is the metadata, the art, the motion, the dials, and its defaults and ranges. It exposes `getAllIcons()`, `getIcon(name)`, `getIconSummaries()` (list data for client lists), `getIconPreviews()` (summaries plus motion and own defaults, for hover-preview grids), `getCategories()` and `getFeaturedIcons()`.
+**The catalog** (`lib/catalog`). It reads every source through `readIcon`, adds its tuning (`tuningFor`), and sorts by name. `IconEntry` is the metadata, the art, the motion, the dials, and its defaults and ranges. It exposes `getAllIcons()`, `getIcon(name)`, `getIconSummaries()` (list data for client lists), `getIconPreviews()` (summaries plus motion and own defaults, for hover-preview grids), `getCategories()` and `getFeaturedIcons()`. A known name is typed `IconName` (a union `scripts/build-icons.mjs` emits), so a hand-written list with a typo fails to compile and `getIcon` on it needs no `!`. The site's own chrome icons (search, copy, the theme toggle's sun and moon) come from `lib/icons/site-sources.generated.ts`, written from the short list in `lib/site-icon-names.ts`, so a page with a search field ships those few icons, not the catalog.
 
 **Normalising art.** `npm run icons:normalize -- icons/<name>.svg` (`scripts/normalize-icon.mjs` over `lib/icons/normalize.ts`) rewrites art into the format in place: it snaps coordinates to the 0.05 grid, strips editor attributes, ids and metadata, bakes translate and scale transforms, keeps the `data-part` groups and writes the root as the format asks. `--check` only reports (exit 1 if a file would change); `--stdout` prints the result.
 

@@ -549,7 +549,7 @@ async function openFromSidebar(page: Page, name: string) {
   await expect(page).toHaveURL(new RegExp(`/icons/${name}$`));
 }
 
-test("switching icons keeps the controls panel's DOM and loads the new icon's defaults", async ({ page }) => {
+test("switching icons keeps the controls panel's DOM and loads the new icon's defaults", { tag: "@dev" }, async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/icons/bell");
   const duration = controls(page).getByRole("slider", { name: "Duration" });

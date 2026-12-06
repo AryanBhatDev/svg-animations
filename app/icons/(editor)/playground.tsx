@@ -44,7 +44,7 @@ const ZOOMS: { value: Zoom; label: string }[] = [
 const STRIP_SIZES = [16, 24, 48];
 
 /** The stage's own buttons: compact for a pointer, a full 44px target on touch. */
-const STAGE_BUTTON = "btn btn-secondary gap-1.5 px-3 text-[0.8125rem] pointer-fine:h-8";
+const STAGE_BUTTON = "btn btn-secondary gap-1.5 px-3 text-label pointer-fine:h-8";
 
 /**
  * Room left around the magnified icon, as a multiple of its size, so the
@@ -147,7 +147,7 @@ export function Playground({
   return (
     <section aria-label="Playground" className="playground min-w-0 flex-1 px-(--gut) pt-4 pb-5 lg:px-6 lg:pt-5 lg:pb-6">
       <div className="playground-title flex min-w-0 items-baseline gap-2.5">
-        <h1 className="max-w-full shrink-0 truncate text-[0.9375rem] leading-6 font-semibold tracking-[-0.01em] text-ink">{name}</h1>
+        <h1 className="max-w-full shrink-0 truncate text-body leading-6 font-semibold tracking-[-0.01em] text-ink">{name}</h1>
         <span aria-hidden="true" className="truncate font-mono text-xs text-muted">
           {`<${componentName(name)} />`}
         </span>

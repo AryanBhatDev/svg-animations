@@ -17,6 +17,8 @@ import type { ArtNode } from "@/lib/engine";
 import { createIconSearch, type IconSummary } from "@/lib/icon-search";
 import { createStoredPreference } from "@/lib/stored-preference";
 import { editorHref } from "@/lib/url-state";
+import { useRovingFocus } from "@/lib/virtual/use-roving-focus";
+import { gridMove } from "../grid-keys";
 import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 
 // The editor's virtualized, searchable sidebar of every icon, as a list (an
@@ -131,7 +133,6 @@ export function IconList({
   const viewportRef = useRef<HTMLDivElement>(null);
   /** The item reached by Tab (roving tabindex); -1 means "the current icon". */
   const [active, setActive] = useState(-1);
-  const pendingFocus = useRef<number | null>(null);
   const [tip, setTip] = useState<Tip | null>(null);
 
   const currentIndex = results.findIndex((icon) => icon.name === current);
@@ -163,15 +164,9 @@ export function IconList({
     viewport.scrollTop = Math.max(0, rowTop - viewport.clientHeight / 2 + rowHeight / 2);
   }, [results.length, currentIndex, columns, view, stride, rowHeight]);
 
-  useEffect(() => {
-    const index = pendingFocus.current;
-    if (index === null) return;
-    // Kept until the item is rendered (the grid may not be measured yet).
-    const item = viewportRef.current?.querySelector<HTMLAnchorElement>(`[data-index="${index}"]`);
-    if (!item) return;
-    pendingFocus.current = null;
-    item.focus({ preventScroll: true });
-  });
+  // An item reached by key may only be drawn once the list has scrolled to it
+  // (or once the grid is measured).
+  const focusDrawn = useRovingFocus(viewportRef);
 
   function focusItem(index: number) {
     const viewport = viewportRef.current;
@@ -182,11 +177,7 @@ export function IconList({
     else if (top + rowHeight + EDGE > viewport.scrollTop + viewport.clientHeight) {
       viewport.scrollTop = top + rowHeight + EDGE - viewport.clientHeight;
     }
-    // Focus it now if it is rendered: when `i` is already the active item,
-    // setActive changes nothing and no render would come to focus it.
-    const item = viewport.querySelector<HTMLAnchorElement>(`[data-index="${i}"]`);
-    if (item) item.focus({ preventScroll: true });
-    else pendingFocus.current = i;
+    focusDrawn(i);
     setActive(i);
   }
 
@@ -209,22 +200,20 @@ export function IconList({
   function onListKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const index = Number((event.target as HTMLElement).dataset.index);
     if (Number.isNaN(index)) return;
+    // A list moves by row only; the top row's ArrowUp goes back to the search.
+    if (!isGrid && (event.key === "ArrowLeft" || event.key === "ArrowRight")) return;
     const cols = Math.max(columns, 1);
+    if (event.key === "ArrowUp" && index < cols) {
+      event.preventDefault();
+      inputRef.current?.focus();
+      return;
+    }
     const viewportHeight = viewportRef.current?.clientHeight ?? 0;
-    const page = Math.max(1, Math.floor(viewportHeight / stride) - 1) * cols;
-    const moves: Record<string, number> = {
-      ArrowDown: index + cols,
-      ArrowUp: index - cols,
-      PageDown: index + page,
-      PageUp: index - page,
-      Home: 0,
-      End: results.length - 1,
-      ...(isGrid && { ArrowRight: index + 1, ArrowLeft: index - 1 }),
-    };
-    if (!(event.key in moves)) return;
+    const pageRows = Math.max(1, Math.floor(viewportHeight / stride) - 1);
+    const next = gridMove(event.key, index, { count: results.length, columns: cols, pageRows });
+    if (next === null) return;
     event.preventDefault();
-    if (event.key === "ArrowUp" && index < cols) inputRef.current?.focus();
-    else focusItem(moves[event.key]);
+    focusItem(next);
   }
 
   const items: number[] = [];
@@ -281,7 +270,7 @@ export function IconList({
             placeholder={`Search ${plural(total, "icon")}`}
             autoComplete="off"
             spellCheck={false}
-            className="field pl-9 text-[0.8125rem] pointer-fine:h-9"
+            className="field pl-9 text-label pointer-fine:h-9"
           />
         </label>
         <p aria-live="polite" className="sr-only">
@@ -344,10 +333,10 @@ export function IconList({
                     onClick={onChoose}
                     // The current icon: set in weight on a raised ground, its
                     // glyph in ember (editor.css); a grid cell adds an ember wash.
-                    className={`flex h-full items-center text-ink-2 transition-[color,background-color,box-shadow] duration-120 ease-out-quint hover:bg-surface-2 hover:text-ink hover:duration-200 focus-visible:-outline-offset-2 aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-ink ${
+                    className={`flex h-full items-center text-ink-2 transition-[color,background-color,box-shadow] duration-(--duration-instant) ease-out hover:bg-surface-2 hover:text-ink hover:duration-(--duration-base) focus-visible:-outline-offset-2 aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-ink ${
                       isGrid
                         ? "justify-center rounded-md aria-[current=page]:bg-accent-soft aria-[current=page]:shadow-[inset_0_0_0_1px_var(--accent-line)] [&[aria-current=page]_svg]:text-accent"
-                        : "editor-row gap-2.5 rounded-sm px-2.5 text-[0.8125rem] tracking-[-0.003em]"
+                        : "editor-row gap-2.5 rounded-sm px-2.5 text-label tracking-[-0.003em]"
                     }`}
                   >
                     <Glyph art={art} size={glyphSize} />
@@ -393,7 +382,7 @@ export function IconListDialog({
           dialogRef.current?.showModal();
           setOpen(true);
         }}
-        className="btn btn-secondary gap-1.5 px-3 text-[0.8125rem]"
+        className="btn btn-secondary gap-1.5 px-3 text-label"
       >
         <InterfaceIcon name="search" className="size-4 text-muted" />
         Icons
@@ -405,7 +394,7 @@ export function IconListDialog({
         className="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink backdrop:bg-black/50 open:flex open:flex-col"
       >
         <div className="flex h-(--header-h) shrink-0 items-center justify-between border-b border-line pr-2 pl-(--gut)">
-          <h2 className="text-[0.9375rem] font-semibold tracking-[-0.01em]">Icons</h2>
+          <h2 className="text-body font-semibold tracking-[-0.01em]">Icons</h2>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}

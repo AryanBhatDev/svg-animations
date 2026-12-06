@@ -63,11 +63,21 @@ typography:
     fontSize: "clamp(1.0625rem, 1rem + 0.3vw, 1.25rem)"
     fontWeight: 400
     lineHeight: 1.55
+  prose:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.7
   body:
     fontFamily: "Geist, system-ui, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.6
+  control:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: "1.25rem"
   label:
     fontFamily: "Geist, system-ui, sans-serif"
     fontSize: "0.8125rem"
@@ -158,6 +168,7 @@ This direction was pinned by the owner's brief (sleek Linear/Stripe restraint, n
 | `--duration-fast` | 150 ms | Buttons, links, chips, rows |
 | `--duration-base` | 200 ms | Popovers, menus, tooltips, panels |
 | `--duration-slow` | 250 ms | Dialogs and the hero entrance, the largest surfaces |
+| `--stagger` | 50 ms | The gap between items of one entrance (the hero's) |
 | `--motion-distance` | 8 px (0 reduced) | How far an entering element travels |
 | `--motion-press-scale` | 0.97 (1 reduced) | A pressed button or card |
 

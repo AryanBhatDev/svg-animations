@@ -28,7 +28,7 @@ export function NavLinks() {
               <Link
                 href={href}
                 aria-current={current ? "page" : undefined}
-                className="relative inline-flex h-11 items-center rounded-md px-2.5 text-label font-medium text-muted transition-colors duration-150 ease-out hover:text-ink aria-[current=page]:text-ink sm:px-3"
+                className="relative inline-flex h-11 items-center rounded-md px-2.5 text-label font-medium text-muted transition-colors duration-(--duration-fast) ease-out hover:text-ink aria-[current=page]:text-ink sm:px-3"
               >
                 {label}
                 {current && (

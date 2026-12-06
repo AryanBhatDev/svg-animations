@@ -16,37 +16,3 @@ export const PREVIEW_MOTIONS_PATH = "/icons/previews.json";
 export function previewMotionsFor(icons: readonly IconPreview[]): PreviewMotions {
   return Object.fromEntries(icons.map(({ name, motion, defaults }) => [name, { motion, defaults }]));
 }
-
-/**
- * Holds the motion table: empty until `load()` has fetched it (once, however
- * many tiles ask; again only after a failure), then every icon's.
- */
-export function createMotionStore(fetchAll: () => Promise<PreviewMotions>) {
-  let table: PreviewMotions | undefined;
-  let pending: Promise<PreviewMotions> | undefined;
-  const listeners = new Set<() => void>();
-
-  return {
-    get(name: string): PreviewMotion | undefined {
-      return table?.[name];
-    },
-    load(): Promise<PreviewMotions> {
-      pending ??= fetchAll().then(
-        (loaded) => {
-          table = loaded;
-          listeners.forEach((listener) => listener());
-          return loaded;
-        },
-        (error: unknown) => {
-          pending = undefined;
-          throw error;
-        },
-      );
-      return pending;
-    },
-    subscribe(listener: () => void) {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    },
-  };
-}

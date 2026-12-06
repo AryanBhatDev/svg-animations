@@ -269,7 +269,7 @@
 }
 
 /* The hero's one entrance, once on load: headline, lead, buttons, visual and
-   facts rise var(--motion-distance) and fade in, 50ms apart, each over
+   facts rise var(--motion-distance) and fade in, --stagger apart, each over
    --duration-slow. Reduced motion collapses the distance to 0, so they only
    fade. The facts animate last: their animationend clears html.m-enter
    (app/layout.tsx). */
@@ -278,19 +278,19 @@ html.m-enter .hero[data-enter] .hero-enter {
 }
 
 html.m-enter .hero[data-enter] .l-lead.hero-enter {
-  animation-delay: 50ms;
+  animation-delay: var(--stagger);
 }
 
 html.m-enter .hero[data-enter] .l-btn-row.hero-enter {
-  animation-delay: 100ms;
+  animation-delay: calc(var(--stagger) * 2);
 }
 
 html.m-enter .hero[data-enter] .hero-media {
-  animation-delay: 150ms;
+  animation-delay: calc(var(--stagger) * 3);
 }
 
 html.m-enter .hero[data-enter] .hero-specs {
-  animation-delay: 200ms;
+  animation-delay: calc(var(--stagger) * 4);
 }
 
 @keyframes l-enter {
@@ -615,7 +615,7 @@ html.m-enter .hero[data-enter] .hero-specs {
   padding: 1rem 1.125rem;
   color: var(--ink-2);
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
   line-height: 1.7;
   white-space: pre;
 }
