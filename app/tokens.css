@@ -114,7 +114,7 @@
   --duration-fast: 150ms; /* buttons, links, chips, rows */
   --duration-base: 200ms; /* popovers, menus, tooltips, panels */
   --duration-slow: 250ms; /* the largest surface: dialogs, the hero entrance */
-  --stagger: 50ms; /* the gap between items of one entrance */
+  --stagger: 50ms; /* the first gap of one entrance; later gaps shrink */
   --motion-distance: 8px; /* how far an entering element travels */
   --motion-press-scale: 0.97; /* a pressed button */
 }
