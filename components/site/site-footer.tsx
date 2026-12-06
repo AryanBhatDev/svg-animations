@@ -35,7 +35,8 @@ export function SiteFooter() {
           </nav>
         </div>
         <div className="flex flex-col gap-1 border-t border-line py-6 text-micro text-muted sm:flex-row sm:justify-between">
-          <p>Drawn and animated by {site.name}.</p>
+          {/* One text node: a font swap then never moves a separate "." node. */}
+          <p>{`Drawn and animated by ${site.name}.`}</p>
           <p>quiver-svg.com</p>
         </div>
       </div>

@@ -193,7 +193,9 @@ export function Playground({
           </div>
         </div>
         <div ref={stageRef} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
-          <div style={{ zoom: scale }} className="flex">
+          {/* Hidden until the stage is measured: the server render can only
+              guess the fit, and showing the guess would shift the icon. */}
+          <div style={{ zoom: scale, visibility: stageSide === null ? "hidden" : undefined }} className="flex">
             {/*
               Not remounted when the trigger changes: the Engine plays a switch
               to mount or in-view itself, and lets a play under way finish
