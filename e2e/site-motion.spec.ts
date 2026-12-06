@@ -85,3 +85,40 @@ test("a walkthrough pick presses in faster than it lets go, like every button", 
   // The release (the idle transition) is --duration-fast; the press is --duration-instant.
   expect(seconds(timing)).toBe(0.15);
 });
+
+/** The pause button's icon at load, and on the first frame after a press. */
+async function pauseSwap(page: Page) {
+  const button = page.getByRole("button", { name: /^(Pause|Play) the icon wall$/ });
+  const atLoad = await button.locator("span").first().evaluate((el) => getComputedStyle(el).transitionProperty);
+  await button.click();
+  const firstFrame = await button.evaluate(
+    (el) =>
+      new Promise<{ opacity: number; scale: string }>((resolve) =>
+        requestAnimationFrame(() => {
+          const icon = getComputedStyle(el.querySelector("span")!);
+          resolve({ opacity: Number(icon.opacity), scale: icon.scale });
+        }),
+      ),
+  );
+  return { atLoad, firstFrame };
+}
+
+test("pause and play swap their icons with a quick fade and grow, never on load", async ({ page }) => {
+  await page.goto("/");
+  const { atLoad, firstFrame } = await pauseSwap(page);
+  // The server-rendered icon doesn't animate in with the page.
+  expect(atLoad).not.toContain("opacity");
+  expect(firstFrame.opacity).toBeLessThan(1);
+  expect(firstFrame.scale).not.toBe("none");
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the pause and play swap only fades", async ({ page }) => {
+    await page.goto("/");
+    const { firstFrame } = await pauseSwap(page);
+    expect(firstFrame.opacity).toBeLessThan(1);
+    expect(["none", "1"]).toContain(firstFrame.scale);
+  });
+});

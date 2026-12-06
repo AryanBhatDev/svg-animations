@@ -523,6 +523,32 @@
     }
   }
 
+  /* An icon that a press swaps for another (pause and play): the new one
+     grows in from a little smaller through a light blur, so the change reads
+     as one control turning over rather than two glyphs trading places.
+     Reduced motion keeps the fade. */
+  .icon-swap {
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out),
+      filter var(--duration-fast) var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.6;
+      filter: blur(2px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon-swap {
+      @starting-style {
+        scale: 1;
+        filter: none;
+      }
+    }
+  }
+
   /* -------------------------------------------------------------- links */
   /* One link look: a faint underline that turns accent on hover. */
   .link {
