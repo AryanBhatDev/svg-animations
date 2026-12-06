@@ -263,6 +263,17 @@ tasteskill's checker (`consistency.mjs --page software`) and Impeccable's detect
 | tasteskill `no-visual` | hero | The hero's visual is the static, `aria-hidden` poster holding the Rive slot (#57, deferred), so the checker does not count it. |
 | tasteskill `copy-headings` ("Choose the trigger", "The intensity dial tunes one motion") | walkthrough, tuning | Both name the product's own parts (the trigger, the intensity dial); the checker's noun list doesn't know them. |
 | Impeccable `italic-serif-display`, `overused-font`, `oversized-h1` | display and title headlines | The type is the owner's brief: Instrument Serif with one italic phrase, Geist for the interface, display up to 92 px (Typography). |
+| Impeccable `repeating-stripes-gradient` | editor stage, Checker background | The checkerboard is a functional transparency ground for judging the icon, chosen by the visitor, not decoration. |
+| tasteskill landing-page checks on app and docs routes: `section-height`, `section-tile`, `one-section`, `section-gaps`, `empty-area`, `hero-screen`, `hero-fill`, `no-visual`, `text-only`, `cta`, `copy-fact`, `split-pair`, `one-heading`, `row-lines` | /icons, /icons/&lt;name&gt;, /docs, the 404 | These pages are Operate and Read surfaces (a library grid, an editor, a reference, a not-found page), not marketing sections: they are as tall as their content, hold no hero visual or fact, and keep a sticky rail or panel. |
+| tasteskill `container-edges` | /icons, /icons/&lt;name&gt;, /docs, the 404 | Same 1152 px column and 144 px margin at 1440 as the landing (row above); the editor is full-bleed by design. |
+| tasteskill `hidden-content` | /docs heading anchors | The `#` permalink beside each h2 is a hover and focus affordance (opacity 0 at rest, no script involved); the headings themselves are always visible. |
+| tasteskill `cut-text`, `off-grid` (code) | code blocks on /docs and the editor at 390 | Code never wraps mid-token: long lines scroll inside the block (`overflow-x: auto`), and the code sits on the block's inner padding. Install commands wrap between tokens (#56). |
+| tasteskill `cut-text`, scroll-snap | /icons Featured strip at 390 | The Featured row is a horizontal, snapping scroller on phones; the tile cut at the edge signals that it scrolls. |
+| tasteskill `text-contrast` | /docs code comments | Comments are 6.2:1 on the dark ground, above WCAG AA (4.5:1); the checker asks AAA 7:1 for body text and code comments are secondary. |
+| tasteskill `heading-scale` | editor, /icons | The editor's h1 is the icon's name in a compact tool title; the /icons h3 "Categories" is a label-sized group heading. Operate surfaces size headings by role, not level. |
+| tasteskill `field-label` | /icons search, DialKit colour input | The search field's label is visually hidden behind its placeholder and search icon (the established pattern for one search box); DialKit's hex field sits in its labelled colour row and carries an aria-label. |
+| tasteskill `focus-ring` | DialKit stylesheet | DialKit's own CSS removes outlines, but the site restores its 2 px accent ring on every DialKit control (verified by keyboard on /icons/snowflake). |
+| tasteskill `assets` | the 404 | The checker reports the 404 status of the page it was asked to load. |
 
 ## Rive tokens
 
