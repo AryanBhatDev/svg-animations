@@ -72,7 +72,7 @@ test("the walkthrough's manual tab shows the generated component", async ({ page
 // The hero keeps one fixed-size box for its visual (the Rive how-to animation,
 // #57), with a static poster in it from the first paint, so nothing moves.
 for (const [width, height, expected] of [
-  [1440, 900, { width: 560, height: 420 }],
+  [1440, 900, { width: 564, height: 423 }],
   [390, 844, { width: 350, height: 262.5 }],
 ] as const) {
   test(`the hero's visual slot is ${expected.width} x ${expected.height} from the first paint at ${width}px`, async ({ page }) => {
@@ -114,6 +114,62 @@ for (const width of [1440, 1024, 768, 390, 320]) {
     await page.goto("/");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+for (const width of [390, 360, 320]) {
+  test(`the install commands break only between tokens, or a URL after its slashes, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const commands = page.locator("#how-it-works .walk-code--cli, #get-started pre");
+    await expect(commands.first()).toBeVisible();
+    expect(await commands.count()).toBeGreaterThanOrEqual(2);
+    // Every whitespace-separated token of every command sits on one line: a
+    // token that wraps (at the hyphen in @quiver-svg, say) draws rects on two.
+    // A URL token is checked piece by piece: it may break after its = and
+    // after each slash of its path (CommandText's <wbr>), nowhere else.
+    const broken = await commands.evaluateAll((pres) =>
+      pres.flatMap((pre) => {
+        const text = pre.textContent ?? "";
+        const walker = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT);
+        const nodes: { node: Text; start: number }[] = [];
+        let offset = 0;
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          nodes.push({ node: n as Text, start: offset });
+          offset += (n as Text).length;
+        }
+        const at = (i: number) => {
+          const hit = nodes.findLast((x) => x.start <= i)!;
+          return [hit.node, i - hit.start] as const;
+        };
+        const out: string[] = [];
+        const pieces: { text: string; index: number }[] = [];
+        for (const m of text.matchAll(/\S+/g)) {
+          if (!m[0].includes("://")) {
+            pieces.push({ text: m[0], index: m.index });
+            continue;
+          }
+          const scheme = m[0].indexOf("://") + 3;
+          for (const p of m[0].matchAll(/[^=/]*=|[^/]+\/?|\//g)) {
+            // Before the host only "=" splits; "https://" stays one piece.
+            const last = pieces.at(-1);
+            if (p.index < scheme && last && last.index + last.text.length === m.index + p.index && !last.text.endsWith("=")) {
+              last.text += p[0];
+            } else pieces.push({ text: p[0], index: m.index + p.index });
+          }
+        }
+        for (const m of pieces) {
+          const range = document.createRange();
+          range.setStart(...at(m.index));
+          const [endNode, endOffset] = at(m.index + m.text.length - 1);
+          range.setEnd(endNode, endOffset + 1);
+          const tops = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+          if (tops.size > 1) out.push(m.text);
+        }
+        return out;
+      }),
+    );
+    expect(broken).toEqual([]);
   });
 }
 

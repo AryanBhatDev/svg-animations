@@ -13,31 +13,18 @@ import type { ArtNode, IconMotion } from "@/lib/engine";
 import { cycleDuration, type Sampled } from "@/lib/icons/frames";
 import { safeOvershoot } from "@/lib/icons/outline";
 import { parseArt } from "@/lib/icons/source";
-import { ICON_SOURCES } from "@/lib/icons/sources.generated";
+import { SITE_ICON_SOURCES } from "@/lib/icons/site-sources.generated";
+import { INTERFACE_SITE_ICONS } from "@/lib/site-icon-names";
 
 /** A library icon's static art, as the catalog reads it. */
 function libraryArt(name: string): ArtNode[] {
-  const source = ICON_SOURCES.find((icon) => icon.name === name);
-  if (!source) throw new Error(`No library icon named ${name}`);
+  const source = SITE_ICON_SOURCES.find((icon) => icon.name === name);
+  if (!source) throw new Error(`${name} is not in lib/site-icon-names.ts`);
   return parseArt(source.svg);
 }
 
 /** The still interface icons the site's chrome uses: each the library icon's static art. */
-const INTERFACE_NAMES = [
-  "search",
-  "search-x",
-  "x",
-  "rotate-ccw",
-  "undo",
-  "play",
-  "pause",
-  "list",
-  "layout-grid",
-  "file-code",
-  "copy",
-  "chevron-down",
-  "arrow-up-right",
-] as const;
+const INTERFACE_NAMES = INTERFACE_SITE_ICONS;
 
 export const INTERFACE_ICONS = Object.fromEntries(INTERFACE_NAMES.map((name) => [name, libraryArt(name)])) as Record<
   (typeof INTERFACE_NAMES)[number],
@@ -60,7 +47,7 @@ const playing = (icon: Sampled, overrides: Partial<IconConfig> = {}): IconConfig
 
 /** A library icon as the site plays it: its own art and motion, once, when the site calls play(). */
 function fromLibrary(name: string): SiteIcon {
-  const source = ICON_SOURCES.find((icon) => icon.name === name)!;
+  const source = SITE_ICON_SOURCES.find((icon) => icon.name === name)!;
   // The editor's dials and defaults stay with the library; the site plays the motion.
   const { dials, defaults, ...authored } = source.motion;
   void dials;

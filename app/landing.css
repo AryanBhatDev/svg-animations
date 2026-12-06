@@ -9,6 +9,13 @@
 .hero,
 .l-sec {
   --head-gap: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  /* The split's right column starts on the 12-column grid's middle line
+     (6 columns of the column's width, 24px gutters): at 1440 that is x 732,
+     564px wide. The footer's nav uses the same line. The text column ends a
+     grid column before it (x 610 at 1440): the gap is one column and two
+     gutters, so both edges sit on the grid (the Edge Rule). */
+  --split-visual: calc(50% - 0.75rem);
+  --split-gap: calc((100% - 16.5rem) / 12 + 3rem);
   position: relative;
 }
 
@@ -114,9 +121,9 @@
   }
 
   .hero-grid {
-    grid-template-columns: minmax(0, 1fr) 35rem;
+    grid-template-columns: minmax(0, 1fr) var(--split-visual);
     align-items: center;
-    column-gap: 4rem;
+    column-gap: var(--split-gap);
     row-gap: 4rem;
   }
 
@@ -145,11 +152,11 @@
   margin-top: 1.5rem;
 }
 
-/* The visual slot: one fixed size at every width (4:3, 560px at most), set by
+/* The visual slot: one fixed size at every width (4:3, 564px at most), set by
    CSS alone so it is reserved before anything in it loads (#57: Rive). */
 .hero-visual {
   position: relative;
-  width: min(100%, 35rem);
+  width: min(100%, 35.25rem);
   aspect-ratio: 4 / 3;
   container-type: inline-size;
   overflow: hidden;
@@ -439,13 +446,13 @@ html.m-enter .hero[data-enter] .hero-specs {
   gap: 3rem;
 }
 
-/* Every split's right column is the hero visual's width (35rem) on the
-   column's right edge, so the hero, the walkthrough, the close and the footer
+/* Every split's right column starts on the 12-column grid's middle line
+   (--split-visual), so the hero, the walkthrough, the close and the footer
    share one split line. */
 @media (min-width: 64rem) {
   .split {
-    grid-template-columns: minmax(0, 1fr) 35rem;
-    gap: 4rem;
+    grid-template-columns: minmax(0, 1fr) var(--split-visual);
+    gap: 4rem var(--split-gap);
   }
 }
 
@@ -632,8 +639,8 @@ html.m-enter .hero[data-enter] .hero-specs {
 .walk-code--cli {
   min-height: 0;
   color: var(--ink);
+  /* Wraps only between tokens, and a URL after its slashes (CommandText). */
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 /* --------------------------------------------------------------- showcase */
@@ -742,9 +749,9 @@ html.m-enter .hero[data-enter] .hero-specs {
 
 @media (min-width: 64rem) {
   .close-grid {
-    grid-template-columns: minmax(0, 1fr) 35rem;
+    grid-template-columns: minmax(0, 1fr) var(--split-visual);
     align-items: start;
-    gap: 4rem;
+    gap: 4rem var(--split-gap);
   }
 }
 
@@ -763,7 +770,7 @@ html.m-enter .hero[data-enter] .hero-specs {
 }
 
 .close-install pre {
+  /* Wraps only between tokens, and a URL after its slashes (CommandText). */
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 

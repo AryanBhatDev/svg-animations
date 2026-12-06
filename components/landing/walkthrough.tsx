@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { CommandText } from "@/components/site/command-text";
 import { CopyButton } from "@/components/site/copy-button";
 import { Segmented } from "@/components/site/segmented";
 import { StaticIcon } from "@/components/site/static-icon";
@@ -156,7 +157,7 @@ export function Walkthrough({ icons }: { icons: readonly LandingIcon[] }) {
                   <span className="text-muted" aria-hidden="true">
                     ${" "}
                   </span>
-                  {setup}
+                  <CommandText>{setup}</CommandText>
                 </code>
               </pre>
             )}
@@ -165,7 +166,7 @@ export function Walkthrough({ icons }: { icons: readonly LandingIcon[] }) {
                 <span className="text-muted" aria-hidden="true">
                   ${" "}
                 </span>
-                {command}
+                <CommandText>{command}</CommandText>
               </code>
             </pre>
             <pre tabIndex={0} aria-label="Using the installed component" className="walk-code walk-code--use">

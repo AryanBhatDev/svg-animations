@@ -79,12 +79,18 @@ typography:
     fontWeight: 500
     lineHeight: "1rem"
     letterSpacing: "0.01em"
+  caption:
+    fontFamily: "Geist Mono, ui-monospace, monospace"
+    fontSize: "0.6875rem"
+    fontWeight: 400
+    lineHeight: "1rem"
   code:
     fontFamily: "Geist Mono, ui-monospace, monospace"
     fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.7
 rounded:
+  xs: "4px"
   sm: "6px"
   md: "8px"
   lg: "12px"
@@ -191,7 +197,7 @@ Three faces, all from the approved list, loaded through `next/font`.
 
 ### Hierarchy
 
-`display` > `title` > `h1` > `h2` > `h3` > `lead` > `body` > `label` > `micro`. One `display` per site (the landing hero). A page uses `h1` for its title, never `display`. Body copy is `body` or `lead`; UI text is `label`; legal and meta is `micro`.
+`display` > `title` > `h1` > `h2` > `h3` > `lead` > `body` > `label` > `micro` > `caption`. One `display` per site (the landing hero). A page uses `h1` for its title, never `display`. Body copy is `body` or `lead`; UI text is `label`; legal and meta is `micro`. `caption` (11 px) is Geist Mono only: icon names under grid tiles and the editor's tabular read-outs; it is the floor, and never carries a sentence.
 
 **The Contrast of Voices Rule.** The serif is a headline voice only. It never appears in buttons, navigation, labels, tables, code or body text, and never at weight other than 400.
 
@@ -209,7 +215,7 @@ Depth is a hairline plus a soft shadow, never a heavy border. Cards carry `shado
 
 ## Shapes
 
-One radius family: 6 px chips, 8 px controls, 12 px cards and code frames, 16 px product frames, 24 px the hero stage. Corners nest: an inner radius is the outer minus the padding.
+One radius family: 4 px marks inside a control (a segmented switch's chip, a colour swatch), 6 px chips, 8 px controls, 12 px cards and code frames, 16 px product frames, 24 px the hero stage. Corners nest: an inner radius is the outer minus the padding.
 
 ### The brand mark
 
@@ -243,6 +249,31 @@ The current item is marked by weight and an ember mark, not colour alone, with `
 - Don't use the serif outside display and title headlines.
 - Don't animate site chrome for attention, or add page transitions.
 - Don't link to GitHub or mention a licence: Quiver is distributed through the site and the `@quiver-svg` registry.
+
+## Checker waivers
+
+tasteskill's checker (`consistency.mjs --page software`) and Impeccable's detector are run on every route. Findings that broke a rule in this file were fixed (#56: splits moved onto the 12-column grid's middle line, the registry URL breaks after its slashes). These stay open on purpose: each conflicts with a decision above, and this file wins.
+
+| Finding | Where | Why it stays |
+|---|---|---|
+| tasteskill `section-height`, `one-section`, `section-air` (one screen per section) | landing sections, the close and the footer | Layout: section height is content plus `--section-y`. Padding each section to a 900 px screen would add empty height to short sections and cut tall ones; the close shares the last screen with the footer by design (`--footer-h`). |
+| tasteskill `container-edges` (a 64–120 px margin at 1440) | header, every section, footer | Layout: the column is at most 1152 px, so at 1440 the margin is 144 px. Header, pages and footer share these edges. |
+| tasteskill `container-edges` "0 `.hero-text`", "needs one `.wrap`", "a `<footer>` at the top" | hero, footer | Markup names, not geometry: the checker expects its starter's classes (`.hero-text`, `.wrap`, `footer.closing`). The hero's copy is `.hero-copy` and the footer's column is `page-wrap`, on the same edges as every `.wrap`. |
+| tasteskill `split-pair` "left column starts with a picture" | footer | The left column starts with the brand lockup (mark tile, then the word Quiver), which is text led by its mark (The brand mark). |
+| tasteskill `no-visual` | hero | The hero's visual is the static, `aria-hidden` poster holding the Rive slot (#57, deferred), so the checker does not count it. |
+| tasteskill `copy-headings` ("Choose the trigger", "The intensity dial tunes one motion") | walkthrough, tuning | Both name the product's own parts (the trigger, the intensity dial); the checker's noun list doesn't know them. |
+| Impeccable `italic-serif-display`, `overused-font`, `oversized-h1` | display and title headlines | The type is the owner's brief: Instrument Serif with one italic phrase, Geist for the interface, display up to 92 px (Typography). |
+| Impeccable `repeating-stripes-gradient` | editor stage, Checker background | The checkerboard is a functional transparency ground for judging the icon, chosen by the visitor, not decoration. |
+| tasteskill landing-page checks on app and docs routes: `section-height`, `section-tile`, `one-section`, `section-gaps`, `empty-area`, `hero-screen`, `hero-fill`, `no-visual`, `text-only`, `cta`, `copy-fact`, `split-pair`, `one-heading`, `row-lines` | /icons, /icons/&lt;name&gt;, /docs, the 404 | These pages are Operate and Read surfaces (a library grid, an editor, a reference, a not-found page), not marketing sections: they are as tall as their content, hold no hero visual or fact, and keep a sticky rail or panel. |
+| tasteskill `container-edges` | /icons, /icons/&lt;name&gt;, /docs, the 404 | Same 1152 px column and 144 px margin at 1440 as the landing (row above); the editor is full-bleed by design. |
+| tasteskill `hidden-content` | /docs heading anchors | The `#` permalink beside each h2 is a hover and focus affordance (opacity 0 at rest, no script involved); the headings themselves are always visible. |
+| tasteskill `cut-text`, `off-grid` (code) | code blocks on /docs and the editor at 390 | Code never wraps mid-token: long lines scroll inside the block (`overflow-x: auto`), and the code sits on the block's inner padding. Install commands wrap between tokens (#56). |
+| tasteskill `cut-text`, scroll-snap | /icons Featured strip at 390 | The Featured row is a horizontal, snapping scroller on phones; the tile cut at the edge signals that it scrolls. |
+| tasteskill `text-contrast` | /docs code comments | Comments are 6.2:1 on the dark ground, above WCAG AA (4.5:1); the checker asks AAA 7:1 for body text and code comments are secondary. |
+| tasteskill `heading-scale` | editor, /icons | The editor's h1 is the icon's name in a compact tool title; the /icons h3 "Categories" is a label-sized group heading. Operate surfaces size headings by role, not level. |
+| tasteskill `field-label` | /icons search, DialKit colour input | The search field's label is visually hidden behind its placeholder and search icon (the established pattern for one search box); DialKit's hex field sits in its labelled colour row and carries an aria-label. |
+| tasteskill `focus-ring` | DialKit stylesheet | DialKit's own CSS removes outlines, but the site restores its 2 px accent ring on every DialKit control (verified by keyboard on /icons/snowflake). |
+| tasteskill `assets` | the 404 | The checker reports the 404 status of the page it was asked to load. |
 
 ## Rive tokens
 

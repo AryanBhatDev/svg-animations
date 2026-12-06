@@ -189,7 +189,7 @@
   min-height: 32px;
   padding: 6px 10px;
   color: var(--ink-2);
-  transition: background-color 120ms var(--ease-out-quint), color 120ms var(--ease-out-quint);
+  transition: background-color var(--duration-instant) var(--ease-out), color var(--duration-instant) var(--ease-out);
 }
 
 .editor-controls .dialkit-select-option:hover {
@@ -241,7 +241,7 @@
    accent marks the value being set. */
 .editor-controls .dialkit-slider-fill {
   background: color-mix(in oklch, var(--ink) 9%, transparent);
-  transition: background-color 150ms var(--ease-out-quint);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 .editor-controls .dialkit-slider-active .dialkit-slider-fill {
@@ -251,7 +251,7 @@
 .editor-controls .dialkit-slider-handle {
   width: 2px;
   height: 16px;
-  transition: background-color 150ms var(--ease-out-quint);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 .editor-controls .dialkit-slider-active .dialkit-slider-handle {
@@ -261,7 +261,7 @@
 /* Off | On and other switches: the chosen side is a raised chip, as in
    the site's own segmented control. */
 .editor-controls .dialkit-segmented-pill {
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--surface-3);
   box-shadow: var(--elev-card);
 }
@@ -276,9 +276,9 @@
   background: transparent;
   color: var(--ink-2);
   transition:
-    background-color 150ms var(--ease-out-quint),
-    color 150ms var(--ease-out-quint),
-    transform 150ms var(--ease-out-quint);
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -302,7 +302,7 @@
 
 .editor-controls .dialkit-button:active {
   transform: scale(0.98);
-  transition-duration: 80ms;
+  transition-duration: var(--duration-instant);
 }
 
 /* The panel's two actions (Replay, Reset to default) share one row at the
@@ -332,7 +332,7 @@
 }
 
 .editor-controls .dialkit-color-swatch {
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 

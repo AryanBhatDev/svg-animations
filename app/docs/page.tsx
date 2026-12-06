@@ -94,7 +94,12 @@ export default async function DocsPage() {
             head={["Icon", "Its motion"]}
             rows={iconRows().map((row) => ({
               key: row.name,
-              name: <TextLink href={editorHref(row.name)}>{row.name}</TextLink>,
+              // A 44px touch target: the rows sit ~80px apart on a phone.
+              name: (
+                <TextLink href={editorHref(row.name)} className="hit-area">
+                  {row.name}
+                </TextLink>
+              ),
               detail: row.motion,
             }))}
           />
@@ -314,9 +319,9 @@ function FieldTable({ fields }: { fields: Record<string, string> }) {
   );
 }
 
-function TextLink({ href, children }: { href: string; children: ReactNode }) {
+function TextLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
   return (
-    <Link href={href} className="link">
+    <Link href={href} className={className ? `link ${className}` : "link"}>
       {children}
     </Link>
   );

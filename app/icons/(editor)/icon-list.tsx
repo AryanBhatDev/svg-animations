@@ -118,6 +118,8 @@ export function IconList({
   const icons = loaded ?? NO_ICONS;
   const view = useView();
   const [query, setQuery] = useState("");
+  // The row the pointer or focus is on: its link turns on a per-link prefetch.
+  const [intent, setIntent] = useState<string | null>(null);
   const search = useMemo(() => createIconSearch(icons), [icons]);
   const results = useMemo(() => search({ query }), [search, query]);
   const isGrid = view === "grid";
@@ -243,7 +245,7 @@ export function IconList({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className={`flex flex-col gap-2 pt-4 ${inset}`}>
         <div className="flex items-center justify-between gap-2 pl-1.5">
-          <p aria-hidden="true" className="font-mono text-micro text-muted tabular-nums">
+          <p aria-hidden="true" className="font-mono text-caption text-muted tabular-nums">
             {query
                 ? `${results.length.toLocaleString("en")} found`
                 : plural(total, "icon")}
@@ -297,7 +299,7 @@ export function IconList({
         className={`scrollbar-none min-h-0 flex-1 overflow-y-auto overscroll-contain py-2 ${inset} [mask-image:linear-gradient(to_bottom,transparent,#000_10px,#000_calc(100%-10px),transparent)]`}
       >
         {!loaded ? null : !results.length ? (
-          <p className="px-2.5 py-2 text-sm text-muted">No icons match “{query.trim()}”.</p>
+          <p className="px-2.5 py-2 text-sm text-muted [overflow-wrap:anywhere]">No icons match “{query.trim()}”.</p>
         ) : (
           <ul ref={containerRef} data-columns={columns || undefined} className="relative" style={{ height: totalHeight }}>
             {items.map((i) => {
@@ -321,16 +323,21 @@ export function IconList({
                     tabIndex={i === tabItem ? 0 : -1}
                     aria-label={isGrid ? name : undefined}
                     aria-current={name === current ? "page" : undefined}
-                    // Prefetched on intent, not as rows scroll by.
-                    prefetch={false}
+                    // Prefetched on intent, not as rows scroll by. A per-link
+                    // prefetch (true), not router.prefetch: that fetches only
+                    // the route's shared App Shell, cached after the first
+                    // switch, so later switches would each make a full dynamic
+                    // request (root layout and metadata, ~5 KB) instead of
+                    // reading the page's static segment (~3 KB).
+                    prefetch={name === intent}
                     onPointerEnter={(event) => {
-                      router.prefetch(editorHref(name));
+                      setIntent(name);
                       if (isGrid) showTip(name, event.currentTarget);
                     }}
                     onPointerLeave={isGrid ? hideTip : undefined}
                     onFocus={(event) => {
                       setActive(i);
-                      router.prefetch(editorHref(name));
+                      setIntent(name);
                       if (isGrid) showTip(name, event.currentTarget);
                     }}
                     onBlur={isGrid ? hideTip : undefined}
