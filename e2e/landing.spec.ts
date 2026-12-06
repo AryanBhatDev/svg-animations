@@ -126,7 +126,7 @@ for (const theme of ["light", "dark"] as const) {
       await img.decode();
       return img.naturalWidth;
     });
-    expect(loaded).toBe(1128);
+    expect(loaded).toBe(1512);
   });
 }
 
@@ -156,6 +156,74 @@ test("in normal motion the animation loads from this site only and fades in over
   const frame = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
   const first = await frame();
   await expect.poll(frame, { timeout: 5000 }).not.toBe(first);
+});
+
+// Whether the hero's canvas draws anything new over 1.5 s (longer than any
+// hold in the loop), sampled every 250 ms.
+async function heroMoving(page: import("@playwright/test").Page) {
+  return page.locator(".hero-canvas").evaluate(async (c: HTMLCanvasElement) => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 7; i++) {
+      seen.add(c.toDataURL());
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    return seen.size > 1;
+  });
+}
+
+test("the hero's animation pauses offscreen and in a hidden tab, and resumes", async ({ page }) => {
+  await page.goto("/", { waitUntil: "load" });
+  await expect(page.locator(".hero-canvas")).toHaveAttribute("data-status", "playing", { timeout: 20_000 });
+  expect(await heroMoving(page)).toBe(true);
+
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(300);
+  expect(await heroMoving(page)).toBe(false);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  expect(await heroMoving(page)).toBe(true);
+
+  const setHidden = (hidden: boolean) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (h ? "hidden" : "visible") });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+  await setHidden(true);
+  await page.waitForTimeout(300);
+  expect(await heroMoving(page)).toBe(false);
+  await setHidden(false);
+  await page.waitForTimeout(300);
+  expect(await heroMoving(page)).toBe(true);
+});
+
+test("the hero's animation follows a live theme switch without reloading, and the page never shifts", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __cls: number }).__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as unknown as { value: number }[]) (window as unknown as { __cls: number }).__cls += e.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("/", { waitUntil: "load" });
+  const canvas = page.locator(".hero-canvas");
+  await expect(canvas).toHaveAttribute("data-status", "playing", { timeout: 20_000 });
+  const luminance = () =>
+    canvas.evaluate((c: HTMLCanvasElement) => {
+      // A copy through 2D: the runtime's own context may not be readable.
+      const copy = document.createElement("canvas");
+      [copy.width, copy.height] = [c.width, c.height];
+      const ctx = copy.getContext("2d")!;
+      ctx.drawImage(c, 0, 0);
+      const { data } = ctx.getImageData(0, 0, c.width, c.height);
+      let sum = 0;
+      for (let i = 0; i < data.length; i += 4) sum += data[i];
+      return sum / (data.length / 4);
+    });
+  expect(await luminance()).toBeLessThan(80); // the suite runs dark
+  await page.getByRole("button", { name: /Switch to light theme/ }).click();
+  await expect.poll(luminance, { timeout: 3000 }).toBeGreaterThan(180);
+  await page.getByRole("button", { name: /Switch to dark theme/ }).click();
+  await expect.poll(luminance, { timeout: 3000 }).toBeLessThan(80);
+  expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBe(0);
 });
 
 // The runtime, the .riv and the poster never change under one URL: each is
