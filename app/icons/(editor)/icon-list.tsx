@@ -17,6 +17,8 @@ import type { ArtNode } from "@/lib/engine";
 import { createIconSearch, type IconSummary } from "@/lib/icon-search";
 import { createStoredPreference } from "@/lib/stored-preference";
 import { editorHref } from "@/lib/url-state";
+import { useRovingFocus } from "@/lib/virtual/use-roving-focus";
+import { gridMove } from "../grid-keys";
 import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 
 // The editor's virtualized, searchable sidebar of every icon, as a list (an
@@ -131,7 +133,6 @@ export function IconList({
   const viewportRef = useRef<HTMLDivElement>(null);
   /** The item reached by Tab (roving tabindex); -1 means "the current icon". */
   const [active, setActive] = useState(-1);
-  const pendingFocus = useRef<number | null>(null);
   const [tip, setTip] = useState<Tip | null>(null);
 
   const currentIndex = results.findIndex((icon) => icon.name === current);
@@ -163,15 +164,9 @@ export function IconList({
     viewport.scrollTop = Math.max(0, rowTop - viewport.clientHeight / 2 + rowHeight / 2);
   }, [results.length, currentIndex, columns, view, stride, rowHeight]);
 
-  useEffect(() => {
-    const index = pendingFocus.current;
-    if (index === null) return;
-    // Kept until the item is rendered (the grid may not be measured yet).
-    const item = viewportRef.current?.querySelector<HTMLAnchorElement>(`[data-index="${index}"]`);
-    if (!item) return;
-    pendingFocus.current = null;
-    item.focus({ preventScroll: true });
-  });
+  // An item reached by key may only be drawn once the list has scrolled to it
+  // (or once the grid is measured).
+  const focusDrawn = useRovingFocus(viewportRef);
 
   function focusItem(index: number) {
     const viewport = viewportRef.current;
@@ -182,11 +177,7 @@ export function IconList({
     else if (top + rowHeight + EDGE > viewport.scrollTop + viewport.clientHeight) {
       viewport.scrollTop = top + rowHeight + EDGE - viewport.clientHeight;
     }
-    // Focus it now if it is rendered: when `i` is already the active item,
-    // setActive changes nothing and no render would come to focus it.
-    const item = viewport.querySelector<HTMLAnchorElement>(`[data-index="${i}"]`);
-    if (item) item.focus({ preventScroll: true });
-    else pendingFocus.current = i;
+    focusDrawn(i);
     setActive(i);
   }
 
@@ -209,22 +200,20 @@ export function IconList({
   function onListKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const index = Number((event.target as HTMLElement).dataset.index);
     if (Number.isNaN(index)) return;
+    // A list moves by row only; the top row's ArrowUp goes back to the search.
+    if (!isGrid && (event.key === "ArrowLeft" || event.key === "ArrowRight")) return;
     const cols = Math.max(columns, 1);
+    if (event.key === "ArrowUp" && index < cols) {
+      event.preventDefault();
+      inputRef.current?.focus();
+      return;
+    }
     const viewportHeight = viewportRef.current?.clientHeight ?? 0;
-    const page = Math.max(1, Math.floor(viewportHeight / stride) - 1) * cols;
-    const moves: Record<string, number> = {
-      ArrowDown: index + cols,
-      ArrowUp: index - cols,
-      PageDown: index + page,
-      PageUp: index - page,
-      Home: 0,
-      End: results.length - 1,
-      ...(isGrid && { ArrowRight: index + 1, ArrowLeft: index - 1 }),
-    };
-    if (!(event.key in moves)) return;
+    const pageRows = Math.max(1, Math.floor(viewportHeight / stride) - 1);
+    const next = gridMove(event.key, index, { count: results.length, columns: cols, pageRows });
+    if (next === null) return;
     event.preventDefault();
-    if (event.key === "ArrowUp" && index < cols) inputRef.current?.focus();
-    else focusItem(moves[event.key]);
+    focusItem(next);
   }
 
   const items: number[] = [];

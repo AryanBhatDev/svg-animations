@@ -11,6 +11,7 @@ import { createIconSearch, type IconSummary, previewConfig } from "@/lib/icon-se
 import { useSearchShortcut } from "@/lib/search-shortcut";
 import { loadPreviewMotions, usePreviewMotion } from "./use-preview-motion";
 import { editorHref } from "@/lib/url-state";
+import { useRovingFocus } from "@/lib/virtual/use-roving-focus";
 import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 import { gridMove } from "./grid-keys";
 
@@ -429,7 +430,6 @@ function IconGrid({ icons, reduceMotion }: { icons: readonly IconSummary[]; redu
   // drawn when that one has scrolled out of the virtual window.
   const [active, setActive] = useState(0);
   const tabStop = active >= first && active < first + visible.length ? active : first;
-  const pendingFocus = useRef<number | null>(null);
   const frame = useRef<HTMLDivElement>(null);
   const frameRef = useCallback(
     (element: HTMLDivElement | null) => {
@@ -439,18 +439,8 @@ function IconGrid({ icons, reduceMotion }: { icons: readonly IconSummary[]; redu
     [containerRef],
   );
 
-  const tileAt = (index: number) =>
-    frame.current?.querySelector<HTMLAnchorElement>(`[data-index="${index}"]`) ?? null;
-
   // A tile reached by key may only be drawn once the window has scrolled to it.
-  useEffect(() => {
-    const index = pendingFocus.current;
-    if (index === null) return;
-    const tile = tileAt(index);
-    if (!tile) return;
-    pendingFocus.current = null;
-    tile.focus({ preventScroll: true });
-  });
+  const focusTile = useRovingFocus(frame);
 
   const indexOf = (target: EventTarget) => Number((target as HTMLElement).closest("[data-index]")?.getAttribute("data-index"));
 
@@ -466,9 +456,7 @@ function IconGrid({ icons, reduceMotion }: { icons: readonly IconSummary[]; redu
     if (top < GRID_TOP_CLEARANCE) window.scrollBy(0, top - GRID_TOP_CLEARANCE);
     else if (top + TILE_HEIGHT > window.innerHeight) window.scrollBy(0, top + TILE_HEIGHT - window.innerHeight);
     setActive(next);
-    const tile = tileAt(next);
-    if (tile) tile.focus({ preventScroll: true });
-    else pendingFocus.current = next;
+    focusTile(next);
   }
 
   // The frame's border adds 2px; the last row's own bottom line hides under
