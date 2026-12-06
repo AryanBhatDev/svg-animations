@@ -94,7 +94,7 @@ for (const [label, viewport, scale] of [
     await page.setViewportSize(viewport);
     await scaleText(page, scale);
     await page.goto("/icons/bell");
-    await expect(page.getByText(/× preview/)).not.toHaveText(/^0×/);
+    await expect(page.getByText(/× preview/)).not.toHaveText(/^0(\.0)?×/);
     const icon = page.locator(".playground-stage").getByRole("img", { name: "bell", exact: true });
     // At least its own export size (24 px).
     expect((await icon.boundingBox())!.height).toBeGreaterThanOrEqual(24);

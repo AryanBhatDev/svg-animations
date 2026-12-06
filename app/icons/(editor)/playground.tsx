@@ -142,7 +142,11 @@ export function Playground({
   const fit = Math.min(16, (stageSide ?? 384) / (size * OVERSHOOT));
   const capped = zoom !== "fit" && Number(zoom) > fit;
   const scale = zoom === "fit" ? fit : Math.min(Number(zoom), fit);
-  const shownScale = Math.round(scale * 10) / 10;
+  // Always one decimal, left-aligned in a slot as wide as the widest ("16.0×"):
+  // the server renders the fallback's scale and hydration swaps in the
+  // measured one, so the readout keeps one width and nothing after it rewraps
+  // or slides (a right-aligned number would itself move).
+  const shownScale = scale.toFixed(1);
 
   return (
     <section aria-label="Playground" className="playground min-w-0 flex-1 px-(--gut) pt-4 pb-5 lg:px-6 lg:pt-5 lg:pb-6">
@@ -166,7 +170,7 @@ export function Playground({
         <div className="pointer-events-none z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 p-2.5 sm:absolute sm:inset-x-0 sm:top-0">
           <p className="min-w-min flex-1 basis-0 pl-1.5 font-mono text-caption leading-4 text-balance text-(--stage-muted) tabular-nums">
             <span className="whitespace-nowrap">
-              {shownScale}× preview{capped && ` (${zoom}× would crop)`}
+              <span className="inline-block w-[5ch]">{shownScale}×</span> preview{capped && ` (${zoom}× would crop)`}
             </span>
             <span aria-hidden="true" className="px-1.5 opacity-60">·</span>
             {/* The spans sit flush, so without this the caption has no break
