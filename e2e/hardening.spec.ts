@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 // Worst-case paths: a URL that doesn't exist, a query nobody would type.
 
@@ -37,6 +37,33 @@ for (const path of ["/", "/icons", "/icons/chart-candlestick", "/docs"]) {
     if (path === "/icons/chart-candlestick") {
       const title = page.getByRole("heading", { level: 1, name: "chart-candlestick" });
       expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+  });
+}
+
+/** Sets the root font size before the page lays out, as a large browser text setting does. */
+async function scaleText(page: Page, size: string) {
+  await page.addInitScript((value) => {
+    document.addEventListener("DOMContentLoaded", () => (document.documentElement.style.fontSize = value));
+  }, size);
+}
+
+// Large text (Chrome's "Very large" font is 150%; Android text scaling goes
+// past 200%) grows the header's rem-sized links and buttons while the phone
+// stays 390px wide: every header control stays on screen.
+for (const scale of ["150%", "200%"]) {
+  test(`the header keeps every control on a 390px screen at ${scale} text`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await scaleText(page, scale);
+    await page.goto("/icons");
+    const banner = page.getByRole("banner");
+    for (const control of [
+      banner.getByRole("link", { name: "Quiver" }),
+      banner.getByRole("link", { name: "Icons" }),
+      banner.getByRole("link", { name: "Docs" }),
+      banner.getByRole("button", { name: /theme/ }),
+    ]) {
+      await expect(control).toBeInViewport({ ratio: 1 });
     }
   });
 }
