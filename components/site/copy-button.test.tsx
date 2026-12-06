@@ -17,7 +17,7 @@ describe("CopyButton", () => {
     render(<CopyButton text="npx shadcn add bell" label="install command" />);
     await act(async () => fireEvent.click(screen.getByRole("button")));
     expect(writeText).toHaveBeenCalledWith("npx shadcn add bell");
-    expect(screen.getByRole("button").textContent).toContain("Copied");
+    expect(screen.getByRole("button")).toHaveAccessibleName(/^Copied\s*install command$/);
   });
 
   it("says the copy failed when the clipboard refuses, then returns to Copy", async () => {
@@ -25,9 +25,8 @@ describe("CopyButton", () => {
     mockClipboard(() => Promise.reject(new Error("denied")));
     render(<CopyButton text="npx shadcn add bell" label="install command" />);
     await act(async () => fireEvent.click(screen.getByRole("button")));
-    expect(screen.getByRole("button").textContent).toContain("Copy failed");
-    expect(screen.getByRole("button").textContent).not.toContain("Copied");
+    expect(screen.getByRole("button")).toHaveAccessibleName(/^Copy failed\s*install command$/);
     await act(async () => vi.advanceTimersByTime(2000));
-    expect(screen.getByRole("button").textContent).toMatch(/^Copy install command/);
+    expect(screen.getByRole("button")).toHaveAccessibleName(/^Copy\s*install command$/);
   });
 });
