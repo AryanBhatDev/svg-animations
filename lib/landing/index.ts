@@ -2,6 +2,7 @@
 // motion through the Engine with a real IconConfig, and links into the editor
 // with the same config, so a visitor who opens it gets exactly what they saw.
 import { clampToRange, type IconConfig, type IconTuning, type Trigger } from "@/lib/config";
+import type { IconName } from "@/lib/catalog";
 import type { ArtNode, IconMotion } from "@/lib/engine";
 import { configToSearchParams, editorHref } from "@/lib/url-state";
 
@@ -9,13 +10,13 @@ import { configToSearchParams, editorHref } from "@/lib/url-state";
 export type LandingIcon = IconTuning & { name: string; title: string; art: ArtNode[]; motion: IconMotion };
 
 /** The icon the closing install features (and the hero and walkthrough open on). */
-export const LANDING_ICON = "bell";
+export const LANDING_ICON: IconName = "bell";
 
 /** The icons the hero and the walkthrough let you pick, in order (the first is picked). */
-export const PICK_ICONS = ["bell", "settings", "heart", "download", "mail", "rocket"] as const;
+export const PICK_ICONS = ["bell", "settings", "heart", "download", "mail", "rocket"] as const satisfies readonly IconName[];
 
 /** The icon the motion-tuning section plays at three intensities. */
-export const SHOWCASE_ICON = "heart";
+export const SHOWCASE_ICON: IconName = "heart";
 
 /** The editor link for an icon at a config (the query leaves out its defaults). */
 export function landingEditorHref(icon: LandingIcon, config: IconConfig): string {
@@ -57,7 +58,7 @@ export const WALL_ICONS = [
   "bell", "send", "settings", "cloud-rain", "heart", "download", "lock", "compass",
   "refresh-cw", "battery-charging", "trash", "sparkles", "search", "wifi", "rocket", "copy",
   "hourglass", "thumbs-up", "sun", "upload", "check-circle", "play", "mail", "loader",
-] as const;
+] as const satisfies readonly IconName[];
 
 /**
  * When each tile of a grid starts in a diagonal wave from the top-left: a

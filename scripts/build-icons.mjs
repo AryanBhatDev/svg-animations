@@ -65,6 +65,9 @@ const lines = [
   ),
   "];",
   "",
+  "/** Every icon's name: a typo in a hand-written list fails at compile time. */",
+  `export type IconName = ${names.map((name) => JSON.stringify(name)).join(" | ")};`,
+  "",
 ];
 writeFileSync(join(root, "lib/icons/sources.generated.ts"), lines.join("\n"));
 

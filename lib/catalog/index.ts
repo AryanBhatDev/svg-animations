@@ -6,10 +6,11 @@
 import { BASE_CONFIG, type IconTuning, tuningFor } from "@/lib/config";
 import type { IconConfig } from "@/lib/engine";
 import type { IconPreview, IconSummary } from "@/lib/icon-search";
-import { ICON_SOURCES } from "@/lib/icons/sources.generated";
+import { ICON_SOURCES, type IconName } from "@/lib/icons/sources.generated";
 import { CATEGORIES, type Category, type IconSource, readIcon } from "@/lib/icons/source";
 
 export { CATEGORIES, type Category } from "@/lib/icons/source";
+export type { IconName } from "@/lib/icons/sources.generated";
 
 /** An icon: its metadata, art and motion, and how it is tuned. */
 export type IconEntry = IconSource & IconTuning;
@@ -70,7 +71,9 @@ export function getIconPreviews(): readonly IconPreview[] {
   return previews;
 }
 
-/** Looks up an icon by its name (aliases are not resolved). */
+/** Looks up an icon by its name (aliases are not resolved); a known IconName always finds one. */
+export function getIcon(name: IconName): IconEntry;
+export function getIcon(name: string): IconEntry | undefined;
 export function getIcon(name: string): IconEntry | undefined {
   return iconsByName.get(name);
 }
