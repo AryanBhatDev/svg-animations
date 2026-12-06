@@ -114,6 +114,7 @@
   --duration-fast: 150ms; /* buttons, links, chips, rows */
   --duration-base: 200ms; /* popovers, menus, tooltips, panels */
   --duration-slow: 250ms; /* the largest surface: dialogs, the hero entrance */
+  --stagger: 50ms; /* the gap between items of one entrance */
   --motion-distance: 8px; /* how far an entering element travels */
   --motion-press-scale: 0.97; /* a pressed button */
 }
@@ -215,8 +216,14 @@
   --text-h3--font-weight: 600;
   --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
   --text-lead--line-height: 1.55;
+  /* Docs reading text: a step above body for long-form prose. */
+  --text-prose: 1rem;
+  --text-prose--line-height: 1.7;
   --text-body: 0.9375rem;
   --text-body--line-height: 1.6;
+  /* Buttons and segmented controls: between body and label. */
+  --text-control: 0.875rem;
+  --text-control--line-height: 1.25rem;
   --text-label: 0.8125rem;
   --text-label--line-height: 1.25rem;
   --text-micro: 0.75rem;

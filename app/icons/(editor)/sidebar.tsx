@@ -3,17 +3,14 @@ import { usePathname } from "next/navigation";
 import { createContext, use, useEffect, useSyncExternalStore } from "react";
 import type { IconSummary } from "@/lib/icon-search";
 import { IconList, IconListDialog } from "./icon-list";
-import { createSummaryStore, SUMMARIES_PATH } from "./summaries";
+import { createJsonStore } from "@/lib/lazy-store";
+import { SUMMARIES_PATH } from "./summaries";
 
 // The editor shell's client side: the icon summaries (fetched once, from a
 // static file: ./summaries.ts), and the sidebar list, which reads the open
 // icon from the pathname.
 
-const store = createSummaryStore(async () => {
-  const response = await fetch(SUMMARIES_PATH);
-  if (!response.ok) throw new Error(`${SUMMARIES_PATH}: ${response.status}`);
-  return response.json();
-});
+const store = createJsonStore<readonly IconSummary[]>(SUMMARIES_PATH);
 
 /** Every icon's summary once loaded (null before, and on the server), and how many there are. */
 export type Summaries = { icons: readonly IconSummary[] | null; total: number };

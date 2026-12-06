@@ -210,13 +210,13 @@
 
 /* Section titles: small, set, quiet; the values are what you read. */
 .editor-controls .dialkit-folder-title-root {
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
   font-weight: 600;
   letter-spacing: -0.005em;
 }
 
 .editor-controls .dialkit-folder-title {
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
   font-weight: 500;
   letter-spacing: -0.005em;
   color: var(--ink);
@@ -225,14 +225,14 @@
 /* Labels and numbers in the site's faces (DialKit names "Geist Mono"
    literally, which next/font never registers under that name). */
 .editor-controls :is(.dialkit-slider-label, .dialkit-labeled-control-label, .dialkit-select-label, .dialkit-toggle-label, .dialkit-button, .dialkit-toolbar-copy, .dialkit-select-trigger, .dialkit-select-option) {
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
   font-weight: 450;
   letter-spacing: -0.003em;
 }
 
 .editor-controls :is(.dialkit-slider-value, .dialkit-slider-input, .dialkit-color-value, .dialkit-color-css-input, .dialkit-pad-value) {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 0.75rem;
+  font-size: var(--text-micro);
   font-weight: 450;
   font-variant-numeric: tabular-nums;
 }

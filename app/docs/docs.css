@@ -176,7 +176,7 @@
 .docs-p {
   max-width: var(--docs-prose);
   margin-bottom: 1rem;
-  font-size: 1rem;
+  font-size: var(--text-prose);
   line-height: 1.7;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -192,7 +192,7 @@
   margin-bottom: 1.25rem;
   padding-left: 1.25rem;
   list-style: disc;
-  font-size: 1rem;
+  font-size: var(--text-prose);
   line-height: 1.7;
   color: var(--ink-2);
 }
@@ -245,7 +245,7 @@
 }
 
 .docs-frame pre {
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
 }
 
 /* Commands: the shell's prompt, unselectable (Copy copies the command only). */
@@ -296,7 +296,7 @@
   min-width: 0;
   padding-top: 0.875rem;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
   font-weight: 500;
   line-height: 1.5rem;
   color: var(--ink);
@@ -381,7 +381,7 @@
   border: 0;
   background: none;
   padding: 0;
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
   font-weight: 500;
 }
 
@@ -699,5 +699,5 @@
   align-items: center;
   border-bottom: 1px solid var(--line);
   margin-inline: var(--gut);
-  font-size: 1rem;
+  font-size: var(--text-prose);
 }

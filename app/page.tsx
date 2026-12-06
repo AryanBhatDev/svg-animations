@@ -35,16 +35,16 @@ function landingIcon({ name, title, art, motion, defaults, ranges, dials, oversh
 
 export default function Home() {
   // Client components get only the icons they show.
-  const picks = PICK_ICONS.map((name) => landingIcon(getIcon(name)!));
+  const picks = PICK_ICONS.map((name) => landingIcon(getIcon(name)));
   const count = getIconPreviews().length;
   // The wall gets a curated few, and only what a tile plays (no search terms,
   // no tuning) plus the line naming its motion.
   const wall = WALL_ICONS.map((name) => {
-    const { title, art, motion, defaults } = getIcon(name)!;
+    const { title, art, motion, defaults } = getIcon(name);
     return { name, title, art, motion, ...(defaults && { defaults }), line: MOTION_LINES[name] ?? `${title}.` };
   });
-  const main = landingIcon(getIcon(LANDING_ICON)!);
-  const showcase = landingIcon(getIcon(SHOWCASE_ICON)!);
+  const main = landingIcon(getIcon(LANDING_ICON));
+  const showcase = landingIcon(getIcon(SHOWCASE_ICON));
 
   return (
     <>
