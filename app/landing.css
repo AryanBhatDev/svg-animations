@@ -166,74 +166,32 @@
   box-shadow: var(--elev-raised);
 }
 
-/* The static poster: the icon browser, searched for "bell", bell picked. */
+/* The poster: the Rive loop's rest frame (the icon browser, bell picked), in
+   the site's theme. A background, so only the current theme's image loads. */
 .hero-poster {
-  display: flex;
+  position: absolute;
+  inset: 0;
+  background: url("/rive/quiver-hero-poster-dark.webp") center / cover no-repeat;
+}
+
+[data-theme="light"] .hero-poster {
+  background-image: url("/rive/quiver-hero-poster-light.webp");
+}
+
+/* The animation, over the poster: transparent until its first frame has
+   drawn, then a short fade, so the handoff never shows an empty canvas. */
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  flex-direction: column;
-  gap: clamp(0.75rem, 3%, 1rem);
-  padding: clamp(1rem, 5%, 1.5rem);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-out);
 }
 
-.hero-poster__search {
-  display: flex;
-  height: 2.5rem;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 0.5rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  background: var(--bg);
-  padding-inline: 0.75rem;
-  font-size: var(--text-label);
-  color: var(--ink);
-}
-
-.hero-poster__glyph {
-  color: var(--muted);
-}
-
-.hero-poster__search kbd {
-  margin-left: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 0 0.375rem;
-  font-family: inherit;
-  font-size: var(--text-micro);
-  line-height: 1.25rem;
-  color: var(--muted);
-}
-
-.hero-poster__grid {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--line);
-}
-
-.hero-poster__grid > li {
-  display: grid;
-  place-items: center;
-  background: var(--surface);
-  color: var(--ink);
-}
-
-/* The picked tile: a wash and an edge, never a fill (The One Ember Rule). The
-   wash is an inset shadow so it sits on the tile's ground, not the grid lines. */
-.hero-poster__grid > li[data-current] {
-  box-shadow:
-    inset 0 0 0 1px var(--accent-line),
-    inset 0 0 0 100vmax var(--accent-soft);
-}
-
-.hero-poster__grid svg {
-  width: clamp(1.25rem, 6cqi, 2rem);
-  height: auto;
+.hero-canvas[data-status="playing"] {
+  opacity: 1;
 }
 
 /* What you get: four plain facts on one hairline row. */
