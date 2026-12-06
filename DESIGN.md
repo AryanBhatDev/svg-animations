@@ -272,6 +272,7 @@ tasteskill's checker (`consistency.mjs --page software`) and Impeccable's detect
 | tasteskill `container-edges` "0 `.hero-text`", "needs one `.wrap`", "a `<footer>` at the top" | hero, footer | Markup names, not geometry: the checker expects its starter's classes (`.hero-text`, `.wrap`, `footer.closing`). The hero's copy is `.hero-copy` and the footer's column is `page-wrap`, on the same edges as every `.wrap`. |
 | tasteskill `split-pair` "left column starts with a picture" | footer | The left column starts with the brand lockup (mark tile, then the word Quiver), which is text led by its mark (The brand mark). |
 | tasteskill `no-visual` | hero | The hero's visual is the `aria-hidden` Rive animation (#57) over its poster, a CSS background and a canvas, so the checker does not count it. |
+| tasteskill `container-edges` / `row-lines` on `.hero-poster` and `.hero-canvas` | hero | The checker measures the canvas box, which carries the artboard's clear margin (clipped by the hero and faded out). What is drawn, the artboard's window, runs exactly from the grid's middle line to the container's right line. |
 | tasteskill `copy-headings` ("Choose the trigger", "The intensity dial tunes one motion") | walkthrough, tuning | Both name the product's own parts (the trigger, the intensity dial); the checker's noun list doesn't know them. |
 | Impeccable `italic-serif-display`, `overused-font`, `oversized-h1` | display and title headlines | The type is the owner's brief: Instrument Serif with one italic phrase, Geist for the interface, display up to 92 px (Typography). |
 | Impeccable `repeating-stripes-gradient` | editor stage, Checker background | The checkerboard is a functional transparency ground for judging the icon, chosen by the visitor, not decoration. |
@@ -304,5 +305,7 @@ For the hero's how-to animation (#57). Rive has no translucency over the page, s
 | Divider stroke, solid on `bg` (`line`) | `#1d1d1e` | `#ececec` |
 | Control border stroke, solid on `bg` (`line-strong`) | `#2d2d2d` | `#dddddd` |
 | Selected-row wash, solid on `surface` (`accent-soft`) | `#2e1c17` | `#f6ebe7` |
+
+One frame: the artboard's ground is the page's `bg` and its window is the only product frame, so the hero slot draws no border, shadow or ground of its own. The slot is sized so the window fills the visual column edge to edge; its clear margin is clipped by the hero and fades out at the edges, so the camera's pans never meet a hard line. The runtime, the `.riv` and the posters live in `assets/rive/` and are bundled with content-hashed names (one-year immutable cache), so a re-export ships under a new URL.
 
 Strokes in the animation match the icons: 2 px at 24 px, round caps and joins. Timing follows the motion grammar above for interface beats (120–250 ms, ease-out); the icon's own motion keeps its authored timing. Under reduced motion the hero shows a static frame.

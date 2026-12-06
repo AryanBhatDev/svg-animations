@@ -5,11 +5,16 @@ import type { HeroRuntime } from "./controller";
  * The Rive side of the hero animation. Imported only with `import()` after the
  * first paint (hero-animation.tsx), so the runtime never reaches the initial
  * JS. The WASM is self-hosted: scripts/copy-rive-wasm.mjs copies the
- * package's own build to public/rive/, and the CDN fallback is switched off,
+ * package's own build to assets/rive/, and the CDN fallback is switched off,
  * so the page never talks to a third party.
+ *
+ * Both files are referenced with `new URL(..., import.meta.url)`, so the
+ * bundler emits them under /_next/static/media with a content hash in the
+ * name, served `public, max-age=31536000, immutable` by Next and the host's
+ * CDN alike. A re-export of the .riv gets a new URL; nothing goes stale.
  */
-export const RIVE_WASM_URL = "/rive/rive.wasm";
-export const HERO_RIV_URL = "/rive/quiver-hero.riv";
+export const RIVE_WASM_URL = new URL("../../assets/rive/rive.wasm", import.meta.url).href;
+export const HERO_RIV_URL = new URL("../../assets/rive/quiver-hero.riv", import.meta.url).href;
 
 RuntimeLoader.setWasmUrl(RIVE_WASM_URL);
 RuntimeLoader.setWasmFallbackUrl(null);
@@ -22,7 +27,7 @@ export function loadHeroRuntime(canvas: HTMLCanvasElement): Promise<HeroRuntime>
       canvas,
       src: HERO_RIV_URL,
       artboard: "Hero",
-      stateMachines: "Hero",
+      stateMachine: "Hero",
       autoplay: false,
       autoBind: true,
       shouldDisableRiveListeners: true,

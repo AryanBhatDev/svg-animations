@@ -72,8 +72,10 @@ test("the walkthrough's manual tab shows the generated component", async ({ page
 // The hero keeps one fixed-size box for its visual (the Rive how-to animation,
 // #57), with a static poster in it from the first paint, so nothing moves.
 for (const [width, height, expected] of [
-  [1440, 900, { width: 564, height: 423 }],
-  [390, 844, { width: 350, height: 262.5 }],
+  // The artboard's window is 420 of its 564 px, sized to fill the column
+  // (564 px at 1440, 350 px at 390); the slot's margin around it is clear.
+  [1440, 900, { width: 757.4, height: 568 }],
+  [390, 844, { width: 470, height: 352.5 }],
 ] as const) {
   test(`the hero's visual slot is ${expected.width} x ${expected.height} from the first paint at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -111,11 +113,11 @@ for (const theme of ["light", "dark"] as const) {
     await page.goto("/", { waitUntil: "load" });
     const [slot, poster] = [page.locator("[data-hero-visual]"), page.locator("[data-hero-poster]")];
     await expect(poster).toBeVisible();
-    // Inside the slot's 1px frame, edge to edge.
+    // Edge to edge: the slot draws no frame of its own.
     const [s, p] = [(await slot.boundingBox())!, (await poster.boundingBox())!];
-    expect(p.width).toBeCloseTo(s.width - 2, 0);
-    expect(p.height).toBeCloseTo(s.height - 2, 0);
-    expect(await poster.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain(`quiver-hero-poster-${theme}.webp`);
+    expect(p.width).toBeCloseTo(s.width, 0);
+    expect(p.height).toBeCloseTo(s.height, 0);
+    expect(await poster.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(new RegExp(`quiver-hero-poster-${theme}\\.[\\w-]+\\.webp`));
     // The image itself arrived (a broken URL would leave the slot blank).
     const loaded = await poster.evaluate(async (el) => {
       const url = getComputedStyle(el).backgroundImage.slice(5, -2);
@@ -124,7 +126,7 @@ for (const theme of ["light", "dark"] as const) {
       await img.decode();
       return img.naturalWidth;
     });
-    expect(loaded).toBe(1128);
+    expect(loaded).toBe(1512);
   });
 }
 
@@ -146,7 +148,7 @@ test("in normal motion the animation loads from this site only and fades in over
   const canvas = page.locator(".hero-canvas");
   await expect(canvas).toHaveAttribute("data-status", "playing", { timeout: 20_000 });
   await expect(canvas).toHaveCSS("opacity", "1");
-  expect((await canvas.boundingBox())!.width).toBeCloseTo((await page.locator("[data-hero-visual]").boundingBox())!.width - 2, 0);
+  expect((await canvas.boundingBox())!.width).toBeCloseTo((await page.locator("[data-hero-visual]").boundingBox())!.width, 0);
   const origin = new URL(page.url()).origin;
   expect(fetched.filter((url) => /\.wasm|\.riv\b/.test(url)).map((url) => new URL(url).origin)).toEqual([origin, origin]);
   expect(fetched.filter((url) => !url.startsWith(origin) && !url.startsWith("data:"))).toEqual([]);
@@ -154,6 +156,109 @@ test("in normal motion the animation loads from this site only and fades in over
   const frame = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
   const first = await frame();
   await expect.poll(frame, { timeout: 5000 }).not.toBe(first);
+});
+
+// Whether the hero's canvas draws anything new over 1.5 s (longer than any
+// hold in the loop), sampled every 250 ms.
+async function heroMoving(page: import("@playwright/test").Page) {
+  return page.locator(".hero-canvas").evaluate(async (c: HTMLCanvasElement) => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 7; i++) {
+      seen.add(c.toDataURL());
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    return seen.size > 1;
+  });
+}
+
+test("the hero's animation pauses offscreen and in a hidden tab, and resumes", async ({ page }) => {
+  await page.goto("/", { waitUntil: "load" });
+  await expect(page.locator(".hero-canvas")).toHaveAttribute("data-status", "playing", { timeout: 20_000 });
+  expect(await heroMoving(page)).toBe(true);
+
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(300);
+  expect(await heroMoving(page)).toBe(false);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  expect(await heroMoving(page)).toBe(true);
+
+  const setHidden = (hidden: boolean) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (h ? "hidden" : "visible") });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+  await setHidden(true);
+  await page.waitForTimeout(300);
+  expect(await heroMoving(page)).toBe(false);
+  await setHidden(false);
+  await page.waitForTimeout(300);
+  expect(await heroMoving(page)).toBe(true);
+});
+
+test("the hero's animation follows a live theme switch without reloading, and the page never shifts", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __cls: number }).__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as unknown as { value: number }[]) (window as unknown as { __cls: number }).__cls += e.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("/", { waitUntil: "load" });
+  const canvas = page.locator(".hero-canvas");
+  await expect(canvas).toHaveAttribute("data-status", "playing", { timeout: 20_000 });
+  const luminance = () =>
+    canvas.evaluate((c: HTMLCanvasElement) => {
+      // A copy through 2D: the runtime's own context may not be readable.
+      const copy = document.createElement("canvas");
+      [copy.width, copy.height] = [c.width, c.height];
+      const ctx = copy.getContext("2d")!;
+      ctx.drawImage(c, 0, 0);
+      const { data } = ctx.getImageData(0, 0, c.width, c.height);
+      let sum = 0;
+      for (let i = 0; i < data.length; i += 4) sum += data[i];
+      return sum / (data.length / 4);
+    });
+  expect(await luminance()).toBeLessThan(80); // the suite runs dark
+  await page.getByRole("button", { name: /Switch to light theme/ }).click();
+  await expect.poll(luminance, { timeout: 3000 }).toBeGreaterThan(180);
+  await page.getByRole("button", { name: /Switch to dark theme/ }).click();
+  await expect.poll(luminance, { timeout: 3000 }).toBeLessThan(80);
+  expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBe(0);
+});
+
+// The runtime, the .riv and the poster never change under one URL: each is
+// emitted with a content hash, so browsers and the CDN keep them for a year.
+test("the hero's runtime, .riv and poster are content-hashed and cached for a year", async ({ page }) => {
+  const responses: { url: string; cache: string }[] = [];
+  page.on("response", (r) => {
+    if (/\.(wasm|riv|webp)\b/.test(r.url())) responses.push({ url: r.url(), cache: r.headers()["cache-control"] ?? "" });
+  });
+  await page.goto("/", { waitUntil: "load" });
+  await expect(page.locator(".hero-canvas")).toHaveAttribute("data-status", "playing", { timeout: 20_000 });
+  for (const kind of ["wasm", "riv", "webp"]) {
+    const hit = responses.filter((r) => r.url.includes(`.${kind}`));
+    expect(hit.length, kind).toBeGreaterThan(0);
+    for (const r of hit) {
+      expect(new URL(r.url).pathname, kind).toMatch(/^\/_next\/static\/media\//);
+      expect(r.cache, kind).toContain("max-age=31536000");
+      expect(r.cache, kind).toContain("immutable");
+    }
+  }
+});
+
+// The artboard draws its own window (the product frame), so the slot around it
+// adds no second one: no border, shadow or ground of its own, only a soft fade
+// at its edges so the camera's pans never meet a hard clip line.
+test("the hero's visual has one frame: the slot draws no border, shadow or ground", async ({ page }) => {
+  await page.goto("/");
+  const style = await page.locator("[data-hero-visual]").evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { border: cs.borderTopWidth, shadow: cs.boxShadow, bg: cs.backgroundColor, mask: cs.maskImage };
+  });
+  expect(style.border).toBe("0px");
+  expect(style.shadow).toBe("none");
+  expect(style.bg).toBe("rgba(0, 0, 0, 0)");
+  expect(style.mask).toContain("gradient");
 });
 
 test("the hero's visual is decorative: hidden from assistive tech, nothing in it focusable", async ({ page }) => {
