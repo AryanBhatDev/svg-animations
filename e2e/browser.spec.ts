@@ -250,3 +250,22 @@ test("hovering a tile rings its bell, which comes to rest", async ({ page }) => 
   expect(ring.peak).toBeGreaterThan(5);
   expect(ring.last).toBeCloseTo(0, 5);
 });
+
+// On a phone the category menu shares a row with the results summary. The
+// summary changes length as results land, a beat after each keystroke, and
+// must not resize the menu beside it.
+test("on a phone, typing a search never resizes the category menu", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto("/icons");
+  const select = page.getByLabel("Category");
+  const before = (await select.boundingBox())!;
+  for (const text of ["arr", "zzzz", "a very long query that wraps"]) {
+    await search(page).fill(text);
+    await expect(page.locator("p[aria-live]").filter({ hasText: text.slice(0, 4) })).toBeVisible();
+    const box = (await select.boundingBox())!;
+    expect(box.x).toBeCloseTo(before.x, 0);
+    expect(box.width).toBeCloseTo(before.width, 0);
+  }
+  await context.close();
+});

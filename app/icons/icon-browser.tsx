@@ -206,9 +206,12 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
               <span className="sr-only">, show all categories</span>
             </button>
           )}
+          {/* On phones the summary takes its own line: beside the category menu
+              its length (which changes as results land, a beat after each
+              keystroke) resized the menu. From sm the menu has a fixed width. */}
           <p
             aria-live="polite"
-            className="min-w-0 font-mono text-xs text-muted tabular-nums [overflow-wrap:anywhere] sm:ml-auto"
+            className="min-w-0 basis-full font-mono text-xs text-muted tabular-nums [overflow-wrap:anywhere] sm:ml-auto sm:basis-auto"
           >
             {summary}
           </p>
@@ -247,7 +250,7 @@ export function IconBrowser({ icons, categories, featured }: IconBrowserProps) {
             </ul>
           </nav>
 
-          <div ref={resultsRef} className="scroll-mt-32 sm:scroll-mt-20">
+          <div ref={resultsRef} className="scroll-mt-38 sm:scroll-mt-20">
             {results.length > 0 ? (
               <IconGrid icons={results} reduceMotion={reduceMotion} />
             ) : (
