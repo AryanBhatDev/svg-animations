@@ -153,7 +153,7 @@ function IconEditor({ icon, visitKey: visit }: { icon: IconEntry; visitKey: stri
 
   return (
     <div className="grid min-w-0 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
-      <div className="flex h-[70svh] min-w-0 border-b border-line lg:h-[80svh]">
+      <div className="flex h-[max(70svh,28rem)] min-w-0 border-b border-line lg:h-[max(80svh,28rem)]">
         <Playground
           ref={playground}
           visit={visit}
