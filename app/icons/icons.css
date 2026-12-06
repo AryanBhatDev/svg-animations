@@ -148,8 +148,14 @@
   transition: opacity var(--duration-fast) var(--ease-out);
 }
 
-.ib-cat:hover {
+.ib-cat:active {
   color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ib-cat:hover {
+    color: var(--ink);
+  }
 }
 
 .ib-cat[aria-pressed="true"] {

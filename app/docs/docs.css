@@ -158,7 +158,7 @@
     color var(--duration-fast) var(--ease-out);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .docs-h2:hover .docs-h2__anchor {
     opacity: 1;
   }
@@ -168,8 +168,14 @@
   opacity: 1;
 }
 
-.docs-h2__anchor:hover {
+.docs-h2__anchor:active {
   color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .docs-h2__anchor:hover {
+    color: var(--accent);
+  }
 }
 
 /* --------------------------------------------------------------- body */
@@ -429,7 +435,7 @@
 
 /* The tile is the control for hover and click: its surface answers the
    pointer, so the action reads even when reduced motion keeps the icon still. */
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .docs-demo__tile:hover {
     border-color: var(--line-strong);
   }
@@ -539,10 +545,14 @@
   transition: color var(--duration-fast) var(--ease-out);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .docs-toc a:hover {
     color: var(--ink);
   }
+}
+
+.docs-toc a:active {
+  color: var(--ink);
 }
 
 .docs-toc a[aria-current="true"] {

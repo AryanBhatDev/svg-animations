@@ -263,6 +263,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* DialKit's sliders claim every touch axis (touch-action: none), and on a
+   phone they are full-width rows down the page: a swipe that started on one
+   couldn't scroll. The page keeps vertical pans; a sideways drag still sets
+   the value and a tap still jumps to it. A pan that the browser takes over
+   cancels the gesture, and DialKit puts the value back. */
+@media (pointer: coarse) {
+  .editor-controls .dialkit-slider {
+    touch-action: pan-y;
+  }
+}
+
 /* Sliders: the fill is a quiet ink wash; while one is dragged, the
    accent marks the value being set. */
 .editor-controls .dialkit-slider-fill {
@@ -436,9 +447,17 @@
     border-color var(--duration-instant) var(--ease-out);
 }
 
-.editor-controls :is(.dialkit-easing-handle:hover, .dialkit-easing-handle:focus-visible, .dialkit-easing-handle[data-dragging])::after {
+.editor-controls :is(.dialkit-easing-handle:focus-visible, .dialkit-easing-handle[data-dragging])::after {
   border-color: var(--accent);
   background: var(--accent);
+}
+
+/* Lit on hover only for a mouse: after a touch drag it would stay lit. */
+@media (hover: hover) and (pointer: fine) {
+  .editor-controls .dialkit-easing-handle:hover::after {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
 }
 
 /* ------------------------------------------------------------ Timing */

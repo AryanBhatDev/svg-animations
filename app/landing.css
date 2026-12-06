@@ -360,7 +360,7 @@ html.m-enter .hero[data-enter] .hero-specs {
 }
 
 /* Hover arrives in 150ms and leaves in 120ms; touch never sticks on it. */
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .wall-tile:hover {
     background: var(--surface);
     transition-duration: var(--duration-fast);
@@ -369,6 +369,11 @@ html.m-enter .hero[data-enter] .hero-specs {
   .wall-tile:hover .wall-name {
     color: var(--ink);
   }
+}
+
+/* Touch: the tile answers the press instead of a hover that would stick. */
+.wall-tile:active {
+  background: var(--surface);
 }
 
 /* Below 30rem a tile is too small for a name: the caption names it instead. */
@@ -495,7 +500,7 @@ html.m-enter .hero[data-enter] .hero-specs {
   scale: var(--motion-press-scale);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .pick:hover {
     background: var(--surface-2);
     color: var(--ink);
