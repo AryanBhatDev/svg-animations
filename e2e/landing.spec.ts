@@ -272,12 +272,13 @@ for (const width of [1440, 390]) {
   });
 }
 
-test("under reduced motion the wall has no pause control and nothing plays by itself", async ({ page }) => {
+test("under reduced motion the wall starts paused and nothing plays by itself", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const motion = page.locator("#motion");
   await motion.locator(".icon-wall").scrollIntoViewIfNeeded();
-  await expect(motion.getByRole("button", { name: /icon wall/ })).toHaveCount(0);
+  // The wall's only control offers Play; landing-loop.spec.ts covers starting it.
+  await expect(motion.getByRole("button", { name: "Play the icon wall" })).toBeVisible();
   await page.waitForTimeout(3200);
   // The beat never moved the mark off the first tile.
   await expect(motion.locator(".wall-tile").first()).toHaveAttribute("data-current", "");
