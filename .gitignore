@@ -78,3 +78,6 @@ next-env.d.ts
 /.claude/skills/wayfinder
 /.claude/skills/wizard
 /.claude/skills/writing-for-agents
+
+# the Rive runtime WASM, copied from node_modules (scripts/copy-rive-wasm.mjs)
+/public/rive/rive.wasm

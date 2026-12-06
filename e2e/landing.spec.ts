@@ -101,6 +101,61 @@ for (const [width, height, expected] of [
   });
 }
 
+// The Rive how-to animation (#57): a poster in the site's theme fills the slot
+// from the first paint; the self-hosted runtime loads after it and the canvas
+// fades in once it has drawn. Under reduced motion the poster is all there is.
+for (const theme of ["light", "dark"] as const) {
+  test(`the hero's poster fills the slot in the ${theme} theme`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("quiver-theme", t), theme);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "load" });
+    const [slot, poster] = [page.locator("[data-hero-visual]"), page.locator("[data-hero-poster]")];
+    await expect(poster).toBeVisible();
+    // Inside the slot's 1px frame, edge to edge.
+    const [s, p] = [(await slot.boundingBox())!, (await poster.boundingBox())!];
+    expect(p.width).toBeCloseTo(s.width - 2, 0);
+    expect(p.height).toBeCloseTo(s.height - 2, 0);
+    expect(await poster.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain(`quiver-hero-poster-${theme}.webp`);
+    // The image itself arrived (a broken URL would leave the slot blank).
+    const loaded = await poster.evaluate(async (el) => {
+      const url = getComputedStyle(el).backgroundImage.slice(5, -2);
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return img.naturalWidth;
+    });
+    expect(loaded).toBe(1128);
+  });
+}
+
+test("under reduced motion the hero shows only its poster and never loads the runtime", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const fetched: string[] = [];
+  page.on("request", (r) => fetched.push(r.url()));
+  await page.goto("/", { waitUntil: "load" });
+  await page.waitForTimeout(3000);
+  await expect(page.locator(".hero-canvas")).toHaveAttribute("data-status", "poster");
+  await expect(page.locator(".hero-canvas")).toHaveCSS("opacity", "0");
+  expect(fetched.filter((url) => /\.wasm|\.riv\b/.test(url))).toEqual([]);
+});
+
+test("in normal motion the animation loads from this site only and fades in over the poster", async ({ page }) => {
+  const fetched: string[] = [];
+  page.on("request", (r) => fetched.push(r.url()));
+  await page.goto("/", { waitUntil: "load" });
+  const canvas = page.locator(".hero-canvas");
+  await expect(canvas).toHaveAttribute("data-status", "playing", { timeout: 20_000 });
+  await expect(canvas).toHaveCSS("opacity", "1");
+  expect((await canvas.boundingBox())!.width).toBeCloseTo((await page.locator("[data-hero-visual]").boundingBox())!.width - 2, 0);
+  const origin = new URL(page.url()).origin;
+  expect(fetched.filter((url) => /\.wasm|\.riv\b/.test(url)).map((url) => new URL(url).origin)).toEqual([origin, origin]);
+  expect(fetched.filter((url) => !url.startsWith(origin) && !url.startsWith("data:"))).toEqual([]);
+  // It plays: the drawing changes over time.
+  const frame = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const first = await frame();
+  await expect.poll(frame, { timeout: 5000 }).not.toBe(first);
+});
+
 test("the hero's visual is decorative: hidden from assistive tech, nothing in it focusable", async ({ page }) => {
   await page.goto("/");
   const slot = page.locator("[data-hero-visual]");
@@ -241,7 +296,7 @@ for (const theme of ["light", "dark"] as const) {
     await page.addInitScript((t) => localStorage.setItem("quiver-theme", t), theme);
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    for (const icon of [page.locator(".hero-poster svg").first(), page.locator(".wall-icon").first(), page.locator(".showcase-icon").first()]) {
+    for (const icon of [page.locator(".wall-icon").first(), page.locator(".showcase-icon").first()]) {
       const [stroke, background] = await icon.evaluate((svg) => [
         getComputedStyle(svg).color,
         getComputedStyle(document.body).backgroundColor,
