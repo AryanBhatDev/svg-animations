@@ -477,3 +477,21 @@
 .editor-controls[data-no-bounce] .dialkit-slider-wrapper:has(> [role="slider"][aria-label="Bounce"]) {
   display: none;
 }
+
+/* The grid's name tip (icon-list.tsx). A pointer's first tip waits a beat
+   (use-tip.ts) and then grows out of its tile: a short scale and fade from
+   the side that faces the tile (origin set inline). Once one is open, the
+   next tile's tip, and any tip reached by keyboard, appears at once
+   (data-instant). Reduced motion keeps the fade and drops the scale. */
+.icon-tip {
+  transition:
+    opacity var(--duration-instant) var(--ease-out),
+    scale var(--duration-instant) var(--ease-out);
+}
+
+@starting-style {
+  .icon-tip:not([data-instant]) {
+    opacity: 0;
+    scale: var(--motion-press-scale);
+  }
+}

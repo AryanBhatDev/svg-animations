@@ -19,6 +19,7 @@ import { createStoredPreference } from "@/lib/stored-preference";
 import { editorHref } from "@/lib/url-state";
 import { useRovingFocus } from "@/lib/virtual/use-roving-focus";
 import { gridMove } from "../grid-keys";
+import { type ShownTip, useTip } from "./use-tip";
 import { useVirtualGrid } from "@/lib/virtual/use-virtual-grid";
 
 // The editor's virtualized, searchable sidebar of every icon, as a list (an
@@ -65,8 +66,9 @@ type Tip = { name: string; rect: DOMRect };
  * The grid's name label. Fixed to the viewport (the scroller would clip it),
  * placed above the tile, or below it near the top, and kept on screen.
  */
-function IconTip({ tip }: { tip: Tip | null }) {
+function IconTip({ shown }: { shown: ShownTip<Tip> | null }) {
   const ref = useRef<HTMLDivElement>(null);
+  const tip = shown?.value;
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element || !tip) return;
@@ -80,14 +82,17 @@ function IconTip({ tip }: { tip: Tip | null }) {
     const above = rect.top - height - 6;
     element.style.left = `${left}px`;
     element.style.top = `${above >= 8 ? above : rect.bottom + 6}px`;
+    // It grows out of the tile it names (editor.css, .icon-tip).
+    element.style.transformOrigin = `${rect.left + rect.width / 2 - left}px ${above >= 8 ? "100%" : "0"}`;
   }, [tip]);
-  if (!tip) return null;
+  if (!shown || !tip) return null;
   return (
     <div
       ref={ref}
       aria-hidden="true"
       data-testid="icon-tip"
-      className="pointer-events-none fixed top-0 left-0 z-50 rounded-sm bg-ink px-2 py-1 text-label whitespace-nowrap text-bg shadow-pop"
+      data-instant={shown.instant ? "" : undefined}
+      className="icon-tip pointer-events-none fixed top-0 left-0 z-50 rounded-sm bg-ink px-2 py-1 text-label whitespace-nowrap text-bg shadow-pop"
     >
       {tip.name}
     </div>
@@ -133,7 +138,7 @@ export function IconList({
   const viewportRef = useRef<HTMLDivElement>(null);
   /** The item reached by Tab (roving tabindex); -1 means "the current icon". */
   const [active, setActive] = useState(-1);
-  const [tip, setTip] = useState<Tip | null>(null);
+  const { tip, show: setTip, hide: hideTip } = useTip<Tip>();
 
   const currentIndex = results.findIndex((icon) => icon.name === current);
   const tabItem = active >= 0 && active < results.length ? active : Math.max(currentIndex, 0);
@@ -221,9 +226,8 @@ export function IconList({
   // The Tab stop is always rendered, so keyboard focus can always land.
   if (columns && results.length && (tabItem < start || tabItem >= end)) items.push(tabItem);
 
-  const showTip = (name: string, element: HTMLElement) =>
-    setTip({ name, rect: element.getBoundingClientRect() });
-  const hideTip = () => setTip(null);
+  const showTip = (name: string, element: HTMLElement, via: "pointer" | "focus") =>
+    setTip({ name, rect: element.getBoundingClientRect() }, via);
 
   const glyphSize = isGrid ? 20 : 16;
   // The phone dialog's list starts on the page gutter, under its title.
@@ -321,13 +325,13 @@ export function IconList({
                     prefetch={name === intent}
                     onPointerEnter={(event) => {
                       setIntent(name);
-                      if (isGrid) showTip(name, event.currentTarget);
+                      if (isGrid) showTip(name, event.currentTarget, "pointer");
                     }}
                     onPointerLeave={isGrid ? hideTip : undefined}
                     onFocus={(event) => {
                       setActive(i);
                       setIntent(name);
-                      if (isGrid) showTip(name, event.currentTarget);
+                      if (isGrid) showTip(name, event.currentTarget, "focus");
                     }}
                     onBlur={isGrid ? hideTip : undefined}
                     onClick={onChoose}
@@ -348,7 +352,7 @@ export function IconList({
           </ul>
         )}
       </div>
-      {isGrid && <IconTip tip={tip} />}
+      {isGrid && <IconTip shown={tip} />}
     </div>
   );
 }
