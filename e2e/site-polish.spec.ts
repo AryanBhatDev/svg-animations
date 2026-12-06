@@ -11,6 +11,9 @@ test.afterEach(async ({ page }) => {
 for (const url of ["/", "/icons", "/docs"]) {
   test(`${url}: a theme switch changes every colour in one frame, with no transitions`, async ({ page }) => {
     await page.goto(url);
+    // The hero's canvas fades in once Rive has drawn, which under load can
+    // land after the switch; that fade is the page loading, not the theme.
+    if (url === "/") await expect(page.locator(".hero-canvas")).toHaveAttribute("data-status", "playing");
     // From the keyboard, so the button's own hover and press feedback isn't counted.
     const toggle = page.getByRole("button", { name: /switch to light theme/i });
     await toggle.focus();
