@@ -86,7 +86,7 @@ export function CodeSection({ icon, config }: { icon: IconEntry; config: IconCon
                 tabIndex={method === option.value ? 0 : -1}
                 onClick={() => choose(option.value)}
                 onKeyDown={onTabKey}
-                className="h-11 px-3.5 text-[0.8125rem] font-medium text-muted transition-colors duration-150 ease-out-quint hover:text-ink focus-visible:-outline-offset-2 aria-selected:text-ink aria-selected:shadow-[inset_0_-2px_0_var(--accent)]"
+                className="h-11 px-3.5 text-label font-medium text-muted transition-colors duration-(--duration-fast) ease-out hover:text-ink focus-visible:-outline-offset-2 aria-selected:text-ink aria-selected:shadow-[inset_0_-2px_0_var(--accent)]"
               >
                 {option.label}
               </button>
@@ -314,7 +314,7 @@ function Step({
         {number}
       </span>
       <div className="min-w-0 max-sm:contents">
-        <h3 className="flex min-h-7 items-center text-[0.9375rem] font-semibold tracking-[-0.01em]">
+        <h3 className="flex min-h-7 items-center text-body font-semibold tracking-[-0.01em]">
           <span className="sr-only">Step {number}: </span>
           {title}
         </h3>

@@ -369,7 +369,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
         autoComplete="off"
         spellCheck={false}
         aria-keyshortcuts="/ Meta+K Control+K"
-        className="field h-11 pr-16 pl-10 text-[0.9375rem]"
+        className="field h-11 pr-16 pl-10 text-body"
       />
       {value ? (
         <button
@@ -379,7 +379,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
             input.current?.focus();
           }}
           aria-label="Clear search"
-          className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-md text-muted transition-colors duration-150 ease-out-quint hover:text-ink"
+          className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-md text-muted transition-colors duration-(--duration-fast) ease-out hover:text-ink"
         >
           <InterfaceIcon name="x" className="size-4" />
         </button>

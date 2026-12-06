@@ -164,7 +164,7 @@
   order: 2;
   margin-left: auto;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.75rem;
+  font-size: var(--text-micro);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: var(--muted);

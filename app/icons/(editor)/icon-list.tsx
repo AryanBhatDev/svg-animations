@@ -270,7 +270,7 @@ export function IconList({
             placeholder={`Search ${plural(total, "icon")}`}
             autoComplete="off"
             spellCheck={false}
-            className="field pl-9 text-[0.8125rem] pointer-fine:h-9"
+            className="field pl-9 text-label pointer-fine:h-9"
           />
         </label>
         <p aria-live="polite" className="sr-only">
@@ -333,10 +333,10 @@ export function IconList({
                     onClick={onChoose}
                     // The current icon: set in weight on a raised ground, its
                     // glyph in ember (editor.css); a grid cell adds an ember wash.
-                    className={`flex h-full items-center text-ink-2 transition-[color,background-color,box-shadow] duration-120 ease-out-quint hover:bg-surface-2 hover:text-ink hover:duration-200 focus-visible:-outline-offset-2 aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-ink ${
+                    className={`flex h-full items-center text-ink-2 transition-[color,background-color,box-shadow] duration-(--duration-instant) ease-out hover:bg-surface-2 hover:text-ink hover:duration-(--duration-base) focus-visible:-outline-offset-2 aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-ink ${
                       isGrid
                         ? "justify-center rounded-md aria-[current=page]:bg-accent-soft aria-[current=page]:shadow-[inset_0_0_0_1px_var(--accent-line)] [&[aria-current=page]_svg]:text-accent"
-                        : "editor-row gap-2.5 rounded-sm px-2.5 text-[0.8125rem] tracking-[-0.003em]"
+                        : "editor-row gap-2.5 rounded-sm px-2.5 text-label tracking-[-0.003em]"
                     }`}
                   >
                     <Glyph art={art} size={glyphSize} />
@@ -382,7 +382,7 @@ export function IconListDialog({
           dialogRef.current?.showModal();
           setOpen(true);
         }}
-        className="btn btn-secondary gap-1.5 px-3 text-[0.8125rem]"
+        className="btn btn-secondary gap-1.5 px-3 text-label"
       >
         <InterfaceIcon name="search" className="size-4 text-muted" />
         Icons
@@ -394,7 +394,7 @@ export function IconListDialog({
         className="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink backdrop:bg-black/50 open:flex open:flex-col"
       >
         <div className="flex h-(--header-h) shrink-0 items-center justify-between border-b border-line pr-2 pl-(--gut)">
-          <h2 className="text-[0.9375rem] font-semibold tracking-[-0.01em]">Icons</h2>
+          <h2 className="text-body font-semibold tracking-[-0.01em]">Icons</h2>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
