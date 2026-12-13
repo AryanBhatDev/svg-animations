@@ -192,7 +192,7 @@ describe("list, help and version via the real binary", () => {
   test("--version and --help", () => {
     const v = spawnSync(process.execPath, [bin, "--version"], { encoding: "utf8" });
     assert.equal(v.status, 0);
-    assert.equal(v.stdout.trim(), "0.1.0");
+    assert.equal(v.stdout.trim(), JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version);
     const h = spawnSync(process.execPath, [bin, "--help"], { encoding: "utf8" });
     assert.equal(h.status, 0);
     assert.match(h.stdout, /add <icon\.\.\.>/);
