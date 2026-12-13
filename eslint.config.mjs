@@ -19,6 +19,8 @@ const eslintConfig = defineConfig([
     // vendored moment loader, served unchanged from public/.
     ".taste-skill/**",
     "public/assets/**",
+    // The quiver-svg CLI is a standalone npm package with its own tests.
+    "packages/**",
   ]),
 ]);
 
