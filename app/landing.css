@@ -615,12 +615,6 @@ html.m-enter .hero[data-enter] .hero-specs {
   flex-direction: column;
 }
 
-/* The one-time namespace setup sits right above the install command. */
-.walk-code--setup {
-  min-height: 0;
-  padding-bottom: 0;
-}
-
 .walk-code--use {
   border-top: 1px solid var(--line);
   white-space: pre-wrap;

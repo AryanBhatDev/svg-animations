@@ -10,9 +10,9 @@ import sitemap from "./sitemap";
 const ORIGIN = "http://localhost:3000";
 
 describe("robots.txt", () => {
-  it("allows everything but the dev contact sheet, and points to the sitemap", () => {
+  it("allows everything but the dev contact sheet and the install API, and points to the sitemap", () => {
     const { rules, sitemap: map } = robots();
-    expect(rules).toEqual([{ userAgent: "*", allow: "/", disallow: ["/dev/"] }]);
+    expect(rules).toEqual([{ userAgent: "*", allow: "/", disallow: ["/dev/", "/api/"] }]);
     expect(map).toBe(`${ORIGIN}/sitemap.xml`);
   });
 });

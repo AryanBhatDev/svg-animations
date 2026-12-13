@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   ...pageMetadata({
     title: landingTitle,
     description:
-      "Original animated icons, each with one motion of its own. Tune it with live dials, then add it with one shadcn command or copy a React file that depends only on motion.",
+      "Original animated icons, each with one motion of its own. Tune it with live dials, then add it with one command or copy a React file that depends only on motion.",
     path: "/",
   }),
   // The landing page's title stands alone, outside the "%s · Quiver" template.
@@ -82,7 +82,7 @@ export default function Home() {
               Depends on <strong>react</strong> and <strong>motion</strong>
             </li>
             <li>
-              Installs with the <strong>shadcn</strong> CLI
+              Installs with <strong>one command</strong>
             </li>
           </ul>
         </div>
@@ -150,7 +150,7 @@ export default function Home() {
               Add your first icon <em>in a minute</em>
             </h2>
             <p className="l-sub">
-              No account and nothing to sign. Install from the shadcn registry, or copy the file from the editor.
+              No account and nothing to sign. Install with one command, or copy the file from the editor.
             </p>
             <div className="l-btn-row">
               <ArrowLink href="/icons" className="btn btn-primary">

@@ -7,19 +7,19 @@ test("the walkthrough's install command follows the trigger you pick", async ({ 
   await page.goto("/");
   const walkthrough = page.locator("#how-it-works");
   const command = walkthrough.getByLabel("Install command");
-  // The icon's own defaults install by its namespaced name.
+  // The icon's own defaults install by name.
   await expect(walkthrough.getByRole("group", { name: "Icon" }).getByRole("button", { name: "bell", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await expect(command).toContainText(/shadcn@latest add @quiver-svg\/bell$/);
+  await expect(command).toContainText(/quiver-svg@latest add bell$/);
 
-  // A tuned one installs from its direct URL.
+  // A tuned one installs from its editor link.
   await walkthrough.getByRole("group", { name: "Trigger" }).getByRole("button", { name: "Click" }).click();
-  await expect(command).toContainText(/shadcn@latest add "\S+\/r\/bell\.json\?trigger=click"$/);
+  await expect(command).toContainText(/quiver-svg@latest add "\S+\/icons\/bell\?trigger=click"$/);
 
   await walkthrough.getByRole("group", { name: "Package manager" }).getByRole("button", { name: "pnpm" }).click();
-  await expect(command).toContainText(/^\$?\s*pnpm dlx shadcn@latest add/);
+  await expect(command).toContainText(/^\$?\s*pnpm dlx quiver-svg@latest add/);
 });
 
 test("the walkthrough's package manager is the editor's too, and is remembered", async ({ page }) => {
@@ -28,9 +28,9 @@ test("the walkthrough's package manager is the editor's too, and is remembered",
   await walkthrough.getByRole("group", { name: "Package manager" }).getByRole("button", { name: "bun" }).click();
   await page.goto("/icons/bell");
   const cli = page.getByRole("region", { name: "Code", exact: true }).getByRole("tabpanel", { name: "CLI" });
-  await expect(cli.getByLabel("Install command", { exact: true })).toHaveText(/^bunx --bun shadcn@latest add/);
+  await expect(cli.getByLabel("Install command", { exact: true })).toHaveText(/^bunx --bun quiver-svg@latest add/);
   await page.goto("/");
-  await expect(walkthrough.getByLabel("Install command")).toContainText(/bunx --bun shadcn@latest add/);
+  await expect(walkthrough.getByLabel("Install command")).toContainText(/bunx --bun quiver-svg@latest add/);
 });
 
 for (const [width, height] of [
@@ -285,8 +285,8 @@ for (const width of [390, 360, 320]) {
     await expect(commands.first()).toBeVisible();
     expect(await commands.count()).toBeGreaterThanOrEqual(2);
     // Every whitespace-separated token of every command sits on one line: a
-    // token that wraps (at the hyphen in @quiver-svg, say) draws rects on two.
-    // A URL token is checked piece by piece: it may break after its = and
+    // token that wraps (at the hyphen in quiver-svg, say) draws rects on two.
+    // A URL token (a tuned share link) is checked piece by piece: it may break
     // after each slash of its path (CommandText's <wbr>), nowhere else.
     const broken = await commands.evaluateAll((pres) =>
       pres.flatMap((pre) => {

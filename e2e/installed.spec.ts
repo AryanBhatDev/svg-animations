@@ -4,9 +4,11 @@ import { join } from "node:path";
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { build } from "rolldown";
 
-// What `npx shadcn add @quiver-svg/bell` installs, bundled outside the site
-// into a tiny app with only react, react-dom and motion: it rings like the
-// preview and rests on bell's static frame.
+// What `npx quiver-svg@latest add bell` installs: the file the install API
+// (/api/v1/icons/bell, which the CLI reads) serves, written where the CLI
+// writes it and bundled outside the site into a tiny app with only react,
+// react-dom and motion. It rings like the preview and rests on bell's static
+// frame.
 
 /** Collects console errors and uncaught page errors. */
 function watchErrors(page: Page) {
@@ -27,12 +29,13 @@ const staticShapes = [...readFileSync(join(process.cwd(), "icons/bell.svg"), "ut
 async function bundleInstalled(request: APIRequestContext, url: string, main: string) {
   const response = await request.get(url);
   expect(response.ok()).toBe(true);
-  const item = await response.json();
+  const file = await response.json();
+  expect(file).toMatchObject({ name: "bell", componentName: "BellIcon", fileName: "bell.tsx", dependencies: ["motion"] });
   // A scratch project outside the site: only the installed file and an entry.
   const dir = mkdtempSync(join(tmpdir(), "quiver-installed-"));
   try {
     mkdirSync(join(dir, "components/icons"), { recursive: true });
-    writeFileSync(join(dir, "components/icons/bell.tsx"), item.files[0].content);
+    writeFileSync(join(dir, "components/icons", file.fileName), file.content);
     writeFileSync(join(dir, "main.tsx"), main);
     const { output } = await build({
       input: join(dir, "main.tsx"),
@@ -59,7 +62,7 @@ let bundle = "";
 test.beforeAll(async ({ request }) => {
   bundle = await bundleInstalled(
     request,
-    "/r/bell.json",
+    "/api/v1/icons/bell",
     `import { createRoot } from "react-dom/client";
 import { BellIcon } from "./components/icons/bell";
 createRoot(document.getElementById("root")!).render(<BellIcon size={96} trigger="hover" aria-label="installed bell" />);`,
@@ -124,7 +127,7 @@ test("an installed infinite BellIcon rings on after the hover ends, until stop()
   const errors = watchErrors(page);
   const infinite = await bundleInstalled(
     request,
-    "/r/bell.json?loop=infinite",
+    "/api/v1/icons/bell?loop=infinite",
     `import { useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { BellIcon, BellIconConfig, type IconHandle } from "./components/icons/bell";

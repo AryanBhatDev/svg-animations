@@ -29,11 +29,11 @@ describe("highlight", () => {
   });
 
   it("highlights shell commands, keeping a quoted URL whole", () => {
-    const command = `npx shadcn@latest add "https://quiver.example/r/bell.json?a=1&b=2"`;
+    const command = `npx quiver-svg@latest add "https://quiver.example/icons/bell?a=1&b=2"`;
     const pre = rendered(highlight(command, "shell"));
     expect(pre.textContent).toBe(command);
     expect(pre.querySelector(".sh__token--string")?.textContent).toBe(
-      `"https://quiver.example/r/bell.json?a=1&b=2"`,
+      `"https://quiver.example/icons/bell?a=1&b=2"`,
     );
   });
 });

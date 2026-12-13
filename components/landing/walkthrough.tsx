@@ -14,9 +14,9 @@ import {
   type Trigger,
 } from "@/lib/engine";
 import { type LandingIcon, landingEditorHref, WALKTHROUGH_TRIGGERS } from "@/lib/landing";
-import { installCommand, installsByName, namespaceCommand, PACKAGE_MANAGERS } from "@/lib/registry";
-import { setPackageManager, usePackageManager } from "@/lib/registry/use-package-manager";
-import { useSiteUrl } from "@/lib/registry/use-site-url";
+import { installCommand, PACKAGE_MANAGERS } from "@/lib/install";
+import { setPackageManager, usePackageManager } from "@/lib/install/use-package-manager";
+import { useSiteUrl } from "@/lib/install/use-site-url";
 
 type Way = "cli" | "manual";
 
@@ -33,7 +33,7 @@ const PACKAGE_MANAGER_OPTIONS = options(PACKAGE_MANAGERS, (pm) => pm);
 
 /**
  * Pick, tune, copy: the editor's three steps in one panel. The preview runs
- * the real Engine, the install command comes from the registry helper, and
+ * the real Engine, the install command is the quiver-svg CLI's, and
  * the file is the real generated component, generated here (Prettier loads
  * on first use) once the Manual tab is open.
  */
@@ -47,8 +47,6 @@ export function Walkthrough({ icons }: { icons: readonly LandingIcon[] }) {
   const config = useMemo(() => ({ ...current.defaults, trigger }), [current, trigger]);
   const siteUrl = useSiteUrl();
   const command = installCommand({ name, config, defaults: current.defaults, siteUrl }, pm);
-  // The default config installs by name, which needs the namespace once.
-  const setup = installsByName(config, current) ? namespaceCommand(siteUrl, pm) : undefined;
   const fileName = `${componentName(name)}.tsx`;
 
   // The generated file for the current picks, kept per pick.
@@ -111,7 +109,7 @@ export function Walkthrough({ icons }: { icons: readonly LandingIcon[] }) {
         <li>
           <h3 className="l-h3">Install it</h3>
           <p>
-            The shadcn CLI writes one file into your project and adds motion, its one dependency. Or copy the
+            One command writes the file into your project and adds motion, its one dependency. Or copy the
             file by hand.
           </p>
         </li>
@@ -143,24 +141,13 @@ export function Walkthrough({ icons }: { icons: readonly LandingIcon[] }) {
           )}
           <span className="ml-auto">
             <CopyButton
-              text={way === "cli" ? (setup ? `${setup}\n${command}` : command) : (code ?? "")}
+              text={way === "cli" ? command : (code ?? "")}
               label={way === "cli" ? "install command" : fileName}
             />
           </span>
         </div>
         {way === "cli" ? (
           <div className="walk-cli">
-            {setup && (
-              <pre tabIndex={0} aria-label="Registry setup command" className="walk-code walk-code--cli walk-code--setup">
-                <code>
-                  <span className="text-muted">{"# Once per project\n"}</span>
-                  <span className="text-muted" aria-hidden="true">
-                    ${" "}
-                  </span>
-                  <CommandText>{setup}</CommandText>
-                </code>
-              </pre>
-            )}
             <pre tabIndex={0} aria-label="Install command" className="walk-code walk-code--cli">
               <code>
                 <span className="text-muted" aria-hidden="true">

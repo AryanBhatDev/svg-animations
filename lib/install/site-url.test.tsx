@@ -2,7 +2,7 @@
 import { renderHook } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { useSiteUrl } from "@/lib/registry/use-site-url";
+import { useSiteUrl } from "@/lib/install/use-site-url";
 
 describe("site URL for install commands", () => {
   it("falls back to the page's origin in the browser when NEXT_PUBLIC_SITE_URL is unset", () => {

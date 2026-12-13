@@ -24,7 +24,7 @@ export const SITE_KEYWORDS = [
   "SVG icons",
   "icon animation",
   "motion",
-  "shadcn registry",
+  "icon CLI",
 ];
 
 /**

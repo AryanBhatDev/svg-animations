@@ -4,7 +4,7 @@ import { type CodeLang, highlight } from "@/lib/code";
 
 /**
  * The docs' reading primitives, shared by the server page and the client
- * RegistryInstall: body paragraphs at a reading measure, inline code, notes,
+ * CliInstall: body paragraphs at a reading measure, inline code, notes,
  * and highlighted code frames. Styles live in app/docs/docs.css.
  */
 

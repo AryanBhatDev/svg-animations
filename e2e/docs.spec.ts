@@ -1,20 +1,15 @@
 import { expect, type Page, test } from "@playwright/test";
 
-test("the docs show the one-time @quiver-svg setup and installing icons by name", async ({ page, baseURL }) => {
+test("the docs show installing icons by name, and a tuned icon from its editor link", async ({ page, baseURL }) => {
   await page.goto("/docs");
   const install = page.locator("#install");
-  await expect(install.getByLabel("Registry setup command", { exact: true })).toHaveText(
-    `npx shadcn@latest registry add @quiver-svg=${baseURL}/r/{name}.json`,
-  );
-  await expect(install.getByLabel("components.json registries entry", { exact: true })).toContainText(
-    `"@quiver-svg": "${baseURL}/r/{name}.json"`,
-  );
-  await expect(install.getByLabel("Install command", { exact: true })).toHaveText(
-    "npx shadcn@latest add @quiver-svg/bell",
-  );
+  await expect(install.getByLabel("Install command", { exact: true })).toHaveText("npx quiver-svg@latest add bell");
+  // Without NEXT_PUBLIC_SITE_URL the link points at the page's own origin.
   await expect(install.getByLabel("Tuned install command", { exact: true })).toHaveText(
-    /^npx shadcn@latest add ".+\/r\/bell\.json\?loop=1"$/,
+    /^npx quiver-svg@latest add ".+\/icons\/bell\?(trigger=mount&)?loop=1"$/,
   );
+  await expect(install.getByLabel("Tuned install command", { exact: true })).toContainText(`"${baseURL}/icons/bell?`);
+  await expect(install.getByLabel("List command", { exact: true })).toHaveText("npx quiver-svg@latest list");
   await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
 });
 

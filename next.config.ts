@@ -20,7 +20,7 @@ const nextConfig: NextConfig = {
 };
 
 export default function config(phase: string): NextConfig {
-  // Install commands and the namespace template inline NEXT_PUBLIC_SITE_URL at
+  // Install commands and the share links inline NEXT_PUBLIC_SITE_URL at
   // build time. Unset, the server render points at localhost (browsers swap in
   // the page's origin after hydration), so say so loudly for a production build.
   if (phase === PHASE_PRODUCTION_BUILD && !process.env.NEXT_PUBLIC_SITE_URL) {

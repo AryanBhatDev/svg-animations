@@ -1,27 +1,21 @@
 "use client";
 import { CodeBlock } from "@/components/site/code-block";
 import { CommandText } from "@/components/site/command-text";
-import { addCommand, namespaceCommand } from "@/lib/registry";
-import { useSiteUrl } from "@/lib/registry/use-site-url";
+import { addCommand } from "@/lib/install";
 
-/**
- * The closing install snippet: register the @quiver-svg namespace once, then
- * add an icon by name. Client-side so the template uses the page's origin
- * when NEXT_PUBLIC_SITE_URL is unset.
- */
+/** The closing install snippet: add an icon by name with the quiver-svg CLI. */
 export function CloseInstall({ name, label }: { name: string; label: string }) {
-  const siteUrl = useSiteUrl();
-  const commands = `${namespaceCommand(siteUrl)}\n${addCommand([name])}`;
+  const command = addCommand([name]);
   return (
     <CodeBlock
       data-ui
       className="close-install"
       bar={<span>{label}</span>}
-      copy={commands}
-      copyLabel="install commands"
-      label="Install commands"
+      copy={command}
+      copyLabel="install command"
+      label="Install command"
     >
-      <CommandText>{commands}</CommandText>
+      <CommandText>{command}</CommandText>
     </CodeBlock>
   );
 }

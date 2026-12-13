@@ -1,14 +1,13 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site-url";
 
-// Everything public is crawlable except the dev contact sheet. The registry
-// (/r/registry.json, /r/<name>.json) stays crawlable: it is the public install
-// source the shadcn CLI and docs link to, holds nothing private, and blocking
-// it would only hide what anyone can fetch. /_next/ stays open so crawlers can
-// render pages with their CSS and JS.
+// Everything public is crawlable except the dev contact sheet and the install
+// API (/api/: JSON for the quiver-svg CLI, nothing a search result should
+// show; disallowing it only keeps crawlers off it, the CLI ignores robots).
+// /_next/ stays open so crawlers can render pages with their CSS and JS.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/dev/"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/dev/", "/api/"] }],
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

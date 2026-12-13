@@ -16,17 +16,9 @@ import { type CodeLang, highlight } from "@/lib/code";
 import type { IconEntry } from "@/lib/catalog";
 import type { IconConfig } from "@/lib/config";
 import { type ArtNode, type CodeLanguage, generateComponent, type IconMotion, usageSnippet } from "@/lib/engine";
-import {
-  componentsJsonRegistries,
-  dependencyInstallCommands,
-  installCommands,
-  installsByName,
-  namespaceCommands,
-  PACKAGE_MANAGERS,
-  REGISTRY_NAMESPACE,
-} from "@/lib/registry";
-import { setPackageManager, usePackageManager } from "@/lib/registry/use-package-manager";
-import { useSiteUrl } from "@/lib/registry/use-site-url";
+import { dependencyInstallCommands, installCommands, installsByName, PACKAGE_MANAGERS } from "@/lib/install";
+import { setPackageManager, usePackageManager } from "@/lib/install/use-package-manager";
+import { useSiteUrl } from "@/lib/install/use-site-url";
 
 type Method = "cli" | "manual";
 
@@ -149,72 +141,25 @@ function CliInstall({
   const pm = usePackageManager();
   const siteUrl = useSiteUrl();
   const command = useMemo(() => installCommands({ name, config, defaults, siteUrl }), [name, config, defaults, siteUrl])[pm];
-  const adds = (
-    <>
-      It adds <code className="code-inline">{filePath}.tsx</code> with your settings and installs{" "}
-      <code className="code-inline">motion</code>.
-    </>
-  );
-
-  // A namespace name can't carry a config: tuned settings install from their URL.
-  if (!installsByName(config, { defaults })) {
-    return (
-      <>
-        <p className="max-w-prose text-sm leading-6 text-ink-2">
-          Run this in a project set up for shadcn (one with a <code className="code-inline">components.json</code>).
-          Tuned settings install from their own URL, so no registry setup is needed. {adds}
-        </p>
-        <CodeFrame
-          className="mt-5"
-          bar={<PackageManagerSwitch />}
-          code={command}
-          lang="shell"
-          label="Install command"
-          copyLabel="install command"
-        />
-      </>
-    );
-  }
+  // A name can't carry a config: tuned settings install from the editor's share link.
+  const tuned = !installsByName(config, { defaults });
 
   return (
-    <ol className="flex flex-col">
-      <Step number={1} title="Add the Quiver registry (once per project)">
-        <p className="max-w-prose text-sm leading-6 text-ink-2">
-          Run this in a project set up for shadcn (one with a <code className="code-inline">components.json</code>).
-          It registers the <code className="code-inline">{REGISTRY_NAMESPACE}</code> namespace.
-        </p>
-        <CodeFrame
-          className="mt-4"
-          bar={<PackageManagerSwitch />}
-          code={namespaceCommands(siteUrl)[pm]}
-          lang="shell"
-          label="Registry setup command"
-          copyLabel="registry setup command"
-        />
-        <p className="mt-4 max-w-prose text-sm leading-6 text-ink-2">
-          Or add it to <code className="code-inline">components.json</code> by hand:
-        </p>
-        <CodeFrame
-          className="mt-4"
-          bar={<FileTab>components.json</FileTab>}
-          code={componentsJsonRegistries(siteUrl)}
-          lang="tsx"
-          label="components.json registries entry"
-          copyLabel="registries entry"
-        />
-      </Step>
-      <Step number={2} title="Add the icon" last>
-        <p className="max-w-prose text-sm leading-6 text-ink-2">{adds}</p>
-        <CodeFrame
-          className="mt-4"
-          bar={<PackageManagerSwitch />}
-          code={command}
-          lang="shell"
-          label="Install command"
-          copyLabel="install command"
-        />
-      </Step>
-    </ol>
+    <>
+      <p className="max-w-prose text-sm leading-6 text-ink-2">
+        Run this in your project. It adds <code className="code-inline">{filePath}.tsx</code>
+        {tuned ? " with your settings, read from this page's link," : ""} and installs{" "}
+        <code className="code-inline">motion</code> if it&apos;s missing.
+      </p>
+      <CodeFrame
+        className="mt-5"
+        bar={<PackageManagerSwitch />}
+        code={command}
+        lang="shell"
+        label="Install command"
+        copyLabel="install command"
+      />
+    </>
   );
 }
 

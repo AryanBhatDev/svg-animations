@@ -21,7 +21,7 @@ import { DocsMobileNav, DocsNav } from "./docs-nav";
 import { Code, CodeBlock, Note, P, RefTable, sectionNumber } from "./prose";
 import { configToSearchParams, editorHref } from "@/lib/url-state";
 import { pageMetadata } from "@/lib/seo";
-import { RegistryInstall } from "./registry-install";
+import { CliInstall } from "./cli-install";
 import { TriggerDemo } from "./trigger-demos";
 import "./docs.css";
 
@@ -36,7 +36,7 @@ const Name = componentName(DOCS_ICON);
 
 const SECTIONS = [
   { id: "icons", label: "Icons and motion" },
-  { id: "install", label: "Install with shadcn" },
+  { id: "install", label: "Install with the CLI" },
   { id: "usage", label: "Copy and use" },
   { id: "props", label: "Props" },
   { id: "config", label: "The config object" },
@@ -105,8 +105,8 @@ export default async function DocsPage() {
           />
         </Section>
 
-        <Section id="install" title="Install with shadcn">
-          <RegistryInstall defaults={demo} />
+        <Section id="install" title="Install with the CLI">
+          <CliInstall defaults={demo} />
         </Section>
 
         <Section id="usage" title="Copy and use">
@@ -231,7 +231,7 @@ export default async function DocsPage() {
           <P>
             The editor keeps what you tuned in its address, so a tuned icon is a link you can share or come back
             to. A setting at the icon&apos;s own default is left out, so an untuned icon&apos;s link has no query
-            at all. The same query on the icon&apos;s registry URL installs that tuned file.
+            at all. The same link, given to the CLI, installs that tuned file.
           </P>
           <RefTable
             head={["Param", "Value"]}

@@ -8,6 +8,6 @@ export const CONFIGURED_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/
 /**
  * The site's public origin, no trailing slash: `NEXT_PUBLIC_SITE_URL`, or
  * http://localhost:3000 when it is unset. In the browser, prefer
- * `useSiteUrl()` (lib/registry), which falls back to the page's own origin.
+ * `useSiteUrl()` (lib/install), which falls back to the page's own origin.
  */
 export const SITE_URL = CONFIGURED_SITE_URL ?? "http://localhost:3000";

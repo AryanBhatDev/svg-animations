@@ -324,29 +324,23 @@ test("a link back to a tuned editor opens it afresh at the link's config", async
   await expect(page).toHaveURL(/\/icons\/bell$/);
 });
 
-test("the default config installs by name through the @quiver-svg namespace", async ({ page, baseURL }) => {
+test("the default config installs by name", async ({ page }) => {
   await page.goto("/icons/bell");
   const cli = page.getByRole("region", { name: "Code", exact: true }).getByRole("tabpanel", { name: "CLI" });
-  // Without NEXT_PUBLIC_SITE_URL the template points at the page's own origin.
-  await expect(cli.getByLabel("Registry setup command", { exact: true })).toHaveText(
-    `npx shadcn@latest registry add @quiver-svg=${baseURL}/r/{name}.json`,
-  );
-  await expect(cli.getByLabel("Install command", { exact: true })).toHaveText("npx shadcn@latest add @quiver-svg/bell");
-  await expect(cli.getByLabel("components.json registries entry", { exact: true })).toContainText(
-    `"@quiver-svg": "${baseURL}/r/{name}.json"`,
-  );
+  await expect(cli.getByLabel("Install command", { exact: true })).toHaveText("npx quiver-svg@latest add bell");
 });
 
-test("a tuned config installs from its direct URL and follows the package manager", async ({ page, baseURL }) => {
+test("a tuned config installs from the editor's share link and follows the package manager", async ({ page, baseURL }) => {
   await page.goto("/icons/bell?trigger=click");
   const codePanel = page.getByRole("region", { name: "Code", exact: true });
   const cli = codePanel.getByRole("tabpanel", { name: "CLI" });
   const command = cli.getByLabel("Install command", { exact: true });
-  await expect(command).toHaveText(`npx shadcn@latest add "${baseURL}/r/bell.json?trigger=click"`);
-  await expect(cli.getByLabel("Registry setup command", { exact: true })).toHaveCount(0);
+  // Without NEXT_PUBLIC_SITE_URL the link points at the page's own origin: exactly the page's URL.
+  await expect(command).toHaveText(`npx quiver-svg@latest add "${baseURL}/icons/bell?trigger=click"`);
+  expect(page.url()).toBe(`${baseURL}/icons/bell?trigger=click`);
 
   await cli.getByRole("button", { name: "pnpm" }).click();
-  await expect(command).toHaveText(/^pnpm dlx shadcn@latest add "/);
+  await expect(command).toHaveText(/^pnpm dlx quiver-svg@latest add "/);
   await cli.getByRole("button", { name: "Copy install command" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await command.innerText());
 
