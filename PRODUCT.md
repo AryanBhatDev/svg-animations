@@ -8,7 +8,7 @@ web
 
 ## Users
 
-React and Next.js developers who build with shadcn/ui. They are mid-build on a product UI and want icons that move well (a bell that rings, an arrow that travels) without writing or tuning motion code themselves. Their job: find the icon, check the motion looks right, install it with one command, and move on.
+React and Next.js developers. They are mid-build on a product UI and want icons that move well (a bell that rings, an arrow that travels) without writing or tuning motion code themselves. Their job: find the icon, check the motion looks right, install it with one command, and move on.
 
 ## Product Purpose
 
@@ -16,14 +16,14 @@ Quiver is a set of original animated icons, each handed over as one self-contain
 
 ## Positioning
 
-Every icon gets one motion that means something, designed for each icon (gears turn, bells ring, arrows travel to their line), not a generic draw-on applied to everything. The output is plain code the developer owns, installed through the standard shadcn CLI from the `@quiver-svg` registry, with tuned configs reproduced exactly by URL.
+Every icon gets one motion that means something, designed for each icon (gears turn, bells ring, arrows travel to their line), not a generic draw-on applied to everything. The output is plain code the developer owns, installed with one command of Quiver's own CLI (`quiver-svg`), with tuned configs reproduced exactly from the editor's link.
 
 ## Operating Context
 
 - Discovery: `/icons` search and categories; the landing page's live demos.
 - Tuning: `/icons/<name>` editor with a persistent icon sidebar, playground, zoom, backgrounds, DialKit panel.
-- Delivery: `npx shadcn@latest add @quiver-svg/<name>` or a tuned registry URL; or copy the file (TS/JS) and `npm i motion`.
-- Reference: `/docs` documents the icons and their motion, shadcn install, copying the file, props, the config object, triggers, Loop, ref control (`play`, `stop`, `reset`), reduced motion, the dials and configuration links; examples are generated from the real Engine and type-checked.
+- Delivery: `npx quiver-svg@latest add <name>`, or `npx quiver-svg@latest add "<editor link>"` for a tuned config (the CLI reads `/api/v1/icons`); or copy the file (TS/JS) and `npm i motion`.
+- Reference: `/docs` documents the icons and their motion, CLI install, copying the file, props, the config object, triggers, Loop, ref control (`play`, `stop`, `reset`), reduced motion, the dials and configuration links; examples are generated from the real Engine and type-checked.
 - Package-manager choice (npm/pnpm/yarn/bun) is remembered across the site.
 
 ## Capabilities and Constraints
@@ -32,7 +32,7 @@ Every icon gets one motion that means something, designed for each icon (gears t
 - The site uses its own Engine for its chrome icons: the theme toggle's sun and moon are animated, the arrow link and copy button play the library's arrow-right and check, and the other interface icons are static art drawn in the library style.
 - All motion respects `prefers-reduced-motion`.
 - Closed source: no GitHub links, no MIT notices, no third-party icon credit: every icon is original.
-- Domain: quiver-svg.com; registry namespace `@quiver-svg`.
+- Domain: quiver-svg.com; CLI package `quiver-svg`.
 - Undecided: pricing (none planned so far), Open Graph image.
 
 ## Brand Commitments

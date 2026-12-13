@@ -20,7 +20,7 @@ owner's taste check in the editor.
 **Easing · Duration:** 400–900 ms per hover play at the icon's designed duration (its default). Swings use a pendulum's sine in-out; impulses a steep ease-out (`0.16, 1, 0.3, 1`); falls an ease-in into the impact; settles an ease-out. No linear except where speed is truly constant. **assumed**
 **Interrupt:** a play under way plays on to its end: a re-hover, a click or a new `play()` never restarts it, so no part ever jumps to rest in one frame. Hovering out does nothing. A change of trigger or config lets the current play or cycle finish; a spin that should stop brakes to its next resting pose (the next step of its symmetry) and stops there.
 **Reduced motion:** the icon stays static (it is already its final frame). The motion only ever decorates meaning the static icon already shows, so nothing is lost.
-**Stack:** the Engine's runtime (Motion `animate()` on the art's part groups); the same source for the live preview, copied code and the registry.
+**Stack:** the Engine's runtime (Motion `animate()` on the art's part groups); the same source for the live preview, copied code and the install API.
 
 **Open risk:** small icons at 16–24 px may make 1-unit moves invisible; the preview shows them at 48 px. Check at real sizes in the editor before the next batch.
 

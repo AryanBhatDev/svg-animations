@@ -259,11 +259,11 @@ The current item is marked by weight and an ember mark, not colour alone, with `
 - Don't add gradients, glows, tinted section bands or texture behind content.
 - Don't use the serif outside display and title headlines.
 - Don't animate site chrome for attention, or add page transitions.
-- Don't link to GitHub or mention a licence: Quiver is distributed through the site and the `@quiver-svg` registry.
+- Don't link to GitHub or mention a licence: Quiver is distributed through the site and its `quiver-svg` CLI.
 
 ## Checker waivers
 
-tasteskill's checker (`consistency.mjs --page software`) and Impeccable's detector are run on every route. Findings that broke a rule in this file were fixed (#56: splits moved onto the 12-column grid's middle line, the registry URL breaks after its slashes). These stay open on purpose: each conflicts with a decision above, and this file wins.
+tasteskill's checker (`consistency.mjs --page software`) and Impeccable's detector are run on every route. Findings that broke a rule in this file were fixed (#56: splits moved onto the 12-column grid's middle line, a tuned install link breaks after its slashes). These stay open on purpose: each conflicts with a decision above, and this file wins.
 
 | Finding | Where | Why it stays |
 |---|---|---|

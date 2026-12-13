@@ -1,8 +1,8 @@
 # Quiver: complete project documentation
 
-Quiver is a set of original animated icons. Each icon is drawn by Quiver and has one motion authored for what it shows: a bell rings, a gear turns, an arrow travels. A developer tunes that motion with a few dials, then installs the icon with one shadcn command from the `@quiver-svg` registry, which the site serves itself, or copies the file. Every icon is one self-contained React file whose only imports are `react` and `motion/react`. The production home is **https://quiver-svg.com**. It is not deployed yet.
+Quiver is a set of original animated icons. Each icon is drawn by Quiver and has one motion authored for what it shows: a bell rings, a gear turns, an arrow travels. A developer tunes that motion with a few dials, then installs the icon with one command of Quiver's own CLI, `quiver-svg`, which reads an install API the site serves itself, or copies the file. Every icon is one self-contained React file whose only imports are `react` and `motion/react`. The production home is **https://quiver-svg.com**. It is not deployed yet.
 
-This document covers the whole repository: the product, the design system, the layout of every page, the icon format, the animation Engine, the registry, testing and operations. It is written for a developer who did not write the code. Where this document and the code disagree, the code wins.
+This document covers the whole repository: the product, the design system, the layout of every page, the icon format, the animation Engine, the install API and CLI commands, testing and operations. It is written for a developer who did not write the code. Where this document and the code disagree, the code wins.
 
 ---
 
@@ -18,7 +18,7 @@ This document covers the whole repository: the product, the design system, the l
 8. [The config and its URL format](#8-the-config-and-its-url-format)
 9. [The Engine](#9-the-engine)
 10. [Adding or changing an icon](#10-adding-or-changing-an-icon)
-11. [Distribution: the shadcn registry](#11-distribution-the-shadcn-registry)
+11. [Distribution: the install API and the CLI](#11-distribution-the-install-api-and-the-cli)
 12. [Hosting and DNS](#12-hosting-and-dns)
 13. [Testing](#13-testing)
 14. [Scripts, environment and maintenance](#14-scripts-environment-and-maintenance)
@@ -31,11 +31,11 @@ This document covers the whole repository: the product, the design system, the l
 
 Source: `PRODUCT.md` and spec #33 (`gh issue view 33`), delivered by tickets #34 to #37.
 
-**Users.** React and Next.js developers who build with shadcn/ui. They are partway through building a product UI, already use a static icon set, and want icons that move well without writing or tuning motion code. Their job is to find the icon, check the motion looks right, install it with one command, and move on.
+**Users.** React and Next.js developers. They are partway through building a product UI, already use a static icon set, and want icons that move well without writing or tuning motion code. Their job is to find the icon, check the motion looks right, install it with one command, and move on.
 
 **Purpose.** To get a developer from "I need an animated bell" to a working component in their codebase in under a minute.
 
-**Positioning.** Every icon is original and gets one authored motion that means something. It is not a generic draw-on applied to everything. The output is plain code the developer owns, installed through the standard shadcn CLI, and a tuned config is reproduced exactly from its URL.
+**Positioning.** Every icon is original and gets one authored motion that means something. It is not a generic draw-on applied to everything. The output is plain code the developer owns, installed with one `quiver-svg` CLI command, and a tuned config is reproduced exactly from the editor's link.
 
 **Product principles**
 
@@ -44,7 +44,7 @@ Source: `PRODUCT.md` and spec #33 (`gh issue view 33`), delivered by tickets #34
 3. Motion with meaning over motion for its own sake, in the product and on the site around it.
 4. What you see is what you install: every demo links to the exact config it shows.
 
-**Brand commitments.** The name is Quiver, the domain quiver-svg.com and the registry namespace `@quiver-svg`. The code is closed source: there are no GitHub links or MIT notices. Every icon is drawn by Quiver, so there is no third-party credit. Icon motion must mean something: one semantic motion per icon, seamless loops, no part-by-part draw-on, no broken strokes and no snap-back. The owner's quality bar is nan.fyi and svg.guide.
+**Brand commitments.** The name is Quiver, the domain quiver-svg.com and the CLI package `quiver-svg`. The code is closed source: there are no GitHub links or MIT notices. Every icon is drawn by Quiver, so there is no third-party credit. Icon motion must mean something: one semantic motion per icon, seamless loops, no part-by-part draw-on, no broken strokes and no snap-back. The owner's quality bar is nan.fyi and svg.guide.
 
 **Evidence rules.** The site shows the live icons, real generated code and real install commands. It never types an icon count into copy: every count and category list on the site is computed from the catalog (the `/icons` lead and counters, the landing specs, the docs' icon section). It has no testimonials, user counts, customer logos, benchmarks or press, and none may be invented. Pricing (none is planned) and an Open Graph image are undecided.
 
@@ -76,7 +76,7 @@ Source: `PRODUCT.md` and spec #33 (`gh issue view 33`), delivered by tickets #34
 | `vitest` | ^5.1.2 | Unit tests (jsdom, Testing Library, `@vitejs/plugin-react`) |
 | `@playwright/test` | ^1.65.1 | End-to-end tests against a production build and `next dev` |
 | `sucrase` | ^3.35.1 | TypeScript to JavaScript for the runtime snapshot and the test compiler |
-| `rolldown` | ^1.3.4 | Bundles a shadcn-installed component in one e2e test |
+| `rolldown` | ^1.3.4 | Bundles the install API's component in one e2e test |
 | `eslint` / `eslint-config-next` | ^9 / 16.4.6 | Next core-web-vitals and TypeScript rules |
 
 Node 20 or newer is required. The icon scripts run TypeScript directly under Node through `scripts/ts-hooks.mjs`.
@@ -131,12 +131,12 @@ app/
     docs.css              Docs-only layout and reading styles
     docs-nav.tsx          "On this page" rail and the sticky chip row (scroll-spy)
     prose.tsx             Reading primitives: P, Code, Note, CodeBlock, RefTable
-    registry-install.tsx  Client: shadcn setup and install commands with the live origin
+    cli-install.tsx       Client: the quiver-svg install commands, flags and list, with the live origin
     trigger-demos.tsx     Client: one live bell per trigger
   dev/contact-sheet/      Dev-only review sheet of every icon's frames (404 in production)
-  r/
-    [item]/route.ts       GET /r/<icon>.json[?params]: one registry item, generated per request
-    registry.json/route.ts  GET /r/registry.json: the index, prerendered
+  api/v1/icons/
+    route.ts              GET /api/v1/icons: every icon by name and title, prerendered
+    [name]/route.ts       GET /api/v1/icons/<name>[?params]: one icon's file, generated per request
 
 components/
   site/                   Shared chrome and atoms: SiteHeader, NavLinks, ThemeToggle, SiteFooter,
@@ -159,7 +159,8 @@ lib/
   catalog/                Every icon read through the source check, with its tuning
   icon-search/            Ranked name/alias/tag search (client-safe)
   virtual/                useVirtualGrid
-  registry/               Install-command builders, registry items, useSiteUrl, usePackageManager
+  install/                CLI install-command builders, shareLink, the /api/v1 responses (api.ts),
+                          useSiteUrl, usePackageManager
   docs/                   /docs content and snippets, generated from the Engine
   landing/                Landing demo data: PICK_ICONS, SHOWCASE_ICON, MOTION_LINES, configs
   code/                   sugar-high wrapper
@@ -414,7 +415,7 @@ A new or changed colour token must pass these.
 
 - `body` clips sideways overflow (`overflow-x-clip`), so a page can never scroll sideways. `e2e/overflow.spec.ts` checks every element's box against the screen instead of relying on `scrollWidth`.
 - Metadata: `metadataBase` is `SITE_URL`, the title template is `%s · Quiver`, and the default title is "Quiver: original animated icons for React".
-- **Metadata and crawling.** The root sets the site defaults (description, keywords, `applicationName`, authors/creator/publisher "Quiver", category, robots, formatDetection, Open Graph and a `summary_large_image` card) and `viewport.themeColor` per colour scheme (`THEME_COLORS` in `lib/seo.ts`: `#090a0c` dark, `#ffffff` light). Pages build their title, description, canonical, Open Graph and Twitter objects with `pageMetadata` (`lib/seo.ts`), since a page's `openGraph` replaces the root's outright; for the same reason `/icons` and `/docs` re-export the root `opengraph-image.tsx` (an overriding page drops the inherited file image). Icon pages use `iconPageMetadata`: title "<Title> animated icon", a description from the icon's motion line (the first sentence of its motion file's opening comment, indexed by `icons:build` into `lib/icons/motion-lines.generated.ts`) and tags, and a canonical without the query, so tuned links aren't duplicates. Each icon has its own Open Graph image (`(editor)/[name]/opengraph-image.tsx`, prerendered per icon; Twitter falls back to it). JSON-LD: a `WebSite` on the landing page (no SearchAction: `/icons` has no query param) and a `CreativeWork` per icon page, with no license claim. `robots.ts` disallows only `/dev/`; the registry (`/r/*.json`) stays crawlable as the public install source. `sitemap.ts` lists `/`, `/icons`, `/docs` and every icon page, dated by the build (`use cache` + `cacheLife("max")` keeps it static). `manifest.ts` is standalone, dark-themed, with `icon.svg` and `apple-icon.png`. The favicon set is generated by `node scripts/build-favicons.mjs` from the mark; at 16 px the fletching is dropped so the arrow doesn't read as "expand".
+- **Metadata and crawling.** The root sets the site defaults (description, keywords, `applicationName`, authors/creator/publisher "Quiver", category, robots, formatDetection, Open Graph and a `summary_large_image` card) and `viewport.themeColor` per colour scheme (`THEME_COLORS` in `lib/seo.ts`: `#090a0c` dark, `#ffffff` light). Pages build their title, description, canonical, Open Graph and Twitter objects with `pageMetadata` (`lib/seo.ts`), since a page's `openGraph` replaces the root's outright; for the same reason `/icons` and `/docs` re-export the root `opengraph-image.tsx` (an overriding page drops the inherited file image). Icon pages use `iconPageMetadata`: title "<Title> animated icon", a description from the icon's motion line (the first sentence of its motion file's opening comment, indexed by `icons:build` into `lib/icons/motion-lines.generated.ts`) and tags, and a canonical without the query, so tuned links aren't duplicates. Each icon has its own Open Graph image (`(editor)/[name]/opengraph-image.tsx`, prerendered per icon; Twitter falls back to it). JSON-LD: a `WebSite` on the landing page (no SearchAction: `/icons` has no query param) and a `CreativeWork` per icon page, with no license claim. `robots.ts` disallows `/dev/` and `/api/` (the install API is JSON for the CLI). `sitemap.ts` lists `/`, `/icons`, `/docs` and every icon page, dated by the build (`use cache` + `cacheLife("max")` keeps it static). `manifest.ts` is standalone, dark-themed, with `icon.svg` and `apple-icon.png`. The favicon set is generated by `node scripts/build-favicons.mjs` from the mark; at 16 px the fletching is dropped so the arrow doesn't read as "expand".
 - **The hero-entrance marker.** A second inline script adds `m-enter` to `<html>` on a full page load. It removes it when the hero's last animated element (`.hero-specs`) finishes, or after 6 s. The landing entrance CSS only runs under `html.m-enter`, so it plays once on a real load and never on a client-side return to `/`.
 
 ### Header (`components/site/site-header.tsx`)
@@ -495,7 +496,7 @@ desktop (lg+)
 - **Spacing:** top padding `clamp(3.5rem, 1.5rem + 5vw, 6rem)`, bottom `clamp(3.5rem, 1.5rem + 4vw, 5rem)`. The facts span both columns under a hairline.
 - **Intro:** copy on the left and the visual slot on the right from 64rem (stacked below), the split starting on the 12-column grid's middle line. The h1 (`.hero-title`, max 12ch) is Instrument Serif roman at `text-display`, with "like they mean it" in its italic. The buttons are the primary `ArrowLink` "Browse icons" and secondary "Read the docs".
 - **Visual slot (`HeroVisual`, `components/landing/hero-visual.tsx`):** one fixed 4:3 box (564 x 423 px at most, the column's full width below that), sized by CSS alone so it is reserved before anything loads (`.hero-visual`). It is decorative (`aria-hidden`) and holds `HeroPoster`, a static server-rendered frame. The Rive how-to animation (#57) replaces it, keeping the poster as its first frame and reduced-motion fallback.
-- **Facts row:** "<count> original animated icons", "One file per icon, yours to edit", "Depends on react and motion", "Installs with the shadcn CLI". 2 columns on phones, 4 from `lg` separated by hairlines, 14 px muted with ink `strong`.
+- **Facts row:** "<count> original animated icons", "One file per icon, yours to edit", "Depends on react and motion", "Installs with one command". 2 columns on phones, 4 from `lg` separated by hairlines, 14 px muted with ink `strong`.
 - **The entrance** (`landing.css`, once on load, only under `html.m-enter`): the headline, lead, buttons, visual and facts (`.hero-enter`) rise `--motion-distance` and fade in over `--duration-slow` with `--ease-out`, each `--stagger` (50 ms) after the last. Under reduced motion the distance collapses to 0, so they only fade. The facts' `animationend` clears `html.m-enter` (with a 6 s fallback in `app/layout.tsx`).
 
 #### Icon wall (`IconWall`)
@@ -520,22 +521,21 @@ desktop (lg+)
 
 ```
  From pick to install in one command        (l-head)
- The shadcn CLI writes the component…
+ One command writes the component…
 ┌── steps (5fr) ─────────────────┐ ┌── walk-panel card (7fr, radius 16, raised) ──┐
 │━━ (ink top rule on step 1)     │ │ · · · · ·   bell 72 px   · · ·  Open in editor│ 13rem dotted preview
 │ Pick an icon                   │ ├──────────────────────────────────────────────┤
 │ [bell][settings][heart]…       │ │ [CLI|Manual]  [npm|pnpm|yarn|bun]     [Copy]  │ code-block bar
 │── Tune its motion              │ ├──────────────────────────────────────────────┤
-│ [Hover|Click|Mount]            │ │ $ npx shadcn@latest registry add @quiver-svg=…│
-│── Install it                   │ │ $ npx shadcn@latest add @quiver-svg/bell      │
-│ The shadcn CLI writes…         │ │ ─────────────────────────────────────────────│
-└────────────────────────────────┘ │ usage snippet                                │
-                                   └──────────────────────────────────────────────┘
+│ [Hover|Click|Mount]            │ │ $ npx quiver-svg@latest add bell              │
+│── Install it                   │ │ ─────────────────────────────────────────────│
+│ One command writes…            │ │ usage snippet                                │
+└────────────────────────────────┘ └──────────────────────────────────────────────┘
 ```
 
 - One column with a 48 px gap; from `lg`, `5fr | 7fr` with a 64 px gap. Steps are separated by `--line-strong` hairlines; the first step's rule is ink.
 - Choices: the `PICK_ICONS`, and a trigger from `WALKTHROUGH_TRIGGERS` (hover, click, mount).
-- The panel's **CLI** view shows the namespace setup only when the config installs by name (`installsByName`: the icon at its defaults). Otherwise it shows the direct-URL command. Then a usage snippet. **Manual** shows the generated TypeScript file, generated only once Manual is opened (`Generating…` meanwhile).
+- The panel's **CLI** view shows one command: `add <name>` when the config installs by name (`installsByName`: the icon at its defaults), otherwise `add "<editor share link>"`. Then a usage snippet. **Manual** shows the generated TypeScript file, generated only once Manual is opened (`Generating…` meanwhile).
 - Every change replays the preview after 60 ms. The package manager switch shares the editor's remembered preference.
 
 #### Motion tuning (`TuningShowcase`, `components/landing/tuning-showcase.tsx`)
@@ -554,7 +554,7 @@ desktop (lg+)
 #### Close
 
 - `.l-close` is a flex column, centred vertically, with `min-height: calc(100lvh - var(--footer-h))`. From `sm` it is `max(32rem, 100svh - footer-h)`. The close and the footer therefore share the last screen exactly (`e2e/landing.spec.ts` checks this at several widths).
-- `.close-grid`: stacked with a 40 px gap; from `lg`, `6fr | 6fr`, aligned to the bottom, 64 px gap. On the left are the title and sub. On the right is `CloseInstall`, a code frame titled "Install the bell with npm" holding the namespace command and `add @quiver-svg/bell` (wrapped, not scrolled). Under it a muted line names the props every file takes and links to the docs.
+- `.close-grid`: stacked with a 40 px gap; from `lg`, `6fr | 6fr`, aligned to the bottom, 64 px gap. On the left are the title and sub. On the right is `CloseInstall`, a code frame titled "Install the bell with npm" holding `npx quiver-svg@latest add bell` (wrapped, not scrolled). Under it a muted line names the props every file takes and links to the docs.
 
 ### 6.2 Icon browser (`/icons`)
 
@@ -633,8 +633,8 @@ desktop (lg+)
 │  no scrollbar│   playground: 80svh, bottom hairline             │ Stroke    ▓░ 1.50 │
 │  faded edges)│ ─────────────────────────────────────────────────│ ▾ Colour          │
 │              │ Installation                         CLI  Manual │ Use Custom Color  │
-│ sticky,      │ ① Add the Quiver registry (once per project)     │ sticky,           │
-│ 100dvh-header│ ② Add the icon                                   │ 100dvh-header,    │
+│ sticky,      │ sticky,      │ $ npx quiver-svg@latest add bell                 │ sticky,           │
+│ 100dvh-header│                                                  │ 100dvh-header,    │
 │ left hairline│ Usage                                            │ scrolls on its own│
 └──────────────┴─────────────────────────────────────────────────┴────────────────────┘
 ```
@@ -681,21 +681,18 @@ One DialKit panel, "Icon": Replay, Reset to default, Trigger (Hover, Click, In v
 ```
 Installation                                    CLI │ Manual     (tabs; accent underline)
 ──────────────────────────────────────────────────────────────
- ① Add the Quiver registry (once per project)
- │  ┌ [npm|pnpm|yarn|bun] ─────────────────── [Copy] ┐
- │  │ npx shadcn@latest registry add @quiver-svg=…/r/{name}.json │
- │  └──────────────────────────────────────────────┘
- │  Or add it to components.json by hand:  [components.json frame]
- ② Add the icon
-    [npx shadcn@latest add @quiver-svg/bell]
+ Run this in your project. It adds components/icons/bell.tsx…
+ ┌ [npm|pnpm|yarn|bun] ─────────────────── [Copy] ┐
+ │ npx quiver-svg@latest add bell                 │
+ └────────────────────────────────────────────────┘
 
 Usage
 ──────────────────────────────────────────────────────────────
  [example.tsx frame]
 ```
 
-- **Steps.** A 28 px numbered circle and a vertical `--line-strong` rule joining the steps.
-- **CLI** (the default tab). At the icon's defaults, two steps: register the namespace (or edit `components.json`), then `add @quiver-svg/<name>`. For anything tuned, one quoted direct-URL command that needs no setup. The npm/pnpm/yarn/bun switch applies to every command on the site and is remembered in `localStorage["quiver:package-manager"]`.
+- **Steps** (Manual). A 28 px numbered circle and a vertical `--line-strong` rule joining the steps.
+- **CLI** (the default tab). One command: at the icon's defaults `npx quiver-svg@latest add <name>`; for anything tuned, `npx quiver-svg@latest add "<site>/icons/<name>?<params>"`, the editor's own share link, double-quoted for the shell. The npm/pnpm/yarn/bun switch applies to every command on the site and is remembered in `localStorage["quiver:package-manager"]`.
 - **Manual.** Step 1 is `npm i motion` (per package manager). Step 2 is the file `components/icons/<name>.tsx|jsx`, with a TS/JS switch. Long files fold behind a "Show all N lines" button. Results are tagged with their inputs, so a stale file is never shown as current. While generating, the frame is `aria-busy` and Copy is disabled.
 - The tab, language and package manager survive icon switches. Both tab panels stay mounted, so the file keeps generating in the background.
 
@@ -718,7 +715,7 @@ xl (1280+): 11rem │ 40rem article │ 15rem
 │ ┃Icons and…   │ Every icon you install or copy…           │ │ [bell] tile    ││
 │  Install with…│ ───────────────────────────── (hairline)  │ │[Open the bell  ││
 │  Copy and use │ Icons and motion  #  [table of every icon]│ │  editor →]     ││
-│  Props        │ Install with shadcn  #                    │ │ Browse all icons││
+│  Props        │ Install with the CLI #                    │ │ Browse all icons││
 │  …            │ …                                         │ └────────────────┘│
 └───────────────┴───────────────────────────────────────────┴───────────────────┘
 lg (1024–1279): 11rem rail │ article (max 44rem); try-it card closes the article
@@ -730,7 +727,7 @@ lg (1024–1279): 11rem rail │ article (max 44rem); try-it card closes the art
 | id | Title | Content |
 |---|---|---|
 | `#icons` | Icons and motion | A table of every icon (`iconRows()`): name, title and its `MOTION_LINES` sentence |
-| `#install` | Install with shadcn | `RegistryInstall`: namespace setup, `components.json` entry, install by name |
+| `#install` | Install with the CLI | `CliInstall`: install by name, a tuned icon from its editor link, the flags, `list` |
 | `#usage` | Copy and use | Copying the file from the editor, `npm i motion`, a usage snippet |
 | `#props` | Props | `propRows`: every prop of the generated component |
 | `#config` | The config object | `BellIconConfig` and what each field means (`configFields`) |
@@ -746,7 +743,7 @@ lg (1024–1279): 11rem rail │ article (max 44rem); try-it card closes the art
 - **Reduced motion.** A note "Reduced motion is on" appears above the trigger demos only under reduced motion (`.docs-reduced-only`); the demos then rest, as the export does.
 - **"On this page".** From `lg`, a sticky rail; the current section's link gets an accent left bar. Below `lg`, a chip row sticks under the header (z-30) and scrolls sideways to keep the current chip centred. Both use the same scroll-spy.
 - **Try-it card.** A hairline card with the live hover bell, "Try it on bell", the primary `ArrowLink` "Open the bell editor" and a quiet "Browse all icons". It sits in its own sticky column at `xl`; below `xl` it closes the article.
-- `RegistryInstall` is a client component, so its commands use `useSiteUrl()`.
+- `CliInstall` is a client component, so its tuned command uses `useSiteUrl()`.
 
 ### 6.5 Dev-only: `/dev/contact-sheet`
 
@@ -755,7 +752,7 @@ The owner's review sheet for icon art and motion (`app/dev/contact-sheet/page.ts
 ### 6.6 Other routes
 
 - **Not found.** `app/not-found.tsx` renders the site's 404 inside the root layout (header and footer).
-- **`/r/*`.** JSON registry routes, see [section 11](#11-distribution-the-shadcn-registry).
+- **`/api/v1/*`.** The JSON install API the CLI reads, see [section 11](#11-distribution-the-install-api-and-the-cli).
 
 ### 6.7 Request and data flow
 
@@ -769,19 +766,19 @@ flowchart TB
     CAT --> P2["/icons (every icon)"]
     CAT --> P3["/icons/&lt;name&gt; per icon"]
     CAT --> P4["/docs (examples generated by the Engine)"]
-    CAT --> P5["/r/registry.json"]
+    CAT --> P5["/api/v1/icons"]
   end
   subgraph Browser
     P3 --> ED["Editor: DialKit panel → config"]
     ED <--> URL["URL query (replaceState)"]
     ED --> AI["&lt;AnimatedIcon&gt; preview"]
     ED --> GEN["generateComponent + Prettier → Manual tab"]
-    ED --> CMD["install command (lib/registry)"]
+    ED --> CMD["install command (lib/install)"]
   end
   subgraph Server["per request"]
-    RI["GET /r/&lt;name&gt;.json?params"] --> ENG["configFromSearchParams → generateComponent"]
+    RI["GET /api/v1/icons/&lt;name&gt;?params"] --> ENG["configFromSearchParams → generateComponent"]
   end
-  CLI["npx shadcn add @quiver-svg/&lt;name&gt;<br/>or the tuned URL"] --> RI
+  CLI["npx quiver-svg add &lt;name&gt;<br/>or the tuned share link"] --> RI
   CMD -.copied by user.-> CLI
 ```
 
@@ -939,57 +936,59 @@ Each icon's motion is authored by hand, following `docs/motion-brief.md` and the
 5. Add a sentence to `MOTION_LINES` in `lib/landing/index.ts` (`lib/docs/docs.test.ts` fails without it).
 6. Review it on `/dev/contact-sheet?icon=<name>` (frames at max intensity with `&intensity=max`) and in the editor, then run `npm test` and `npm run build`.
 
-No code change is needed beyond the three files and the motion line: the catalog, browser, editor, docs table, landing wall and registry pick the icon up.
+No code change is needed beyond the three files and the motion line: the catalog, browser, editor, docs table, landing wall and install API pick the icon up.
 
 ---
 
-## 11. Distribution: the shadcn registry
+## 11. Distribution: the install API and the CLI
+
+Icons install with Quiver's own CLI, `quiver-svg` (an npm package; its source lives in `packages/cli/`). The site serves the JSON it reads.
 
 ### What Quiver serves
 
 | URL | Handler | Content |
 |---|---|---|
-| `/r/registry.json` | `app/r/registry.json/route.ts` (prerendered) | Index: `name: "quiver"`, `homepage: https://quiver-svg.com`, every icon by name, no file contents |
-| `/r/<icon>.json` | `app/r/[item]/route.ts` (dynamic) | One `registry:component` item whose single file is the icon's generated TypeScript component at its defaults |
-| `/r/<icon>.json?<params>` | same | The same item, with the editor's URL params as the config |
+| `/api/v1/icons` | `app/api/v1/icons/route.ts` (prerendered) | `{ "icons": [{ "name", "title" }] }`: every icon, for `quiver-svg list` |
+| `/api/v1/icons/<name>` | `app/api/v1/icons/[name]/route.ts` (dynamic) | `{ "name", "componentName", "fileName": "<name>.tsx", "dependencies": ["motion"], "content" }`: the icon's generated TypeScript component at its defaults |
+| `/api/v1/icons/<name>?<params>` | same | The same, with the editor's share-link params as the config |
 
-Each item has `name` (the icon's slug), `title` (the component name, for example `BellIcon`), `description` ("Bell: an animated icon from Quiver."), `type: registry:component`, `dependencies: ["motion"]` and one file with `target: "@components/icons/<name>.tsx"`. An unknown icon, or a path without `.json`, returns a JSON 404.
+An unknown icon returns a 404 `{ "error" }`. The shapes are a contract with the CLI: change them only together with it (or under a new `/api/v2`). The responses are built in `lib/install/api.ts`.
 
-**Headers** (`registryHeaders` in `lib/registry/item.ts`). Every response is JSON with `Access-Control-Allow-Origin: *`.
+**Headers** (`apiHeaders` in `lib/install/api.ts`). Every response is JSON with `Access-Control-Allow-Origin: *`.
 
 | Request | `Cache-Control` |
 |---|---|
-| Index, and items with no query | `public, max-age=300, s-maxage=86400, stale-while-revalidate=604800` |
-| Tuned items | `private, max-age=300` (some CDNs ignore the query in their cache key) |
+| The list, and icons with no query | `public, max-age=300, s-maxage=86400, stale-while-revalidate=604800` |
+| Tuned icons | `private, max-age=300` (some CDNs ignore the query in their cache key) |
+| 404 | `no-store` |
 
-**Why route handlers rather than `shadcn build`.** Every icon times any config, with source generated by the Engine. Route handlers mean nothing is committed per icon, tuned configs use the editor's query string, and the output is always the current Engine's.
+**Why route handlers.** Every icon times any config, with source generated by the Engine. Route handlers mean nothing is committed per icon, tuned configs use the editor's query string, and the output is always the current Engine's. `robots.txt` disallows `/api/`: it is JSON for the CLI, nothing a search result should show.
 
 ### Consumer side
 
 ```bash
-# once per project (needs components.json; run `npx shadcn@latest init` if missing)
-npx shadcn@latest registry add @quiver-svg=https://quiver-svg.com/r/{name}.json
-# or add {"registries": {"@quiver-svg": "https://quiver-svg.com/r/{name}.json"}} to components.json
+npx quiver-svg@latest add bell heart
 
-npx shadcn@latest add @quiver-svg/bell @quiver-svg/heart
-npx shadcn@latest search @quiver-svg -q bell
+# a tuned icon installs from the editor's share link (quoted: ? is a glob in zsh, & backgrounds the command)
+npx quiver-svg@latest add "https://quiver-svg.com/icons/bell?trigger=hover&loop=infinite"
 
-# a tuned icon installs from its URL (quoted: ? is a glob in zsh, & backgrounds the command)
-npx shadcn@latest add "https://quiver-svg.com/r/bell.json?trigger=hover&loop=infinite"
+npx quiver-svg@latest list
 ```
+
+The CLI writes `components/icons/<name>.tsx` (`src/components/icons/` in a project with a `src` folder) and installs `motion` if it is missing. Flags: `--dir <path>`, `--overwrite`, `--no-install`. Given a link, it uses the link's origin as the API origin, its last path segment as the icon name, and forwards its query to `/api/v1/icons/<name>`.
 
 ```tsx
 import { BellIcon } from "@/components/icons/bell";
 <BellIcon size={32} />
 ```
 
-`lib/registry/index.ts` builds every command for npm (`npx`, `npm i`), pnpm (`pnpm dlx`, `pnpm add`), yarn (`yarn dlx`, `yarn add`; Yarn 2+) and bun (`bunx --bun`, `bun add`). `installsByName(config, tuning)` is true only for the icon's defaults. Anything else installs from `registryItemUrl`.
+`lib/install/index.ts` builds every command for npm (`npx`, `npm i`), pnpm (`pnpm dlx`, `pnpm add`), yarn (`yarn dlx`, `yarn add`; Yarn 2+) and bun (`bunx --bun`, `bun add`). `installsByName(config, tuning)` is true only for the icon's defaults. Anything else installs from `shareLink`, the editor's own URL (`<site>` + `editorHref(name, query)`).
 
-The only dependency is `motion` (React 18 or 19). DialKit and Tailwind are not needed. The ui.shadcn.com directory lists only open-source registries, so Quiver is not listed; consumers add the namespace themselves.
+The only dependency is `motion` (React 18 or 19). DialKit and Tailwind are not needed.
 
 ### `NEXT_PUBLIC_SITE_URL`
 
-`lib/site-url.ts` reads it, without trailing slashes, into `CONFIGURED_SITE_URL`. `SITE_URL` is that value or `http://localhost:3000`. It is **inlined at build time**. It feeds the namespace template, tuned install URLs and `metadataBase`. The registry index's `homepage` comes from `site.url`, which is hard-coded.
+`lib/site-url.ts` reads it, without trailing slashes, into `CONFIGURED_SITE_URL`. `SITE_URL` is that value or `http://localhost:3000`. It is **inlined at build time**. It feeds the share links tuned installs use and `metadataBase`. `site.url` is hard-coded.
 
 When it is unset:
 
@@ -1006,7 +1005,7 @@ npm run build        # prebuild snapshots the runtime and runs icons:build
 npm start            # next start, port 3000
 ```
 
-It needs a Node server: `/r/<icon>.json` is generated per request, so a static export won't work. Locally, use `localhost` with `next dev` or `next start`, which listen on both IPv4 and IPv6 (a server bound to IPv4 only made the CLI time out on `::1`).
+It needs a Node server: `/api/v1/icons/<name>` is generated per request, so a static export won't work. Locally, use `localhost` with `next dev` or `next start`, which listen on both IPv4 and IPv6 (a server bound to IPv4 only made the CLI time out on `::1`).
 
 ---
 
@@ -1019,10 +1018,10 @@ Nothing is configured yet. There is no linked host and no host config file in th
 3. **Project.** Use Node 20+, `npm ci`, `npm run build` and `npm start`.
 4. **Environment.** Set `NEXT_PUBLIC_SITE_URL=https://quiver-svg.com` in the production build environment. Preview deploys can leave it unset.
 5. **DNS.** Add exactly the records the host shows: the apex as `A`/`AAAA` or `ALIAS`/flattened `CNAME`, `www` as a `CNAME`, plus any `TXT` verification. Lower the TTL before switching.
-6. **Canonical host.** Redirect `www` to the apex. Registry fetches must never hit a redirect.
+6. **Canonical host.** Redirect `www` to the apex. API fetches must never hit a redirect.
 7. **HTTPS.** Let the host issue the certificate and enforce HTTPS. If you use CAA records, allow the host's CA.
 8. **CDN.** Respect the origin's `Cache-Control`, keep the query in the cache key, and purge after deploys that change icons or the Engine.
-9. **Verify.** `curl -sI https://quiver-svg.com/r/registry.json` should show 200, JSON, `public` caching and CORS `*`. A scratch app's `registry add` and `add @quiver-svg/bell` should work. The editor and `/docs` should show the real domain.
+9. **Verify.** `curl -sI https://quiver-svg.com/api/v1/icons/bell` should show 200, JSON, `public` caching and CORS `*`. A scratch app's `npx quiver-svg@latest add bell` should work. The editor and `/docs` should show the real domain.
 
 ---
 
@@ -1037,7 +1036,7 @@ The convention is **no unit tests for UI**. Unit tests sit at public seams, and 
 | Engine | `lib/engine/bell.test.tsx`, `lib/engine/motion.test.tsx` | The primary seam: bell's three files through the generator, compiled with only `react` and `motion/react`, rendered and played in jsdom (triggers, loops, ref, reduced motion, end frame, preview markup equal to export markup); each kept motion feature through a generated component and a small test icon, frame by frame: steps, pivots, partial turns, braking spins, draw-on and retract |
 | Icon sources | `lib/icons/source.test.ts`, `lib/icons/normalize.test.ts`, `lib/icons/frames.test.ts` | The three files read into a catalog entry or rejected with the reason; normalising leaves bell as it is and writes the format; the sampler's static end frames, keyframe times, easing and intensity |
 | URL state | `lib/url-state/url-state.test.ts` | Empty query when untuned, round-trips, defaults left out, Loop values, bad values falling back |
-| Registry | `lib/registry/install.test.ts`, `lib/registry/item.test.ts`, `lib/registry/site-url.test.tsx`, `app/r/[item]/route.test.ts` | Commands per package manager, item and index shape, files that type-check and compile (including an infinite Loop), headers, the site-URL fallback |
+| Install | `lib/install/install.test.ts`, `lib/install/site-url.test.tsx`, `app/api/v1/icons/route.test.ts`, `app/api/v1/icons/[name]/route.test.ts` | Commands and share links per package manager, the API's exact response shapes, files that type-check and compile (including an infinite Loop), headers, 404s, the site-URL fallback |
 | Search | `lib/icon-search/search.test.ts` | Ranking, on the real bell and inline fixtures |
 | Docs | `lib/docs/docs.test.ts` | Every icon has a motion line; every snippet type-checks against the generated `BellIcon` |
 | Site | `test/theme-tokens.test.ts`, `lib/code/highlight.test.ts`, `lib/site-icons.test.ts`, `components/site/interface-icon.test.tsx` | Contrast, highlighting keeps the text, the site and interface icons pass the library's art and motion checks, `InterfaceIcon` renders |
@@ -1053,14 +1052,14 @@ Helpers: `test/compile-component.ts` compiles generated source with sucrase and 
 
 | Spec | Covers |
 |---|---|
-| `editor.spec.ts` | One panel with only bell's dials; dials update the URL and code; copy; Reset; panel Replay; shared links survive refresh; Loop Infinite in the URL and code, ringing on after the hover ends; the Trigger list as a solid surface that only fades under reduced motion; out-of-range links; settings never carry over; Back restores; install by name vs URL per package manager; keyboard tabs, language and fold; zoom never crops |
+| `editor.spec.ts` | One panel with only bell's dials; dials update the URL and code; copy; Reset; panel Replay; shared links survive refresh; Loop Infinite in the URL and code, ringing on after the hover ends; the Trigger list as a solid surface that only fades under reduced motion; out-of-range links; settings never carry over; Back restores; install by name vs share link per package manager; keyboard tabs, language and fold; zoom never crops |
 | `browser.spec.ts` | `/icons`: featured, search, categories, keyboard and the hover preview |
 | `icon-sidebar.spec.ts` | The editor sidebar: list and grid, view remembered, search, keyboard, phone dialog |
 | `icon-frames.spec.ts` | Per icon, on the dev contact sheet: first and last frames are the static art, and frames stay inside the box |
-| `installed.spec.ts` | What `npx shadcn add @quiver-svg/bell` installs, bundled with rolldown into a tiny app: it rings like the preview and rests on bell's static frame |
+| `installed.spec.ts` | What `npx quiver-svg add bell` installs (the file `/api/v1/icons/bell` serves), bundled with rolldown into a tiny app: it rings like the preview and rests on bell's static frame |
 | `open-icon.spec.ts` | Opening icons causes no long tasks (guards the DialKit versions freeze) |
 | `landing.spec.ts` | Walkthrough command and package manager, Manual file, hero picks captioned with their motion, every wall tile names its motion, the motion-tuning slot at three intensities, icons stand out in both themes, no versions UI, close and footer share the last screen, no sideways scroll, no retired words |
-| `docs.spec.ts` | Namespace setup and install by name; the icons, dials, Loop and configuration-link sections; the example link opens the editor tuned; no retired words |
+| `docs.spec.ts` | Install by name, from a tuned link, and `list`; the icons, dials, Loop and configuration-link sections; the example link opens the editor tuned; no retired words |
 | `header.spec.ts` | Header never covers content; anchors land below it; DialKit headers stick below it |
 | `nav-indicator.spec.ts` | Indicator placement, slide between links, instant under reduced motion |
 | `site-icons.spec.ts` | Theme toggle, arrow and copy-check motion, and their reduced-motion behaviour |
@@ -1120,11 +1119,11 @@ Run `npm run engine:runtime` and `npm run icons:build` yourself before calling `
 ### Decisions
 
 - **Original icons, one motion each.** Spec #33 replaced the earlier product, which animated a third-party icon set with stacked presets, per-family rules and generated fallbacks. All of that was removed; every icon is now drawn by Quiver with one authored motion.
-- **One motion per icon.** The editor, `/icons` previews, links without params, Reset, copied code and `@quiver-svg/<name>` all give the icon's motion at its defaults; a tuned config installs from its URL.
+- **One motion per icon.** The editor, `/icons` previews, links without params, Reset, copied code and `quiver-svg add <name>` all give the icon's motion at its defaults; a tuned config installs from its share link.
 - **Only supported dials.** An icon shows Intensity only when its motion scales and Loop only when it is seamless.
 - **CLI first.** The code section opens on the CLI tab. The full file is one click away under Manual.
-- **Closed source.** Distribution is the site and its registry only. There is no licence notice: every icon is original.
-- **Registry from route handlers**, not `shadcn build`.
+- **Closed source.** Distribution is the site and its CLI only. There is no licence notice: every icon is original.
+- **Install API from route handlers**, generated per request, read by Quiver's own CLI.
 - **No settings carry over between icons.** Each icon opens at its defaults. Reset is "as opened".
 - **One set of ranges** (`RANGES` plus each icon's intensity range) for sliders and URLs.
 - **Pivot guides** instead of measured origins (jsdom has no `getBBox`, and measuring could differ between preview and export).
@@ -1137,14 +1136,14 @@ Run `npm run engine:runtime` and `npm run icons:build` yourself before calling `
 
 - **Prettier on every editor open.** The Manual panel is mounted from the start, so every editor open loads Prettier and generates the file.
 - **Colours** are hex or `currentColor` only in the editor and URL; named or `rgb()` colours can't be represented in the URL.
-- **CDN delay.** Registry caches can serve a day-old index after new icons ship unless the host purges.
+- **CDN delay.** API caches can serve a day-old list after new icons ship unless the host purges.
 - **Landscape tablets.** The walkthrough's code area can be squeezed on short landscape tablets.
 - **Showcase class names.** The motion-tuning section still uses `stack-*` classes from the section it replaced.
 
 ### Open items before launch
 
 1. **Hosting and DNS** (section 12), including `NEXT_PUBLIC_SITE_URL` in the production build.
-2. **Post-deploy check**: the `curl` checks and a real `registry add` and `add @quiver-svg/<name>` against quiver-svg.com. The registry has only been verified against a local production server (ticket #38: a fresh Next app installed icons by name and from a tuned URL; they compiled, played, took props and the ref, and rested under reduced motion, importing only `react` and `motion/react`).
+2. **Post-deploy check**: the `curl` checks and a real `npx quiver-svg@latest add <name>` (and a tuned link) against quiver-svg.com, once the CLI is published to npm.
 3. **Assets.** `public/` holds only unused create-next-app SVGs, `app/favicon.ico` is the default, and there is no Open Graph image although the landing declares a large-image Twitter card. `eslint.config.mjs` still ignores `public/assets/**`.
 4. **More icons.** The first slice is 12; more follow in reviewed batches.
 
@@ -1168,7 +1167,7 @@ Run `npm run engine:runtime` and `npm run icons:build` yourself before calling `
 | **Stage** | The `.stage` ground a live icon sits on (light, dark, checker or dots) |
 | **Hairline** | A 1 px `--line` rule; the site's main structural device |
 | **Accent voice** | Instrument Serif italic, at most one phrase per display heading |
-| **Registry item** | `/r/<icon>.json`, what `npx shadcn add` downloads |
+| **Install API** | `/api/v1/icons[/<name>]`, what `npx quiver-svg` reads |
 | **Contact sheet** | `/dev/contact-sheet`, the dev-only review of every icon's frames |
 
 ---
