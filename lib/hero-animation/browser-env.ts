@@ -81,7 +81,7 @@ export function browserEnv(canvas: HTMLCanvasElement, onStatus: (status: HeroSta
     onScreen: onScreenCondition(canvas),
     dark,
     afterFirstPaint,
-    load: () => import("./rive-runtime").then((m) => m.loadHeroRuntime(canvas)),
+    load: () => import("./load-runtime").then((m) => m.loadHeroRuntime(canvas)),
     onStatus,
   };
 }

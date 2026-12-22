@@ -1,31 +1,28 @@
 import { EventType, Fit, Layout, Rive, RuntimeLoader } from "@rive-app/canvas";
+import type { HeroAssets } from "./assets";
 import type { HeroRuntime } from "./controller";
 
+/** The Rive scene in one canvas, sized by its owner in device pixels. */
+export interface HeroScene extends HeroRuntime {
+  resize(width: number, height: number): void;
+}
+
 /**
- * The Rive side of the hero animation. Imported only with `import()` after the
- * first paint (hero-animation.tsx), so the runtime never reaches the initial
- * JS. The WASM is self-hosted: scripts/copy-rive-wasm.mjs copies the
- * package's own build to assets/rive/, and the CDN fallback is switched off,
- * so the page never talks to a third party.
+ * The Rive side of the hero animation, the same on the page or in a worker
+ * (hero.worker.ts, the usual home). Never in the initial JS. The WASM is
+ * self-hosted: scripts/copy-rive-wasm.mjs copies the package's own build to
+ * assets/rive/, and the CDN fallback is switched off, so the page never talks
+ * to a third party.
  *
- * Both files are referenced with `new URL(..., import.meta.url)`, so the
- * bundler emits them under /_next/static/media with a content hash in the
- * name, served `public, max-age=31536000, immutable` by Next and the host's
- * CDN alike. A re-export of the .riv gets a new URL; nothing goes stale.
+ * Loads the hero's .riv into `canvas`; resolves once it can play, paused.
  */
-export const RIVE_WASM_URL = new URL("../../assets/rive/rive.wasm", import.meta.url).href;
-export const HERO_RIV_URL = new URL("../../assets/rive/quiver-hero.riv", import.meta.url).href;
-
-RuntimeLoader.setWasmUrl(RIVE_WASM_URL);
-RuntimeLoader.setWasmFallbackUrl(null);
-
-/** Loads the hero's .riv into `canvas`; resolves once it can play, paused. */
-export function loadHeroRuntime(canvas: HTMLCanvasElement): Promise<HeroRuntime> {
+export function loadHeroScene(canvas: HTMLCanvasElement | OffscreenCanvas, assets: HeroAssets): Promise<HeroScene> {
+  RuntimeLoader.setWasmUrl(assets.wasm);
+  RuntimeLoader.setWasmFallbackUrl(null);
   return new Promise((resolve, reject) => {
-    let resize: ResizeObserver | null = null;
     const rive = new Rive({
       canvas,
-      src: HERO_RIV_URL,
+      src: assets.riv,
       artboard: "Hero",
       stateMachine: "Hero",
       autoplay: false,
@@ -34,15 +31,20 @@ export function loadHeroRuntime(canvas: HTMLCanvasElement): Promise<HeroRuntime>
       isTouchScrollEnabled: true,
       layout: new Layout({ fit: Fit.Contain }),
       onLoad: () => {
-        rive.resizeDrawingSurfaceToCanvas();
-        resize = new ResizeObserver(() => rive.resizeDrawingSurfaceToCanvas());
-        resize.observe(canvas);
         resolve({
           play: () => rive.play(),
           pause: () => rive.pause(),
           setDark: (dark) => {
             const prop = rive.viewModelInstance?.boolean("dark");
             if (prop) prop.value = dark;
+          },
+          resize: (width, height) => {
+            if (canvas.width === width && canvas.height === height) return;
+            canvas.width = width;
+            canvas.height = height;
+            rive.resizeToCanvas();
+            // Setting a canvas's size clears it, so a paused scene redraws too.
+            rive.drawFrame();
           },
           onFirstFrame: (fn) => {
             // The runtime declares a Draw event but doesn't emit it (2.57):
@@ -54,10 +56,7 @@ export function loadHeroRuntime(canvas: HTMLCanvasElement): Promise<HeroRuntime>
             };
             rive.on(EventType.Advance, advanced);
           },
-          cleanup: () => {
-            resize?.disconnect();
-            rive.cleanup();
-          },
+          cleanup: () => rive.cleanup(),
         });
       },
       onLoadError: () => {

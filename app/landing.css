@@ -244,7 +244,9 @@
    shrink as the group goes on (50, 40, 30, 20 ms), and the travel follows
    importance: the headline and lead rise var(--motion-distance), the buttons
    and visual half that, the facts fade in place. Reduced motion collapses the
-   distance to 0, so they only fade. The facts animate last: their
+   distance to 0, so they only fade. The visual rises without a fade: it is
+   the page's largest paint, so it shows from the first one, not after a wait
+   at opacity 0. The facts animate last: their
    animationend clears html.m-enter (app/layout.tsx). */
 @property --enter-y {
   syntax: "<length>";
@@ -268,6 +270,7 @@ html.m-enter .hero[data-enter] .l-btn-row.hero-enter {
 
 html.m-enter .hero[data-enter] .hero-media {
   --enter-y: calc(var(--motion-distance) / 2);
+  animation-name: l-rise;
   animation-delay: calc(var(--stagger) * 2.4);
 }
 
@@ -279,6 +282,12 @@ html.m-enter .hero[data-enter] .hero-specs {
 @keyframes l-enter {
   from {
     opacity: 0;
+    transform: translateY(var(--enter-y));
+  }
+}
+
+@keyframes l-rise {
+  from {
     transform: translateY(var(--enter-y));
   }
 }

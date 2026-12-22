@@ -153,7 +153,11 @@ test("in normal motion the animation loads from this site only and fades in over
   expect(fetched.filter((url) => /\.wasm|\.riv\b/.test(url)).map((url) => new URL(url).origin)).toEqual([origin, origin]);
   expect(fetched.filter((url) => !url.startsWith(origin) && !url.startsWith("data:"))).toEqual([]);
   // It plays: the drawing changes over time.
-  const frame = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const frame = () => canvas.evaluate((c: HTMLCanvasElement) => {
+    const copy = new OffscreenCanvas(c.width, c.height).getContext("2d")!;
+    copy.drawImage(c, 0, 0);
+    return copy.getImageData(0, 0, c.width, c.height).data.join();
+  });
   const first = await frame();
   await expect.poll(frame, { timeout: 5000 }).not.toBe(first);
 });
@@ -162,9 +166,15 @@ test("in normal motion the animation loads from this site only and fades in over
 // hold in the loop), sampled every 250 ms.
 async function heroMoving(page: import("@playwright/test").Page) {
   return page.locator(".hero-canvas").evaluate(async (c: HTMLCanvasElement) => {
+    // A copy through 2D: a worker owns the canvas, so the page can't read it directly.
+    const read = () => {
+      const copy = new OffscreenCanvas(c.width, c.height).getContext("2d")!;
+      copy.drawImage(c, 0, 0);
+      return copy.getImageData(0, 0, c.width, c.height).data.join();
+    };
     const seen = new Set<string>();
     for (let i = 0; i < 7; i++) {
-      seen.add(c.toDataURL());
+      seen.add(read());
       await new Promise((r) => setTimeout(r, 250));
     }
     return seen.size > 1;
