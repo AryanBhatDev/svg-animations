@@ -31,7 +31,7 @@ Every icon gets one motion that means something, designed for each icon (gears t
 - Next.js 16 App Router, React 19, Tailwind 4, motion 14, DialKit. Pages are mostly static; the editor route is prerendered for every icon.
 - The site uses its own Engine for its chrome icons: the theme toggle's sun and moon are animated, the arrow link and copy button play the library's arrow-right and check, and the other interface icons are static art drawn in the library style.
 - All motion respects `prefers-reduced-motion`.
-- Closed source: no GitHub links, no MIT notices, no third-party icon credit: every icon is original.
+- Open source under the MIT licence. No third-party icon credit: every icon is original.
 - Domain: quiver-svg.com; CLI package `quiver-svg`.
 - Undecided: pricing (none planned so far), Open Graph image.
 

@@ -93,7 +93,7 @@ export function websiteJsonLd() {
 
 /**
  * An icon page's structured data: the icon as a creative work by Quiver. No
- * license is claimed (Quiver is not open source).
+ * license is claimed in the markup.
  */
 export function iconJsonLd(icon: Pick<IconEntry, "name" | "title" | "tags">) {
   return {

@@ -44,7 +44,7 @@ Source: `PRODUCT.md` and spec #33 (`gh issue view 33`), delivered by tickets #34
 3. Motion with meaning over motion for its own sake, in the product and on the site around it.
 4. What you see is what you install: every demo links to the exact config it shows.
 
-**Brand commitments.** The name is Quiver, the domain quiver-svg.com and the CLI package `quiver-svg`. The code is closed source: there are no GitHub links or MIT notices. Every icon is drawn by Quiver, so there is no third-party credit. Icon motion must mean something: one semantic motion per icon, seamless loops, no part-by-part draw-on, no broken strokes and no snap-back. The owner's quality bar is nan.fyi and svg.guide.
+**Brand commitments.** The name is Quiver, the domain quiver-svg.com and the CLI package `quiver-svg`. The code is open source under the MIT licence. Every icon is drawn by Quiver, so there is no third-party credit. Icon motion must mean something: one semantic motion per icon, seamless loops, no part-by-part draw-on, no broken strokes and no snap-back. The owner's quality bar is nan.fyi and svg.guide.
 
 **Evidence rules.** The site shows the live icons, real generated code and real install commands. It never types an icon count into copy: every count and category list on the site is computed from the catalog (the `/icons` lead and counters, the landing specs, the docs' icon section). It has no testimonials, user counts, customer logos, benchmarks or press, and none may be invented. Pricing (none is planned) and an Open Graph image are undecided.
 
@@ -96,7 +96,6 @@ next.config.ts            Next flags, Tailwind loader rule, missing-site-URL war
 playwright.config.ts      Two projects: production build and next dev
 vitest.config.mts         jsdom, test/setup.ts, @ alias
 eslint.config.mjs         Next configs, ignores .claude, .agents, .taste-skill, public/assets
-skills-lock.json          Agent skill lockfile
 
 icons/                    Icon sources, one flat folder: <name>.svg, <name>.json, <name>.motion.ts
 
@@ -1122,7 +1121,7 @@ Run `npm run engine:runtime` and `npm run icons:build` yourself before calling `
 - **One motion per icon.** The editor, `/icons` previews, links without params, Reset, copied code and `quiver-svg add <name>` all give the icon's motion at its defaults; a tuned config installs from its share link.
 - **Only supported dials.** An icon shows Intensity only when its motion scales and Loop only when it is seamless.
 - **CLI first.** The code section opens on the CLI tab. The full file is one click away under Manual.
-- **Closed source.** Distribution is the site and its CLI only. There is no licence notice: every icon is original.
+- **Open source.** The code is MIT licensed. Icons are installed through the site and its CLI, and every icon is original.
 - **Install API from route handlers**, generated per request, read by Quiver's own CLI.
 - **No settings carry over between icons.** Each icon opens at its defaults. Reset is "as opened".
 - **One set of ranges** (`RANGES` plus each icon's intensity range) for sliders and URLs.

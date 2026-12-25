@@ -259,7 +259,6 @@ The current item is marked by weight and an ember mark, not colour alone, with `
 - Don't add gradients, glows, tinted section bands or texture behind content.
 - Don't use the serif outside display and title headlines.
 - Don't animate site chrome for attention, or add page transitions.
-- Don't link to GitHub or mention a licence: Quiver is distributed through the site and its `quiver-svg` CLI.
 
 ## Checker waivers
 

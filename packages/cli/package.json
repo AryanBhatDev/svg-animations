@@ -3,7 +3,12 @@
   "version": "0.1.1",
   "description": "Add Quiver animated SVG icons to your React project as editable source files.",
   "homepage": "https://quiver-svg.com",
-  "license": "SEE LICENSE IN https://quiver-svg.com",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AryanBhatDev/svg-animations.git",
+    "directory": "packages/cli"
+  },
   "type": "module",
   "bin": {
     "quiver-svg": "bin/quiver-svg.mjs"
