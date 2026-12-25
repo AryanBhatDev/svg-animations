@@ -3,10 +3,6 @@ import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { site } from "./lib/site";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  experimental: {
-    agentFeedback: true,
-  },
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,

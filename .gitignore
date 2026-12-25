@@ -47,6 +47,7 @@ next-env.d.ts
 .taste-skill/
 .claude/
 .agents/
+AGENTS.md
 skills-lock.json
 
 # the Rive runtime WASM, copied from node_modules (scripts/copy-rive-wasm.mjs)

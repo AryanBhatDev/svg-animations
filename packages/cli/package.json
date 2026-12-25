@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AryanBhatDev/svg-animations.git",
+    "url": "git+https://github.com/AryanBhatDev/quiver-svg.git",
     "directory": "packages/cli"
   },
   "type": "module",

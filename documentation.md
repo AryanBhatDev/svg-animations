@@ -65,7 +65,7 @@ Source: `PRODUCT.md` and spec #33 (`gh issue view 33`), delivered by tickets #34
 
 | Package | Version | Role |
 |---|---|---|
-| `next` | 16.4.6 | App Router, Turbopack. `cacheComponents`, `partialPrefetching` and `experimental.agentFeedback` are on (`next.config.ts`). |
+| `next` | 16.4.6 | App Router, Turbopack. `cacheComponents` and `partialPrefetching` are on (`next.config.ts`). |
 | `react` / `react-dom` | 19.3.0 | |
 | `motion` | ^14.14.0 | Animation runtime (`motion/react`). Also the exported file's only dependency. |
 | `dialkit` | ^2.2.1 | Control panel in the editor and in the landing hero |
@@ -81,14 +81,13 @@ Source: `PRODUCT.md` and spec #33 (`gh issue view 33`), delivered by tickets #34
 
 Node 20 or newer is required. The icon scripts run TypeScript directly under Node through `scripts/ts-hooks.mjs`.
 
-`AGENTS.md` warns that this Next.js version has breaking changes from older releases. Read `node_modules/next/dist/docs/` before writing Next code. It also enables an agent feedback pass written by `next dev`.
+This Next.js version has breaking changes from older releases. Read `node_modules/next/dist/docs/` before writing Next code.
 
 ---
 
 ## 3. Repository map
 
 ```
-AGENTS.md                 Agent rules written by `next dev` (Next 16 warning, feedback pass)
 PRODUCT.md                Product truth: users, purpose, principles, constraints
 README.md                 Short project overview; points here
 documentation.md          This file
